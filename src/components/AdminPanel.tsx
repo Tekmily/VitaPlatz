@@ -83,7 +83,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ type, data }) => {
 };
 
 const StatCard: React.FC<{ icon: React.ReactNode; label: string; value: any; unit?: string; trend: string; color: string }> = ({ icon, label, value, unit, trend, color }) => (
-  <Card className="p-4 bg-black/5 dark:bg-white/5 border-black/5 dark:border-white/10 relative overflow-hidden group">
+  <Card className="p-4 bg-text-primary/5 border-text-primary/10 relative overflow-hidden group">
     <div className={cn("absolute -right-4 -top-4 w-24 h-24 rounded-full blur-2xl group-hover:opacity-40 transition-opacity opacity-20", 
       color === 'lime' ? 'bg-lime-primary' : 
       color === 'cyan' ? 'bg-cyan-400' : 
@@ -105,9 +105,9 @@ const StatCard: React.FC<{ icon: React.ReactNode; label: string; value: any; uni
 const DashboardAction: React.FC<{ icon: React.ReactNode; title: string; desc: string; onClick: () => void; badge?: string }> = ({ icon, title, desc, onClick, badge }) => (
   <button 
     onClick={onClick}
-    className="w-full p-4 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 rounded-2xl border border-black/5 dark:border-white/5 transition-all text-left group flex items-center gap-4 relative"
+    className="w-full p-4 bg-text-primary/5 hover:bg-text-primary/10 rounded-2xl border border-text-primary/5 transition-all text-left group flex items-center gap-4 relative"
   >
-    <div className="w-12 h-12 rounded-xl bg-black/5 dark:bg-white/5 flex items-center justify-center text-text-primary/40 group-hover:text-lime-primary group-hover:bg-lime-primary/10 transition-colors">
+    <div className="w-12 h-12 rounded-xl bg-text-primary/5 flex items-center justify-center text-text-primary/40 group-hover:text-lime-primary group-hover:bg-lime-primary/10 transition-colors">
       {icon}
     </div>
     <div className="flex-1">
@@ -115,7 +115,7 @@ const DashboardAction: React.FC<{ icon: React.ReactNode; title: string; desc: st
       <div className="text-[10px] text-text-primary/40">{desc}</div>
     </div>
     {badge && (
-      <span className="absolute top-2 right-2 w-5 h-5 bg-red-500 rounded-full text-[10px] flex items-center justify-center text-white font-bold border-2 border-bg-primary">
+      <span className="absolute top-2 right-2 w-5 h-5 bg-red-500 rounded-full text-[10px] flex items-center justify-center text-text-primary font-bold border-2 border-bg-primary">
         {badge}
       </span>
     )}
@@ -123,13 +123,13 @@ const DashboardAction: React.FC<{ icon: React.ReactNode; title: string; desc: st
 );
 
 const AdminAction: React.FC<{ icon: React.ReactNode; title: string; desc: string }> = ({ icon, title, desc }) => (
-  <button className="w-full p-4 bg-white/5 hover:bg-white/10 rounded-2xl border border-white/5 transition-all text-left group flex items-center gap-4">
-    <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-white/40 group-hover:text-lime-primary group-hover:bg-lime-primary/10 transition-colors">
+  <button className="w-full p-4 bg-text-primary/5 hover:bg-text-primary/10 rounded-2xl border border-text-primary/5 transition-all text-left group flex items-center gap-4">
+    <div className="w-10 h-10 rounded-xl bg-text-primary/5 flex items-center justify-center text-text-primary/40 group-hover:text-lime-primary group-hover:bg-lime-primary/10 transition-colors">
       {icon}
     </div>
     <div>
       <div className="text-sm font-bold group-hover:text-lime-primary transition-colors">{title}</div>
-      <div className="text-[10px] text-white/40">{desc}</div>
+      <div className="text-[10px] text-text-primary/40">{desc}</div>
     </div>
   </button>
 );

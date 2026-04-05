@@ -14,7 +14,7 @@ const REELS_DATA = [
 
 export const Reels: React.FC = () => {
   return (
-    <div className="h-[calc(100vh-64px)] md:h-screen w-full overflow-y-scroll snap-y snap-mandatory no-scrollbar bg-black">
+    <div className="h-[calc(100vh-64px)] md:h-screen w-full overflow-y-scroll snap-y snap-mandatory no-scrollbar bg-bg-primary">
       {REELS_DATA.map((reel) => (
         <ReelItem key={reel.id} reel={reel} />
       ))}
@@ -82,7 +82,7 @@ const ReelItem: React.FC<{ reel: any }> = ({ reel }) => {
   };
 
   return (
-    <div className="relative h-full w-full snap-start flex items-center justify-center bg-black overflow-hidden">
+    <div className="relative h-full w-full snap-start flex items-center justify-center bg-bg-primary overflow-hidden">
       <video
         ref={videoRef}
         className="h-full w-full object-cover"
@@ -108,13 +108,6 @@ const ReelItem: React.FC<{ reel: any }> = ({ reel }) => {
 
       {/* Side Actions */}
       <div className="absolute right-4 bottom-24 flex flex-col items-center gap-6 z-20">
-        <div className="flex flex-col items-center gap-1 cursor-pointer" onClick={() => showToast('Profile gidiliyor')}>
-          <Avatar src={reel.user.avatar} size="md" className="border-2 border-white" />
-          <div className="bg-lime-primary rounded-full p-0.5 -mt-3 relative z-10">
-            <PlusSquare size={12} className="text-black" />
-          </div>
-        </div>
-        
         <div className="flex flex-col items-center gap-1">
           <button 
             className={cn("hover:scale-110 transition-transform", liked ? "text-red-500" : "text-white")}
@@ -122,14 +115,14 @@ const ReelItem: React.FC<{ reel: any }> = ({ reel }) => {
           >
             <Heart size={32} fill={liked ? "currentColor" : "none"} />
           </button>
-          <span className="text-xs font-bold">{reel.likes}</span>
+          <span className="text-xs font-bold text-white">{reel.likes}</span>
         </div>
 
         <div className="flex flex-col items-center gap-1">
           <button className="text-white hover:scale-110 transition-transform" onClick={() => setActiveSheet('comments')}>
             <MessageCircle size={32} />
           </button>
-          <span className="text-xs font-bold">{reel.comments}</span>
+          <span className="text-xs font-bold text-white">{reel.comments}</span>
         </div>
 
         <button className="text-white hover:scale-110 transition-transform" onClick={() => setActiveSheet('share')}>
@@ -159,11 +152,16 @@ const ReelItem: React.FC<{ reel: any }> = ({ reel }) => {
 
       {/* Bottom Info */}
       <div className="absolute bottom-6 left-4 right-16 z-20 pointer-events-none">
-        <div className="flex items-center gap-2 mb-2">
-          <span className="font-bold text-lg">@{reel.user.username}</span>
-          <Button variant="outline" size="sm" className="h-6 px-2 text-[10px] pointer-events-auto" onClick={() => showToast('Takip edildi')}>
-            Follow
-          </Button>
+        <div className="flex items-center gap-3 mb-3 pointer-events-auto cursor-pointer" onClick={() => showToast('Profile gidiliyor')}>
+          <Avatar src={reel.user.avatar} size="md" className="border-2 border-white" />
+          <div className="flex flex-col">
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-lg text-white">@{reel.user.username}</span>
+              <Button variant="outline" size="sm" className="h-6 px-3 text-[10px] text-white border-white hover:bg-white hover:text-black transition-colors" onClick={(e) => { e.stopPropagation(); showToast('Takip edildi'); }}>
+                Follow
+              </Button>
+            </div>
+          </div>
         </div>
         <p className="text-sm text-white/90 mb-4">{reel.caption}</p>
         <div className="flex items-center gap-2 text-xs text-white/60">

@@ -29,11 +29,11 @@ export const StoryCreate: React.FC = () => {
       initial={{ opacity: 0, y: 100 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 100 }}
-      className="fixed inset-0 z-[250] bg-black flex flex-col"
+      className="fixed inset-0 z-[250] bg-bg-primary flex flex-col"
     >
       {/* Header */}
       <div className="p-4 flex items-center justify-between z-50">
-        <button onClick={() => setActiveOverlay('none')} className="p-2 hover:bg-white/10 rounded-full text-white">
+        <button onClick={() => setActiveOverlay('none')} className="p-2 hover:bg-text-primary/10 rounded-full text-text-primary">
           <X size={24} />
         </button>
         <h2 className="text-sm font-bold uppercase tracking-widest">Yeni Hikaye</h2>
@@ -45,7 +45,7 @@ export const StoryCreate: React.FC = () => {
           <div className="grid grid-cols-2 gap-4 w-full max-w-md">
             <button 
               onClick={() => fileInputRef.current?.click()}
-              className="aspect-[9/16] bg-white/5 border-2 border-dashed border-white/10 rounded-3xl flex flex-col items-center justify-center gap-4 hover:bg-white/10 hover:border-lime-primary/50 transition-all group"
+              className="aspect-[9/16] bg-text-primary/5 border-2 border-dashed border-text-primary/10 rounded-3xl flex flex-col items-center justify-center gap-4 hover:bg-text-primary/10 hover:border-lime-primary/50 transition-all group"
             >
               <div className="w-16 h-16 rounded-full bg-lime-primary/10 flex items-center justify-center text-lime-primary group-hover:scale-110 transition-transform">
                 <Camera size={32} />
@@ -54,7 +54,7 @@ export const StoryCreate: React.FC = () => {
             </button>
             <button 
               onClick={() => fileInputRef.current?.click()}
-              className="aspect-[9/16] bg-white/5 border-2 border-dashed border-white/10 rounded-3xl flex flex-col items-center justify-center gap-4 hover:bg-white/10 hover:border-lime-primary/50 transition-all group"
+              className="aspect-[9/16] bg-text-primary/5 border-2 border-dashed border-text-primary/10 rounded-3xl flex flex-col items-center justify-center gap-4 hover:bg-text-primary/10 hover:border-lime-primary/50 transition-all group"
             >
               <div className="w-16 h-16 rounded-full bg-cyan-400/10 flex items-center justify-center text-cyan-400 group-hover:scale-110 transition-transform">
                 <ImageIcon size={32} />
@@ -72,7 +72,7 @@ export const StoryCreate: React.FC = () => {
         )}
 
         {step === 'edit' && selectedMedia && (
-          <div className="relative w-full max-w-lg aspect-[9/16] rounded-3xl overflow-hidden bg-zinc-900 shadow-2xl">
+          <div className="relative w-full max-w-lg aspect-[9/16] rounded-3xl overflow-hidden bg-bg-primary shadow-2xl">
             <img src={selectedMedia} className="w-full h-full object-cover" alt="Selected" />
             
             {/* Edit Tools */}
@@ -103,7 +103,7 @@ export const StoryCreate: React.FC = () => {
             
             <div className="text-center space-y-2">
               <h3 className="text-xl font-bold">Harika görünüyor!</h3>
-              <p className="text-sm text-white/40">Hikayeniz 24 saat boyunca takipçilerinize görünecek.</p>
+              <p className="text-sm text-text-primary/40">Hikayeniz 24 saat boyunca takipçilerinize görünecek.</p>
             </div>
 
             <div className="w-full space-y-3">
@@ -119,7 +119,7 @@ export const StoryCreate: React.FC = () => {
 
 const EditTool: React.FC<{ icon: React.ReactNode; label: string }> = ({ icon, label }) => (
   <button className="flex flex-col items-center gap-1 group">
-    <div className="w-10 h-10 rounded-full bg-black/40 backdrop-blur-md border border-white/10 flex items-center justify-center text-white group-hover:bg-lime-primary group-hover:text-black transition-all">
+    <div className="w-10 h-10 rounded-full bg-text-primary/10 backdrop-blur-md border border-text-primary/10 flex items-center justify-center text-text-primary group-hover:bg-lime-primary group-hover:text-black transition-all">
       {icon}
     </div>
     <span className="text-[8px] font-bold uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">{label}</span>

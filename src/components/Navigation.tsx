@@ -21,18 +21,27 @@ export const Sidebar: React.FC = () => {
     { icon: Search, label: t.explore, id: 1 },
     { icon: PlaySquare, label: t.reels, id: 2 },
     { icon: Radio, label: t.live, id: 3 },
+    { icon: Trophy, label: t.matches, id: 4 },
+    { icon: MapPin, label: t.courts, id: 5 },
+    { icon: Users, label: t.teams, id: 6 },
+    { icon: BarChart3, label: t.leaderboard, id: 7 },
+    { icon: CreditCard, label: t.payment, id: 8 },
   ];
 
+  const filteredMenuItems = isAdmin 
+    ? menuItems.filter(item => ![4, 5, 7, 8].includes(item.id)) 
+    : menuItems;
+
   const adminMenuItems = [
-    { icon: RefreshCcw, label: 'Para İade İnceleme', overlay: 'admin-refunds' as OverlayType },
-    { icon: ArrowRightLeft, label: 'Bankaya Transfer', overlay: 'admin-transfer' as OverlayType },
-    { icon: Calculator, label: 'Gider Hesaplama', overlay: 'admin-expenses' as OverlayType },
-    { icon: Megaphone, label: 'Reklam Ver', overlay: 'admin-ads' as OverlayType },
-    { icon: Smile, label: 'Memnuniyet Raporu', overlay: 'admin-reviews' as OverlayType },
+    { icon: RefreshCcw, label: 'Para İade İnceleme', id: 9 },
+    { icon: ArrowRightLeft, label: 'Bankaya Transfer', id: 10 },
+    { icon: Calculator, label: 'Gider Hesaplama', id: 11 },
+    { icon: Megaphone, label: 'Reklam Ver', id: 12 },
+    { icon: Smile, label: 'Memnuniyet Raporu', id: 13 },
   ];
 
   return (
-    <aside className="hidden md:flex flex-col w-64 h-screen glass border-r border-black/5 dark:border-white/5 fixed left-0 top-0 z-50">
+    <aside className="hidden md:flex flex-col w-64 h-screen glass border-r border-black/5 dark:border-text-primary/5 fixed left-0 top-0 z-50">
       <div className="flex items-center gap-3 p-6 shrink-0">
         <div className="w-10 h-10 bg-lime-primary cut-corner flex items-center justify-center font-display text-2xl text-black">
           V
@@ -41,13 +50,13 @@ export const Sidebar: React.FC = () => {
       </div>
 
       <nav className="flex-1 overflow-y-auto no-scrollbar px-4 space-y-1 pb-6">
-        {menuItems.map((item) => (
+        {filteredMenuItems.map((item) => (
           <button
             key={item.id}
             onClick={() => setActiveTab(item.id)}
             className={cn(
               'w-full flex items-center gap-4 px-4 py-3 transition-all rounded-lg group',
-              activeTab === item.id ? 'bg-lime-primary/10 text-lime-primary' : 'text-text-primary/60 hover:text-text-primary hover:bg-black/5 dark:hover:bg-white/5'
+              activeTab === item.id ? 'bg-lime-primary/10 text-lime-primary' : 'text-text-primary/60 hover:text-text-primary hover:bg-black/5 dark:hover:bg-text-primary/5'
             )}
           >
             <item.icon size={22} className={cn(activeTab === item.id ? 'text-lime-primary' : 'group-hover:scale-110 transition-transform')} />
@@ -59,27 +68,33 @@ export const Sidebar: React.FC = () => {
         ))}
 
         {isAdmin && (
-          <div className="pt-4 mt-4 border-t border-black/5 dark:border-white/5 space-y-1">
+          <div className="pt-4 mt-4 border-t border-black/5 dark:border-text-primary/5 space-y-1">
             <div className="px-4 mb-2 text-[10px] font-bold text-text-primary/20 uppercase tracking-widest flex items-center gap-2">
               <ShieldCheck size={12} />
               Admin Paneli
             </div>
             {adminMenuItems.map((item) => (
               <button
-                key={item.overlay}
-                onClick={() => setActiveOverlay(item.overlay)}
-                className="w-full flex items-center gap-4 px-4 py-3 transition-all rounded-lg text-text-primary/60 hover:text-text-primary hover:bg-black/5 dark:hover:bg-white/5 group"
+                key={item.id}
+                onClick={() => setActiveTab(item.id)}
+                className={cn(
+                  'w-full flex items-center gap-4 px-4 py-3 transition-all rounded-lg group',
+                  activeTab === item.id ? 'bg-lime-primary/10 text-lime-primary' : 'text-text-primary/60 hover:text-text-primary hover:bg-black/5 dark:hover:bg-text-primary/5'
+                )}
               >
-                <item.icon size={22} className="group-hover:scale-110 transition-transform" />
+                <item.icon size={22} className={cn(activeTab === item.id ? 'text-lime-primary' : 'group-hover:scale-110 transition-transform')} />
                 <span className="font-medium">{item.label}</span>
+                {activeTab === item.id && (
+                  <motion.div layoutId="active-pill" className="ml-auto w-1 h-6 bg-lime-primary rounded-full" />
+                )}
               </button>
             ))}
           </div>
         )}
       </nav>
 
-      <div className="p-4 border-t border-black/5 dark:border-white/5 shrink-0">
-        <div className="flex items-center gap-3 px-2 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 p-2 rounded-lg transition-colors" onClick={() => setActiveProfileUserId(currentUser.id)}>
+      <div className="p-4 border-t border-black/5 dark:border-text-primary/5 shrink-0">
+        <div className="flex items-center gap-3 px-2 cursor-pointer hover:bg-black/5 dark:hover:bg-text-primary/5 p-2 rounded-lg transition-colors" onClick={() => setActiveProfileUserId(currentUser.id)}>
           <Avatar src={currentUser.avatar} size="md" />
           <div className="flex flex-col">
             <span className="text-sm font-bold truncate">{currentUser.name}</span>
@@ -93,6 +108,7 @@ export const Sidebar: React.FC = () => {
 
 export const BottomNav: React.FC = () => {
   const { activeTab, setActiveTab, setActiveOverlay, currentUser, setActiveProfileUserId } = useAppContext();
+  const isAdmin = currentUser.role === 'admin' || currentUser.role === 'owner';
 
   const items = [
     { icon: Home, id: 0 },
@@ -106,10 +122,14 @@ export const BottomNav: React.FC = () => {
     { icon: CreditCard, id: 8 },
   ];
 
+  const filteredItems = isAdmin 
+    ? items.filter(item => ![4, 5, 7, 8].includes(item.id)) 
+    : items;
+
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 h-20 glass backdrop-blur-2xl border-t border-white/10 flex items-center z-50">
+    <nav className="md:hidden fixed bottom-0 left-0 right-0 h-20 glass backdrop-blur-2xl border-t border-text-primary/10 flex items-center z-50">
       <div className="flex-1 overflow-x-auto no-scrollbar flex items-center gap-6 px-6 h-full">
-        {items.map((item) => (
+        {filteredItems.map((item) => (
           <button
             key={item.id}
             onClick={() => setActiveTab(item.id)}
@@ -132,9 +152,9 @@ export const BottomNav: React.FC = () => {
       </div>
 
       {/* Fixed Profile at the end */}
-      <div className="px-4 border-l border-white/10 h-12 flex items-center shrink-0">
+      <div className="px-4 border-l border-text-primary/10 h-12 flex items-center shrink-0">
         <button onClick={() => setActiveProfileUserId(currentUser.id)}>
-          <Avatar src={currentUser.avatar} size="sm" className="border border-white/20" />
+          <Avatar src={currentUser.avatar} size="sm" className="border border-text-primary/20" />
         </button>
       </div>
     </nav>
@@ -146,7 +166,7 @@ export const Topbar: React.FC = () => {
   const liveMatches = DEMO_MATCHS.filter(m => m.status === 'live');
   
   return (
-    <header className="fixed top-0 left-0 right-0 md:left-64 h-24 glass border-b border-white/5 flex flex-col z-40">
+    <header className="fixed top-0 left-0 right-0 md:left-64 h-24 glass border-b border-text-primary/5 flex flex-col z-40">
       <div className="flex-1 flex items-center justify-between px-4 md:px-8">
         <div className="md:hidden flex items-center gap-2">
           <div className="w-8 h-8 bg-lime-primary cut-corner flex items-center justify-center font-display text-xl text-black">
@@ -155,7 +175,7 @@ export const Topbar: React.FC = () => {
           <span className="font-display text-xl tracking-wider">VITAPLATZ</span>
         </div>
 
-        <div className="hidden md:flex items-center bg-black/5 dark:bg-white/5 rounded-full px-4 py-2 w-96 border border-black/5 dark:border-white/5">
+        <div className="hidden md:flex items-center bg-black/5 dark:bg-text-primary/5 rounded-full px-4 py-2 w-96 border border-black/5 dark:border-text-primary/5">
           <Search size={18} className="text-text-primary/40" />
           <input 
             type="text" 
@@ -172,7 +192,7 @@ export const Topbar: React.FC = () => {
         <div className="flex items-center gap-4">
           <button 
             onClick={() => setActiveOverlay('settings')}
-            className="md:hidden w-8 h-8 rounded-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 flex items-center justify-center text-text-primary/80 hover:bg-black/10 dark:hover:bg-white/10 transition-colors"
+            className="md:hidden w-8 h-8 rounded-full bg-black/5 dark:bg-text-primary/5 border border-black/10 dark:border-text-primary/10 flex items-center justify-center text-text-primary/80 hover:bg-black/10 dark:hover:bg-text-primary/10 transition-colors"
           >
             <SettingsIcon size={18} />
           </button>
@@ -184,7 +204,7 @@ export const Topbar: React.FC = () => {
           </button>
           <button className="relative text-text-primary/60 hover:text-text-primary transition-colors" onClick={() => setActiveOverlay('notifs')}>
             <Bell size={22} />
-            <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full text-[10px] flex items-center justify-center text-white font-bold border-2 border-bg-primary">
+            <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full text-[10px] flex items-center justify-center text-text-primary font-bold border-2 border-bg-primary">
               3
             </span>
           </button>
@@ -199,14 +219,15 @@ export const Topbar: React.FC = () => {
 
       {/* Live Ticker */}
       <div 
-        className="h-8 bg-lime-primary/5 border-t border-white/5 overflow-hidden flex items-center cursor-pointer hover:bg-lime-primary/10 transition-colors"
+        className="h-8 bg-lime-primary/5 border-t border-text-primary/5 overflow-hidden flex items-center cursor-pointer hover:bg-lime-primary/10 transition-colors relative"
         onClick={() => setActiveTab(4)}
       >
-        <div className="px-3 bg-lime-primary text-black font-bold text-[10px] flex items-center h-full shrink-0">
+        <div className="absolute left-0 top-0 bottom-0 px-4 bg-lime-primary text-black font-bold text-[10px] flex items-center z-20 shadow-[10px_0_20px_rgba(0,0,0,0.5)]">
           LIVE
         </div>
+        <div className="absolute left-0 top-0 bottom-0 w-24 bg-gradient-to-r from-lime-primary to-transparent z-10 pointer-events-none" />
         <motion.div 
-          className="flex gap-8 whitespace-nowrap"
+          className="flex gap-8 whitespace-nowrap pl-24"
           animate={{ x: [0, -1000] }}
           transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
         >
@@ -215,8 +236,8 @@ export const Topbar: React.FC = () => {
               <span>{m.teamA.logo} {m.teamA.name}</span>
               <span className="text-lime-primary">{m.teamA.score} - {m.teamB.score}</span>
               <span>{m.teamB.name} {m.teamB.logo}</span>
-              <span className="text-white/40">{m.minute}'</span>
-              <div className="w-1 h-1 rounded-full bg-white/20 mx-2" />
+              <span className="text-text-primary/40">{m.minute}'</span>
+              <div className="w-1 h-1 rounded-full bg-text-primary/20 mx-2" />
             </div>
           ))}
           {/* Duplicate for loop */}
@@ -225,8 +246,8 @@ export const Topbar: React.FC = () => {
               <span>{m.teamA.logo} {m.teamA.name}</span>
               <span className="text-lime-primary">{m.teamA.score} - {m.teamB.score}</span>
               <span>{m.teamB.name} {m.teamB.logo}</span>
-              <span className="text-white/40">{m.minute}'</span>
-              <div className="w-1 h-1 rounded-full bg-white/20 mx-2" />
+              <span className="text-text-primary/40">{m.minute}'</span>
+              <div className="w-1 h-1 rounded-full bg-text-primary/20 mx-2" />
             </div>
           ))}
         </motion.div>

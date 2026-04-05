@@ -67,13 +67,13 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({ user, onClose }) => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[200] bg-black flex items-center justify-center"
+      className="fixed inset-0 z-[200] bg-bg-primary flex items-center justify-center"
     >
-      <div className="relative w-full h-full max-w-lg bg-zinc-900 shadow-2xl overflow-hidden">
+      <div className="relative w-full h-full max-w-lg bg-bg-primary shadow-2xl overflow-hidden">
         {/* Progress Bars */}
         <div className="absolute top-4 left-4 right-4 z-50 flex gap-1">
           {stories.map((_, index) => (
-            <div key={index} className="flex-1 h-1 bg-white/20 rounded-full overflow-hidden">
+            <div key={index} className="flex-1 h-1 bg-text-primary/20 rounded-full overflow-hidden">
               <div 
                 className="h-full bg-white transition-all duration-50"
                 style={{ 
@@ -89,18 +89,18 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({ user, onClose }) => {
           <div className="flex items-center gap-3">
             <Avatar src={user.avatar} size="sm" />
             <div>
-              <div className="text-sm font-bold text-white flex items-center gap-2">
+              <div className="text-sm font-bold text-text-primary flex items-center gap-2">
                 {user.username}
                 {user.isLive && <Badge variant="primary" className="bg-red-500 text-[8px] px-1 py-0 h-auto">LIVE</Badge>}
               </div>
-              <div className="text-[10px] text-white/60">2h ago</div>
+              <div className="text-[10px] text-text-primary/60">2h ago</div>
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <button className="p-2 hover:bg-white/10 rounded-full transition-colors text-white">
+            <button className="p-2 hover:bg-text-primary/10 rounded-full transition-colors text-text-primary">
               <MoreVertical size={20} />
             </button>
-            <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-full transition-colors text-white">
+            <button onClick={onClose} className="p-2 hover:bg-text-primary/10 rounded-full transition-colors text-text-primary">
               <X size={24} />
             </button>
           </div>
@@ -128,20 +128,20 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({ user, onClose }) => {
             onClick={(e) => { e.stopPropagation(); setLiked(!liked); showToast(liked ? 'Unliked' : 'Liked!'); }} 
             className="flex flex-col items-center gap-1 group"
           >
-            <div className={cn("p-3 rounded-full backdrop-blur-md transition-all", liked ? "bg-red-500 text-white" : "bg-white/10 text-white group-hover:bg-white/20")}>
+            <div className={cn("p-3 rounded-full backdrop-blur-md transition-all", liked ? "bg-red-500 text-text-primary" : "bg-text-primary/10 text-text-primary group-hover:bg-text-primary/20")}>
               <Heart size={24} fill={liked ? 'currentColor' : 'none'} />
             </div>
-            <span className="text-[10px] font-bold text-white shadow-sm">1.2K</span>
+            <span className="text-[10px] font-bold text-text-primary shadow-sm">1.2K</span>
           </button>
           
           <button 
             onClick={(e) => { e.stopPropagation(); setActiveSheet('comments'); }} 
             className="flex flex-col items-center gap-1 group"
           >
-            <div className="p-3 bg-white/10 backdrop-blur-md rounded-full text-white group-hover:bg-white/20 transition-all">
+            <div className="p-3 bg-text-primary/10 backdrop-blur-md rounded-full text-text-primary group-hover:bg-text-primary/20 transition-all">
               <MessageCircle size={24} />
             </div>
-            <span className="text-[10px] font-bold text-white shadow-sm">45</span>
+            <span className="text-[10px] font-bold text-text-primary shadow-sm">45</span>
           </button>
 
           <button 
@@ -158,7 +158,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({ user, onClose }) => {
             onClick={(e) => { e.stopPropagation(); setActiveSheet('share'); }} 
             className="flex flex-col items-center gap-1 group"
           >
-            <div className="p-3 bg-white/10 backdrop-blur-md rounded-full text-white group-hover:bg-white/20 transition-all">
+            <div className="p-3 bg-text-primary/10 backdrop-blur-md rounded-full text-text-primary group-hover:bg-text-primary/20 transition-all">
               <Share2 size={24} />
             </div>
           </button>
@@ -166,9 +166,9 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({ user, onClose }) => {
 
         {/* Footer Interaction */}
         <div className="absolute bottom-8 left-4 right-4 z-50 flex items-center gap-4">
-          <div className="flex-1 bg-white/10 backdrop-blur-md border border-white/10 rounded-full px-4 py-3 flex items-center gap-2">
+          <div className="flex-1 bg-text-primary/10 backdrop-blur-md border border-text-primary/10 rounded-full px-4 py-3 flex items-center gap-2">
             <input 
-              className="bg-transparent border-none outline-none text-sm w-full text-white placeholder:text-white/40"
+              className="bg-transparent border-none outline-none text-sm w-full text-text-primary placeholder:text-text-primary/40"
               placeholder="Reply to story..."
               onClick={(e) => e.stopPropagation()}
             />

@@ -49,14 +49,14 @@ const CourtCard: React.FC<{ court: any; onBook: () => void }> = ({ court, onBook
         <div className="flex justify-between items-start mb-2">
           <div>
             <h3 className="font-bold text-lg">{court.name}</h3>
-            <div className="flex items-center gap-1 text-white/40 text-xs">
+            <div className="flex items-center gap-1 text-text-primary/40 text-xs">
               <MapPin size={12} />
               {court.location}
             </div>
           </div>
           <div className="text-right">
             <span className="text-lime-primary font-display text-xl">{formatCurrency(court.price, court.currency)}</span>
-            <div className="text-[10px] text-white/40 uppercase tracking-widest">per hour</div>
+            <div className="text-[10px] text-text-primary/40 uppercase tracking-widest">per hour</div>
           </div>
         </div>
         

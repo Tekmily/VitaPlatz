@@ -57,13 +57,13 @@ export const Notifications: React.FC = () => {
         initial={{ opacity: 0, x: 300 }}
         animate={{ opacity: 1, x: 0 }}
         exit={{ opacity: 0, x: 300 }}
-        className="fixed inset-y-0 right-0 z-50 w-full md:w-96 glass-modal border-l border-white/10 flex flex-col"
+        className="fixed inset-y-0 right-0 z-50 w-full md:w-96 glass-modal border-l border-text-primary/10 flex flex-col"
       >
-        <div className="p-4 border-b border-white/10 flex items-center justify-between bg-zinc-800/50">
+        <div className="p-4 border-b border-text-primary/10 flex items-center justify-between bg-text-primary/5">
           <h2 className="text-lg font-bold">Bildirimler</h2>
           <button 
             onClick={() => setActiveOverlay('none')}
-            className="w-8 h-8 flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 rounded-full transition-colors"
+            className="w-8 h-8 flex items-center justify-center text-text-primary/60 hover:text-text-primary hover:bg-text-primary/10 rounded-full transition-colors"
           >
             <X size={18} />
           </button>
@@ -74,11 +74,11 @@ export const Notifications: React.FC = () => {
             <div 
               key={notif.id} 
               onClick={() => handleNotificationClick(notif)}
-              className={cn("flex items-start gap-3 p-3 rounded-xl transition-colors cursor-pointer", notif.read ? "hover:bg-white/5" : "bg-white/5 hover:bg-white/10")}
+              className={cn("flex items-start gap-3 p-3 rounded-xl transition-colors cursor-pointer", notif.read ? "hover:bg-text-primary/5" : "bg-text-primary/5 hover:bg-text-primary/10")}
             >
               <div className="relative">
                 <Avatar src={`https://i.pravatar.cc/150?u=${notif.user}`} size="md" />
-                <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-zinc-800 rounded-full flex items-center justify-center border-2 border-zinc-900">
+                <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-text-primary/10 rounded-full flex items-center justify-center border-2 border-bg-primary">
                   {getIcon(notif.type)}
                 </div>
               </div>
@@ -86,7 +86,7 @@ export const Notifications: React.FC = () => {
                 <p className="text-sm">
                   <span className="font-bold">{notif.user}</span> {notif.text}
                 </p>
-                <span className="text-xs text-white/40">{notif.time}</span>
+                <span className="text-xs text-text-primary/40">{notif.time}</span>
               </div>
               {!notif.read && <div className="w-2 h-2 bg-lime-primary rounded-full mt-2" />}
             </div>

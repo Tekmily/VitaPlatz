@@ -14,7 +14,7 @@ export const Payment: React.FC = () => {
       <Card className="p-6 bg-gradient-to-br from-lime-primary/20 to-cyan-500/10 border-lime-primary/30">
         <div className="flex justify-between items-start mb-8">
           <div>
-            <span className="text-xs text-white/40 uppercase tracking-widest font-bold">Total Balance</span>
+            <span className="text-xs text-text-primary/40 uppercase tracking-widest font-bold">Total Balance</span>
             <h2 className="text-4xl font-display mt-1">{currentUser.VtCoinBalance} VtC</h2>
           </div>
         </div>
@@ -59,7 +59,7 @@ export const Payment: React.FC = () => {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="font-display text-2xl tracking-wider">RECENT TRANSACTIONS</h3>
-          <Button variant="ghost" size="sm" className="text-white/40" onClick={() => showToast('Tüm işlemler')}><History size={16} className="mr-2" /> View All</Button>
+          <Button variant="ghost" size="sm" className="text-text-primary/40" onClick={() => showToast('Tüm işlemler')}><History size={16} className="mr-2" /> View All</Button>
         </div>
         <div className="space-y-2">
           {currentUser.transactions.map(t => (
@@ -87,17 +87,17 @@ const PlanCard: React.FC<{ icon: any; name: string; price: string; features: str
   const { showToast } = useAppContext();
   return (
     <Card className={cn('p-6 flex flex-col h-full', active && 'border-lime-primary bg-lime-primary/5')}>
-      <div className={cn('w-12 h-12 cut-corner flex items-center justify-center mb-4', active ? 'bg-lime-primary text-black' : 'bg-white/5 text-white/60')}>
+      <div className={cn('w-12 h-12 cut-corner flex items-center justify-center mb-4', active ? 'bg-lime-primary text-black' : 'bg-text-primary/5 text-text-primary/60')}>
         <Icon size={24} />
       </div>
       <h4 className="text-xl font-bold mb-1">{name}</h4>
       <div className="flex items-baseline gap-1 mb-6">
         <span className="text-2xl font-display">€{price}</span>
-        <span className="text-[10px] text-white/40 uppercase tracking-widest">/ month</span>
+        <span className="text-[10px] text-text-primary/40 uppercase tracking-widest">/ month</span>
       </div>
       <ul className="space-y-3 mb-8 flex-1">
         {features.map((f, i) => (
-          <li key={i} className="text-xs text-white/60 flex items-center gap-2">
+          <li key={i} className="text-xs text-text-primary/60 flex items-center gap-2">
             <div className="w-1 h-1 bg-lime-primary rounded-full" />
             {f}
           </li>
@@ -148,7 +148,7 @@ const TransactionItem: React.FC<{ icon: string; name: string; date: string; amou
 }) => {
   const { reportTransaction, t } = useAppContext();
   return (
-    <div className="flex items-center justify-between p-4 glass rounded-xl cursor-pointer hover:bg-white/5 transition-colors group">
+    <div className="flex items-center justify-between p-4 glass rounded-xl cursor-pointer hover:bg-text-primary/5 transition-colors group">
       <div className="flex items-center gap-4" onClick={() => reportTransaction(id || 'unknown')}>
         <div className="w-10 h-10 glass rounded-lg flex items-center justify-center text-xl">
           {icon}
@@ -158,11 +158,11 @@ const TransactionItem: React.FC<{ icon: string; name: string; date: string; amou
             {name}
             {type === 'booking' && timestamp && <CountdownTimer targetDate={timestamp} />}
           </div>
-          <div className="text-[10px] text-white/40 uppercase tracking-widest">{date}</div>
+          <div className="text-[10px] text-text-primary/40 uppercase tracking-widest">{date}</div>
         </div>
       </div>
       <div className="flex items-center gap-4">
-        <div className={cn('font-mono font-bold', amount > 0 ? 'text-lime-primary' : 'text-white')}>
+        <div className={cn('font-mono font-bold', amount > 0 ? 'text-lime-primary' : 'text-text-primary')}>
           {amount > 0 ? '+' : ''}{amount} {currency}
         </div>
         <Button variant="ghost" size="sm" className="opacity-0 group-hover:opacity-100 text-red-500" onClick={() => reportTransaction(id || 'unknown')}>

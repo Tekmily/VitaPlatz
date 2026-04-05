@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { Search, TrendingUp, Grid, MapPin, Users, Heart, MessageCircle, X } from 'lucide-react';
 import { Card, Avatar, Badge } from './UI';
@@ -20,12 +21,12 @@ export const Explore: React.FC = () => {
   return (
     <div className="max-w-4xl mx-auto py-4 space-y-6 px-4 relative">
       {/* Search Bar Mobile */}
-      <div className="md:hidden flex items-center bg-white/5 rounded-full px-4 py-3 border border-white/5">
-        <Search size={20} className="text-white/40" />
+      <div className="md:hidden flex items-center bg-text-primary/5 rounded-full px-4 py-3 border border-text-primary/5">
+        <Search size={20} className="text-text-primary/40" />
         <input 
           type="text" 
           placeholder={t('search_placeholder')} 
-          className="bg-transparent border-none outline-none ml-3 text-sm w-full text-white"
+          className="bg-transparent border-none outline-none ml-3 text-sm w-full text-text-primary"
           onKeyPress={(e) => {
             if (e.key === 'Enter') {
               showToast(`${t('searching')}: ${(e.target as HTMLInputElement).value}`);
@@ -89,48 +90,51 @@ export const Explore: React.FC = () => {
       </div>
 
       {/* Scoped Modal - Stays within Explore */}
-      <AnimatePresence>
-        {selectedImage && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="absolute inset-0 z-[60] flex items-center justify-center bg-black/90 p-4 backdrop-blur-md rounded-3xl"
-            onClick={() => setSelectedImage(null)}
-          >
-            <button 
-              className="absolute top-4 right-4 w-10 h-10 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center text-white transition-colors z-[70]"
+      {typeof document !== 'undefined' && createPortal(
+        <AnimatePresence>
+          {selectedImage && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4 backdrop-blur-md"
               onClick={() => setSelectedImage(null)}
             >
-              <X size={24} />
-            </button>
-            <motion.div
-              initial={{ scale: 0.9, y: 20 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.9, y: 20 }}
-              className="relative max-w-full max-h-full flex flex-col items-center"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <img
-                src={selectedImage}
-                alt="Detail"
-                className="max-w-full max-h-[70vh] object-contain rounded-2xl shadow-2xl border border-white/10"
-                referrerPolicy="no-referrer"
-              />
-              <div className="mt-4 p-4 bg-white/5 rounded-2xl border border-white/10 w-full max-w-md">
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-2">
-                    <Avatar src="https://i.pravatar.cc/150?u=explore" size="sm" />
-                    <span className="text-sm font-bold">Sport Enthusiast</span>
+              <button 
+                className="absolute top-4 right-4 w-10 h-10 bg-text-primary/10 hover:bg-text-primary/20 rounded-full flex items-center justify-center text-text-primary transition-colors z-[110]"
+                onClick={() => setSelectedImage(null)}
+              >
+                <X size={24} />
+              </button>
+              <motion.div
+                initial={{ scale: 0.9, y: 20 }}
+                animate={{ scale: 1, y: 0 }}
+                exit={{ scale: 0.9, y: 20 }}
+                className="relative max-w-full max-h-full flex flex-col items-center"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <img
+                  src={selectedImage}
+                  alt="Detail"
+                  className="max-w-full max-h-[70vh] object-contain rounded-2xl shadow-2xl border border-text-primary/10"
+                  referrerPolicy="no-referrer"
+                />
+                <div className="mt-4 p-4 bg-text-primary/5 rounded-2xl border border-text-primary/10 w-full max-w-md">
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-2">
+                      <Avatar src="https://i.pravatar.cc/150?u=explore" size="sm" />
+                      <span className="text-sm font-bold text-text-primary">Sport Enthusiast</span>
+                    </div>
+                    <Badge variant="primary">{selectedTag || '#sport'}</Badge>
                   </div>
-                  <Badge variant="primary">{selectedTag || '#sport'}</Badge>
+                  <p className="text-xs text-text-primary/60">Bu harika anı keşfet ekranında görüntülüyorsunuz. {selectedTag} etiketi ile daha fazlasını bulabilirsiniz.</p>
                 </div>
-                <p className="text-xs text-white/60">Bu harika anı keşfet ekranında görüntülüyorsunuz. {selectedTag} etiketi ile daha fazlasını bulabilirsiniz.</p>
-              </div>
+              </motion.div>
             </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
     </div>
   );
 };

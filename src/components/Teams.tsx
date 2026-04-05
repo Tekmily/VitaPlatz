@@ -35,7 +35,7 @@ const TeamCard: React.FC<{ team: any; onClick: () => void }> = ({ team, onClick 
           </div>
           <div>
             <h3 className="font-bold text-xl">{team.name}</h3>
-            <div className="flex items-center gap-2 text-white/40 text-xs mt-1">
+            <div className="flex items-center gap-2 text-text-primary/40 text-xs mt-1">
               <Shield size={12} className="text-lime-primary" />
               {team.branch} Club
             </div>
@@ -49,15 +49,15 @@ const TeamCard: React.FC<{ team: any; onClick: () => void }> = ({ team, onClick 
       <div className="grid grid-cols-3 gap-4 mb-6">
         <div className="text-center">
           <div className="text-lg font-display">{team.members}</div>
-          <div className="text-[8px] text-white/40 uppercase tracking-widest">Members</div>
+          <div className="text-[8px] text-text-primary/40 uppercase tracking-widest">Members</div>
         </div>
-        <div className="text-center border-x border-white/5">
+        <div className="text-center border-x border-text-primary/5">
           <div className="text-lg font-display text-lime-primary">{team.wins}</div>
-          <div className="text-[8px] text-white/40 uppercase tracking-widest">Wins</div>
+          <div className="text-[8px] text-text-primary/40 uppercase tracking-widest">Wins</div>
         </div>
         <div className="text-center">
           <div className="text-lg font-display">{team.xp}</div>
-          <div className="text-[8px] text-white/40 uppercase tracking-widest">XP</div>
+          <div className="text-[8px] text-text-primary/40 uppercase tracking-widest">XP</div>
         </div>
       </div>
 

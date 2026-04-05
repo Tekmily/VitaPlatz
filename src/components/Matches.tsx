@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { Radio, Calendar, CheckCircle2, ChevronRight, Activity } from 'lucide-react';
 import { DEMO_MATCHS } from '@/types';
@@ -13,7 +14,7 @@ export const Matches: React.FC = () => {
   const filteredMatches = DEMO_MATCHS.filter(m => filter === 'all' || m.status === filter);
 
   return (
-    <div className="max-w-4xl mx-auto py-4 px-4 space-y-8">
+    <div className="max-w-4xl mx-auto py-4 px-4 space-y-8 relative">
       {/* Stats Row */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <StatCard label="Live Matches" value="12" icon={Radio} color="text-red-500" />
@@ -31,7 +32,7 @@ export const Matches: React.FC = () => {
               onClick={() => setFilter(f as any)}
               className={cn(
                 "px-3 py-1 glass rounded-full text-[10px] font-bold uppercase",
-                filter === f ? "bg-lime-primary text-black" : "text-white/40"
+                filter === f ? "bg-lime-primary text-black" : "text-text-primary/40"
               )}
             >
               {f}
@@ -46,11 +47,14 @@ export const Matches: React.FC = () => {
         ))}
       </div>
 
-      <AnimatePresence>
-        {selectedMatch && (
-          <MatchDetails match={selectedMatch} onClose={() => setSelectedMatch(null)} />
-        )}
-      </AnimatePresence>
+      {typeof document !== 'undefined' && createPortal(
+        <AnimatePresence>
+          {selectedMatch && (
+            <MatchDetails match={selectedMatch} onClose={() => setSelectedMatch(null)} />
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
     </div>
   );
 };
@@ -59,12 +63,12 @@ const StatCard: React.FC<{ label: string; value: string; icon: any; color: strin
   <Card className="p-4 flex flex-col items-center justify-center text-center">
     <Icon size={20} className={cn('mb-2', color)} />
     <div className="text-xl font-display">{value}</div>
-    <div className="text-[10px] text-white/40 uppercase tracking-widest">{label}</div>
+    <div className="text-[10px] text-text-primary/40 uppercase tracking-widest">{label}</div>
   </Card>
 );
 
 const MatchCard: React.FC<{ match: any; onClick: () => void }> = ({ match, onClick }) => (
-  <Card className="overflow-hidden hover:bg-white/5 transition-colors cursor-pointer group" onClick={onClick}>
+  <Card className="overflow-hidden hover:bg-text-primary/5 transition-colors cursor-pointer group" onClick={onClick}>
     <div className="relative h-32 overflow-hidden">
       <img 
         src={match.image || 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80'} 
@@ -74,15 +78,15 @@ const MatchCard: React.FC<{ match: any; onClick: () => void }> = ({ match, onCli
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black to-transparent" />
       <div className="absolute top-3 left-3 flex items-center gap-2">
-        <div className={cn('w-2 h-2 rounded-full', match.status === 'live' ? 'bg-red-500 live-pulse' : 'bg-white/20')} />
-        <span className={cn('text-[10px] font-bold uppercase tracking-widest', match.status === 'live' ? 'text-red-500' : 'text-white/40')}>
+        <div className={cn('w-2 h-2 rounded-full', match.status === 'live' ? 'bg-red-500 live-pulse' : 'bg-text-primary/20')} />
+        <span className={cn('text-[10px] font-bold uppercase tracking-widest', match.status === 'live' ? 'text-red-500' : 'text-text-primary/40')}>
           {match.status === 'live' ? `Live ${match.minute}'` : match.status}
         </span>
       </div>
       <div className="absolute bottom-3 left-3 right-3 flex justify-between items-end">
-        <span className="text-[10px] text-white/60 font-bold uppercase tracking-widest">{match.sport}</span>
+        <span className="text-[10px] text-text-primary/60 font-bold uppercase tracking-widest">{match.sport}</span>
         {match.channel && (
-          <div className="px-2 py-0.5 bg-white/10 backdrop-blur-md rounded text-[8px] font-bold uppercase tracking-widest border border-white/10">
+          <div className="px-2 py-0.5 bg-text-primary/10 backdrop-blur-md rounded text-[8px] font-bold uppercase tracking-widest border border-text-primary/10">
             {match.channel}
           </div>
         )}
@@ -99,7 +103,7 @@ const MatchCard: React.FC<{ match: any; onClick: () => void }> = ({ match, onCli
         <div className="text-3xl font-display tracking-tighter">
           {match.teamA.score} - {match.teamB.score}
         </div>
-        <div className="text-[8px] text-white/40 uppercase tracking-widest mt-1">{match.timestamp}</div>
+        <div className="text-[8px] text-text-primary/40 uppercase tracking-widest mt-1">{match.timestamp}</div>
       </div>
 
       <div className="flex flex-col items-center gap-1 w-24">

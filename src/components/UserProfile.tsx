@@ -33,7 +33,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user, onClose, initial
       onClick={() => { onChange(); showToast('Ayar güncellendi'); }}
       className={cn(
         "w-12 h-6 rounded-full transition-colors relative",
-        checked ? "bg-lime-primary" : "bg-white/20"
+        checked ? "bg-lime-primary" : "bg-text-primary/20"
       )}
     >
       <div className={cn(
@@ -45,11 +45,11 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user, onClose, initial
 
   const Section = ({ title, icon: Icon, children }: any) => (
     <div className="mb-8">
-      <h3 className="text-lg font-bold mb-4 flex items-center gap-2 text-white/80">
+      <h3 className="text-lg font-bold mb-4 flex items-center gap-2 text-text-primary/80">
         <Icon size={20} className="text-lime-primary" />
         {title}
       </h3>
-      <div className="space-y-4 bg-white/5 rounded-2xl p-4 border border-white/5">
+      <div className="space-y-4 bg-text-primary/5 rounded-2xl p-4 border border-text-primary/5">
         {children}
       </div>
     </div>
@@ -59,7 +59,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user, onClose, initial
     <div className="flex items-center justify-between">
       <div>
         <div className="font-medium">{label}</div>
-        {description && <div className="text-xs text-white/40 mt-1">{description}</div>}
+        {description && <div className="text-xs text-text-primary/40 mt-1">{description}</div>}
       </div>
       {control}
     </div>
@@ -81,7 +81,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user, onClose, initial
       >
         {/* Handle for mobile */}
         <div className="w-full flex justify-center pt-3 pb-1 sm:hidden absolute top-0 z-10">
-          <div className="w-12 h-1.5 bg-white/20 rounded-full" />
+          <div className="w-12 h-1.5 bg-text-primary/20 rounded-full" />
         </div>
 
         {/* Header Cover */}
@@ -99,7 +99,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user, onClose, initial
           <div className="px-6 relative -mt-12">
             {/* User Info */}
             <div className="flex justify-between items-end mb-4">
-              <Avatar src={user.avatar} size="xl" className="border-4 border-zinc-900" />
+              <Avatar src={user.avatar} size="xl" className="border-4 border-bg-primary" />
               <div className="flex gap-2">
                 {!isOwnProfile && (
                   <>
@@ -119,47 +119,47 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user, onClose, initial
             <div className="mb-6">
               <h2 className="text-2xl font-bold flex items-center gap-2">
                 {user.name}
-                {user.isVerified && <div className="w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center text-[10px] text-white">✓</div>}
+                {user.isVerified && <div className="w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center text-[10px] text-text-primary">✓</div>}
               </h2>
-              <div className="text-white/60">@{user.username}</div>
+              <div className="text-text-primary/60">@{user.username}</div>
               
-              <div className="flex items-center gap-4 text-sm text-white/60 mt-3">
+              <div className="flex items-center gap-4 text-sm text-text-primary/60 mt-3">
                 <span className="flex items-center gap-1"><MapPin size={14} /> {user.location}</span>
                 <span className="flex items-center gap-1"><Calendar size={14} /> Joined 2023</span>
               </div>
               
-              <p className="text-sm mt-4 text-white/80 leading-relaxed max-w-lg">
+              <p className="text-sm mt-4 text-text-primary/80 leading-relaxed max-w-lg">
                 {user.bio}
               </p>
 
               {/* Follow/Following Info */}
               <div className="flex gap-4 mt-4 text-sm">
                 <div className="cursor-pointer hover:text-lime-primary">
-                  <span className="font-bold">{user.following.length}</span> <span className="text-white/60">Following</span>
+                  <span className="font-bold">{user.following.length}</span> <span className="text-text-primary/60">Following</span>
                 </div>
                 <div className="cursor-pointer hover:text-lime-primary">
-                  <span className="font-bold">{user.followers.length}</span> <span className="text-white/60">Followers</span>
+                  <span className="font-bold">{user.followers.length}</span> <span className="text-text-primary/60">Followers</span>
                 </div>
               </div>
             </div>
 
             {/* Tabs */}
-            <div className="flex border-b border-white/10 mb-4">
+            <div className="flex border-b border-text-primary/10 mb-4">
               <button 
-                className={cn("flex-1 py-3 text-sm font-bold border-b-2 transition-colors", activeTab === 'posts' ? "border-lime-primary text-lime-primary" : "border-transparent text-white/40")}
+                className={cn("flex-1 py-3 text-sm font-bold border-b-2 transition-colors", activeTab === 'posts' ? "border-lime-primary text-lime-primary" : "border-transparent text-text-primary/40")}
                 onClick={() => setActiveTab('posts')}
               >
                 {t('posts')}
               </button>
               <button 
-                className={cn("flex-1 py-3 text-sm font-bold border-b-2 transition-colors", activeTab === 'saved' ? "border-lime-primary text-lime-primary" : "border-transparent text-white/40")}
+                className={cn("flex-1 py-3 text-sm font-bold border-b-2 transition-colors", activeTab === 'saved' ? "border-lime-primary text-lime-primary" : "border-transparent text-text-primary/40")}
                 onClick={() => setActiveTab('saved')}
               >
                 {t('saved')}
               </button>
               {isOwnProfile && (
                 <button 
-                  className={cn("flex-1 py-3 text-sm font-bold border-b-2 transition-colors", activeTab === 'settings' ? "border-lime-primary text-lime-primary" : "border-transparent text-white/40")}
+                  className={cn("flex-1 py-3 text-sm font-bold border-b-2 transition-colors", activeTab === 'settings' ? "border-lime-primary text-lime-primary" : "border-transparent text-text-primary/40")}
                   onClick={() => setActiveTab('settings')}
                 >
                   {t('settings')}
@@ -180,7 +180,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user, onClose, initial
                           onClick={() => updateSetting('theme', t)}
                           className={cn(
                             "py-2 rounded-xl text-xs font-bold border transition-all",
-                            settings.theme === t ? "bg-lime-primary/20 border-lime-primary text-lime-primary" : "bg-white/5 border-white/10 text-white/40 hover:bg-white/10"
+                            settings.theme === t ? "bg-lime-primary/20 border-lime-primary text-lime-primary" : "bg-text-primary/5 border-text-primary/10 text-text-primary/40 hover:bg-text-primary/10"
                           )}
                         >
                           {t.charAt(0).toUpperCase() + t.slice(1)}
@@ -192,7 +192,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user, onClose, initial
                     label="Animasyonlar" 
                     control={<Toggle checked={settings.animations} onChange={() => updateSetting('animations', !settings.animations)} />} 
                   />
-                  <div className="pt-4 mt-4 border-t border-white/10">
+                  <div className="pt-4 mt-4 border-t border-text-primary/10">
                     <div className="font-medium mb-3">Tema Rengi</div>
                     <div className="flex gap-3">
                       {['#5ca815', '#3b82f6', '#ef4444', '#eab308', '#ec4899'].map(color => (
@@ -208,12 +208,12 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user, onClose, initial
                       ))}
                     </div>
                   </div>
-                  <div className="pt-4 mt-4 border-t border-white/10">
+                  <div className="pt-4 mt-4 border-t border-text-primary/10">
                     <div className="font-medium mb-3">Dil</div>
                     <select 
                       value={language}
                       onChange={(e) => { setLanguage(e.target.value as LanguageCode); showToast('Dil güncellendi'); }}
-                      className="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white outline-none"
+                      className="w-full bg-black/50 border border-text-primary/10 rounded-xl p-3 text-text-primary outline-none"
                     >
                       <option value="TR">Türkçe</option>
                       <option value="EN">English</option>
@@ -241,7 +241,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user, onClose, initial
                 <Section title="Hesap" icon={SettingsIcon}>
                   <Button 
                     variant="primary" 
-                    className="w-full bg-red-500 hover:bg-red-600 text-white gap-2"
+                    className="w-full bg-red-500 hover:bg-red-600 text-text-primary gap-2"
                     onClick={logout}
                   >
                     <LogOut size={18} /> {t('logout') || 'Oturumu Kapat'}
@@ -251,7 +251,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user, onClose, initial
             ) : (
               <div className="grid grid-cols-3 gap-1">
                 {(activeTab === 'posts' ? DEMO_POSTS.filter(p => p.userId === user.id) : DEMO_POSTS.filter(p => user.savedPosts.includes(p.id))).map(post => (
-                  <div key={post.id} className="aspect-square bg-white/5 flex items-center justify-center text-white/20">
+                  <div key={post.id} className="aspect-square bg-text-primary/5 flex items-center justify-center text-text-primary/20">
                     {post.media ? <img src={post.media} className="w-full h-full object-cover" /> : post.content.substring(0, 10)}
                   </div>
                 ))}

@@ -19,16 +19,16 @@
 
 @layer base {
   :root {
-    --bg-primary: #fdfaf5; /* Beige-ish white */
+    --bg-primary: #e6ddc5; /* Dark beige */
     --text-primary: #1a1a1a;
-    --glass-bg: rgba(255, 255, 255, 0.1);
-    --glass-border: rgba(0, 0, 0, 0.05);
+    --glass-bg: rgba(0, 0, 0, 0.05);
+    --glass-border: rgba(0, 0, 0, 0.1);
   }
 
   .dark {
     --bg-primary: #121212; /* Dark gray */
     --text-primary: #f5f5f5;
-    --glass-bg: rgba(0, 0, 0, 0.4);
+    --glass-bg: rgba(255, 255, 255, 0.1);
     --glass-border: rgba(255, 255, 255, 0.05);
   }
 
@@ -39,13 +39,13 @@
 
 @layer utilities {
   .glass {
-    @apply backdrop-blur-xl bg-white/10 dark:bg-black/20 border border-white/10 dark:border-white/5;
+    @apply backdrop-blur-xl bg-text-primary/5 border border-text-primary/10;
   }
   .glass-dark {
-    @apply backdrop-blur-2xl bg-black/40 border border-white/5;
+    @apply backdrop-blur-2xl bg-text-primary/10 border border-text-primary/10;
   }
   .glass-light {
-    @apply backdrop-blur-xl bg-white/60 border border-black/5;
+    @apply backdrop-blur-xl bg-bg-primary/60 border border-text-primary/5;
   }
   .cut-corner {
     clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px);
@@ -54,7 +54,7 @@
     clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
   }
   .glass-modal {
-    @apply backdrop-blur-3xl bg-white/80 dark:bg-black/60 border border-black/5 dark:border-white/10 shadow-2xl;
+    @apply backdrop-blur-3xl bg-bg-primary/95 border border-text-primary/10 shadow-2xl;
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;

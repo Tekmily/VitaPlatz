@@ -5,7 +5,7 @@ import { useAppContext } from '@/context/AppContext';
 import { motion } from 'motion/react';
 
 export const AdminRefunds: React.FC = () => {
-  const { setActiveOverlay, showToast } = useAppContext();
+  const { setActiveTab, showToast } = useAppContext();
 
   const refunds = [
     { id: 'ref1', user: { name: 'Ahmet Yılmaz', avatar: 'https://i.pravatar.cc/150?u=ahmet' }, amount: 450, reason: 'Saha ışıklandırma sorunu', status: 'pending', date: '2024-03-20' },
@@ -14,15 +14,10 @@ export const AdminRefunds: React.FC = () => {
   ];
 
   return (
-    <motion.div 
-      initial={{ opacity: 0, x: 20 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: 20 }}
-      className="fixed inset-0 z-[100] glass-dark backdrop-blur-xl flex flex-col"
-    >
-      <div className="p-6 border-b border-white/10 flex items-center justify-between bg-black/40">
+    <div className="h-full w-full flex flex-col">
+      <div className="p-6 border-b border-text-primary/10 flex items-center justify-between bg-text-primary/5">
         <div className="flex items-center gap-4">
-          <button onClick={() => setActiveOverlay('none')} className="p-2 hover:bg-white/10 rounded-full transition-colors">
+          <button onClick={() => setActiveTab(0)} className="p-2 hover:bg-text-primary/10 rounded-full transition-colors">
             <XCircle size={24} />
           </button>
           <div>
@@ -30,12 +25,12 @@ export const AdminRefunds: React.FC = () => {
               <RefreshCcw className="text-lime-primary" />
               Para İade İnceleme
             </h2>
-            <p className="text-xs text-white/40">Bekleyen ve geçmiş iade taleplerini yönetin</p>
+            <p className="text-xs text-text-primary/40">Bekleyen ve geçmiş iade taleplerini yönetin</p>
           </div>
         </div>
         <div className="flex gap-2">
-          <div className="hidden md:flex items-center bg-white/5 rounded-full px-4 py-2 border border-white/10">
-            <Search size={16} className="text-white/40 mr-2" />
+          <div className="hidden md:flex items-center bg-text-primary/5 rounded-full px-4 py-2 border border-text-primary/10">
+            <Search size={16} className="text-text-primary/40 mr-2" />
             <input type="text" placeholder="Talep ara..." className="bg-transparent border-none outline-none text-sm w-48" />
           </div>
           <Button variant="outline" size="sm" className="gap-2">
@@ -50,30 +45,30 @@ export const AdminRefunds: React.FC = () => {
             <div className="text-xs font-bold text-lime-primary uppercase mb-1">Toplam Bekleyen</div>
             <div className="text-3xl font-display">12</div>
           </Card>
-          <Card className="p-4 bg-white/5 border-white/10">
-            <div className="text-xs font-bold text-white/40 uppercase mb-1">Bu Ay Onaylanan</div>
+          <Card className="p-4 bg-text-primary/5 border-text-primary/10">
+            <div className="text-xs font-bold text-text-primary/40 uppercase mb-1">Bu Ay Onaylanan</div>
             <div className="text-3xl font-display">45</div>
           </Card>
-          <Card className="p-4 bg-white/5 border-white/10">
-            <div className="text-xs font-bold text-white/40 uppercase mb-1">Toplam İade Tutarı</div>
+          <Card className="p-4 bg-text-primary/5 border-text-primary/10">
+            <div className="text-xs font-bold text-text-primary/40 uppercase mb-1">Toplam İade Tutarı</div>
             <div className="text-3xl font-display text-lime-primary">14,250 VtC</div>
           </Card>
         </div>
 
         <div className="space-y-3">
           {refunds.map(refund => (
-            <Card key={refund.id} className="p-4 bg-white/5 hover:bg-white/10 transition-colors border-white/5">
+            <Card key={refund.id} className="p-4 bg-text-primary/5 hover:bg-text-primary/10 transition-colors border-text-primary/5">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
                   <Avatar src={refund.user.avatar} size="lg" />
                   <div>
                     <div className="font-bold">{refund.user.name}</div>
-                    <div className="text-xs text-white/40">{refund.date} • ID: {refund.id}</div>
+                    <div className="text-xs text-text-primary/40">{refund.date} • ID: {refund.id}</div>
                   </div>
                 </div>
                 
                 <div className="flex-1 px-4">
-                  <div className="text-xs text-white/40 uppercase font-bold mb-1">İade Nedeni</div>
+                  <div className="text-xs text-text-primary/40 uppercase font-bold mb-1">İade Nedeni</div>
                   <div className="text-sm">{refund.reason}</div>
                 </div>
 
@@ -102,6 +97,6 @@ export const AdminRefunds: React.FC = () => {
           ))}
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 };

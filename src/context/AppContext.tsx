@@ -55,6 +55,8 @@ interface AppContextType {
   // Toast
   toastMessage: string | null;
   showToast: (msg: string) => void;
+  showInsufficientBalancePrompt: boolean;
+  setShowInsufficientBalancePrompt: (val: boolean) => void;
 }
 
 const DEFAULT_SETTINGS: SettingsState = {
@@ -84,6 +86,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [messages, setMessages] = useState<any[]>([]);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [showInsufficientBalancePrompt, setShowInsufficientBalancePrompt] = useState(false);
 
   const sendMessage = (text: string, sender: string = 'System') => {
     const newMessage = {
@@ -168,7 +171,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const deductVtCoin = (amount: number, description: string, type: 'withdrawal' | 'booking') => {
     if (currentUser.VtCoinBalance < amount) {
-      showToast('Yetersiz bakiye!');
+      setShowInsufficientBalancePrompt(true);
       return false;
     }
 
@@ -266,7 +269,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       unfollowUser,
       savePost,
       logout,
-      toastMessage, showToast
+      toastMessage, showToast,
+      showInsufficientBalancePrompt, setShowInsufficientBalancePrompt
     }}>
       {children}
     </AppContext.Provider>

@@ -39,14 +39,14 @@ export const AIScout: React.FC = () => {
         className="glass-modal cut-corner w-full max-w-4xl overflow-hidden my-8"
       >
         {/* Header */}
-        <div className="p-6 border-b border-white/10 flex items-center justify-between sticky top-0 bg-zinc-900/80 backdrop-blur-md z-10">
+        <div className="p-6 border-b border-text-primary/10 flex items-center justify-between sticky top-0 bg-bg-primary/80 backdrop-blur-md z-10">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 bg-lime-primary/20 rounded-xl flex items-center justify-center text-lime-primary">
               <Brain size={24} />
             </div>
             <div>
               <h2 className="text-2xl font-display tracking-wide">AI SCOUT</h2>
-              <p className="text-white/60 text-sm">Powered by Gemini</p>
+              <p className="text-text-primary/60 text-sm">Powered by Gemini</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -55,7 +55,7 @@ export const AIScout: React.FC = () => {
             </Button>
             <button 
               onClick={() => setActiveOverlay('none')}
-              className="w-10 h-10 bg-white/5 hover:bg-white/10 rounded-full flex items-center justify-center transition-colors"
+              className="w-10 h-10 bg-text-primary/5 hover:bg-text-primary/10 rounded-full flex items-center justify-center transition-colors"
             >
               <X size={20} />
             </button>
@@ -70,7 +70,7 @@ export const AIScout: React.FC = () => {
                 <Target size={18} className="text-lime-primary" />
                 Player Attributes
               </h3>
-              <div className="h-[300px] bg-black/50 rounded-2xl p-4 border border-white/5">
+              <div className="h-[300px] bg-black/50 rounded-2xl p-4 border border-text-primary/5">
                 <ResponsiveContainer width="100%" height="100%">
                   <RadarChart cx="50%" cy="50%" outerRadius="80%" data={radarData}>
                     <PolarGrid stroke="rgba(255,255,255,0.1)" />
@@ -83,14 +83,14 @@ export const AIScout: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-2 gap-4">
-              <div className="bg-black/50 border border-white/5 p-4 rounded-2xl">
-                <div className="text-white/60 text-sm mb-1 flex items-center gap-2">
+              <div className="bg-black/50 border border-text-primary/5 p-4 rounded-2xl">
+                <div className="text-text-primary/60 text-sm mb-1 flex items-center gap-2">
                   <Activity size={14} /> Work Rate
                 </div>
                 <div className="text-2xl font-bold text-lime-primary">High/Med</div>
               </div>
-              <div className="bg-black/50 border border-white/5 p-4 rounded-2xl">
-                <div className="text-white/60 text-sm mb-1 flex items-center gap-2">
+              <div className="bg-black/50 border border-text-primary/5 p-4 rounded-2xl">
+                <div className="text-text-primary/60 text-sm mb-1 flex items-center gap-2">
                   <Zap size={14} /> Explosiveness
                 </div>
                 <div className="text-2xl font-bold text-lime-primary">92%</div>
@@ -105,15 +105,15 @@ export const AIScout: React.FC = () => {
                 <Brain size={18} className="text-lime-primary" />
                 AI Analysis Report
               </h3>
-              <div className="bg-black/50 border border-white/5 p-5 rounded-2xl space-y-4 text-sm leading-relaxed text-white/80">
+              <div className="bg-black/50 border border-text-primary/5 p-5 rounded-2xl space-y-4 text-sm leading-relaxed text-text-primary/80">
                 <p>
-                  <strong className="text-white">Strengths:</strong> Exceptional dribbling in tight spaces. High acceleration allows for quick breakaways. Vision and passing accuracy are above average for this tier.
+                  <strong className="text-text-primary">Strengths:</strong> Exceptional dribbling in tight spaces. High acceleration allows for quick breakaways. Vision and passing accuracy are above average for this tier.
                 </p>
                 <p>
-                  <strong className="text-white">Weaknesses:</strong> Defensive positioning needs improvement. Tends to lose stamina rapidly in the final 15 minutes of high-intensity matches.
+                  <strong className="text-text-primary">Weaknesses:</strong> Defensive positioning needs improvement. Tends to lose stamina rapidly in the final 15 minutes of high-intensity matches.
                 </p>
                 <p>
-                  <strong className="text-white">Recommendation:</strong> Focus on endurance training and tactical defensive drills. Potential to reach Elite tier within 3 months with consistent training.
+                  <strong className="text-text-primary">Recommendation:</strong> Focus on endurance training and tactical defensive drills. Potential to reach Elite tier within 3 months with consistent training.
                 </p>
               </div>
             </div>
@@ -123,7 +123,7 @@ export const AIScout: React.FC = () => {
                 <Shield size={18} className="text-lime-primary" />
                 Recent Match Ratings
               </h3>
-              <div className="h-[200px] bg-black/50 rounded-2xl p-4 border border-white/5">
+              <div className="h-[200px] bg-black/50 rounded-2xl p-4 border border-text-primary/5">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={performanceData}>
                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
@@ -141,7 +141,7 @@ export const AIScout: React.FC = () => {
           </div>
         </div>
         
-        <div className="p-4 border-t border-white/10 sm:hidden">
+        <div className="p-4 border-t border-text-primary/10 sm:hidden">
             <Button className="w-full" onClick={() => showToast('Rapor indiriliyor...')}>Export Report</Button>
         </div>
       </motion.div>

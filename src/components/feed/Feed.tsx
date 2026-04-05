@@ -15,22 +15,24 @@ export const Feed: React.FC = () => {
   return (
     <div className="max-w-2xl mx-auto py-4 space-y-6">
       {/* Stories */}
-      <div className="flex gap-4 overflow-x-auto no-scrollbar pb-2">
-        <div className="flex flex-col items-center gap-1 shrink-0 cursor-pointer" onClick={() => setActiveOverlay('story-create')}>
-          <div className="relative">
-            <Avatar src={DEMO_USERS[0].avatar} size="lg" cut={true} />
-            <div className="absolute bottom-0 right-0 bg-lime-primary rounded-full p-0.5 border-2 border-black">
-              <PlusSquare size={12} className="text-black" />
+      <div className="sticky top-0 z-30 bg-bg-primary/95 backdrop-blur-md pt-4 pb-2 -mx-4 px-4 md:mx-0 md:px-0">
+        <div className="flex gap-4 overflow-x-auto no-scrollbar">
+          <div className="flex flex-col items-center gap-1 shrink-0 cursor-pointer" onClick={() => setActiveOverlay('story-create')}>
+            <div className="relative">
+              <Avatar src={DEMO_USERS[0].avatar} size="lg" cut={true} />
+              <div className="absolute bottom-0 right-0 bg-lime-primary rounded-full p-0.5 border-2 border-black">
+                <PlusSquare size={12} className="text-black" />
+              </div>
             </div>
+            <span className="text-[10px] text-text-primary/60">Your Story</span>
           </div>
-          <span className="text-[10px] text-white/60">Your Story</span>
+          {stories.map(user => (
+            <div key={user.id} className="flex flex-col items-center gap-1 shrink-0 cursor-pointer group" onClick={() => setSelectedStoryUser(user)}>
+              <Avatar src={user.avatar} size="lg" hasStory={user.hasStory} isLive={user.isLive} cut={true} />
+              <span className="text-[10px] text-text-primary/60 group-hover:text-text-primary transition-colors">{user.username}</span>
+            </div>
+          ))}
         </div>
-        {stories.map(user => (
-          <div key={user.id} className="flex flex-col items-center gap-1 shrink-0 cursor-pointer group" onClick={() => setSelectedStoryUser(user)}>
-            <Avatar src={user.avatar} size="lg" hasStory={user.hasStory} isLive={user.isLive} cut={true} />
-            <span className="text-[10px] text-white/60 group-hover:text-white transition-colors">{user.username}</span>
-          </div>
-        ))}
       </div>
 
       <AnimatePresence>
@@ -78,7 +80,7 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
   };
 
   return (
-    <Card className="bg-white/5">
+    <Card className="bg-text-primary/5">
       <div className="p-4 flex items-center justify-between">
         <div className="flex items-center gap-3 cursor-pointer" onClick={handleUserClick}>
           <Avatar src={user.avatar} size="md" />
@@ -96,16 +98,16 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
                 {isFollowing ? 'Takibi Bırak' : 'Takip Et'}
               </button>
             </div>
-            <span className="text-xs text-white/40">@{user.username} • {post.timestamp}</span>
+            <span className="text-xs text-text-primary/40">@{user.username} • {post.timestamp}</span>
           </div>
         </div>
-        <button className="text-white/40 hover:text-white" onClick={() => showToast('Seçenekler')}>
+        <button className="text-text-primary/40 hover:text-text-primary" onClick={() => showToast('Seçenekler')}>
           <MoreHorizontal size={20} />
         </button>
       </div>
 
       <div className="px-4 pb-3">
-        <p className="text-sm text-white/80 leading-relaxed">{post.content}</p>
+        <p className="text-sm text-text-primary/80 leading-relaxed">{post.content}</p>
       </div>
 
       {post.media && post.type === 'post' && (
@@ -126,18 +128,18 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            className="overflow-hidden bg-white/5 border-y border-white/5"
+            className="overflow-hidden bg-text-primary/5 border-y border-text-primary/5"
           >
             <div className="p-4 space-y-3">
               {[1, 2].map(i => (
                 <div key={i} className="flex gap-2">
                   <Avatar src={`https://i.pravatar.cc/150?u=${i}`} size="sm" />
-                  <div className="flex-1 bg-white/5 p-2 rounded-xl">
+                  <div className="flex-1 bg-text-primary/5 p-2 rounded-xl">
                     <div className="flex justify-between items-center mb-1">
                       <span className="text-[10px] font-bold">User {i}</span>
-                      <span className="text-[8px] text-white/20">2m ago</span>
+                      <span className="text-[8px] text-text-primary/20">2m ago</span>
                     </div>
-                    <p className="text-[10px] text-white/80">Harika bir içerik olmuş! 👏</p>
+                    <p className="text-[10px] text-text-primary/80">Harika bir içerik olmuş! 👏</p>
                   </div>
                 </div>
               ))}
@@ -152,31 +154,31 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
         )}
       </AnimatePresence>
 
-      <div className="p-4 flex items-center justify-between border-t border-white/5">
+      <div className="p-4 flex items-center justify-between border-t border-text-primary/5">
         <div className="flex items-center gap-6">
           <button 
             onClick={() => setLiked(!liked)}
-            className={cn('flex items-center gap-1.5 transition-colors', liked ? 'text-red-500' : 'text-white/60 hover:text-white')}
+            className={cn('flex items-center gap-1.5 transition-colors', liked ? 'text-red-500' : 'text-text-primary/60 hover:text-text-primary')}
           >
             <Heart size={20} fill={liked ? 'currentColor' : 'none'} />
             <span className="text-xs font-bold">{post.likes + (liked ? 1 : 0)}</span>
           </button>
           <button 
-            className={cn('flex items-center gap-1.5 transition-colors', isExpanded ? 'text-lime-primary' : 'text-white/60 hover:text-white')} 
+            className={cn('flex items-center gap-1.5 transition-colors', isExpanded ? 'text-lime-primary' : 'text-text-primary/60 hover:text-text-primary')} 
             onClick={() => setIsExpanded(!isExpanded)}
           >
             <MessageCircle size={20} />
             <span className="text-xs font-bold">{post.comments}</span>
           </button>
-          <button className="text-white/60 hover:text-white transition-colors" onClick={() => setActiveSheet('share')}>
+          <button className="text-text-primary/60 hover:text-text-primary transition-colors" onClick={() => setActiveSheet('share')}>
             <Share2 size={20} />
           </button>
-          <button className="text-white/60 hover:text-white transition-colors" onClick={() => setActiveSheet('gift')}>
+          <button className="text-text-primary/60 hover:text-text-primary transition-colors" onClick={() => setActiveSheet('gift')}>
             <Gift size={20} />
           </button>
         </div>
         <button 
-          className={cn('transition-colors', isSaved ? 'text-lime-primary' : 'text-white/60 hover:text-white')} 
+          className={cn('transition-colors', isSaved ? 'text-lime-primary' : 'text-text-primary/60 hover:text-text-primary')} 
           onClick={handleBookmark}
         >
           <Bookmark size={20} fill={isSaved ? 'currentColor' : 'none'} />

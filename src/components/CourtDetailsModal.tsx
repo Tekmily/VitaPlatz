@@ -19,7 +19,7 @@ const PositionButton: React.FC<{ pos: string; data: any; selected: boolean; onSe
       className={cn(
         "w-12 h-12 rounded-full flex items-center justify-center text-[10px] font-bold transition-all border-2 shadow-lg",
         !data.available ? "bg-red-500/20 border-red-500/50 text-red-500 cursor-not-allowed" :
-        selected ? "bg-lime-primary border-white text-black scale-110 z-10" : "bg-white/10 border-white/20 text-white hover:bg-white/20"
+        selected ? "bg-lime-primary border-white text-black scale-110 z-10" : "bg-text-primary/10 border-text-primary/20 text-text-primary hover:bg-text-primary/20"
       )}
       title={pos}
     >
@@ -68,11 +68,11 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
         transition={{ type: "spring", damping: 25, stiffness: 200 }}
         className="glass-modal cut-corner w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]"
       >
-        <div className="p-4 sm:p-6 border-b border-white/10 flex items-center justify-between">
+        <div className="p-4 sm:p-6 border-b border-text-primary/10 flex items-center justify-between">
           <h2 className="text-xl font-bold">{t('court_details')}</h2>
           <button 
             onClick={onClose}
-            className="w-8 h-8 bg-white/5 hover:bg-white/10 rounded-full flex items-center justify-center transition-colors"
+            className="w-8 h-8 bg-text-primary/5 hover:bg-text-primary/10 rounded-full flex items-center justify-center transition-colors"
           >
             <X size={18} />
           </button>
@@ -84,16 +84,16 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
             <img src={court.image} alt={court.name} className="w-24 h-24 rounded-xl object-cover" />
             <div>
               <h3 className="font-bold text-lg">{court.name}</h3>
-              <div className="flex items-center gap-1 text-white/60 text-sm mb-2">
+              <div className="flex items-center gap-1 text-text-primary/60 text-sm mb-2">
                 <MapPin size={14} /> {court.location}
               </div>
               <div className="font-bold text-lime-primary">
-                {court.price} {court.currency} <span className="text-white/40 text-sm font-normal">/ saat</span>
+                {court.price} {court.currency} <span className="text-text-primary/40 text-sm font-normal">/ saat</span>
               </div>
             </div>
           </div>
           
-          <p className="text-sm text-white/60 mb-8 leading-relaxed">
+          <p className="text-sm text-text-primary/60 mb-8 leading-relaxed">
             {court.description}
           </p>
 
@@ -109,7 +109,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                       onClick={() => setSelectedDate(d)}
                       className={cn(
                         "px-4 py-2 rounded-xl whitespace-nowrap transition-colors border",
-                        selectedDate === d ? "bg-lime-primary/20 border-lime-primary text-lime-primary" : "bg-white/5 border-white/10 text-white/80 hover:bg-white/10"
+                        selectedDate === d ? "bg-lime-primary/20 border-lime-primary text-lime-primary" : "bg-text-primary/5 border-text-primary/10 text-text-primary/80 hover:bg-text-primary/10"
                       )}
                     >
                       {d}
@@ -127,7 +127,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                       onClick={() => setSelectedTime(t)}
                       className={cn(
                         "py-2 rounded-xl text-center transition-colors border",
-                        selectedTime === t ? "bg-lime-primary/20 border-lime-primary text-lime-primary" : "bg-white/5 border-white/10 text-white/80 hover:bg-white/10"
+                        selectedTime === t ? "bg-lime-primary/20 border-lime-primary text-lime-primary" : "bg-text-primary/5 border-text-primary/10 text-text-primary/80 hover:bg-text-primary/10"
                       )}
                     >
                       {t}
@@ -141,16 +141,16 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                   <h4 className="font-bold mb-3 flex items-center gap-2"><User size={16} /> {t('select_position')} ({court.sport})</h4>
                   
                   {court.sport === 'Football' ? (
-                    <div className="relative aspect-[2/3] bg-emerald-800 rounded-2xl border-4 border-white/20 overflow-hidden p-4">
+                    <div className="relative aspect-[2/3] bg-emerald-800 rounded-2xl border-4 border-text-primary/20 overflow-hidden p-4">
                       {/* Football Pitch Lines */}
-                      <div className="absolute inset-x-0 top-0 h-px bg-white/20" />
-                      <div className="absolute inset-x-0 bottom-0 h-px bg-white/20" />
-                      <div className="absolute inset-y-0 left-0 w-px bg-white/20" />
-                      <div className="absolute inset-y-0 right-0 w-px bg-white/20" />
-                      <div className="absolute inset-x-0 top-1/2 h-px bg-white/20" />
-                      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 border border-white/20 rounded-full" />
-                      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-16 border-b border-x border-white/20" />
-                      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-32 h-16 border-t border-x border-white/20" />
+                      <div className="absolute inset-x-0 top-0 h-px bg-text-primary/20" />
+                      <div className="absolute inset-x-0 bottom-0 h-px bg-text-primary/20" />
+                      <div className="absolute inset-y-0 left-0 w-px bg-text-primary/20" />
+                      <div className="absolute inset-y-0 right-0 w-px bg-text-primary/20" />
+                      <div className="absolute inset-x-0 top-1/2 h-px bg-text-primary/20" />
+                      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 border border-text-primary/20 rounded-full" />
+                      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-16 border-b border-x border-text-primary/20" />
+                      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-32 h-16 border-t border-x border-text-primary/20" />
 
                       {/* Positions */}
                       <div className="relative h-full flex flex-col justify-between py-4">
@@ -174,7 +174,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                         </div>
 
                         {/* Center Line Divider */}
-                        <div className="h-px bg-white/10 w-full" />
+                        <div className="h-px bg-text-primary/10 w-full" />
 
                         {/* Team B */}
                         <div className="flex flex-col gap-4">
@@ -197,13 +197,13 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                       </div>
                     </div>
                   ) : court.sport === 'Tennis' ? (
-                    <div className="relative aspect-[3/2] bg-blue-700 rounded-2xl border-4 border-white/20 overflow-hidden p-4">
+                    <div className="relative aspect-[3/2] bg-blue-700 rounded-2xl border-4 border-text-primary/20 overflow-hidden p-4">
                       {/* Tennis Court Lines */}
-                      <div className="absolute inset-4 border border-white/40" />
-                      <div className="absolute inset-y-4 left-1/2 w-px bg-white/40" />
-                      <div className="absolute inset-x-4 top-1/2 h-px bg-white/40" />
-                      <div className="absolute inset-y-4 left-[20%] w-px bg-white/20" />
-                      <div className="absolute inset-y-4 right-[20%] w-px bg-white/20" />
+                      <div className="absolute inset-4 border border-text-primary/40" />
+                      <div className="absolute inset-y-4 left-1/2 w-px bg-text-primary/40" />
+                      <div className="absolute inset-x-4 top-1/2 h-px bg-text-primary/40" />
+                      <div className="absolute inset-y-4 left-[20%] w-px bg-text-primary/20" />
+                      <div className="absolute inset-y-4 right-[20%] w-px bg-text-primary/20" />
 
                       {/* Positions */}
                       <div className="relative h-full grid grid-cols-2 gap-4">
@@ -226,8 +226,8 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                           onClick={() => setSelectedPosition(pos)}
                           className={cn(
                             "py-2 rounded-xl text-center transition-colors border",
-                            !data.available ? "opacity-50 cursor-not-allowed bg-white/5 border-white/5" :
-                            selectedPosition === pos ? "bg-lime-primary/20 border-lime-primary text-lime-primary" : "bg-white/5 border-white/10 text-white/80 hover:bg-white/10"
+                            !data.available ? "opacity-50 cursor-not-allowed bg-text-primary/5 border-text-primary/5" :
+                            selectedPosition === pos ? "bg-lime-primary/20 border-lime-primary text-lime-primary" : "bg-text-primary/5 border-text-primary/10 text-text-primary/80 hover:bg-text-primary/10"
                           )}
                         >
                           {pos} {!data.available && `(${t('full')})`}
@@ -257,16 +257,16 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
 
           {step === 2 && (
             <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="space-y-6">
-              <div className="bg-white/5 rounded-2xl p-4 border border-white/10">
+              <div className="bg-text-primary/5 rounded-2xl p-4 border border-text-primary/10">
                 <h4 className="font-bold mb-4">{t('summary')}</h4>
                 <div className="space-y-2 text-sm">
-                  <div className="flex justify-between"><span className="text-white/60">{t('court')}</span><span>{court.name}</span></div>
-                  <div className="flex justify-between"><span className="text-white/60">{t('date')}</span><span>{selectedDate}</span></div>
-                  <div className="flex justify-between"><span className="text-white/60">{t('time')}</span><span>{selectedTime}</span></div>
-                  {selectedPosition && <div className="flex justify-between"><span className="text-white/60">{t('position')}</span><span>{selectedPosition}</span></div>}
-                  <div className="flex justify-between"><span className="text-white/60">{t('duration')}</span><span>1 {t('hour')}</span></div>
-                  <div className="h-px bg-white/10 my-2" />
-                  <div className="flex justify-between font-bold text-lg"><span className="text-white/60">{t('total')}</span><span className="text-lime-primary">{court.price} {court.currency}</span></div>
+                  <div className="flex justify-between"><span className="text-text-primary/60">{t('court')}</span><span>{court.name}</span></div>
+                  <div className="flex justify-between"><span className="text-text-primary/60">{t('date')}</span><span>{selectedDate}</span></div>
+                  <div className="flex justify-between"><span className="text-text-primary/60">{t('time')}</span><span>{selectedTime}</span></div>
+                  {selectedPosition && <div className="flex justify-between"><span className="text-text-primary/60">{t('position')}</span><span>{selectedPosition}</span></div>}
+                  <div className="flex justify-between"><span className="text-text-primary/60">{t('duration')}</span><span>1 {t('hour')}</span></div>
+                  <div className="h-px bg-text-primary/10 my-2" />
+                  <div className="flex justify-between font-bold text-lg"><span className="text-text-primary/60">{t('total')}</span><span className="text-lime-primary">{court.price} {court.currency}</span></div>
                 </div>
               </div>
 
@@ -275,7 +275,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                 <div className="space-y-2">
                   <button className="w-full p-4 rounded-xl border border-lime-primary bg-lime-primary/10 flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 bg-white/10 rounded-full flex items-center justify-center">💰</div>
+                      <div className="w-8 h-8 bg-text-primary/10 rounded-full flex items-center justify-center">💰</div>
                       <span className="font-bold">VitaPlatz {t('wallet')}</span>
                     </div>
                     <span className="text-sm text-lime-primary">{t('balance')}: {currentUser.VtCoinBalance} VtC</span>
@@ -296,10 +296,10 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                 <CheckCircle2 size={40} />
               </div>
               <h3 className="text-2xl font-bold">{t('booking_confirmed')}</h3>
-              <p className="text-white/60">{court.name} {t('booking_success_msg')} {selectedPosition ? `${selectedPosition} ` : ''} {selectedDate} {t('at')} {selectedTime}.</p>
+              <p className="text-text-primary/60">{court.name} {t('booking_success_msg')} {selectedPosition ? `${selectedPosition} ` : ''} {selectedDate} {t('at')} {selectedTime}.</p>
               
-              <div className="w-full bg-white/5 rounded-2xl p-4 mt-4 border border-white/10">
-                <div className="text-xs text-white/40 mb-1">{t('booking_code')}</div>
+              <div className="w-full bg-text-primary/5 rounded-2xl p-4 mt-4 border border-text-primary/10">
+                <div className="text-xs text-text-primary/40 mb-1">{t('booking_code')}</div>
                 <div className="text-xl font-mono font-bold tracking-widest text-lime-primary">PZ-{Math.floor(Math.random() * 10000)}</div>
               </div>
 

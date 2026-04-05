@@ -5,7 +5,7 @@ import { useAppContext } from '@/context/AppContext';
 import { motion } from 'motion/react';
 
 export const AdminTransfer: React.FC = () => {
-  const { setActiveOverlay, showToast } = useAppContext();
+  const { setActiveTab, showToast } = useAppContext();
 
   const transfers = [
     { id: 'tr1', user: { name: 'Ahmet Yılmaz', avatar: 'https://i.pravatar.cc/150?u=ahmet' }, amount: 1500, status: 'pending', date: '2024-03-20', bank: 'Ziraat Bankası', iban: 'TR12 0001 0001 2345 6789 0123 45' },
@@ -14,15 +14,10 @@ export const AdminTransfer: React.FC = () => {
   ];
 
   return (
-    <motion.div 
-      initial={{ opacity: 0, x: 20 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: 20 }}
-      className="fixed inset-0 z-[100] glass-dark backdrop-blur-xl flex flex-col"
-    >
-      <div className="p-6 border-b border-white/10 flex items-center justify-between bg-black/40">
+    <div className="h-full w-full flex flex-col">
+      <div className="p-6 border-b border-text-primary/10 flex items-center justify-between bg-text-primary/5">
         <div className="flex items-center gap-4">
-          <button onClick={() => setActiveOverlay('none')} className="p-2 hover:bg-white/10 rounded-full transition-colors">
+          <button onClick={() => setActiveTab(0)} className="p-2 hover:bg-text-primary/10 rounded-full transition-colors">
             <XCircle size={24} />
           </button>
           <div>
@@ -30,7 +25,7 @@ export const AdminTransfer: React.FC = () => {
               <ArrowRightLeft className="text-lime-primary" />
               Bankaya Transfer
             </h2>
-            <p className="text-xs text-white/40">Kullanıcıların VtCoin çekim taleplerini yönetin</p>
+            <p className="text-xs text-text-primary/40">Kullanıcıların VtCoin çekim taleplerini yönetin</p>
           </div>
         </div>
         <div className="flex gap-2">
@@ -46,35 +41,35 @@ export const AdminTransfer: React.FC = () => {
             <div className="text-xs font-bold text-lime-primary uppercase mb-1">Bekleyen Transferler</div>
             <div className="text-3xl font-display">8</div>
           </Card>
-          <Card className="p-4 bg-white/5 border-white/10">
-            <div className="text-xs font-bold text-white/40 uppercase mb-1">Bu Ay Tamamlanan</div>
+          <Card className="p-4 bg-text-primary/5 border-text-primary/10">
+            <div className="text-xs font-bold text-text-primary/40 uppercase mb-1">Bu Ay Tamamlanan</div>
             <div className="text-3xl font-display">124</div>
           </Card>
-          <Card className="p-4 bg-white/5 border-white/10">
-            <div className="text-xs font-bold text-white/40 uppercase mb-1">Toplam Transfer Tutarı</div>
+          <Card className="p-4 bg-text-primary/5 border-text-primary/10">
+            <div className="text-xs font-bold text-text-primary/40 uppercase mb-1">Toplam Transfer Tutarı</div>
             <div className="text-3xl font-display text-lime-primary">45,250 VtC</div>
           </Card>
         </div>
 
         <div className="space-y-3">
           {transfers.map(transfer => (
-            <Card key={transfer.id} className="p-4 bg-white/5 hover:bg-white/10 transition-colors border-white/5">
+            <Card key={transfer.id} className="p-4 bg-text-primary/5 hover:bg-text-primary/10 transition-colors border-text-primary/5">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
                   <Avatar src={transfer.user.avatar} size="lg" />
                   <div>
                     <div className="font-bold">{transfer.user.name}</div>
-                    <div className="text-xs text-white/40">{transfer.date} • ID: {transfer.id}</div>
+                    <div className="text-xs text-text-primary/40">{transfer.date} • ID: {transfer.id}</div>
                   </div>
                 </div>
                 
                 <div className="flex-1 px-4">
-                  <div className="text-xs text-white/40 uppercase font-bold mb-1">Banka Bilgileri</div>
+                  <div className="text-xs text-text-primary/40 uppercase font-bold mb-1">Banka Bilgileri</div>
                   <div className="text-sm flex items-center gap-2">
                     <Building2 size={14} className="text-lime-primary" />
                     {transfer.bank}
                   </div>
-                  <div className="text-[10px] font-mono text-white/40 mt-1">{transfer.iban}</div>
+                  <div className="text-[10px] font-mono text-text-primary/40 mt-1">{transfer.iban}</div>
                 </div>
 
                 <div className="text-right">
@@ -102,6 +97,6 @@ export const AdminTransfer: React.FC = () => {
           ))}
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 };

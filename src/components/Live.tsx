@@ -14,11 +14,23 @@ const MOCK_MESSAGES = [
 ];
 
 export const Live: React.FC = () => {
-  const { setActiveSheet, showToast, setActiveTab } = useAppContext();
+  const { setActiveSheet, showToast, setActiveTab, setActiveProfileUserId, followUser, unfollowUser, currentUser } = useAppContext();
   const [messages, setMessages] = useState(MOCK_MESSAGES);
   const [input, setInput] = useState('');
   const [viewers, setViewers] = useState(1240);
   const [liked, setLiked] = useState(false);
+
+  const liveUser = DEMO_USERS[5];
+  const isFollowing = currentUser.following.includes(liveUser.id);
+
+  const handleFollow = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (isFollowing) {
+      unfollowUser(liveUser.id);
+    } else {
+      followUser(liveUser.id);
+    }
+  };
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -34,7 +46,7 @@ export const Live: React.FC = () => {
   };
 
   return (
-    <div className="relative h-[calc(100vh-64px)] md:h-screen w-full bg-black overflow-hidden">
+    <div className="relative h-[calc(100vh-64px)] md:h-screen w-full bg-bg-primary overflow-hidden">
       {/* Video Background Placeholder */}
       <div className="absolute inset-0">
         <img 
@@ -52,19 +64,26 @@ export const Live: React.FC = () => {
           <Button variant="glass" size="icon" className="rounded-full" onClick={() => setActiveTab(0)}>
             <ChevronLeft size={24} />
           </Button>
-          <div className="flex items-center gap-2 glass p-1 pr-4 rounded-full cursor-pointer" onClick={() => showToast('Profile gidiliyor')}>
-            <Avatar src={DEMO_USERS[5].avatar} size="sm" isLive />
+          <div className="flex items-center gap-2 glass p-1 pr-4 rounded-full cursor-pointer" onClick={() => setActiveProfileUserId(liveUser.id)}>
+            <Avatar src={liveUser.avatar} size="sm" isLive />
             <div className="flex flex-col">
-              <span className="text-[10px] font-bold leading-none">{DEMO_USERS[5].name}</span>
-              <span className="text-[8px] text-white/60">Elite MMA Training</span>
+              <span className="text-[10px] font-bold leading-none">{liveUser.name}</span>
+              <span className="text-[8px] text-text-primary/60">Elite MMA Training</span>
             </div>
-            <Button variant="primary" size="sm" className="h-6 px-3 text-[8px] ml-2" onClick={(e) => { e.stopPropagation(); showToast('Takip edildi'); }}>Follow</Button>
+            <Button 
+              variant="primary" 
+              size="sm" 
+              className={cn("h-6 px-3 text-[8px] ml-2", isFollowing ? "bg-red-500 hover:bg-red-600 border-none" : "")} 
+              onClick={handleFollow}
+            >
+              {isFollowing ? 'Unfollow' : 'Follow'}
+            </Button>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
           <div className="glass px-3 py-1 rounded-full flex items-center gap-2">
-            <Users size={14} className="text-white/60" />
+            <Users size={14} className="text-text-primary/60" />
             <span className="text-xs font-bold">{viewers.toLocaleString()}</span>
           </div>
           <div className="bg-red-500 px-3 py-1 rounded-full text-[10px] font-bold live-pulse">
@@ -85,7 +104,7 @@ export const Live: React.FC = () => {
             >
               <div className="glass px-3 py-1.5 rounded-2xl max-w-full">
                 <span className="text-[10px] font-bold text-lime-primary mr-2">{msg.user}</span>
-                <span className="text-xs text-white/90">{msg.text}</span>
+                <span className="text-xs text-text-primary/90">{msg.text}</span>
               </div>
             </motion.div>
           ))}
@@ -98,7 +117,7 @@ export const Live: React.FC = () => {
           <input 
             type="text" 
             placeholder="Say something..." 
-            className="bg-transparent border-none outline-none text-sm w-full text-white placeholder:text-white/40"
+            className="bg-transparent border-none outline-none text-sm w-full text-text-primary placeholder:text-text-primary/40"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyPress={(e) => e.key === 'Enter' && handleSend()}

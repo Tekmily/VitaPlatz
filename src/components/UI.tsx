@@ -16,10 +16,10 @@ export const Button: React.FC<ButtonProps> = ({
 }) => {
   const variants = {
     primary: 'bg-lime-primary text-black hover:bg-lime-dark font-bold',
-    secondary: 'bg-white/10 dark:bg-white/5 text-text-primary hover:bg-white/20',
+    secondary: 'bg-text-primary/10 dark:bg-text-primary/5 text-text-primary hover:bg-text-primary/20',
     outline: 'border-2 border-lime-primary text-lime-primary hover:bg-lime-primary hover:text-black',
-    ghost: 'hover:bg-white/5 text-text-primary',
-    glass: 'glass hover:bg-white/20 text-text-primary'
+    ghost: 'hover:bg-text-primary/5 text-text-primary',
+    glass: 'glass hover:bg-text-primary/20 text-text-primary'
   };
 
   const sizes = {
@@ -100,9 +100,9 @@ export const Badge: React.FC<{ children: React.ReactNode; variant?: 'primary' | 
 }) => {
   const variants = {
     primary: 'bg-lime-primary text-black',
-    secondary: 'bg-white/10 dark:bg-white/5 text-text-primary',
-    outline: 'border border-black/10 dark:border-white/20 text-text-primary/60',
-    danger: 'bg-red-500 text-white'
+    secondary: 'bg-text-primary/10 dark:bg-text-primary/5 text-text-primary',
+    outline: 'border border-black/10 dark:border-text-primary/20 text-text-primary/60',
+    danger: 'bg-red-500 text-text-primary'
   };
 
   return (
@@ -123,7 +123,7 @@ export const User: React.FC<{ name: string; username: string; avatar: string; si
     <Avatar src={avatar} size={size} />
     <div className="flex flex-col">
       <span className={cn("font-bold", size === 'sm' ? 'text-xs' : 'text-sm')}>{name}</span>
-      <span className={cn("text-white/40", size === 'sm' ? 'text-[10px]' : 'text-xs')}>@{username}</span>
+      <span className={cn("text-text-primary/40", size === 'sm' ? 'text-[10px]' : 'text-xs')}>@{username}</span>
     </div>
   </div>
 );

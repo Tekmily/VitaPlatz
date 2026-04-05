@@ -44,14 +44,14 @@ export const CommentsSheet: React.FC = () => {
       >
         {/* Handle for mobile */}
         <div className="w-full flex justify-center pt-3 pb-1 sm:hidden">
-          <div className="w-12 h-1.5 bg-white/20 rounded-full" />
+          <div className="w-12 h-1.5 bg-text-primary/20 rounded-full" />
         </div>
 
-        <div className="p-4 border-b border-white/10 flex items-center justify-between">
-          <h2 className="text-lg font-bold">{t('comments')} <span className="text-white/40 text-sm font-normal">({comments.length})</span></h2>
+        <div className="p-4 border-b border-text-primary/10 flex items-center justify-between">
+          <h2 className="text-lg font-bold">{t('comments')} <span className="text-text-primary/40 text-sm font-normal">({comments.length})</span></h2>
           <button 
             onClick={() => setActiveSheet('none')}
-            className="w-8 h-8 bg-white/5 hover:bg-white/10 rounded-full flex items-center justify-center transition-colors"
+            className="w-8 h-8 bg-text-primary/5 hover:bg-text-primary/10 rounded-full flex items-center justify-center transition-colors"
           >
             <X size={18} />
           </button>
@@ -65,15 +65,15 @@ export const CommentsSheet: React.FC = () => {
                 <div className="flex-1">
                   <div className="flex items-baseline gap-2">
                     <span className="font-bold text-sm">{comment.user}</span>
-                    <span className="text-[10px] text-white/40">{comment.time}</span>
+                    <span className="text-[10px] text-text-primary/40">{comment.time}</span>
                   </div>
-                  <p className="text-sm text-white/80 mt-1">{comment.text}</p>
-                  <div className="flex gap-4 mt-2 text-xs text-white/40 font-bold">
-                    <button className="hover:text-white transition-colors">{t('reply')}</button>
+                  <p className="text-sm text-text-primary/80 mt-1">{comment.text}</p>
+                  <div className="flex gap-4 mt-2 text-xs text-text-primary/40 font-bold">
+                    <button className="hover:text-text-primary transition-colors">{t('reply')}</button>
                     <button className="hover:text-red-500 transition-colors">{comment.likes} {t('likes')}</button>
                     {comment.replies.length > 0 && (
                       <button onClick={() => toggleExpand(comment.id)} className="hover:text-lime-primary transition-colors flex items-center gap-1">
-                        <div className="w-4 h-[1px] bg-white/20" />
+                        <div className="w-4 h-[1px] bg-text-primary/20" />
                         {expandedComments.includes(comment.id) ? t('hide_replies') : `${t('view')} ${comment.replies.length} ${t('replies')}`}
                       </button>
                     )}
@@ -87,7 +87,7 @@ export const CommentsSheet: React.FC = () => {
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: 'auto', opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
-                    className="overflow-hidden ml-11 space-y-4 border-l border-white/10 pl-4"
+                    className="overflow-hidden ml-11 space-y-4 border-l border-text-primary/10 pl-4"
                   >
                     {comment.replies.map(reply => (
                       <div key={reply.id} className="flex gap-2">
@@ -95,11 +95,11 @@ export const CommentsSheet: React.FC = () => {
                         <div>
                           <div className="flex items-baseline gap-2">
                             <span className="font-bold text-xs">{reply.user}</span>
-                            <span className="text-[10px] text-white/40">{reply.time}</span>
+                            <span className="text-[10px] text-text-primary/40">{reply.time}</span>
                           </div>
-                          <p className="text-xs text-white/80">{reply.text}</p>
-                          <div className="flex gap-3 mt-1 text-[10px] text-white/40 font-bold">
-                            <button className="hover:text-white">{t('reply')}</button>
+                          <p className="text-xs text-text-primary/80">{reply.text}</p>
+                          <div className="flex gap-3 mt-1 text-[10px] text-text-primary/40 font-bold">
+                            <button className="hover:text-text-primary">{t('reply')}</button>
                             <button className="hover:text-red-500">{t('like')}</button>
                           </div>
                         </div>
@@ -112,7 +112,7 @@ export const CommentsSheet: React.FC = () => {
           ))}
         </div>
 
-        <div className="p-4 border-t border-white/10 bg-zinc-900 pb-safe">
+        <div className="p-4 border-t border-text-primary/10 bg-bg-primary pb-safe">
           <form onSubmit={handleSend} className="flex gap-2">
             <Avatar src={currentUser.avatar} size="sm" />
             <input
@@ -120,12 +120,12 @@ export const CommentsSheet: React.FC = () => {
               value={input}
               onChange={e => setInput(e.target.value)}
               placeholder={t('add_comment')}
-              className="flex-1 bg-white/5 border border-white/10 rounded-full px-4 py-2 text-sm text-white placeholder:text-white/40 outline-none focus:border-lime-primary transition-colors"
+              className="flex-1 bg-text-primary/5 border border-text-primary/10 rounded-full px-4 py-2 text-sm text-text-primary placeholder:text-text-primary/40 outline-none focus:border-lime-primary transition-colors"
             />
             <button 
               type="submit"
               disabled={!input.trim()}
-              className="w-10 h-10 bg-lime-primary rounded-full flex items-center justify-center text-black disabled:opacity-50 disabled:bg-white/10 disabled:text-white/40 transition-colors shrink-0"
+              className="w-10 h-10 bg-lime-primary rounded-full flex items-center justify-center text-black disabled:opacity-50 disabled:bg-text-primary/10 disabled:text-text-primary/40 transition-colors shrink-0"
             >
               <Send size={16} className="ml-1" />
             </button>

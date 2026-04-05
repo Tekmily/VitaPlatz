@@ -5,7 +5,7 @@ import { useAppContext } from '@/context/AppContext';
 import { motion } from 'motion/react';
 
 export const AdminExpenses: React.FC = () => {
-  const { setActiveOverlay, showToast } = useAppContext();
+  const { setActiveTab, showToast } = useAppContext();
 
   const expenses = [
     { id: 'exp1', category: 'Bakım Onarım', amount: 4500, description: 'Kort 2 zemin yenileme', date: '2024-03-20', status: 'paid' },
@@ -15,15 +15,10 @@ export const AdminExpenses: React.FC = () => {
   ];
 
   return (
-    <motion.div 
-      initial={{ opacity: 0, x: 20 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: 20 }}
-      className="fixed inset-0 z-[100] glass-dark backdrop-blur-xl flex flex-col"
-    >
-      <div className="p-6 border-b border-white/10 flex items-center justify-between bg-black/40">
+    <div className="h-full w-full flex flex-col">
+      <div className="p-6 border-b border-text-primary/10 flex items-center justify-between bg-text-primary/5">
         <div className="flex items-center gap-4">
-          <button onClick={() => setActiveOverlay('none')} className="p-2 hover:bg-white/10 rounded-full transition-colors">
+          <button onClick={() => setActiveTab(0)} className="p-2 hover:bg-text-primary/10 rounded-full transition-colors">
             <XCircle size={24} />
           </button>
           <div>
@@ -31,7 +26,7 @@ export const AdminExpenses: React.FC = () => {
               <Calculator className="text-lime-primary" />
               Gider Hesaplama
             </h2>
-            <p className="text-xs text-white/40">İşletme giderlerini ve maliyetleri yönetin</p>
+            <p className="text-xs text-text-primary/40">İşletme giderlerini ve maliyetleri yönetin</p>
           </div>
         </div>
         <div className="flex gap-2">
@@ -43,22 +38,22 @@ export const AdminExpenses: React.FC = () => {
 
       <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-6xl mx-auto w-full">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Card className="p-4 bg-white/5 border-white/10">
-            <div className="text-xs font-bold text-white/40 uppercase mb-1">Aylık Toplam Gider</div>
+          <Card className="p-4 bg-text-primary/5 border-text-primary/10">
+            <div className="text-xs font-bold text-text-primary/40 uppercase mb-1">Aylık Toplam Gider</div>
             <div className="text-3xl font-display text-red-500">12,800 VtC</div>
           </Card>
-          <Card className="p-4 bg-white/5 border-white/10">
-            <div className="text-xs font-bold text-white/40 uppercase mb-1">Ödenen</div>
+          <Card className="p-4 bg-text-primary/5 border-text-primary/10">
+            <div className="text-xs font-bold text-text-primary/40 uppercase mb-1">Ödenen</div>
             <div className="text-3xl font-display text-lime-primary">11,600 VtC</div>
           </Card>
-          <Card className="p-4 bg-white/5 border-white/10">
-            <div className="text-xs font-bold text-white/40 uppercase mb-1">Bekleyen</div>
+          <Card className="p-4 bg-text-primary/5 border-text-primary/10">
+            <div className="text-xs font-bold text-text-primary/40 uppercase mb-1">Bekleyen</div>
             <div className="text-3xl font-display text-yellow-500">1,200 VtC</div>
           </Card>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <Card className="p-6 bg-white/5 border-white/10">
+          <Card className="p-6 bg-text-primary/5 border-text-primary/10">
             <h3 className="font-bold mb-6 flex items-center gap-2 text-lg">
               <PieChart className="text-lime-primary" /> 
               Kategori Dağılımı
@@ -69,14 +64,14 @@ export const AdminExpenses: React.FC = () => {
                 { label: 'Bakım Onarım', value: 25, color: 'bg-cyan-400' },
                 { label: 'Enerji', value: 15, color: 'bg-yellow-400' },
                 { label: 'Pazarlama', value: 10, color: 'bg-red-500' },
-                { label: 'Diğer', value: 5, color: 'bg-white/20' },
+                { label: 'Diğer', value: 5, color: 'bg-text-primary/20' },
               ].map(cat => (
                 <div key={cat.label} className="space-y-1">
                   <div className="flex justify-between text-xs font-bold">
-                    <span className="text-white/60 uppercase tracking-wider">{cat.label}</span>
+                    <span className="text-text-primary/60 uppercase tracking-wider">{cat.label}</span>
                     <span>%{cat.value}</span>
                   </div>
-                  <div className="h-1.5 bg-white/5 rounded-full overflow-hidden">
+                  <div className="h-1.5 bg-text-primary/5 rounded-full overflow-hidden">
                     <div className={cn("h-full rounded-full", cat.color)} style={{ width: `${cat.value}%` }} />
                   </div>
                 </div>
@@ -84,14 +79,14 @@ export const AdminExpenses: React.FC = () => {
             </div>
           </Card>
 
-          <Card className="bg-white/5 border-white/10 overflow-hidden">
-            <div className="p-4 border-b border-white/10 flex items-center justify-between">
+          <Card className="bg-text-primary/5 border-text-primary/10 overflow-hidden">
+            <div className="p-4 border-b border-text-primary/10 flex items-center justify-between">
               <h3 className="font-bold">Gider Listesi</h3>
               <Button variant="ghost" size="sm">Hepsini Gör</Button>
             </div>
             <div className="divide-y divide-white/5">
               {expenses.map(exp => (
-                <div key={exp.id} className="p-4 flex items-center justify-between hover:bg-white/5 transition-colors">
+                <div key={exp.id} className="p-4 flex items-center justify-between hover:bg-text-primary/5 transition-colors">
                   <div className="flex items-center gap-4">
                     <div className={cn(
                       "w-10 h-10 rounded-full flex items-center justify-center",
@@ -101,7 +96,7 @@ export const AdminExpenses: React.FC = () => {
                     </div>
                     <div>
                       <div className="text-sm font-bold">{exp.description}</div>
-                      <div className="text-[10px] text-white/40">{exp.category} • {exp.date}</div>
+                      <div className="text-[10px] text-text-primary/40">{exp.category} • {exp.date}</div>
                     </div>
                   </div>
                   <div className="text-right">
@@ -119,7 +114,7 @@ export const AdminExpenses: React.FC = () => {
           </Card>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 };
 

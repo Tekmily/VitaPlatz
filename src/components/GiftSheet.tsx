@@ -42,25 +42,25 @@ export const GiftSheet: React.FC = () => {
       >
         {/* Handle for mobile */}
         <div className="w-full flex justify-center pt-3 pb-1 sm:hidden">
-          <div className="w-12 h-1.5 bg-white/20 rounded-full" />
+          <div className="w-12 h-1.5 bg-text-primary/20 rounded-full" />
         </div>
 
-        <div className="p-4 sm:p-6 border-b border-white/10 flex items-center justify-between">
+        <div className="p-4 sm:p-6 border-b border-text-primary/10 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <GiftIcon size={20} className="text-lime-primary" />
             <h2 className="text-xl font-bold">{t('send_gift')}</h2>
           </div>
           <button 
             onClick={() => setActiveSheet('none')}
-            className="w-8 h-8 bg-white/5 hover:bg-white/10 rounded-full flex items-center justify-center transition-colors"
+            className="w-8 h-8 bg-text-primary/5 hover:bg-text-primary/10 rounded-full flex items-center justify-center transition-colors"
           >
             <X size={18} />
           </button>
         </div>
 
         <div className="p-6 overflow-y-auto no-scrollbar">
-          <div className="flex justify-between items-center mb-6 bg-white/5 rounded-2xl p-4 border border-white/10">
-            <span className="text-white/60">{t('your_balance')}</span>
+          <div className="flex justify-between items-center mb-6 bg-text-primary/5 rounded-2xl p-4 border border-text-primary/10">
+            <span className="text-text-primary/60">{t('your_balance')}</span>
             <span className="font-bold text-lime-primary text-xl">{currentUser.VtCoinBalance} VtC</span>
           </div>
 
@@ -69,7 +69,7 @@ export const GiftSheet: React.FC = () => {
               <button
                 key={gift.id}
                 onClick={() => handleSendGift(gift)}
-                className="bg-white/5 border border-white/10 rounded-2xl p-4 flex flex-col items-center justify-center gap-2 hover:bg-white/10 hover:border-lime-primary/50 transition-all group"
+                className="bg-text-primary/5 border border-text-primary/10 rounded-2xl p-4 flex flex-col items-center justify-center gap-2 hover:bg-text-primary/10 hover:border-lime-primary/50 transition-all group"
               >
                 <div className="text-3xl group-hover:scale-110 transition-transform">
                   {gift.icon}

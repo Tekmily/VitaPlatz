@@ -24,6 +24,7 @@ import { Toast } from './components/Toast';
 import { MessageWindow } from './components/MessageWindow';
 import { CourtDetailsModal } from './components/CourtDetailsModal';
 import { TeamProfile } from './components/TeamProfile';
+import { InsufficientBalanceModal } from './components/InsufficientBalanceModal';
 import { AdminRefunds } from './components/admin/AdminRefunds';
 import { AdminTransfer } from './components/admin/AdminTransfer';
 import { AdminPayments } from './components/admin/AdminPayments';
@@ -34,8 +35,6 @@ import { StoryCreate } from './components/StoryCreate';
 import { useSwipe } from './hooks/useSwipe';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from './lib/utils';
-
-const TOTAL_TABS = 9;
 
 const AppContent: React.FC = () => {
   const { 
@@ -57,6 +56,9 @@ const AppContent: React.FC = () => {
     setActiveProfileUserId 
   } = useAppContext();
   
+  const isAdmin = currentUser.role === 'admin' || currentUser.role === 'owner';
+  const totalTabs = isAdmin ? 14 : 9;
+
   const profileUser = (activeProfileUserId || activeOverlay === 'settings') 
     ? DEMO_USERS.find(u => u.id === (activeProfileUserId || currentUser.id)) 
     : null;
@@ -76,7 +78,7 @@ const AppContent: React.FC = () => {
 
   useSwipe({
     onSwipeLeft: () => {
-      if (activeTab < TOTAL_TABS - 1) setActiveTab(activeTab + 1);
+      if (activeTab < totalTabs - 1) setActiveTab(activeTab + 1);
     },
     onSwipeRight: () => {
       if (activeTab > 0) setActiveTab(activeTab - 1);
@@ -97,7 +99,7 @@ const AppContent: React.FC = () => {
         {/* Topbar is hidden for Reels and Live to give full screen feel */}
         {activeTab !== 2 && activeTab !== 3 && <Topbar />}
         
-        <div className={cn("h-full w-full", activeTab !== 2 && activeTab !== 3 ? 'pt-16' : '')}>
+        <div className={cn("h-full w-full", activeTab !== 2 && activeTab !== 3 ? 'pt-24' : '')}>
           <motion.div 
             className="flex h-full w-full"
             animate={{ x: `-${activeTab * 100}%` }}
@@ -112,6 +114,15 @@ const AppContent: React.FC = () => {
             <div className="min-w-full h-full overflow-y-auto no-scrollbar"><Teams /></div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar"><Leaderboard /></div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar"><Payment /></div>
+            {isAdmin && (
+              <>
+                <div className="min-w-full h-full overflow-y-auto no-scrollbar"><AdminRefunds /></div>
+                <div className="min-w-full h-full overflow-y-auto no-scrollbar"><AdminTransfer /></div>
+                <div className="min-w-full h-full overflow-y-auto no-scrollbar"><AdminExpenses /></div>
+                <div className="min-w-full h-full overflow-y-auto no-scrollbar"><AdminAds /></div>
+                <div className="min-w-full h-full overflow-y-auto no-scrollbar"><AdminReviews /></div>
+              </>
+            )}
           </motion.div>
         </div>
       </main>
@@ -123,12 +134,6 @@ const AppContent: React.FC = () => {
         {activeOverlay === 'ai-scout' && <AIScout />}
         {activeOverlay === 'notifs' && <Notifications />}
         {activeOverlay === 'newpost' && <NewPostOverlay />}
-        {activeOverlay === 'admin-refunds' && <AdminRefunds />}
-        {activeOverlay === 'admin-transfer' && <AdminTransfer />}
-        {activeOverlay === 'admin-payments' && <AdminPayments />}
-        {activeOverlay === 'admin-expenses' && <AdminExpenses />}
-        {activeOverlay === 'admin-ads' && <AdminAds />}
-        {activeOverlay === 'admin-reviews' && <AdminReviews />}
         {activeOverlay === 'story-create' && <StoryCreate />}
         {profileUser && (
           <UserProfile 
@@ -163,6 +168,7 @@ const AppContent: React.FC = () => {
 
       <Toast />
       <MessageWindow />
+      <InsufficientBalanceModal />
     </div>
   );
 };

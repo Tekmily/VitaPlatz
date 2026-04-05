@@ -19,15 +19,15 @@ export const Leaderboard: React.FC = () => {
         <h2 className="font-display text-3xl tracking-wider">LEADERBOARD</h2>
         <div className="flex gap-2">
           <button 
-            className={cn("px-3 py-1 glass rounded-full text-[10px] font-bold", filter === 'xp' ? "bg-lime-primary text-black" : "text-white/40")}
+            className={cn("px-3 py-1 glass rounded-full text-[10px] font-bold", filter === 'xp' ? "bg-lime-primary text-black" : "text-text-primary/40")}
             onClick={() => setFilter('xp')}
           >XP</button>
           <button 
-            className={cn("px-3 py-1 glass rounded-full text-[10px] font-bold text-white/40", filter === 'wins' ? "bg-lime-primary text-black" : "text-white/40")}
+            className={cn("px-3 py-1 glass rounded-full text-[10px] font-bold text-text-primary/40", filter === 'wins' ? "bg-lime-primary text-black" : "text-text-primary/40")}
             onClick={() => { setFilter('wins'); showToast('Wins filtresi yakında!'); }}
           >WINS</button>
           <button 
-            className={cn("px-3 py-1 glass rounded-full text-[10px] font-bold text-white/40", filter === 'streak' ? "bg-lime-primary text-black" : "text-white/40")}
+            className={cn("px-3 py-1 glass rounded-full text-[10px] font-bold text-text-primary/40", filter === 'streak' ? "bg-lime-primary text-black" : "text-text-primary/40")}
             onClick={() => { setFilter('streak'); showToast('Streak filtresi yakında!'); }}
           >STREAK</button>
         </div>
@@ -43,7 +43,7 @@ export const Leaderboard: React.FC = () => {
           </div>
           <div className="w-20 h-24 bg-gradient-to-t from-gray-400/20 to-gray-400/40 cut-corner flex flex-col items-center justify-center">
             <span className="text-xs font-bold">2nd</span>
-            <span className="text-[10px] text-white/60">{top3[1].xp} XP</span>
+            <span className="text-[10px] text-text-primary/60">{top3[1].xp} XP</span>
           </div>
         </div>
 
@@ -67,7 +67,7 @@ export const Leaderboard: React.FC = () => {
           </div>
           <div className="w-20 h-20 bg-gradient-to-t from-amber-700/20 to-amber-700/40 cut-corner flex flex-col items-center justify-center">
             <span className="text-xs font-bold">3rd</span>
-            <span className="text-[10px] text-white/60">{top3[2].xp} XP</span>
+            <span className="text-[10px] text-text-primary/60">{top3[2].xp} XP</span>
           </div>
         </div>
       </div>
@@ -75,21 +75,21 @@ export const Leaderboard: React.FC = () => {
       {/* List */}
       <div className="space-y-2">
         {rest.map((user, i) => (
-          <div key={user.id} className="flex items-center justify-between p-4 glass rounded-xl group hover:bg-white/5 transition-colors cursor-pointer" onClick={() => setActiveProfileUserId(user.id)}>
+          <div key={user.id} className="flex items-center justify-between p-4 glass rounded-xl group hover:bg-text-primary/5 transition-colors cursor-pointer" onClick={() => setActiveProfileUserId(user.id)}>
             <div className="flex items-center gap-4">
-              <span className="text-xs font-mono font-bold text-white/20 w-4">{i + 4}</span>
+              <span className="text-xs font-mono font-bold text-text-primary/20 w-4">{i + 4}</span>
               <Avatar src={user.avatar} size="md" />
               <div>
                 <div className="text-sm font-bold">{user.name}</div>
-                <div className="text-[10px] text-white/40 uppercase tracking-widest">{user.branch} • {user.level}</div>
+                <div className="text-[10px] text-text-primary/40 uppercase tracking-widest">{user.branch} • {user.level}</div>
               </div>
             </div>
             <div className="flex items-center gap-4">
               <div className="text-right">
                 <div className="text-sm font-mono font-bold text-lime-primary">{user.xp}</div>
-                <div className="text-[8px] text-white/40 uppercase tracking-widest">XP POINTS</div>
+                <div className="text-[8px] text-text-primary/40 uppercase tracking-widest">XP POINTS</div>
               </div>
-              <ChevronRight size={16} className="text-white/20 group-hover:text-white transition-colors" />
+              <ChevronRight size={16} className="text-text-primary/20 group-hover:text-text-primary transition-colors" />
             </div>
           </div>
         ))}

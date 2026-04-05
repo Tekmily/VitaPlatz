@@ -44,7 +44,7 @@ export const TeamProfile: React.FC<TeamProfileProps> = ({ team, onClose }) => {
       >
         {/* Handle for mobile */}
         <div className="w-full flex justify-center pt-3 pb-1 sm:hidden absolute top-0 z-10">
-          <div className="w-12 h-1.5 bg-white/20 rounded-full" />
+          <div className="w-12 h-1.5 bg-text-primary/20 rounded-full" />
         </div>
 
         {/* Header Cover */}
@@ -54,7 +54,7 @@ export const TeamProfile: React.FC<TeamProfileProps> = ({ team, onClose }) => {
             alt="Cover" 
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-zinc-900 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-bg-primary to-transparent" />
           <button 
             onClick={onClose}
             className="absolute top-4 right-4 w-8 h-8 bg-black/40 backdrop-blur-md hover:bg-black/60 rounded-full flex items-center justify-center transition-colors z-10"
@@ -67,7 +67,7 @@ export const TeamProfile: React.FC<TeamProfileProps> = ({ team, onClose }) => {
           <div className="px-6 relative -mt-12">
             {/* Team Info */}
             <div className="flex justify-between items-end mb-4">
-              <div className="w-24 h-24 glass rounded-3xl flex items-center justify-center text-5xl border-4 border-zinc-900 bg-zinc-800">
+              <div className="w-24 h-24 glass rounded-3xl flex items-center justify-center text-5xl border-4 border-bg-primary bg-text-primary/10">
                 {team.logo}
               </div>
               <div className="flex gap-2">
@@ -86,32 +86,32 @@ export const TeamProfile: React.FC<TeamProfileProps> = ({ team, onClose }) => {
                 {team.name}
                 <Shield size={18} className="text-lime-primary" />
               </h2>
-              <div className="flex items-center gap-4 text-sm text-white/60 mt-2">
+              <div className="flex items-center gap-4 text-sm text-text-primary/60 mt-2">
                 <span className="flex items-center gap-1"><MapPin size={14} /> Istanbul, TR</span>
                 <span className="flex items-center gap-1"><Calendar size={14} /> Est. 2023</span>
               </div>
-              <p className="text-sm mt-4 text-white/80 leading-relaxed max-w-lg">
+              <p className="text-sm mt-4 text-text-primary/80 leading-relaxed max-w-lg">
                 {team.bio}
               </p>
             </div>
 
             {/* Stats Grid */}
             <div className="grid grid-cols-4 gap-4 mb-8">
-              <div className="bg-white/5 rounded-2xl p-4 text-center border border-white/10">
+              <div className="bg-text-primary/5 rounded-2xl p-4 text-center border border-text-primary/10">
                 <div className="text-2xl font-display text-lime-primary">{team.members}</div>
-                <div className="text-[10px] text-white/40 uppercase tracking-widest mt-1">Members</div>
+                <div className="text-[10px] text-text-primary/40 uppercase tracking-widest mt-1">Members</div>
               </div>
-              <div className="bg-white/5 rounded-2xl p-4 text-center border border-white/10">
+              <div className="bg-text-primary/5 rounded-2xl p-4 text-center border border-text-primary/10">
                 <div className="text-2xl font-display">{team.wins}</div>
-                <div className="text-[10px] text-white/40 uppercase tracking-widest mt-1">Wins</div>
+                <div className="text-[10px] text-text-primary/40 uppercase tracking-widest mt-1">Wins</div>
               </div>
-              <div className="bg-white/5 rounded-2xl p-4 text-center border border-white/10">
+              <div className="bg-text-primary/5 rounded-2xl p-4 text-center border border-text-primary/10">
                 <div className="text-2xl font-display">{team.points}</div>
-                <div className="text-[10px] text-white/40 uppercase tracking-widest mt-1">Points</div>
+                <div className="text-[10px] text-text-primary/40 uppercase tracking-widest mt-1">Points</div>
               </div>
-              <div className="bg-white/5 rounded-2xl p-4 text-center border border-white/10">
+              <div className="bg-text-primary/5 rounded-2xl p-4 text-center border border-text-primary/10">
                 <div className="text-2xl font-display text-cyan-400">#{Math.floor(Math.random() * 10) + 1}</div>
-                <div className="text-[10px] text-white/40 uppercase tracking-widest mt-1">Rank</div>
+                <div className="text-[10px] text-text-primary/40 uppercase tracking-widest mt-1">Rank</div>
               </div>
             </div>
 
@@ -123,7 +123,7 @@ export const TeamProfile: React.FC<TeamProfileProps> = ({ team, onClose }) => {
                   <h3 className="font-bold mb-4 flex items-center gap-2"><Users size={18} /> Team Roster</h3>
                   <div className="space-y-3">
                     {[...Array(5)].map((_, i) => (
-                      <div key={i} className="flex items-center justify-between bg-white/5 p-3 rounded-xl border border-white/5 cursor-pointer hover:bg-white/10 transition-colors" onClick={() => showToast('Oyuncu profili yakında!')}>
+                      <div key={i} className="flex items-center justify-between bg-text-primary/5 p-3 rounded-xl border border-text-primary/5 cursor-pointer hover:bg-text-primary/10 transition-colors" onClick={() => showToast('Oyuncu profili yakında!')}>
                         <div className="flex items-center gap-3">
                           <Avatar src={`https://i.pravatar.cc/150?u=player${team.id}${i}`} size="sm" />
                           <div>
@@ -131,7 +131,7 @@ export const TeamProfile: React.FC<TeamProfileProps> = ({ team, onClose }) => {
                               Player Name {i + 1}
                               {i === 0 && <Star size={12} className="text-yellow-400 fill-yellow-400" />}
                             </div>
-                            <div className="text-[10px] text-white/40">{i === 0 ? 'Captain' : 'Player'}</div>
+                            <div className="text-[10px] text-text-primary/40">{i === 0 ? 'Captain' : 'Player'}</div>
                           </div>
                         </div>
                         <div className="text-xs font-bold text-lime-primary">Lvl {Math.floor(Math.random() * 20) + 10}</div>
@@ -145,17 +145,17 @@ export const TeamProfile: React.FC<TeamProfileProps> = ({ team, onClose }) => {
                   <h3 className="font-bold mb-4 flex items-center gap-2"><Trophy size={18} /> Recent Matches</h3>
                   <div className="space-y-3">
                     {[...Array(3)].map((_, i) => (
-                      <div key={i} className="flex items-center justify-between bg-white/5 p-4 rounded-xl border border-white/5 cursor-pointer hover:bg-white/10 transition-colors" onClick={() => showToast('Maç detayları yakında!')}>
+                      <div key={i} className="flex items-center justify-between bg-text-primary/5 p-4 rounded-xl border border-text-primary/5 cursor-pointer hover:bg-text-primary/10 transition-colors" onClick={() => showToast('Maç detayları yakında!')}>
                         <div className="flex items-center gap-4">
                           <div className="text-2xl">{team.logo}</div>
                           <div className="text-xl font-display tracking-tighter">
                             <span className={i === 0 ? "text-lime-primary" : ""}>{i === 0 ? 3 : 1}</span>
-                            <span className="mx-2 text-white/40">-</span>
+                            <span className="mx-2 text-text-primary/40">-</span>
                             <span>{i === 0 ? 1 : 2}</span>
                           </div>
                           <div className="text-2xl">🛡️</div>
                         </div>
-                        <div className="text-[10px] text-white/40 uppercase tracking-widest">
+                        <div className="text-[10px] text-text-primary/40 uppercase tracking-widest">
                           {i === 0 ? 'Win' : 'Loss'}
                         </div>
                       </div>
@@ -164,7 +164,7 @@ export const TeamProfile: React.FC<TeamProfileProps> = ({ team, onClose }) => {
                 </div>
               </>
             ) : (
-              <div className="text-center text-white/60 py-10">
+              <div className="text-center text-text-primary/60 py-10">
                 <p>Takım aktivitelerini görmek için takıma katılın.</p>
               </div>
             )}

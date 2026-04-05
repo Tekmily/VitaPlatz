@@ -28,35 +28,35 @@ export const MessageWindow: React.FC = () => {
           initial={{ opacity: 0, y: 20, scale: 0.95 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 20, scale: 0.95 }}
-          className="w-80 sm:w-96 h-[500px] bg-zinc-900 border border-white/10 rounded-3xl shadow-2xl flex flex-col overflow-hidden pointer-events-auto"
+          className="w-80 sm:w-96 h-[500px] bg-bg-primary border border-text-primary/10 rounded-3xl shadow-2xl flex flex-col overflow-hidden pointer-events-auto"
         >
           {selectedChat ? (
             <ChatDetail chat={selectedChat} onBack={() => setSelectedChat(null)} />
           ) : (
             <>
               {/* Header */}
-              <div className="p-4 border-b border-white/10 flex justify-between items-center bg-zinc-800/50 backdrop-blur-md">
+              <div className="p-4 border-b border-text-primary/10 flex justify-between items-center bg-text-primary/5 backdrop-blur-md">
                 <h3 className="font-bold flex items-center gap-2">
                   <MessageCircle size={18} className="text-lime-primary" />
                   {t('messages')}
                 </h3>
                 <button 
                   onClick={() => setIsMessageWindowOpen(false)}
-                  className="w-8 h-8 flex items-center justify-center hover:bg-white/10 rounded-full transition-colors"
+                  className="w-8 h-8 flex items-center justify-center hover:bg-text-primary/10 rounded-full transition-colors"
                 >
                   <X size={18} />
                 </button>
               </div>
 
               {/* Tabs */}
-              <div className="flex p-1 bg-white/5 mx-4 mt-4 rounded-xl">
+              <div className="flex p-1 bg-text-primary/5 mx-4 mt-4 rounded-xl">
                 {(['all', 'direct', 'groups'] as const).map(tab => (
                   <button
                     key={tab}
                     onClick={() => setActiveTab(tab)}
                     className={cn(
                       "flex-1 py-2 text-[10px] font-bold uppercase tracking-wider rounded-lg transition-all",
-                      activeTab === tab ? "bg-lime-primary text-black" : "text-white/40 hover:text-white"
+                      activeTab === tab ? "bg-lime-primary text-black" : "text-text-primary/40 hover:text-text-primary"
                     )}
                   >
                     {tab === 'all' ? t('all') : tab === 'direct' ? t('direct') : t('groups')}
@@ -67,9 +67,9 @@ export const MessageWindow: React.FC = () => {
               {/* Search */}
               <div className="px-4 mt-4">
                 <div className="relative">
-                  <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/20" />
+                  <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-primary/20" />
                   <input 
-                    className="w-full bg-white/5 border border-white/5 rounded-xl py-2 pl-9 pr-4 text-xs outline-none focus:border-lime-primary/50 transition-colors"
+                    className="w-full bg-text-primary/5 border border-text-primary/5 rounded-xl py-2 pl-9 pr-4 text-xs outline-none focus:border-lime-primary/50 transition-colors"
                     placeholder={t('search_messages')}
                   />
                 </div>
@@ -81,7 +81,7 @@ export const MessageWindow: React.FC = () => {
                   <button 
                     key={chat.id}
                     onClick={() => setSelectedChat(chat)}
-                    className="w-full p-3 hover:bg-white/5 rounded-2xl flex items-center gap-3 transition-colors group"
+                    className="w-full p-3 hover:bg-text-primary/5 rounded-2xl flex items-center gap-3 transition-colors group"
                   >
                     <div className="relative">
                       {chat.type === 'group' ? (
@@ -92,7 +92,7 @@ export const MessageWindow: React.FC = () => {
                         <Avatar src={chat.avatar} size="md" />
                       )}
                       {chat.unread > 0 && (
-                        <div className="absolute -top-1 -right-1 w-5 h-5 bg-lime-primary text-black text-[10px] font-bold rounded-full flex items-center justify-center border-2 border-zinc-900">
+                        <div className="absolute -top-1 -right-1 w-5 h-5 bg-lime-primary text-black text-[10px] font-bold rounded-full flex items-center justify-center border-2 border-bg-primary">
                           {chat.unread}
                         </div>
                       )}
@@ -100,9 +100,9 @@ export const MessageWindow: React.FC = () => {
                     <div className="flex-1 text-left">
                       <div className="flex justify-between items-center mb-0.5">
                         <span className="text-sm font-bold group-hover:text-lime-primary transition-colors">{chat.name}</span>
-                        <span className="text-[10px] text-white/20">{chat.time}</span>
+                        <span className="text-[10px] text-text-primary/20">{chat.time}</span>
                       </div>
-                      <div className="text-xs text-white/40 truncate w-48">{chat.lastMsg}</div>
+                      <div className="text-xs text-text-primary/40 truncate w-48">{chat.lastMsg}</div>
                     </div>
                   </button>
                 ))}
@@ -121,8 +121,8 @@ const ChatDetail: React.FC<{ chat: any; onBack: () => void }> = ({ chat, onBack 
 
   return (
     <div className="flex flex-col h-full">
-      <div className="p-4 border-b border-white/10 flex items-center gap-3 bg-zinc-800/50">
-        <button onClick={onBack} className="p-1 hover:bg-white/10 rounded-full transition-colors">
+      <div className="p-4 border-b border-text-primary/10 flex items-center gap-3 bg-text-primary/5">
+        <button onClick={onBack} className="p-1 hover:bg-text-primary/10 rounded-full transition-colors">
           <X size={18} className="rotate-90" />
         </button>
         <div className="flex-1 flex items-center gap-3">
@@ -138,7 +138,7 @@ const ChatDetail: React.FC<{ chat: any; onBack: () => void }> = ({ chat, onBack 
             <div className="text-[10px] text-lime-primary">Online</div>
           </div>
         </div>
-        <button className="p-2 hover:bg-white/10 rounded-full transition-colors text-white/40">
+        <button className="p-2 hover:bg-text-primary/10 rounded-full transition-colors text-text-primary/40">
           <MoreVertical size={18} />
         </button>
       </div>
@@ -148,7 +148,7 @@ const ChatDetail: React.FC<{ chat: any; onBack: () => void }> = ({ chat, onBack 
           <Badge variant="outline">Today</Badge>
         </div>
         <div className="flex justify-start">
-          <div className="bg-white/5 p-3 rounded-2xl rounded-tl-none max-w-[80%] text-sm">
+          <div className="bg-text-primary/5 p-3 rounded-2xl rounded-tl-none max-w-[80%] text-sm">
             {chat.lastMsg}
           </div>
         </div>
@@ -159,12 +159,12 @@ const ChatDetail: React.FC<{ chat: any; onBack: () => void }> = ({ chat, onBack 
         </div>
       </div>
 
-      <div className="p-4 border-t border-white/10 bg-zinc-800/30">
+      <div className="p-4 border-t border-text-primary/10 bg-text-primary/5">
         <div className="flex gap-2">
           <input 
             value={msg}
             onChange={e => setMsg(e.target.value)}
-            className="flex-1 bg-white/5 border border-white/5 rounded-2xl px-4 py-2 text-sm outline-none focus:border-lime-primary/50 transition-colors" 
+            className="flex-1 bg-text-primary/5 border border-text-primary/5 rounded-2xl px-4 py-2 text-sm outline-none focus:border-lime-primary/50 transition-colors" 
             placeholder={t('write_message')} 
           />
           <Button 

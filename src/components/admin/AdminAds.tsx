@@ -5,7 +5,7 @@ import { useAppContext } from '@/context/AppContext';
 import { motion } from 'motion/react';
 
 export const AdminAds: React.FC = () => {
-  const { setActiveOverlay, showToast } = useAppContext();
+  const { setActiveTab, showToast } = useAppContext();
 
   const campaigns = [
     { id: 'ad1', name: 'Bahar Turnuvası', status: 'active', reach: 12450, clicks: 850, budget: 5000, spent: 2450, ctr: '6.8%' },
@@ -14,15 +14,10 @@ export const AdminAds: React.FC = () => {
   ];
 
   return (
-    <motion.div 
-      initial={{ opacity: 0, x: 20 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: 20 }}
-      className="fixed inset-0 z-[100] glass-dark backdrop-blur-xl flex flex-col"
-    >
-      <div className="p-6 border-b border-white/10 flex items-center justify-between bg-black/40">
+    <div className="h-full w-full flex flex-col">
+      <div className="p-6 border-b border-text-primary/10 flex items-center justify-between bg-text-primary/5">
         <div className="flex items-center gap-4">
-          <button onClick={() => setActiveOverlay('none')} className="p-2 hover:bg-white/10 rounded-full transition-colors">
+          <button onClick={() => setActiveTab(0)} className="p-2 hover:bg-text-primary/10 rounded-full transition-colors">
             <XCircle size={24} />
           </button>
           <div>
@@ -30,7 +25,7 @@ export const AdminAds: React.FC = () => {
               <Megaphone className="text-lime-primary" />
               Reklam Yönetimi
             </h2>
-            <p className="text-xs text-white/40">Platform içi reklam ve kampanyaları yönetin</p>
+            <p className="text-xs text-text-primary/40">Platform içi reklam ve kampanyaları yönetin</p>
           </div>
         </div>
         <div className="flex gap-2">
@@ -42,20 +37,20 @@ export const AdminAds: React.FC = () => {
 
       <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-6xl mx-auto w-full">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <Card className="p-4 bg-white/5 border-white/10">
-            <div className="text-xs font-bold text-white/40 uppercase mb-1">Toplam Erişim</div>
+          <Card className="p-4 bg-text-primary/5 border-text-primary/10">
+            <div className="text-xs font-bold text-text-primary/40 uppercase mb-1">Toplam Erişim</div>
             <div className="text-3xl font-display text-lime-primary">45.2K</div>
           </Card>
-          <Card className="p-4 bg-white/5 border-white/10">
-            <div className="text-xs font-bold text-white/40 uppercase mb-1">Ort. CTR</div>
+          <Card className="p-4 bg-text-primary/5 border-text-primary/10">
+            <div className="text-xs font-bold text-text-primary/40 uppercase mb-1">Ort. CTR</div>
             <div className="text-3xl font-display text-cyan-400">4.8%</div>
           </Card>
-          <Card className="p-4 bg-white/5 border-white/10">
-            <div className="text-xs font-bold text-white/40 uppercase mb-1">Aktif Kampanya</div>
+          <Card className="p-4 bg-text-primary/5 border-text-primary/10">
+            <div className="text-xs font-bold text-text-primary/40 uppercase mb-1">Aktif Kampanya</div>
             <div className="text-3xl font-display text-yellow-500">2</div>
           </Card>
-          <Card className="p-4 bg-white/5 border-white/10">
-            <div className="text-xs font-bold text-white/40 uppercase mb-1">Harcanan Bütçe</div>
+          <Card className="p-4 bg-text-primary/5 border-text-primary/10">
+            <div className="text-xs font-bold text-text-primary/40 uppercase mb-1">Harcanan Bütçe</div>
             <div className="text-3xl font-display text-lime-primary">3,650 VtC</div>
           </Card>
         </div>
@@ -67,18 +62,18 @@ export const AdminAds: React.FC = () => {
               Aktif Kampanyalar
             </h3>
             {campaigns.map(ad => (
-              <Card key={ad.id} className="p-6 bg-white/5 border-white/10 hover:bg-white/10 transition-colors">
+              <Card key={ad.id} className="p-6 bg-text-primary/5 border-text-primary/10 hover:bg-text-primary/10 transition-colors">
                 <div className="flex items-center justify-between mb-6">
                   <div className="flex items-center gap-3">
                     <div className={cn(
                       "w-10 h-10 rounded-xl flex items-center justify-center",
-                      ad.status === 'active' ? "bg-lime-primary/20 text-lime-primary" : "bg-white/10 text-white/40"
+                      ad.status === 'active' ? "bg-lime-primary/20 text-lime-primary" : "bg-text-primary/10 text-text-primary/40"
                     )}>
                       <Megaphone size={20} />
                     </div>
                     <div>
                       <div className="font-bold">{ad.name}</div>
-                      <div className="text-[10px] text-white/40 uppercase font-bold tracking-widest">ID: {ad.id}</div>
+                      <div className="text-[10px] text-text-primary/40 uppercase font-bold tracking-widest">ID: {ad.id}</div>
                     </div>
                   </div>
                   <Badge variant={ad.status === 'active' ? 'primary' : 'secondary'}>
@@ -88,19 +83,19 @@ export const AdminAds: React.FC = () => {
 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
                   <div>
-                    <div className="text-[10px] text-white/40 uppercase font-bold mb-1">Erişim</div>
+                    <div className="text-[10px] text-text-primary/40 uppercase font-bold mb-1">Erişim</div>
                     <div className="text-lg font-display">{ad.reach.toLocaleString()}</div>
                   </div>
                   <div>
-                    <div className="text-[10px] text-white/40 uppercase font-bold mb-1">Tıklama</div>
+                    <div className="text-[10px] text-text-primary/40 uppercase font-bold mb-1">Tıklama</div>
                     <div className="text-lg font-display">{ad.clicks.toLocaleString()}</div>
                   </div>
                   <div>
-                    <div className="text-[10px] text-white/40 uppercase font-bold mb-1">CTR</div>
+                    <div className="text-[10px] text-text-primary/40 uppercase font-bold mb-1">CTR</div>
                     <div className="text-lg font-display text-cyan-400">{ad.ctr}</div>
                   </div>
                   <div>
-                    <div className="text-[10px] text-white/40 uppercase font-bold mb-1">Harcanan</div>
+                    <div className="text-[10px] text-text-primary/40 uppercase font-bold mb-1">Harcanan</div>
                     <div className="text-lg font-display text-lime-primary">{ad.spent} VtC</div>
                   </div>
                 </div>
@@ -118,7 +113,7 @@ export const AdminAds: React.FC = () => {
             ))}
           </div>
 
-          <Card className="p-6 bg-white/5 border-white/10 h-fit">
+          <Card className="p-6 bg-text-primary/5 border-text-primary/10 h-fit">
             <h3 className="font-bold mb-6 flex items-center gap-2 text-lg">
               <TrendingUp className="text-lime-primary" /> 
               Reklam Analizi
@@ -126,34 +121,34 @@ export const AdminAds: React.FC = () => {
             <div className="space-y-6">
               <div className="space-y-2">
                 <div className="flex justify-between text-xs font-bold">
-                  <span className="text-white/60 uppercase tracking-wider">Hedef Kitle Erişimi</span>
+                  <span className="text-text-primary/60 uppercase tracking-wider">Hedef Kitle Erişimi</span>
                   <span>%85</span>
                 </div>
-                <div className="h-1.5 bg-white/5 rounded-full overflow-hidden">
+                <div className="h-1.5 bg-text-primary/5 rounded-full overflow-hidden">
                   <div className="h-full bg-lime-primary rounded-full" style={{ width: '85%' }} />
                 </div>
               </div>
               <div className="space-y-2">
                 <div className="flex justify-between text-xs font-bold">
-                  <span className="text-white/60 uppercase tracking-wider">Dönüşüm Oranı</span>
+                  <span className="text-text-primary/60 uppercase tracking-wider">Dönüşüm Oranı</span>
                   <span>%12.4</span>
                 </div>
-                <div className="h-1.5 bg-white/5 rounded-full overflow-hidden">
+                <div className="h-1.5 bg-text-primary/5 rounded-full overflow-hidden">
                   <div className="h-full bg-cyan-400 rounded-full" style={{ width: '65%' }} />
                 </div>
               </div>
               <div className="space-y-2">
                 <div className="flex justify-between text-xs font-bold">
-                  <span className="text-white/60 uppercase tracking-wider">Bütçe Verimliliği</span>
+                  <span className="text-text-primary/60 uppercase tracking-wider">Bütçe Verimliliği</span>
                   <span>%92</span>
                 </div>
-                <div className="h-1.5 bg-white/5 rounded-full overflow-hidden">
+                <div className="h-1.5 bg-text-primary/5 rounded-full overflow-hidden">
                   <div className="h-full bg-yellow-400 rounded-full" style={{ width: '92%' }} />
                 </div>
               </div>
 
-              <div className="pt-6 border-t border-white/5">
-                <div className="text-xs text-white/40 mb-4 italic">
+              <div className="pt-6 border-t border-text-primary/5">
+                <div className="text-xs text-text-primary/40 mb-4 italic">
                   "Bu ayki reklam performansınız geçen aya göre %15 daha verimli."
                 </div>
                 <Button variant="glass" size="sm" className="w-full text-[10px] uppercase tracking-widest">
@@ -164,7 +159,7 @@ export const AdminAds: React.FC = () => {
           </Card>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 };
 
