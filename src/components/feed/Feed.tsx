@@ -1,0 +1,187 @@
+import React from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { Heart, MessageCircle, Share2, Bookmark, MoreHorizontal, PlusSquare, Gift } from 'lucide-react';
+import { Post, DEMO_USERS, DEMO_POSTS } from '@/types';
+import { Avatar, Card, Button } from '../UI';
+import { StoryViewer } from '../StoryViewer';
+import { cn } from '@/lib/utils';
+import { useAppContext } from '@/context/AppContext';
+
+export const Feed: React.FC = () => {
+  const { showToast, setActiveTab, setActiveOverlay } = useAppContext();
+  const [selectedStoryUser, setSelectedStoryUser] = React.useState<any | null>(null);
+  const stories = DEMO_USERS.filter(u => u.hasStory || u.isLive);
+
+  return (
+    <div className="max-w-2xl mx-auto py-4 space-y-6">
+      {/* Stories */}
+      <div className="flex gap-4 overflow-x-auto no-scrollbar pb-2">
+        <div className="flex flex-col items-center gap-1 shrink-0 cursor-pointer" onClick={() => setActiveOverlay('story-create')}>
+          <div className="relative">
+            <Avatar src={DEMO_USERS[0].avatar} size="lg" cut={true} />
+            <div className="absolute bottom-0 right-0 bg-lime-primary rounded-full p-0.5 border-2 border-black">
+              <PlusSquare size={12} className="text-black" />
+            </div>
+          </div>
+          <span className="text-[10px] text-white/60">Your Story</span>
+        </div>
+        {stories.map(user => (
+          <div key={user.id} className="flex flex-col items-center gap-1 shrink-0 cursor-pointer group" onClick={() => setSelectedStoryUser(user)}>
+            <Avatar src={user.avatar} size="lg" hasStory={user.hasStory} isLive={user.isLive} cut={true} />
+            <span className="text-[10px] text-white/60 group-hover:text-white transition-colors">{user.username}</span>
+          </div>
+        ))}
+      </div>
+
+      <AnimatePresence>
+        {selectedStoryUser && (
+          <StoryViewer 
+            user={selectedStoryUser} 
+            onClose={() => setSelectedStoryUser(null)} 
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Posts */}
+      <div className="space-y-6">
+        {DEMO_POSTS.map(post => (
+          <PostCard key={post.id} post={post} />
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const PostCard: React.FC<{ post: Post }> = ({ post }) => {
+  const { setActiveSheet, showToast, currentUser, followUser, unfollowUser, savePost, setActiveProfileUserId, setIsMessageWindowOpen } = useAppContext();
+  const user = DEMO_USERS.find(u => u.id === post.userId) || DEMO_USERS[0];
+  const [liked, setLiked] = React.useState(false);
+  const [isExpanded, setIsExpanded] = React.useState(false);
+
+  const isFollowing = currentUser.following.includes(user.id);
+  const isSaved = currentUser.savedPosts.includes(post.id);
+
+  const handleBookmark = () => {
+    savePost(post.id);
+  };
+
+  const handleFollow = () => {
+    if (isFollowing) {
+      unfollowUser(user.id);
+    } else {
+      followUser(user.id);
+    }
+  };
+
+  const handleUserClick = () => {
+    setActiveProfileUserId(user.id);
+  };
+
+  return (
+    <Card className="bg-white/5">
+      <div className="p-4 flex items-center justify-between">
+        <div className="flex items-center gap-3 cursor-pointer" onClick={handleUserClick}>
+          <Avatar src={user.avatar} size="md" />
+          <div>
+            <div className="flex items-center gap-1">
+              <span className="text-sm font-bold">{user.name}</span>
+              {user.isVerified && <div className="w-3 h-3 bg-blue-500 rounded-full flex items-center justify-center text-[8px]">✓</div>}
+              <button 
+                onClick={(e) => { e.stopPropagation(); handleFollow(); }}
+                className={cn(
+                  "ml-2 text-[10px] font-bold px-2 py-0.5 rounded-full transition-colors",
+                  isFollowing ? "bg-red-500/20 text-red-500 hover:bg-red-500/30" : "bg-lime-primary text-black hover:bg-lime-dark"
+                )}
+              >
+                {isFollowing ? 'Takibi Bırak' : 'Takip Et'}
+              </button>
+            </div>
+            <span className="text-xs text-white/40">@{user.username} • {post.timestamp}</span>
+          </div>
+        </div>
+        <button className="text-white/40 hover:text-white" onClick={() => showToast('Seçenekler')}>
+          <MoreHorizontal size={20} />
+        </button>
+      </div>
+
+      <div className="px-4 pb-3">
+        <p className="text-sm text-white/80 leading-relaxed">{post.content}</p>
+      </div>
+
+      {post.media && post.type === 'post' && (
+        <div className="relative aspect-square md:aspect-video overflow-hidden">
+          <img 
+            src={post.media} 
+            alt="post media" 
+            className="w-full h-full object-cover"
+            referrerPolicy="no-referrer"
+          />
+        </div>
+      )}
+
+      {/* Expandable Comments */}
+      <AnimatePresence>
+        {isExpanded && (
+          <motion.div 
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            className="overflow-hidden bg-white/5 border-y border-white/5"
+          >
+            <div className="p-4 space-y-3">
+              {[1, 2].map(i => (
+                <div key={i} className="flex gap-2">
+                  <Avatar src={`https://i.pravatar.cc/150?u=${i}`} size="sm" />
+                  <div className="flex-1 bg-white/5 p-2 rounded-xl">
+                    <div className="flex justify-between items-center mb-1">
+                      <span className="text-[10px] font-bold">User {i}</span>
+                      <span className="text-[8px] text-white/20">2m ago</span>
+                    </div>
+                    <p className="text-[10px] text-white/80">Harika bir içerik olmuş! 👏</p>
+                  </div>
+                </div>
+              ))}
+              <button 
+                className="text-[10px] text-lime-primary font-bold hover:underline"
+                onClick={() => setActiveSheet('comments')}
+              >
+                Tüm yorumları gör...
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div className="p-4 flex items-center justify-between border-t border-white/5">
+        <div className="flex items-center gap-6">
+          <button 
+            onClick={() => setLiked(!liked)}
+            className={cn('flex items-center gap-1.5 transition-colors', liked ? 'text-red-500' : 'text-white/60 hover:text-white')}
+          >
+            <Heart size={20} fill={liked ? 'currentColor' : 'none'} />
+            <span className="text-xs font-bold">{post.likes + (liked ? 1 : 0)}</span>
+          </button>
+          <button 
+            className={cn('flex items-center gap-1.5 transition-colors', isExpanded ? 'text-lime-primary' : 'text-white/60 hover:text-white')} 
+            onClick={() => setIsExpanded(!isExpanded)}
+          >
+            <MessageCircle size={20} />
+            <span className="text-xs font-bold">{post.comments}</span>
+          </button>
+          <button className="text-white/60 hover:text-white transition-colors" onClick={() => setActiveSheet('share')}>
+            <Share2 size={20} />
+          </button>
+          <button className="text-white/60 hover:text-white transition-colors" onClick={() => setActiveSheet('gift')}>
+            <Gift size={20} />
+          </button>
+        </div>
+        <button 
+          className={cn('transition-colors', isSaved ? 'text-lime-primary' : 'text-white/60 hover:text-white')} 
+          onClick={handleBookmark}
+        >
+          <Bookmark size={20} fill={isSaved ? 'currentColor' : 'none'} />
+        </button>
+      </div>
+    </Card>
+  );
+};

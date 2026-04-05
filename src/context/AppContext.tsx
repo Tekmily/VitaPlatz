@@ -1,0 +1,280 @@
+import React, { createContext, useContext, useState, useEffect } from 'react';
+import { User, DEMO_USERS, SettingsState, LanguageCode, Booking, LANGUAGES } from '@/types';
+
+export type OverlayType = 'none' | 'profile' | 'inbox' | 'chat' | 'edit-profile' | 'userlist' | 'ai-scout' | 'newpost' | 'notifs' | 'settings' | 'messaging' | 'admin-refunds' | 'admin-payments' | 'admin-expenses' | 'admin-ads' | 'admin-reviews' | 'admin-transfer' | 'story-create';
+type SheetType = 'none' | 'comments' | 'share' | 'gift' | 'match' | 'court';
+
+interface AppContextType {
+  isAuthenticated: boolean;
+  setIsAuthenticated: (val: boolean) => void;
+  currentUser: User;
+  setCurrentUser: (user: User) => void;
+  
+  // Settings
+  settings: SettingsState;
+  updateSetting: <K extends keyof SettingsState>(key: K, value: SettingsState[K]) => void;
+  language: LanguageCode;
+  setLanguage: (lang: LanguageCode) => void;
+  accentColor: string;
+  setAccentColor: (color: string) => void;
+  
+  // Navigation & UI
+  activeTab: number;
+  setActiveTab: (tab: number) => void;
+  activeOverlay: OverlayType;
+  setActiveOverlay: (overlay: OverlayType) => void;
+  activeSheet: SheetType;
+  setActiveSheet: (sheet: SheetType) => void;
+  activeCourtId: string | null;
+  setActiveCourtId: (id: string | null) => void;
+  activeTeamId: string | null;
+  setActiveTeamId: (id: string | null) => void;
+  activePostId: string | null;
+  setActivePostId: (id: string | null) => void;
+  
+  // Gamification
+  addXp: (amount: number) => void;
+  
+  // Social
+  followUser: (userId: string) => void;
+  unfollowUser: (userId: string) => void;
+  savePost: (postId: string) => void;
+  logout: () => void;
+  activeProfileUserId: string | null;
+  setActiveProfileUserId: (userId: string | null) => void;
+  isMessageWindowOpen: boolean;
+  setIsMessageWindowOpen: (isOpen: boolean) => void;
+  bookings: Booking[];
+  messages: any[];
+  sendMessage: (text: string, sender?: string) => void;
+  bookCourt: (booking: Booking) => void;
+  deductVtCoin: (amount: number, description: string, type: 'withdrawal' | 'booking') => boolean;
+  reportTransaction: (transactionId: string) => void;
+  t: (key: string) => string;
+
+  // Toast
+  toastMessage: string | null;
+  showToast: (msg: string) => void;
+}
+
+const DEFAULT_SETTINGS: SettingsState = {
+  theme: 'system', darkMode: true, animations: true, subtitles: false,
+  pushNotifications: true, dmNotifications: true, achievementNotifications: true, liveNotifications: true,
+  privateAccount: false, onlineStatus: true, locationVisible: true, searchVisible: true, activityStatus: true,
+  autoPlay: true, startMuted: true, dataSaver: false, hdVideo: true,
+  vibration: true, highContrast: false
+};
+
+const AppContext = createContext<AppContextType | undefined>(undefined);
+
+export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [currentUser, setCurrentUser] = useState<User>(DEMO_USERS[0]);
+  const [settings, setSettings] = useState<SettingsState>(DEFAULT_SETTINGS);
+  const [language, setLanguage] = useState<LanguageCode>('TR');
+  const [accentColor, setAccentColor] = useState('#5ca815');
+  const [activeTab, setActiveTab] = useState(0);
+  const [activeOverlay, setActiveOverlay] = useState<OverlayType>('none');
+  const [activeSheet, setActiveSheet] = useState<SheetType>('none');
+  const [activeCourtId, setActiveCourtId] = useState<string | null>(null);
+  const [activeTeamId, setActiveTeamId] = useState<string | null>(null);
+  const [activePostId, setActivePostId] = useState<string | null>(null);
+  const [activeProfileUserId, setActiveProfileUserId] = useState<string | null>(null);
+  const [isMessageWindowOpen, setIsMessageWindowOpen] = useState(false);
+  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [messages, setMessages] = useState<any[]>([]);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const sendMessage = (text: string, sender: string = 'System') => {
+    const newMessage = {
+      id: Math.random().toString(36).substr(2, 9),
+      text,
+      sender,
+      timestamp: new Date().toISOString(),
+      isRead: false
+    };
+    setMessages(prev => [newMessage, ...prev]);
+    showToast(`Yeni mesaj: ${text.substring(0, 30)}...`);
+  };
+
+  useEffect(() => {
+    document.documentElement.style.setProperty('--color-lime-primary', accentColor);
+    const darker = accentColor === '#5ca815' ? '#84cc16' : accentColor; 
+    document.documentElement.style.setProperty('--color-lime-dark', darker);
+  }, [accentColor]);
+
+  useEffect(() => {
+    const applyTheme = () => {
+      let isDark = false;
+      if (settings.theme === 'system') {
+        isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      } else {
+        isDark = settings.theme === 'dark';
+      }
+      
+      setSettings(prev => ({ ...prev, darkMode: isDark }));
+      
+      if (isDark) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    };
+
+    applyTheme();
+
+    if (settings.theme === 'system') {
+      const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+      const handleChange = () => applyTheme();
+      mediaQuery.addEventListener('change', handleChange);
+      return () => mediaQuery.removeEventListener('change', handleChange);
+    }
+  }, [settings.theme]);
+
+  const updateSetting = <K extends keyof SettingsState>(key: K, value: SettingsState[K]) => {
+    setSettings(prev => ({ ...prev, [key]: value }));
+  };
+
+  const addXp = (amount: number) => {
+    setCurrentUser(prev => ({ ...prev, xp: prev.xp + amount }));
+  };
+
+  const followUser = (userId: string) => {
+    setCurrentUser(prev => ({ ...prev, following: [...prev.following, userId] }));
+    showToast('Kullanıcı takip edildi');
+  };
+
+  const unfollowUser = (userId: string) => {
+    setCurrentUser(prev => ({ ...prev, following: prev.following.filter(id => id !== userId) }));
+    showToast('Takip bırakıldı');
+  };
+
+  const savePost = (postId: string) => {
+    setCurrentUser(prev => ({ ...prev, savedPosts: [...prev.savedPosts, postId] }));
+    showToast('Gönderi kaydedildi');
+  };
+  
+  const logout = () => {
+    setIsAuthenticated(false);
+    setActiveTab(0);
+    setActiveOverlay('none');
+    setActiveSheet('none');
+    setActiveProfileUserId(null);
+    setActiveCourtId(null);
+    setActiveTeamId(null);
+    setActivePostId(null);
+    showToast('Oturum kapatıldı');
+  };
+
+  const deductVtCoin = (amount: number, description: string, type: 'withdrawal' | 'booking') => {
+    if (currentUser.VtCoinBalance < amount) {
+      showToast('Yetersiz bakiye!');
+      return false;
+    }
+
+    const newTransaction = {
+      id: Math.random().toString(36).substr(2, 9),
+      type,
+      amount: -amount,
+      description,
+      timestamp: new Date().toISOString()
+    };
+
+    setCurrentUser(prev => ({
+      ...prev,
+      VtCoinBalance: prev.VtCoinBalance - amount,
+      transactions: [newTransaction, ...prev.transactions]
+    }));
+    
+    return true;
+  };
+
+  const bookCourt = (booking: Booking) => {
+    // Check for double booking or position conflicts
+    const isConflict = bookings.some(b => 
+      b.courtId === booking.courtId && 
+      b.date === booking.date && 
+      b.time === booking.time && 
+      b.position === booking.position
+    );
+
+    if (isConflict) {
+      showToast(t('booking_error_conflict'));
+      return;
+    }
+
+    // Check if user already has a booking at this time
+    const userConflict = bookings.some(b =>
+      b.userId === currentUser.id &&
+      b.date === booking.date &&
+      b.time === booking.time
+    );
+
+    if (userConflict) {
+      showToast(t('booking_error_user_conflict'));
+      return;
+    }
+
+    const success = deductVtCoin(booking.price, `${t('court')} ${t('courts').toLowerCase()}: ${booking.position}`, 'booking');
+    
+    if (success) {
+      setBookings(prev => [...prev, booking]);
+      showToast(t('booking_success'));
+      sendMessage(
+        `Rezervasyonunuz onaylandı! 3 saat kala iptal etmezseniz para iadesi yapılmayacaktır.`,
+        'VitaPlatz Destek'
+      );
+    }
+  };
+
+  const reportTransaction = (transactionId: string) => {
+    showToast(t('transaction_reported'));
+    // In a real app, this would send a notification to the admin/owner
+    console.log(`Transaction ${transactionId} reported. Notifying relevant department...`);
+  };
+
+  const t = (key: string) => {
+    return LANGUAGES[language][key] || key;
+  };
+
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3000);
+  };
+
+  return (
+    <AppContext.Provider value={{
+      isAuthenticated, setIsAuthenticated,
+      currentUser, setCurrentUser,
+      settings, updateSetting,
+      language, setLanguage,
+      accentColor, setAccentColor,
+      activeTab, setActiveTab,
+      activeOverlay, setActiveOverlay,
+      activeSheet, setActiveSheet,
+      activeCourtId, setActiveCourtId,
+      activeTeamId, setActiveTeamId,
+      activePostId, setActivePostId,
+      activeProfileUserId, setActiveProfileUserId,
+      isMessageWindowOpen, setIsMessageWindowOpen,
+      bookings, bookCourt,
+      messages, sendMessage,
+      deductVtCoin, reportTransaction,
+      t,
+      addXp,
+      followUser,
+      unfollowUser,
+      savePost,
+      logout,
+      toastMessage, showToast
+    }}>
+      {children}
+    </AppContext.Provider>
+  );
+};
+
+export const useAppContext = () => {
+  const context = useContext(AppContext);
+  if (!context) throw new Error('useAppContext must be used within AppProvider');
+  return context;
+};

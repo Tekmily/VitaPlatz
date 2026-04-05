@@ -1,0 +1,111 @@
+import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { Radio, Calendar, CheckCircle2, ChevronRight, Activity } from 'lucide-react';
+import { DEMO_MATCHS } from '@/types';
+import { Card, Button } from './UI';
+import { cn } from '@/lib/utils';
+import { MatchDetails } from './MatchDetails';
+
+export const Matches: React.FC = () => {
+  const [filter, setFilter] = useState<'all' | 'live' | 'upcoming' | 'finished'>('all');
+  const [selectedMatch, setSelectedMatch] = useState<any>(null);
+
+  const filteredMatches = DEMO_MATCHS.filter(m => filter === 'all' || m.status === filter);
+
+  return (
+    <div className="max-w-4xl mx-auto py-4 px-4 space-y-8">
+      {/* Stats Row */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <StatCard label="Live Matches" value="12" icon={Radio} color="text-red-500" />
+        <StatCard label="Today" value="45" icon={Calendar} color="text-lime-primary" />
+        <StatCard label="Active Clubs" value="128" icon={Activity} color="text-cyan-400" />
+        <StatCard label="Total Played" value="2.4K" icon={CheckCircle2} color="text-purple-500" />
+      </div>
+
+      <div className="flex items-center justify-between">
+        <h2 className="font-display text-3xl tracking-wider">MATCH CENTER</h2>
+        <div className="flex gap-2">
+          {['all', 'live', 'upcoming'].map(f => (
+            <button 
+              key={f}
+              onClick={() => setFilter(f as any)}
+              className={cn(
+                "px-3 py-1 glass rounded-full text-[10px] font-bold uppercase",
+                filter === f ? "bg-lime-primary text-black" : "text-white/40"
+              )}
+            >
+              {f}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-4">
+        {filteredMatches.map(match => (
+          <MatchCard key={match.id} match={match} onClick={() => setSelectedMatch(match)} />
+        ))}
+      </div>
+
+      <AnimatePresence>
+        {selectedMatch && (
+          <MatchDetails match={selectedMatch} onClose={() => setSelectedMatch(null)} />
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
+const StatCard: React.FC<{ label: string; value: string; icon: any; color: string }> = ({ label, value, icon: Icon, color }) => (
+  <Card className="p-4 flex flex-col items-center justify-center text-center">
+    <Icon size={20} className={cn('mb-2', color)} />
+    <div className="text-xl font-display">{value}</div>
+    <div className="text-[10px] text-white/40 uppercase tracking-widest">{label}</div>
+  </Card>
+);
+
+const MatchCard: React.FC<{ match: any; onClick: () => void }> = ({ match, onClick }) => (
+  <Card className="overflow-hidden hover:bg-white/5 transition-colors cursor-pointer group" onClick={onClick}>
+    <div className="relative h-32 overflow-hidden">
+      <img 
+        src={match.image || 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80'} 
+        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+        alt="match"
+        referrerPolicy="no-referrer"
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-black to-transparent" />
+      <div className="absolute top-3 left-3 flex items-center gap-2">
+        <div className={cn('w-2 h-2 rounded-full', match.status === 'live' ? 'bg-red-500 live-pulse' : 'bg-white/20')} />
+        <span className={cn('text-[10px] font-bold uppercase tracking-widest', match.status === 'live' ? 'text-red-500' : 'text-white/40')}>
+          {match.status === 'live' ? `Live ${match.minute}'` : match.status}
+        </span>
+      </div>
+      <div className="absolute bottom-3 left-3 right-3 flex justify-between items-end">
+        <span className="text-[10px] text-white/60 font-bold uppercase tracking-widest">{match.sport}</span>
+        {match.channel && (
+          <div className="px-2 py-0.5 bg-white/10 backdrop-blur-md rounded text-[8px] font-bold uppercase tracking-widest border border-white/10">
+            {match.channel}
+          </div>
+        )}
+      </div>
+    </div>
+
+    <div className="p-4 flex items-center justify-between">
+      <div className="flex flex-col items-center gap-1 w-24">
+        <div className="text-2xl">{match.teamA.logo}</div>
+        <span className="text-[10px] font-bold text-center truncate w-full">{match.teamA.name}</span>
+      </div>
+
+      <div className="flex flex-col items-center">
+        <div className="text-3xl font-display tracking-tighter">
+          {match.teamA.score} - {match.teamB.score}
+        </div>
+        <div className="text-[8px] text-white/40 uppercase tracking-widest mt-1">{match.timestamp}</div>
+      </div>
+
+      <div className="flex flex-col items-center gap-1 w-24">
+        <div className="text-2xl">{match.teamB.logo}</div>
+        <span className="text-[10px] font-bold text-center truncate w-full">{match.teamB.name}</span>
+      </div>
+    </div>
+  </Card>
+);

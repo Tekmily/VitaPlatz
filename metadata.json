@@ -1,0 +1,9 @@
+{
+  "name": "VitaPlatz - Elite Sports Social Network",
+  "description": "Elite sports social network and court booking platform with real-time scores, reels, and AI scouting.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "geolocation"
+  ]
+}

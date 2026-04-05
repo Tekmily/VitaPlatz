@@ -1,0 +1,190 @@
+import React, { useRef, useEffect, useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { Heart, MessageCircle, Share2, Bookmark, Music, ChevronLeft, MoreVertical, PlusSquare } from 'lucide-react';
+import { DEMO_USERS } from '@/types';
+import { Avatar, Button } from './UI';
+import { cn } from '@/lib/utils';
+import { useAppContext } from '@/context/AppContext';
+
+const REELS_DATA = [
+  { id: 'r1', video: 'https://assets.mixkit.co/videos/preview/mixkit-football-player-training-on-the-field-31221-large.mp4', user: DEMO_USERS[0], likes: '12.4K', comments: '450', caption: 'Training never stops! ⚽🔥' },
+  { id: 'r2', video: 'https://assets.mixkit.co/videos/preview/mixkit-basketball-player-dribbling-the-ball-31222-large.mp4', user: DEMO_USERS[1], likes: '8.2K', comments: '230', caption: 'Handles on point. 🏀✨' },
+  { id: 'r3', video: 'https://assets.mixkit.co/videos/preview/mixkit-boxer-training-with-a-punching-bag-in-a-gym-31224-large.mp4', user: DEMO_USERS[5], likes: '45.1K', comments: '1.2K', caption: 'Elite power. 🥊💪' },
+];
+
+export const Reels: React.FC = () => {
+  return (
+    <div className="h-[calc(100vh-64px)] md:h-screen w-full overflow-y-scroll snap-y snap-mandatory no-scrollbar bg-black">
+      {REELS_DATA.map((reel) => (
+        <ReelItem key={reel.id} reel={reel} />
+      ))}
+    </div>
+  );
+};
+
+const ReelItem: React.FC<{ reel: any }> = ({ reel }) => {
+  const { setActiveSheet, showToast, setActiveTab } = useAppContext();
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isMuted, setIsMuted] = useState(true);
+  const [showHeart, setShowHeart] = useState(false);
+  const [liked, setLiked] = useState(false);
+  const [bookmarked, setBookmarked] = useState(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const playPromise = videoRef.current?.play();
+            if (playPromise !== undefined) {
+              playPromise.catch(error => {
+                if (error.name !== 'AbortError') {
+                  console.error('Play failed:', error);
+                }
+              });
+            }
+            setIsPlaying(true);
+          } else {
+            videoRef.current?.pause();
+            setIsPlaying(false);
+          }
+        });
+      },
+      { threshold: 0.6 }
+    );
+
+    if (videoRef.current) observer.observe(videoRef.current);
+    return () => observer.disconnect();
+  }, []);
+
+  const handleVideoClick = () => {
+    if (isPlaying) {
+      videoRef.current?.pause();
+      setIsPlaying(false);
+    } else {
+      const playPromise = videoRef.current?.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(error => {
+          if (error.name !== 'AbortError') {
+            console.error('Play failed:', error);
+          }
+        });
+      }
+      setIsPlaying(true);
+    }
+  };
+
+  const handleDoubleTap = () => {
+    setShowHeart(true);
+    setLiked(true);
+    setTimeout(() => setShowHeart(false), 800);
+  };
+
+  return (
+    <div className="relative h-full w-full snap-start flex items-center justify-center bg-black overflow-hidden">
+      <video
+        ref={videoRef}
+        className="h-full w-full object-cover"
+        loop
+        muted={isMuted}
+        playsInline
+        onClick={handleVideoClick}
+        onDoubleClick={handleDoubleTap}
+      >
+        <source src={reel.video} type="video/mp4" />
+        Your browser does not support the video tag.
+      </video>
+
+      {/* Overlay Controls */}
+      <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/60 pointer-events-none" />
+
+      {/* Top Controls */}
+      <div className="absolute top-4 left-4 z-20">
+        <Button variant="glass" size="icon" className="rounded-full" onClick={() => setActiveTab(0)}>
+          <ChevronLeft size={24} />
+        </Button>
+      </div>
+
+      {/* Side Actions */}
+      <div className="absolute right-4 bottom-24 flex flex-col items-center gap-6 z-20">
+        <div className="flex flex-col items-center gap-1 cursor-pointer" onClick={() => showToast('Profile gidiliyor')}>
+          <Avatar src={reel.user.avatar} size="md" className="border-2 border-white" />
+          <div className="bg-lime-primary rounded-full p-0.5 -mt-3 relative z-10">
+            <PlusSquare size={12} className="text-black" />
+          </div>
+        </div>
+        
+        <div className="flex flex-col items-center gap-1">
+          <button 
+            className={cn("hover:scale-110 transition-transform", liked ? "text-red-500" : "text-white")}
+            onClick={() => setLiked(!liked)}
+          >
+            <Heart size={32} fill={liked ? "currentColor" : "none"} />
+          </button>
+          <span className="text-xs font-bold">{reel.likes}</span>
+        </div>
+
+        <div className="flex flex-col items-center gap-1">
+          <button className="text-white hover:scale-110 transition-transform" onClick={() => setActiveSheet('comments')}>
+            <MessageCircle size={32} />
+          </button>
+          <span className="text-xs font-bold">{reel.comments}</span>
+        </div>
+
+        <button className="text-white hover:scale-110 transition-transform" onClick={() => setActiveSheet('share')}>
+          <Share2 size={32} />
+        </button>
+
+        <button 
+          className={cn("hover:scale-110 transition-transform", bookmarked ? "text-lime-primary" : "text-white")}
+          onClick={() => {
+            setBookmarked(!bookmarked);
+            showToast(bookmarked ? 'Kaydedilenlerden çıkarıldı' : 'Kaydedildi');
+          }}
+        >
+          <Bookmark size={32} fill={bookmarked ? "currentColor" : "none"} />
+        </button>
+
+        <button className="text-white hover:scale-110 transition-transform" onClick={() => showToast('Seçenekler')}>
+          <MoreVertical size={32} />
+        </button>
+
+        <div className="w-10 h-10 rounded-full border-2 border-white/20 p-1 animate-spin-slow">
+          <div className="w-full h-full rounded-full bg-gradient-to-tr from-lime-primary to-cyan-400 flex items-center justify-center">
+            <Music size={14} className="text-black" />
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Info */}
+      <div className="absolute bottom-6 left-4 right-16 z-20 pointer-events-none">
+        <div className="flex items-center gap-2 mb-2">
+          <span className="font-bold text-lg">@{reel.user.username}</span>
+          <Button variant="outline" size="sm" className="h-6 px-2 text-[10px] pointer-events-auto" onClick={() => showToast('Takip edildi')}>
+            Follow
+          </Button>
+        </div>
+        <p className="text-sm text-white/90 mb-4">{reel.caption}</p>
+        <div className="flex items-center gap-2 text-xs text-white/60">
+          <Music size={14} />
+          <span className="truncate">Original Audio - {reel.user.name}</span>
+        </div>
+      </div>
+
+      {/* Double Tap Heart */}
+      <AnimatePresence>
+        {showHeart && (
+          <motion.div
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{ scale: 1.5, opacity: 1 }}
+            exit={{ scale: 2, opacity: 0 }}
+            className="absolute inset-0 flex items-center justify-center z-30 pointer-events-none"
+          >
+            <Heart size={120} fill="#ef4444" className="text-red-500 drop-shadow-2xl" />
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
