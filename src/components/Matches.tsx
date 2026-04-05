@@ -7,9 +7,13 @@ import { Card, Button } from './UI';
 import { cn } from '@/lib/utils';
 import { MatchDetails } from './MatchDetails';
 
+import { useAppContext } from '@/context/AppContext';
+
 export const Matches: React.FC = () => {
+  const { activeMatchId, setActiveMatchId } = useAppContext();
   const [filter, setFilter] = useState<'all' | 'live' | 'upcoming' | 'finished'>('all');
-  const [selectedMatch, setSelectedMatch] = useState<any>(null);
+  
+  const selectedMatch = activeMatchId ? DEMO_MATCHS.find(m => m.id === activeMatchId) : null;
 
   const filteredMatches = DEMO_MATCHS.filter(m => filter === 'all' || m.status === filter);
 
@@ -43,14 +47,14 @@ export const Matches: React.FC = () => {
 
       <div className="space-y-4">
         {filteredMatches.map(match => (
-          <MatchCard key={match.id} match={match} onClick={() => setSelectedMatch(match)} />
+          <MatchCard key={match.id} match={match} onClick={() => setActiveMatchId(match.id)} />
         ))}
       </div>
 
       {typeof document !== 'undefined' && createPortal(
         <AnimatePresence>
           {selectedMatch && (
-            <MatchDetails match={selectedMatch} onClose={() => setSelectedMatch(null)} />
+            <MatchDetails match={selectedMatch} onClose={() => setActiveMatchId(null)} />
           )}
         </AnimatePresence>,
         document.body

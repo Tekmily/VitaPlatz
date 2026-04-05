@@ -31,6 +31,8 @@ interface AppContextType {
   setActiveTeamId: (id: string | null) => void;
   activePostId: string | null;
   setActivePostId: (id: string | null) => void;
+  activeMatchId: string | null;
+  setActiveMatchId: (id: string | null) => void;
   
   // Gamification
   addXp: (amount: number) => void;
@@ -57,6 +59,9 @@ interface AppContextType {
   showToast: (msg: string) => void;
   showInsufficientBalancePrompt: boolean;
   setShowInsufficientBalancePrompt: (val: boolean) => void;
+  isSidebarCollapsed: boolean;
+  setIsSidebarCollapsed: (val: boolean) => void;
+  updateCurrentUser: (data: Partial<User>) => void;
 }
 
 const DEFAULT_SETTINGS: SettingsState = {
@@ -81,12 +86,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [activeCourtId, setActiveCourtId] = useState<string | null>(null);
   const [activeTeamId, setActiveTeamId] = useState<string | null>(null);
   const [activePostId, setActivePostId] = useState<string | null>(null);
+  const [activeMatchId, setActiveMatchId] = useState<string | null>(null);
   const [activeProfileUserId, setActiveProfileUserId] = useState<string | null>(null);
   const [isMessageWindowOpen, setIsMessageWindowOpen] = useState(false);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [messages, setMessages] = useState<any[]>([]);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [showInsufficientBalancePrompt, setShowInsufficientBalancePrompt] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
   const sendMessage = (text: string, sender: string = 'System') => {
     const newMessage = {
@@ -143,6 +150,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const followUser = (userId: string) => {
+    if (userId === currentUser.id) {
+      showToast('Kendinizi takip edemezsiniz');
+      return;
+    }
     setCurrentUser(prev => ({ ...prev, following: [...prev.following, userId] }));
     showToast('Kullanıcı takip edildi');
   };
@@ -245,6 +256,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setTimeout(() => setToastMessage(null), 3000);
   };
 
+  const updateCurrentUser = (data: Partial<User>) => {
+    setCurrentUser(prev => ({ ...prev, ...data }));
+  };
+
   return (
     <AppContext.Provider value={{
       isAuthenticated, setIsAuthenticated,
@@ -258,6 +273,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       activeCourtId, setActiveCourtId,
       activeTeamId, setActiveTeamId,
       activePostId, setActivePostId,
+      activeMatchId, setActiveMatchId,
       activeProfileUserId, setActiveProfileUserId,
       isMessageWindowOpen, setIsMessageWindowOpen,
       bookings, bookCourt,
@@ -270,7 +286,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       savePost,
       logout,
       toastMessage, showToast,
-      showInsufficientBalancePrompt, setShowInsufficientBalancePrompt
+      showInsufficientBalancePrompt, setShowInsufficientBalancePrompt,
+      isSidebarCollapsed, setIsSidebarCollapsed,
+      updateCurrentUser
     }}>
       {children}
     </AppContext.Provider>

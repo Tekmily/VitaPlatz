@@ -1,12 +1,13 @@
 import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Camera, Image as ImageIcon, Music, Type, Sticker, Sparkles, Check, ChevronRight } from 'lucide-react';
+import { X, Camera, Image as ImageIcon, Music, Type, Sticker, Sparkles, Check, ChevronRight, Radio, PlaySquare, PlusSquare } from 'lucide-react';
 import { Button, Card } from './UI';
 import { useAppContext } from '@/context/AppContext';
+import { cn } from '@/lib/utils';
 
 export const StoryCreate: React.FC = () => {
-  const { setActiveOverlay, showToast } = useAppContext();
-  const [step, setStep] = useState<'select' | 'edit' | 'preview'>('select');
+  const { setActiveOverlay, showToast, setActiveTab } = useAppContext();
+  const [step, setStep] = useState<'hub' | 'select' | 'edit' | 'preview'>('hub');
   const [selectedMedia, setSelectedMedia] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -24,43 +25,97 @@ export const StoryCreate: React.FC = () => {
     setActiveOverlay('none');
   };
 
+  const creativeOptions = [
+    { 
+      icon: Radio, 
+      label: 'Canlı Yayınla', 
+      desc: 'Takipçilerinle gerçek zamanlı etkileşim kur',
+      color: 'text-red-500',
+      bg: 'bg-red-500/10',
+      action: () => { setActiveTab(3); setActiveOverlay('none'); }
+    },
+    { 
+      icon: PlaySquare, 
+      label: 'Reels Yarat', 
+      desc: 'Kısa ve eğlenceli videolar oluştur',
+      color: 'text-lime-primary',
+      bg: 'bg-lime-primary/10',
+      action: () => { setActiveTab(2); setActiveOverlay('none'); }
+    },
+    { 
+      icon: PlusSquare, 
+      label: 'Paylaşım Yap', 
+      desc: 'Yeni bir gönderi veya hikaye paylaş',
+      color: 'text-cyan-400',
+      bg: 'bg-cyan-400/10',
+      action: () => setStep('select')
+    }
+  ];
+
   return (
     <motion.div
-      initial={{ opacity: 0, y: 100 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 100 }}
-      className="fixed inset-0 z-[250] bg-bg-primary flex flex-col"
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.95 }}
+      className="fixed inset-0 z-[250] bg-bg-primary/95 backdrop-blur-2xl flex flex-col"
     >
       {/* Header */}
-      <div className="p-4 flex items-center justify-between z-50">
-        <button onClick={() => setActiveOverlay('none')} className="p-2 hover:bg-text-primary/10 rounded-full text-text-primary">
+      <div className="p-6 flex items-center justify-between z-50">
+        <button onClick={() => setActiveOverlay('none')} className="p-2 hover:bg-text-primary/10 rounded-full text-text-primary transition-colors">
           <X size={24} />
         </button>
-        <h2 className="text-sm font-bold uppercase tracking-widest">Yeni Hikaye</h2>
+        <h2 className="text-sm font-black uppercase tracking-[0.2em] text-text-primary/60">Yaratıcı Merkez</h2>
         <div className="w-10" />
       </div>
 
-      <div className="flex-1 relative flex items-center justify-center p-4">
+      <div className="flex-1 relative flex flex-col items-center justify-center p-6">
+        {step === 'hub' && (
+          <div className="w-full max-w-md space-y-4">
+            {creativeOptions.map((opt, idx) => (
+              <motion.button
+                key={opt.label}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: idx * 0.1 }}
+                onClick={opt.action}
+                className="w-full p-6 rounded-[2rem] bg-white/5 border border-white/10 flex items-center gap-6 hover:bg-white/10 transition-all group active:scale-95"
+              >
+                <div className={cn("w-16 h-16 rounded-2xl flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform", opt.bg, opt.color)}>
+                  <opt.icon size={32} />
+                </div>
+                <div className="flex flex-col text-left">
+                  <span className="text-lg font-black text-text-primary">{opt.label}</span>
+                  <span className="text-xs text-text-primary/40 font-medium">{opt.desc}</span>
+                </div>
+                <ChevronRight size={20} className="ml-auto text-text-primary/20 group-hover:text-lime-primary transition-colors" />
+              </motion.button>
+            ))}
+          </div>
+        )}
+
         {step === 'select' && (
-          <div className="grid grid-cols-2 gap-4 w-full max-w-md">
-            <button 
-              onClick={() => fileInputRef.current?.click()}
-              className="aspect-[9/16] bg-text-primary/5 border-2 border-dashed border-text-primary/10 rounded-3xl flex flex-col items-center justify-center gap-4 hover:bg-text-primary/10 hover:border-lime-primary/50 transition-all group"
-            >
-              <div className="w-16 h-16 rounded-full bg-lime-primary/10 flex items-center justify-center text-lime-primary group-hover:scale-110 transition-transform">
-                <Camera size={32} />
-              </div>
-              <span className="font-bold text-sm">Kamera</span>
-            </button>
-            <button 
-              onClick={() => fileInputRef.current?.click()}
-              className="aspect-[9/16] bg-text-primary/5 border-2 border-dashed border-text-primary/10 rounded-3xl flex flex-col items-center justify-center gap-4 hover:bg-text-primary/10 hover:border-lime-primary/50 transition-all group"
-            >
-              <div className="w-16 h-16 rounded-full bg-cyan-400/10 flex items-center justify-center text-cyan-400 group-hover:scale-110 transition-transform">
-                <ImageIcon size={32} />
-              </div>
-              <span className="font-bold text-sm">Galeri</span>
-            </button>
+          <div className="flex flex-col items-center gap-8 w-full max-w-md">
+            <div className="grid grid-cols-2 gap-4 w-full">
+              <button 
+                onClick={() => fileInputRef.current?.click()}
+                className="aspect-[9/16] bg-text-primary/5 border-2 border-dashed border-text-primary/10 rounded-[2rem] flex flex-col items-center justify-center gap-4 hover:bg-text-primary/10 hover:border-lime-primary/50 transition-all group"
+              >
+                <div className="w-16 h-16 rounded-full bg-lime-primary/10 flex items-center justify-center text-lime-primary group-hover:scale-110 transition-transform">
+                  <Camera size={32} />
+                </div>
+                <span className="font-bold text-sm">Kamera</span>
+              </button>
+              <button 
+                onClick={() => fileInputRef.current?.click()}
+                className="aspect-[9/16] bg-text-primary/5 border-2 border-dashed border-text-primary/10 rounded-[2rem] flex flex-col items-center justify-center gap-4 hover:bg-text-primary/10 hover:border-lime-primary/50 transition-all group"
+              >
+                <div className="w-16 h-16 rounded-full bg-cyan-400/10 flex items-center justify-center text-cyan-400 group-hover:scale-110 transition-transform">
+                  <ImageIcon size={32} />
+                </div>
+                <span className="font-bold text-sm">Galeri</span>
+              </button>
+            </div>
+            <Button variant="ghost" className="text-text-primary/40" onClick={() => setStep('hub')}>Geri Dön</Button>
             <input 
               type="file" 
               ref={fileInputRef} 

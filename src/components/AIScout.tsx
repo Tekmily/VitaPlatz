@@ -22,8 +22,92 @@ const performanceData = [
   { name: 'Match 5', score: 8.5 },
 ];
 
+export const AIScoutContent: React.FC = () => {
+  const { accentColor, showToast } = useAppContext();
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+      {/* Left Column - Radar & Stats */}
+      <div className="space-y-8">
+        <div>
+          <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
+            <Target size={18} className="text-lime-primary" />
+            Player Attributes
+          </h3>
+          <div className="h-[300px] bg-black/50 rounded-2xl p-4 border border-text-primary/5">
+            <ResponsiveContainer width="100%" height="100%">
+              <RadarChart cx="50%" cy="50%" outerRadius="80%" data={radarData}>
+                <PolarGrid stroke="rgba(255,255,255,0.1)" />
+                <PolarAngleAxis dataKey="subject" tick={{ fill: 'rgba(255,255,255,0.6)', fontSize: 12 }} />
+                <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} axisLine={false} />
+                <Radar name="Player" dataKey="A" stroke={accentColor} fill={accentColor} fillOpacity={0.4} />
+              </RadarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <div className="bg-black/50 border border-text-primary/5 p-4 rounded-2xl">
+            <div className="text-text-primary/60 text-sm mb-1 flex items-center gap-2">
+              <Activity size={14} /> Work Rate
+            </div>
+            <div className="text-2xl font-bold text-lime-primary">High/Med</div>
+          </div>
+          <div className="bg-black/50 border border-text-primary/5 p-4 rounded-2xl">
+            <div className="text-text-primary/60 text-sm mb-1 flex items-center gap-2">
+              <Zap size={14} /> Explosiveness
+            </div>
+            <div className="text-2xl font-bold text-lime-primary">92%</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Right Column - Analysis & Performance */}
+      <div className="space-y-8">
+        <div>
+          <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
+            <Brain size={18} className="text-lime-primary" />
+            AI Analysis Report
+          </h3>
+          <div className="bg-black/50 border border-text-primary/5 p-5 rounded-2xl space-y-4 text-sm leading-relaxed text-text-primary/80">
+            <p>
+              <strong className="text-text-primary">Strengths:</strong> Exceptional dribbling in tight spaces. High acceleration allows for quick breakaways. Vision and passing accuracy are above average for this tier.
+            </p>
+            <p>
+              <strong className="text-text-primary">Weaknesses:</strong> Defensive positioning needs improvement. Tends to lose stamina rapidly in the final 15 minutes of high-intensity matches.
+            </p>
+            <p>
+              <strong className="text-text-primary">Recommendation:</strong> Focus on endurance training and tactical defensive drills. Potential to reach Elite tier within 3 months with consistent training.
+            </p>
+          </div>
+        </div>
+
+        <div>
+          <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
+            <Shield size={18} className="text-lime-primary" />
+            Recent Match Ratings
+          </h3>
+          <div className="h-[200px] bg-black/50 rounded-2xl p-4 border border-text-primary/5">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={performanceData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
+                <XAxis dataKey="name" stroke="rgba(255,255,255,0.4)" fontSize={12} tickLine={false} axisLine={false} />
+                <YAxis domain={[0, 10]} stroke="rgba(255,255,255,0.4)" fontSize={12} tickLine={false} axisLine={false} />
+                <Tooltip 
+                  cursor={{ fill: 'rgba(255,255,255,0.05)' }}
+                  contentStyle={{ backgroundColor: '#18181b', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px' }}
+                />
+                <Bar dataKey="score" fill={accentColor} radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 export const AIScout: React.FC = () => {
-  const { setActiveOverlay, accentColor, showToast } = useAppContext();
+  const { setActiveOverlay, showToast } = useAppContext();
 
   return (
     <motion.div
@@ -62,83 +146,8 @@ export const AIScout: React.FC = () => {
           </div>
         </div>
 
-        <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-8">
-          {/* Left Column - Radar & Stats */}
-          <div className="space-y-8">
-            <div>
-              <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
-                <Target size={18} className="text-lime-primary" />
-                Player Attributes
-              </h3>
-              <div className="h-[300px] bg-black/50 rounded-2xl p-4 border border-text-primary/5">
-                <ResponsiveContainer width="100%" height="100%">
-                  <RadarChart cx="50%" cy="50%" outerRadius="80%" data={radarData}>
-                    <PolarGrid stroke="rgba(255,255,255,0.1)" />
-                    <PolarAngleAxis dataKey="subject" tick={{ fill: 'rgba(255,255,255,0.6)', fontSize: 12 }} />
-                    <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} axisLine={false} />
-                    <Radar name="Player" dataKey="A" stroke={accentColor} fill={accentColor} fillOpacity={0.4} />
-                  </RadarChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div className="bg-black/50 border border-text-primary/5 p-4 rounded-2xl">
-                <div className="text-text-primary/60 text-sm mb-1 flex items-center gap-2">
-                  <Activity size={14} /> Work Rate
-                </div>
-                <div className="text-2xl font-bold text-lime-primary">High/Med</div>
-              </div>
-              <div className="bg-black/50 border border-text-primary/5 p-4 rounded-2xl">
-                <div className="text-text-primary/60 text-sm mb-1 flex items-center gap-2">
-                  <Zap size={14} /> Explosiveness
-                </div>
-                <div className="text-2xl font-bold text-lime-primary">92%</div>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Column - Analysis & Performance */}
-          <div className="space-y-8">
-            <div>
-              <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
-                <Brain size={18} className="text-lime-primary" />
-                AI Analysis Report
-              </h3>
-              <div className="bg-black/50 border border-text-primary/5 p-5 rounded-2xl space-y-4 text-sm leading-relaxed text-text-primary/80">
-                <p>
-                  <strong className="text-text-primary">Strengths:</strong> Exceptional dribbling in tight spaces. High acceleration allows for quick breakaways. Vision and passing accuracy are above average for this tier.
-                </p>
-                <p>
-                  <strong className="text-text-primary">Weaknesses:</strong> Defensive positioning needs improvement. Tends to lose stamina rapidly in the final 15 minutes of high-intensity matches.
-                </p>
-                <p>
-                  <strong className="text-text-primary">Recommendation:</strong> Focus on endurance training and tactical defensive drills. Potential to reach Elite tier within 3 months with consistent training.
-                </p>
-              </div>
-            </div>
-
-            <div>
-              <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
-                <Shield size={18} className="text-lime-primary" />
-                Recent Match Ratings
-              </h3>
-              <div className="h-[200px] bg-black/50 rounded-2xl p-4 border border-text-primary/5">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={performanceData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
-                    <XAxis dataKey="name" stroke="rgba(255,255,255,0.4)" fontSize={12} tickLine={false} axisLine={false} />
-                    <YAxis domain={[0, 10]} stroke="rgba(255,255,255,0.4)" fontSize={12} tickLine={false} axisLine={false} />
-                    <Tooltip 
-                      cursor={{ fill: 'rgba(255,255,255,0.05)' }}
-                      contentStyle={{ backgroundColor: '#18181b', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px' }}
-                    />
-                    <Bar dataKey="score" fill={accentColor} radius={[4, 4, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-          </div>
+        <div className="p-6">
+          <AIScoutContent />
         </div>
         
         <div className="p-4 border-t border-text-primary/10 sm:hidden">

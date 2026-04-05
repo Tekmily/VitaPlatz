@@ -6,15 +6,19 @@ import { useAppContext } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
 
 interface StoryViewerProps {
-  user: any;
+  initialUser: any;
+  allStoriesUsers: any[];
   onClose: () => void;
 }
 
-export const StoryViewer: React.FC<StoryViewerProps> = ({ user, onClose }) => {
+export const StoryViewer: React.FC<StoryViewerProps> = ({ initialUser, allStoriesUsers, onClose }) => {
   const [progress, setProgress] = useState(0);
+  const [currentUserIndex, setCurrentUserIndex] = useState(allStoriesUsers.findIndex(u => u.id === initialUser.id));
   const [currentStoryIndex, setCurrentStoryIndex] = useState(0);
   const [liked, setLiked] = useState(false);
   const { showToast, setActiveSheet } = useAppContext();
+
+  const user = allStoriesUsers[currentUserIndex];
 
   const stories = [
     { id: 1, type: 'image', url: `https://picsum.photos/seed/${user.username}1/1080/1920` },
@@ -35,8 +39,15 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({ user, onClose }) => {
             setCurrentStoryIndex(prevIndex => prevIndex + 1);
             return 0;
           } else {
-            onClose();
-            return 100;
+            // Move to next user
+            if (currentUserIndex < allStoriesUsers.length - 1) {
+              setCurrentUserIndex(prevUserIndex => prevUserIndex + 1);
+              setCurrentStoryIndex(0);
+              return 0;
+            } else {
+              onClose();
+              return 100;
+            }
           }
         }
         return prev + increment;
@@ -44,14 +55,21 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({ user, onClose }) => {
     }, interval);
 
     return () => clearInterval(timer);
-  }, [currentStoryIndex, stories.length, onClose]);
+  }, [currentStoryIndex, currentUserIndex, stories.length, allStoriesUsers.length, onClose]);
 
   const handleNext = () => {
     if (currentStoryIndex < stories.length - 1) {
       setCurrentStoryIndex(currentStoryIndex + 1);
       setProgress(0);
     } else {
-      onClose();
+      // Move to next user
+      if (currentUserIndex < allStoriesUsers.length - 1) {
+        setCurrentUserIndex(prevUserIndex => prevUserIndex + 1);
+        setCurrentStoryIndex(0);
+        setProgress(0);
+      } else {
+        onClose();
+      }
     }
   };
 
@@ -59,6 +77,13 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({ user, onClose }) => {
     if (currentStoryIndex > 0) {
       setCurrentStoryIndex(currentStoryIndex - 1);
       setProgress(0);
+    } else {
+      // Move to previous user
+      if (currentUserIndex > 0) {
+        setCurrentUserIndex(prevUserIndex => prevUserIndex - 1);
+        setCurrentStoryIndex(0); // Should ideally be last story of previous user
+        setProgress(0);
+      }
     }
   };
 
@@ -122,7 +147,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({ user, onClose }) => {
           </div>
         </div>
 
-        {/* Interaction Sidebar */}
+        {/* Interaction Sidebar (Now only Like and Comment) */}
         <div className="absolute right-4 bottom-24 z-50 flex flex-col gap-6 items-center">
           <button 
             onClick={(e) => { e.stopPropagation(); setLiked(!liked); showToast(liked ? 'Unliked' : 'Liked!'); }} 
@@ -143,29 +168,10 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({ user, onClose }) => {
             </div>
             <span className="text-[10px] font-bold text-text-primary shadow-sm">45</span>
           </button>
-
-          <button 
-            onClick={(e) => { e.stopPropagation(); setActiveSheet('gift'); }} 
-            className="flex flex-col items-center gap-1 group"
-          >
-            <div className="p-3 bg-lime-primary/20 backdrop-blur-md rounded-full text-lime-primary group-hover:bg-lime-primary/30 transition-all border border-lime-primary/20">
-              <Gift size={24} />
-            </div>
-            <span className="text-[10px] font-bold text-lime-primary shadow-sm">Hediye</span>
-          </button>
-
-          <button 
-            onClick={(e) => { e.stopPropagation(); setActiveSheet('share'); }} 
-            className="flex flex-col items-center gap-1 group"
-          >
-            <div className="p-3 bg-text-primary/10 backdrop-blur-md rounded-full text-text-primary group-hover:bg-text-primary/20 transition-all">
-              <Share2 size={24} />
-            </div>
-          </button>
         </div>
 
         {/* Footer Interaction */}
-        <div className="absolute bottom-8 left-4 right-4 z-50 flex items-center gap-4">
+        <div className="absolute bottom-8 left-4 right-4 z-50 flex items-center gap-2">
           <div className="flex-1 bg-text-primary/10 backdrop-blur-md border border-text-primary/10 rounded-full px-4 py-3 flex items-center gap-2">
             <input 
               className="bg-transparent border-none outline-none text-sm w-full text-text-primary placeholder:text-text-primary/40"
@@ -176,6 +182,20 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({ user, onClose }) => {
               <Send size={18} className="text-lime-primary" />
             </button>
           </div>
+          
+          <button 
+            onClick={(e) => { e.stopPropagation(); setLiked(!liked); showToast(liked ? 'Unliked' : 'Liked!'); }} 
+            className="p-3 bg-text-primary/10 backdrop-blur-md rounded-full text-text-primary hover:bg-text-primary/20 transition-all"
+          >
+            <Heart size={20} fill={liked ? 'currentColor' : 'none'} className={liked ? 'text-red-500' : ''} />
+          </button>
+          
+          <button 
+            onClick={(e) => { e.stopPropagation(); setActiveSheet('comments'); }} 
+            className="p-3 bg-text-primary/10 backdrop-blur-md rounded-full text-text-primary hover:bg-text-primary/20 transition-all"
+          >
+            <MessageCircle size={20} />
+          </button>
         </div>
       </div>
     </motion.div>

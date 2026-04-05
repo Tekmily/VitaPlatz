@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { AppProvider, useAppContext } from './context/AppContext';
 import { Sidebar, Topbar, BottomNav } from './components/Navigation';
+import { SidebarToggleButton } from './components/SidebarToggleButton';
 import { Feed } from './components/feed/Feed';
 import { Explore } from './components/Explore';
 import { Reels } from './components/Reels';
@@ -16,7 +17,8 @@ import { Settings } from './components/Settings';
 import { Notifications } from './components/Notifications';
 import { UserProfile } from './components/UserProfile';
 import { NewPostOverlay } from './components/NewPostOverlay';
-import { DEMO_USERS, DEMO_COURTS, DEMO_TEAMS } from './types';
+import { MatchDetails } from './components/MatchDetails';
+import { DEMO_USERS, DEMO_COURTS, DEMO_TEAMS, DEMO_MATCHS } from './types';
 import { CommentsSheet } from './components/CommentsSheet';
 import { ShareSheet } from './components/ShareSheet';
 import { GiftSheet } from './components/GiftSheet';
@@ -34,6 +36,7 @@ import { AdminReviews } from './components/admin/AdminReviews';
 import { StoryCreate } from './components/StoryCreate';
 import { useSwipe } from './hooks/useSwipe';
 import { motion, AnimatePresence } from 'motion/react';
+import { Menu, ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from './lib/utils';
 
 const AppContent: React.FC = () => {
@@ -52,12 +55,17 @@ const AppContent: React.FC = () => {
     setActiveTeamId,
     activePostId,
     setActivePostId,
+    activeMatchId,
+    setActiveMatchId,
     activeProfileUserId, 
-    setActiveProfileUserId 
+    setActiveProfileUserId,
+    isSidebarCollapsed,
+    setIsSidebarCollapsed,
+    showToast
   } = useAppContext();
   
   const isAdmin = currentUser.role === 'admin' || currentUser.role === 'owner';
-  const totalTabs = isAdmin ? 14 : 9;
+  const totalTabs = 9; // Simplified tabs for users, admin features are now overlays or specific views
 
   const profileUser = (activeProfileUserId || activeOverlay === 'settings') 
     ? DEMO_USERS.find(u => u.id === (activeProfileUserId || currentUser.id)) 
@@ -65,6 +73,15 @@ const AppContent: React.FC = () => {
 
   const activeCourt = activeCourtId ? DEMO_COURTS.find(c => c.id === activeCourtId) : null;
   const activeTeam = activeTeamId ? DEMO_TEAMS.find(t => t.id === activeTeamId) : null;
+
+  // Protect admin overlays
+  useEffect(() => {
+    const adminOverlays = ['admin-refunds', 'admin-transfer', 'admin-expenses', 'admin-ads', 'admin-reviews'];
+    if (adminOverlays.includes(activeOverlay) && !isAdmin) {
+      setActiveOverlay('none');
+      showToast('Bu alana erişim yetkiniz yok.');
+    }
+  }, [activeOverlay, isAdmin, setActiveOverlay, showToast]);
 
   // Close overlays/sheets on tab change
   useEffect(() => {
@@ -74,7 +91,8 @@ const AppContent: React.FC = () => {
     setActiveCourtId(null);
     setActiveTeamId(null);
     setActivePostId(null);
-  }, [activeTab, setActiveOverlay, setActiveSheet, setActiveProfileUserId, setActiveCourtId, setActiveTeamId, setActivePostId]);
+    setActiveMatchId(null);
+  }, [activeTab, setActiveOverlay, setActiveSheet, setActiveProfileUserId, setActiveCourtId, setActiveTeamId, setActivePostId, setActiveMatchId]);
 
   useSwipe({
     onSwipeLeft: () => {
@@ -95,7 +113,11 @@ const AppContent: React.FC = () => {
     <div className="flex min-h-screen bg-bg-primary text-text-primary selection:bg-lime-primary selection:text-black overflow-hidden w-full">
       <Sidebar />
       
-      <main className="flex-1 md:ml-64 pb-20 md:pb-0 relative h-screen w-full overflow-hidden">
+      <main className={cn(
+        "flex-1 pb-20 md:pb-0 relative h-screen w-full overflow-hidden transition-all duration-300",
+        isSidebarCollapsed ? "md:ml-0" : "md:ml-64"
+      )}>
+        {activeTab !== 2 && activeTab !== 3 && <SidebarToggleButton />}
         {/* Topbar is hidden for Reels and Live to give full screen feel */}
         {activeTab !== 2 && activeTab !== 3 && <Topbar />}
         
@@ -114,15 +136,6 @@ const AppContent: React.FC = () => {
             <div className="min-w-full h-full overflow-y-auto no-scrollbar"><Teams /></div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar"><Leaderboard /></div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar"><Payment /></div>
-            {isAdmin && (
-              <>
-                <div className="min-w-full h-full overflow-y-auto no-scrollbar"><AdminRefunds /></div>
-                <div className="min-w-full h-full overflow-y-auto no-scrollbar"><AdminTransfer /></div>
-                <div className="min-w-full h-full overflow-y-auto no-scrollbar"><AdminExpenses /></div>
-                <div className="min-w-full h-full overflow-y-auto no-scrollbar"><AdminAds /></div>
-                <div className="min-w-full h-full overflow-y-auto no-scrollbar"><AdminReviews /></div>
-              </>
-            )}
           </motion.div>
         </div>
       </main>
@@ -135,6 +148,11 @@ const AppContent: React.FC = () => {
         {activeOverlay === 'notifs' && <Notifications />}
         {activeOverlay === 'newpost' && <NewPostOverlay />}
         {activeOverlay === 'story-create' && <StoryCreate />}
+        {activeOverlay === 'admin-refunds' && isAdmin && <AdminRefunds />}
+        {activeOverlay === 'admin-transfer' && isAdmin && <AdminTransfer />}
+        {activeOverlay === 'admin-expenses' && isAdmin && <AdminExpenses />}
+        {activeOverlay === 'admin-ads' && isAdmin && <AdminAds />}
+        {activeOverlay === 'admin-reviews' && isAdmin && <AdminReviews />}
         {profileUser && (
           <UserProfile 
             user={profileUser} 
@@ -155,6 +173,12 @@ const AppContent: React.FC = () => {
           <TeamProfile 
             team={activeTeam} 
             onClose={() => setActiveTeamId(null)} 
+          />
+        )}
+        {activeMatchId && (
+          <MatchDetails 
+            match={DEMO_MATCHS.find(m => m.id === activeMatchId) || DEMO_MATCHS[0]} 
+            onClose={() => setActiveMatchId(null)} 
           />
         )}
       </AnimatePresence>

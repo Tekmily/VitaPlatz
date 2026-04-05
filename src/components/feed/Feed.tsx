@@ -13,9 +13,9 @@ export const Feed: React.FC = () => {
   const stories = DEMO_USERS.filter(u => u.hasStory || u.isLive);
 
   return (
-    <div className="max-w-2xl mx-auto py-4 space-y-6">
+    <div className="w-full mx-auto py-4 px-1 sm:px-2 space-y-6">
       {/* Stories */}
-      <div className="sticky top-0 z-30 bg-bg-primary/95 backdrop-blur-md pt-4 pb-2 -mx-4 px-4 md:mx-0 md:px-0">
+      <div className="sticky top-0 z-30 bg-bg-primary/95 backdrop-blur-md pt-4 pb-2">
         <div className="flex gap-4 overflow-x-auto no-scrollbar">
           <div className="flex flex-col items-center gap-1 shrink-0 cursor-pointer" onClick={() => setActiveOverlay('story-create')}>
             <div className="relative">
@@ -38,14 +38,15 @@ export const Feed: React.FC = () => {
       <AnimatePresence>
         {selectedStoryUser && (
           <StoryViewer 
-            user={selectedStoryUser} 
+            initialUser={selectedStoryUser}
+            allStoriesUsers={stories}
             onClose={() => setSelectedStoryUser(null)} 
           />
         )}
       </AnimatePresence>
 
       {/* Posts */}
-      <div className="space-y-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {DEMO_POSTS.map(post => (
           <PostCard key={post.id} post={post} />
         ))}
@@ -88,15 +89,17 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
             <div className="flex items-center gap-1">
               <span className="text-sm font-bold">{user.name}</span>
               {user.isVerified && <div className="w-3 h-3 bg-blue-500 rounded-full flex items-center justify-center text-[8px]">✓</div>}
-              <button 
-                onClick={(e) => { e.stopPropagation(); handleFollow(); }}
-                className={cn(
-                  "ml-2 text-[10px] font-bold px-2 py-0.5 rounded-full transition-colors",
-                  isFollowing ? "bg-red-500/20 text-red-500 hover:bg-red-500/30" : "bg-lime-primary text-black hover:bg-lime-dark"
-                )}
-              >
-                {isFollowing ? 'Takibi Bırak' : 'Takip Et'}
-              </button>
+              {user.id !== currentUser.id && (
+                <button 
+                  onClick={(e) => { e.stopPropagation(); handleFollow(); }}
+                  className={cn(
+                    "ml-2 text-[10px] font-bold px-2 py-0.5 rounded-full transition-colors",
+                    isFollowing ? "bg-red-500/20 text-red-500 hover:bg-red-500/30" : "bg-lime-primary text-black hover:bg-lime-dark"
+                  )}
+                >
+                  {isFollowing ? 'Takibi Bırak' : 'Takip Et'}
+                </button>
+              )}
             </div>
             <span className="text-xs text-text-primary/40">@{user.username} • {post.timestamp}</span>
           </div>

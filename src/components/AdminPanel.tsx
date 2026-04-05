@@ -29,7 +29,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ type, data }) => {
             <h2 className="text-2xl font-bold flex items-center gap-2 text-text-primary">
               {data.name}
             </h2>
-            <p className="text-xs text-text-primary/40">{t('management_panel')}</p>
+            <p className="text-xs text-text-primary/40">Saha Sahibi Paneli</p>
           </div>
         </div>
         <Badge variant={type === 'team' ? 'primary' : 'secondary'}>

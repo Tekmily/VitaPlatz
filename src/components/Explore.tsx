@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { Search, TrendingUp, Grid, MapPin, Users, Heart, MessageCircle, X } from 'lucide-react';
-import { Card, Avatar, Badge } from './UI';
+import { Card, Avatar, Badge, Button } from './UI';
 import { cn } from '@/lib/utils';
 import { useAppContext } from '@/context/AppContext';
 
@@ -97,37 +97,66 @@ export const Explore: React.FC = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4 backdrop-blur-md"
+              className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-4 backdrop-blur-xl"
               onClick={() => setSelectedImage(null)}
             >
               <button 
-                className="absolute top-4 right-4 w-10 h-10 bg-text-primary/10 hover:bg-text-primary/20 rounded-full flex items-center justify-center text-text-primary transition-colors z-[110]"
+                className="absolute top-6 right-6 w-12 h-12 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center text-white transition-all z-[110] hover:rotate-90"
                 onClick={() => setSelectedImage(null)}
               >
-                <X size={24} />
+                <X size={28} />
               </button>
+              
               <motion.div
-                initial={{ scale: 0.9, y: 20 }}
-                animate={{ scale: 1, y: 0 }}
-                exit={{ scale: 0.9, y: 20 }}
-                className="relative max-w-full max-h-full flex flex-col items-center"
+                initial={{ scale: 0.9, y: 40, opacity: 0 }}
+                animate={{ scale: 1, y: 0, opacity: 1 }}
+                exit={{ scale: 0.9, y: 40, opacity: 0 }}
+                className="relative max-w-5xl w-full flex flex-col md:flex-row items-stretch bg-black/40 rounded-[2.5rem] overflow-hidden border border-white/10 shadow-2xl"
                 onClick={(e) => e.stopPropagation()}
               >
-                <img
-                  src={selectedImage}
-                  alt="Detail"
-                  className="max-w-full max-h-[70vh] object-contain rounded-2xl shadow-2xl border border-text-primary/10"
-                  referrerPolicy="no-referrer"
-                />
-                <div className="mt-4 p-4 bg-text-primary/5 rounded-2xl border border-text-primary/10 w-full max-w-md">
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-2">
-                      <Avatar src="https://i.pravatar.cc/150?u=explore" size="sm" />
-                      <span className="text-sm font-bold text-text-primary">Sport Enthusiast</span>
+                {/* Image Section */}
+                <div className="flex-1 bg-black flex items-center justify-center min-h-[300px]">
+                  <img
+                    src={selectedImage}
+                    alt="Detail"
+                    className="w-full h-full object-contain"
+                    referrerPolicy="no-referrer"
+                  />
+                </div>
+
+                {/* Info Section */}
+                <div className="w-full md:w-80 p-8 flex flex-col bg-white/5 backdrop-blur-md border-l border-white/10">
+                  <div className="flex items-center gap-3 mb-6">
+                    <Avatar src="https://i.pravatar.cc/150?u=explore" size="md" className="border-2 border-lime-primary" />
+                    <div>
+                      <div className="text-sm font-bold text-white">Sport Enthusiast</div>
+                      <div className="text-[10px] text-lime-primary font-bold uppercase tracking-widest">PRO ATHLETE</div>
                     </div>
-                    <Badge variant="primary">{selectedTag || '#sport'}</Badge>
                   </div>
-                  <p className="text-xs text-text-primary/60">Bu harika anı keşfet ekranında görüntülüyorsunuz. {selectedTag} etiketi ile daha fazlasını bulabilirsiniz.</p>
+
+                  <div className="flex-1 space-y-4">
+                    <Badge variant="primary" className="uppercase tracking-widest text-[10px] py-1 px-3">
+                      {selectedTag || '#sport'}
+                    </Badge>
+                    <p className="text-sm text-white/70 leading-relaxed italic">
+                      "Bu harika anı keşfet ekranında görüntülüyorsunuz. Sporun her anı değerli ve paylaşılmaya değer."
+                    </p>
+                    
+                    <div className="flex items-center gap-6 pt-4 border-t border-white/5">
+                      <div className="flex items-center gap-2 text-white/60">
+                        <Heart size={20} className="text-red-500 fill-red-500" />
+                        <span className="text-sm font-bold">1.2k</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-white/60">
+                        <MessageCircle size={20} className="text-lime-primary" />
+                        <span className="text-sm font-bold">84</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <Button className="w-full mt-8 py-4 font-black uppercase tracking-widest text-xs" onClick={() => setSelectedImage(null)}>
+                    Kapat
+                  </Button>
                 </div>
               </motion.div>
             </motion.div>

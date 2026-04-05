@@ -66,15 +66,15 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
         transition={{ type: "spring", damping: 25, stiffness: 200 }}
-        className="glass-modal cut-corner w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]"
+        className="bg-black/60 backdrop-blur-3xl border-t sm:border border-white/10 sm:rounded-[2.5rem] rounded-t-[2.5rem] w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh] shadow-2xl"
       >
-        <div className="p-4 sm:p-6 border-b border-text-primary/10 flex items-center justify-between">
-          <h2 className="text-xl font-bold">{t('court_details')}</h2>
+        <div className="p-5 sm:p-6 border-b border-white/5 flex items-center justify-between">
+          <h2 className="text-base font-black tracking-tight uppercase italic">{t('court_details')}</h2>
           <button 
             onClick={onClose}
-            className="w-8 h-8 bg-text-primary/5 hover:bg-text-primary/10 rounded-full flex items-center justify-center transition-colors"
+            className="w-8 h-8 bg-white/5 hover:bg-white/10 rounded-lg flex items-center justify-center transition-all"
           >
-            <X size={18} />
+            <X size={16} />
           </button>
         </div>
 

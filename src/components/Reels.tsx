@@ -2,7 +2,7 @@ import React, { useRef, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Heart, MessageCircle, Share2, Bookmark, Music, ChevronLeft, MoreVertical, PlusSquare } from 'lucide-react';
 import { DEMO_USERS } from '@/types';
-import { Avatar, Button } from './UI';
+import { Avatar, Button, Badge } from './UI';
 import { cn } from '@/lib/utils';
 import { useAppContext } from '@/context/AppContext';
 
@@ -23,7 +23,7 @@ export const Reels: React.FC = () => {
 };
 
 const ReelItem: React.FC<{ reel: any }> = ({ reel }) => {
-  const { setActiveSheet, showToast, setActiveTab } = useAppContext();
+  const { setActiveSheet, showToast, setActiveTab, currentUser } = useAppContext();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
@@ -106,27 +106,27 @@ const ReelItem: React.FC<{ reel: any }> = ({ reel }) => {
         </Button>
       </div>
 
-      {/* Side Actions */}
-      <div className="absolute right-4 bottom-24 flex flex-col items-center gap-6 z-20">
+      {/* Side Actions - Now Bottom Right */}
+      <div className="absolute right-4 bottom-10 flex flex-col items-center gap-4 z-20">
         <div className="flex flex-col items-center gap-1">
           <button 
             className={cn("hover:scale-110 transition-transform", liked ? "text-red-500" : "text-white")}
             onClick={() => setLiked(!liked)}
           >
-            <Heart size={32} fill={liked ? "currentColor" : "none"} />
+            <Heart size={24} fill={liked ? "currentColor" : "none"} />
           </button>
-          <span className="text-xs font-bold text-white">{reel.likes}</span>
+          <span className="text-[10px] font-bold text-white drop-shadow-md">{reel.likes}</span>
         </div>
 
         <div className="flex flex-col items-center gap-1">
           <button className="text-white hover:scale-110 transition-transform" onClick={() => setActiveSheet('comments')}>
-            <MessageCircle size={32} />
+            <MessageCircle size={24} />
           </button>
-          <span className="text-xs font-bold text-white">{reel.comments}</span>
+          <span className="text-[10px] font-bold text-white drop-shadow-md">{reel.comments}</span>
         </div>
 
         <button className="text-white hover:scale-110 transition-transform" onClick={() => setActiveSheet('share')}>
-          <Share2 size={32} />
+          <Share2 size={24} />
         </button>
 
         <button 
@@ -136,38 +136,57 @@ const ReelItem: React.FC<{ reel: any }> = ({ reel }) => {
             showToast(bookmarked ? 'Kaydedilenlerden çıkarıldı' : 'Kaydedildi');
           }}
         >
-          <Bookmark size={32} fill={bookmarked ? "currentColor" : "none"} />
+          <Bookmark size={24} fill={bookmarked ? "currentColor" : "none"} />
         </button>
 
         <button className="text-white hover:scale-110 transition-transform" onClick={() => showToast('Seçenekler')}>
-          <MoreVertical size={32} />
+          <MoreVertical size={24} />
         </button>
 
-        <div className="w-10 h-10 rounded-full border-2 border-white/20 p-1 animate-spin-slow">
+        <div className="w-8 h-8 rounded-full border border-white/20 p-1 animate-spin-slow">
           <div className="w-full h-full rounded-full bg-gradient-to-tr from-lime-primary to-cyan-400 flex items-center justify-center">
-            <Music size={14} className="text-black" />
+            <Music size={10} className="text-black" />
           </div>
         </div>
       </div>
 
       {/* Bottom Info */}
-      <div className="absolute bottom-6 left-4 right-16 z-20 pointer-events-none">
-        <div className="flex items-center gap-3 mb-3 pointer-events-auto cursor-pointer" onClick={() => showToast('Profile gidiliyor')}>
-          <Avatar src={reel.user.avatar} size="md" className="border-2 border-white" />
-          <div className="flex flex-col">
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-lg text-white">@{reel.user.username}</span>
-              <Button variant="outline" size="sm" className="h-6 px-3 text-[10px] text-white border-white hover:bg-white hover:text-black transition-colors" onClick={(e) => { e.stopPropagation(); showToast('Takip edildi'); }}>
-                Follow
-              </Button>
+      <div className="absolute bottom-10 left-6 right-16 z-20 pointer-events-none">
+        <motion.div 
+          initial={{ y: 20, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          className="flex flex-col gap-4"
+        >
+          <div className="flex items-center gap-3 pointer-events-auto cursor-pointer group" onClick={() => showToast('Profile gidiliyor')}>
+            <Avatar src={reel.user.avatar} size="md" className="border-2 border-white/20 group-hover:border-lime-primary transition-all shadow-xl" />
+            <div className="flex flex-col">
+              <div className="flex items-center gap-2">
+                <span className="font-black text-sm text-white drop-shadow-lg tracking-tight">@{reel.user.username}</span>
+                {reel.user.id !== currentUser.id && (
+                  <Badge variant="primary" className="h-5 px-2 text-[8px] font-black uppercase tracking-widest bg-lime-primary text-black border-none">
+                    TAKİP ET
+                  </Badge>
+                )}
+              </div>
+              <div className="flex items-center gap-1.5 mt-0.5">
+                <div className="w-1.5 h-1.5 bg-lime-primary rounded-full animate-pulse" />
+                <span className="text-[10px] text-white/60 font-bold uppercase tracking-widest">CANLI</span>
+              </div>
             </div>
           </div>
-        </div>
-        <p className="text-sm text-white/90 mb-4">{reel.caption}</p>
-        <div className="flex items-center gap-2 text-xs text-white/60">
-          <Music size={14} />
-          <span className="truncate">Original Audio - {reel.user.name}</span>
-        </div>
+
+          <div className="space-y-2">
+            <p className="text-sm text-white drop-shadow-md line-clamp-2 font-medium max-w-xs leading-relaxed">
+              {reel.caption}
+            </p>
+            <div className="flex items-center gap-3 bg-black/20 backdrop-blur-md w-fit px-3 py-1.5 rounded-full border border-white/5">
+              <Music size={12} className="text-lime-primary animate-spin-slow" />
+              <span className="text-[10px] text-white/80 font-black uppercase tracking-widest truncate max-w-[150px]">
+                {reel.user.name} • Orijinal Ses
+              </span>
+            </div>
+          </div>
+        </motion.div>
       </div>
 
       {/* Double Tap Heart */}

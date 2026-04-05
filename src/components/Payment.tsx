@@ -1,80 +1,239 @@
-import React from 'react';
-import { motion } from 'motion/react';
-import { Wallet, CreditCard, ArrowUpRight, ArrowDownLeft, Zap, Trophy, Diamond, History, Clock } from 'lucide-react';
+import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { Wallet, CreditCard, ArrowUpRight, ArrowDownLeft, Zap, Trophy, Diamond, History, Clock, Search, Filter, RefreshCcw, CheckCircle2, AlertCircle, X } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
-import { Card, Button } from './UI';
+import { Card, Button, Badge } from './UI';
 import { formatCurrency, cn } from '@/lib/utils';
 
 export const Payment: React.FC = () => {
   const { currentUser, showToast } = useAppContext();
+  const [filter, setFilter] = useState<'all' | 'purchase' | 'refund'>('all');
+  const [showTopUp, setShowTopUp] = useState(false);
+  const [topUpAmount, setTopUpAmount] = useState<number | null>(null);
+  const [isProcessing, setIsProcessing] = useState(false);
+
+  const handleTopUp = () => {
+    if (!topUpAmount) return;
+    setIsProcessing(true);
+    setTimeout(() => {
+      setIsProcessing(false);
+      setShowTopUp(false);
+      setTopUpAmount(null);
+      showToast(`${topUpAmount} VtCoin hesabınıza yüklendi!`);
+    }, 2000);
+  };
+
+  const allTransactions = [
+    ...currentUser.transactions,
+    { id: 'ref-101', type: 'refund', amount: 450, description: 'Saha İadesi: Işıklandırma Sorunu', timestamp: new Date(Date.now() - 86400000).toISOString(), status: 'completed' },
+    { id: 'ref-102', type: 'refund', amount: 1200, description: 'Rezervasyon İptali', timestamp: new Date(Date.now() - 172800000).toISOString(), status: 'pending' },
+  ].sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+
+  const filteredTransactions = allTransactions.filter(t => {
+    if (filter === 'all') return true;
+    if (filter === 'purchase') return t.amount < 0 || t.type === 'booking';
+    if (filter === 'refund') return t.type === 'refund';
+    return true;
+  });
 
   return (
-    <div className="max-w-4xl mx-auto py-4 px-4 space-y-8">
-      {/* Wallet Header */}
-      <Card className="p-6 bg-gradient-to-br from-lime-primary/20 to-cyan-500/10 border-lime-primary/30">
-        <div className="flex justify-between items-start mb-8">
-          <div>
-            <span className="text-xs text-text-primary/40 uppercase tracking-widest font-bold">Total Balance</span>
-            <h2 className="text-4xl font-display mt-1">{currentUser.VtCoinBalance} VtC</h2>
-          </div>
-        </div>
+    <div className="max-w-5xl mx-auto py-8 px-4 space-y-12 pb-24">
+      {/* Premium Wallet Header */}
+      <div className="relative group">
+        <div className="absolute inset-0 bg-gradient-to-r from-lime-primary/20 to-cyan-500/20 blur-3xl rounded-[3rem] opacity-50 group-hover:opacity-80 transition-opacity" />
+        <Card className="relative p-10 bg-black/40 backdrop-blur-3xl border border-white/10 rounded-[3rem] overflow-hidden shadow-2xl">
+          <div className="absolute top-0 right-0 w-64 h-64 bg-lime-primary/10 blur-[100px] -mr-32 -mt-32 rounded-full" />
+          
+          <div className="flex flex-col md:flex-row justify-between items-center gap-8 relative z-10">
+            <div className="text-center md:text-left">
+              <div className="flex items-center justify-center md:justify-start gap-2 mb-2">
+                <div className="w-2 h-2 bg-lime-primary rounded-full animate-pulse" />
+                <span className="text-[10px] text-white/40 uppercase tracking-[0.3em] font-black">Güncel Bakiye</span>
+              </div>
+              <h2 className="text-6xl font-black tracking-tighter flex items-baseline gap-3">
+                {currentUser.VtCoinBalance}
+                <span className="text-2xl text-lime-primary font-display">VtC</span>
+              </h2>
+              <p className="text-xs text-white/20 mt-2 font-bold uppercase tracking-widest">Hesap No: VT-9928-1102</p>
+            </div>
 
-        <div className="flex gap-3">
-          <Button className="flex-1 gap-2" onClick={() => showToast('Para yatırma ekranı yakında!')}>
-            <ArrowUpRight size={18} /> Deposit
-          </Button>
-          <Button variant="secondary" className="flex-1 gap-2" onClick={() => showToast('Para çekme ekranı yakında!')}>
-            <ArrowDownLeft size={18} /> Withdraw
-          </Button>
-        </div>
-      </Card>
+            <div className="flex flex-col sm:flex-row gap-4 w-full md:w-auto">
+              <Button 
+                className="h-16 px-8 rounded-2xl gap-3 text-lg font-black shadow-xl shadow-lime-primary/20 hover:scale-105 active:scale-95 transition-all" 
+                onClick={() => setShowTopUp(true)}
+              >
+                <ArrowUpRight size={24} /> YÜKLE
+              </Button>
+              <Button variant="secondary" className="h-16 px-8 rounded-2xl gap-3 text-lg font-black bg-white/5 border-white/10 hover:bg-white/10 hover:scale-105 active:scale-95 transition-all" onClick={() => showToast('Para çekme ekranı yakında!')}>
+                <ArrowDownLeft size={24} /> ÇEK
+              </Button>
+            </div>
+          </div>
+        </Card>
+      </div>
+
+      {/* Top-up Form */}
+      <AnimatePresence>
+        {showTopUp && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            className="overflow-hidden"
+          >
+            <Card className="p-8 bg-white/5 border-lime-primary/20 rounded-[2.5rem] space-y-8">
+              <div className="flex items-center justify-between">
+                <h3 className="text-xl font-black uppercase tracking-tighter">Bakiye Yükle</h3>
+                <button onClick={() => setShowTopUp(false)} className="text-white/40 hover:text-white"><X size={24} /></button>
+              </div>
+
+              <div className="space-y-4">
+                <p className="text-xs font-bold text-white/40 uppercase tracking-widest">Yüklenecek Miktarı Seçin</p>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {[100, 250, 500, 1000].map(amount => (
+                    <button
+                      key={amount}
+                      onClick={() => setTopUpAmount(amount)}
+                      className={cn(
+                        "py-4 rounded-xl font-black transition-all border",
+                        topUpAmount === amount ? "bg-lime-primary text-black border-lime-primary" : "bg-white/5 text-white border-white/10 hover:bg-white/10"
+                      )}
+                    >
+                      {amount} VtC
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {topUpAmount && (
+                <motion.div 
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="space-y-6 pt-4 border-t border-white/5"
+                >
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <label className="text-[10px] font-black text-white/40 uppercase tracking-widest">Kart Numarası</label>
+                      <input type="text" placeholder="**** **** **** ****" className="w-full h-12 bg-white/5 border border-white/10 rounded-xl px-4 text-sm focus:border-lime-primary outline-none transition-colors" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <label className="text-[10px] font-black text-white/40 uppercase tracking-widest">SKT</label>
+                        <input type="text" placeholder="MM/YY" className="w-full h-12 bg-white/5 border border-white/10 rounded-xl px-4 text-sm focus:border-lime-primary outline-none transition-colors" />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-[10px] font-black text-white/40 uppercase tracking-widest">CVV</label>
+                        <input type="text" placeholder="***" className="w-full h-12 bg-white/5 border border-white/10 rounded-xl px-4 text-sm focus:border-lime-primary outline-none transition-colors" />
+                      </div>
+                    </div>
+                  </div>
+                  <Button 
+                    className="w-full h-14 rounded-xl font-black text-lg gap-3" 
+                    onClick={handleTopUp}
+                    disabled={isProcessing}
+                  >
+                    {isProcessing ? (
+                      <>
+                        <RefreshCcw size={20} className="animate-spin" />
+                        BANKA İLE İLETİŞİM KURULUYOR...
+                      </>
+                    ) : (
+                      <>ÖDEME YAP ({topUpAmount} VtC)</>
+                    )}
+                  </Button>
+                </motion.div>
+              )}
+            </Card>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Subscription Plans */}
-      <div className="space-y-4">
-        <h3 className="font-display text-2xl tracking-wider">MEMBERSHIP PLANS</h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="space-y-6">
+        <div className="flex items-center gap-4">
+          <div className="h-px flex-1 bg-gradient-to-r from-transparent to-white/10" />
+          <h3 className="font-black text-xl tracking-[0.2em] uppercase text-white/60">Üyelik Planları</h3>
+          <div className="h-px flex-1 bg-gradient-to-l from-transparent to-white/10" />
+        </div>
+        
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <PlanCard 
             icon={Zap} 
             name="Starter" 
             price="500" 
-            features={['No Ads', 'Basic Stats', 'Community Access']} 
+            features={['Reklamsız Deneyim', 'Temel İstatistikler', 'Topluluk Erişimi']} 
           />
           <PlanCard 
             icon={Trophy} 
             name="Pro Athlete" 
             price="1000" 
             active 
-            features={['AI Scout', '20% Court Discount', 'Advanced Stats']} 
+            features={['AI Scout Erişimi', '%20 Saha İndirimi', 'Gelişmiş Analizler', 'Öncelikli Rezervasyon']} 
           />
           <PlanCard 
             icon={Diamond} 
             name="Elite Club" 
             price="2000" 
-            features={['All Pro Features', 'NFT Certificate', 'VIP Support']} 
+            features={['Tüm Pro Özellikler', 'NFT Sertifikası', 'VIP Destek', 'Özel Turnuvalar']} 
           />
         </div>
       </div>
 
-      {/* Transaction History */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h3 className="font-display text-2xl tracking-wider">RECENT TRANSACTIONS</h3>
-          <Button variant="ghost" size="sm" className="text-text-primary/40" onClick={() => showToast('Tüm işlemler')}><History size={16} className="mr-2" /> View All</Button>
+      {/* Unified Transaction History */}
+      <div className="space-y-6">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-white/5 rounded-xl flex items-center justify-center border border-white/10">
+              <History size={20} className="text-lime-primary" />
+            </div>
+            <h3 className="font-black text-2xl tracking-tighter uppercase">Hesap Hareketleri</h3>
+          </div>
+
+          <div className="flex p-1 bg-white/5 rounded-2xl border border-white/5">
+            {(['all', 'purchase', 'refund'] as const).map(t => (
+              <button
+                key={t}
+                onClick={() => setFilter(t)}
+                className={cn(
+                  "px-6 py-2.5 text-[10px] font-black uppercase tracking-widest rounded-xl transition-all",
+                  filter === t ? "bg-lime-primary text-black shadow-lg shadow-lime-primary/20" : "text-white/40 hover:text-white"
+                )}
+              >
+                {t === 'all' ? 'HEPSİ' : t === 'purchase' ? 'HARCAMALAR' : 'İADELER'}
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="space-y-2">
-          {currentUser.transactions.map(t => (
-            <TransactionItem 
-              key={t.id} 
-              id={t.id}
-              type={t.type}
-              timestamp={t.timestamp}
-              icon={t.type === 'booking' ? '⚽' : '💰'} 
-              name={t.description} 
-              date={new Date(t.timestamp).toLocaleDateString()} 
-              amount={t.amount} 
-              currency="VtC" 
-            />
-          ))}
+
+        <div className="space-y-3">
+          <AnimatePresence mode="popLayout">
+            {filteredTransactions.map((t, i) => (
+              <motion.div
+                key={t.id}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                transition={{ delay: i * 0.05 }}
+              >
+                <TransactionItem 
+                  {...t}
+                  icon={t.type === 'booking' ? '⚽' : t.type === 'refund' ? '🔄' : '💰'} 
+                  name={t.description} 
+                  date={new Date(t.timestamp).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })} 
+                  currency="VtC" 
+                />
+              </motion.div>
+            ))}
+          </AnimatePresence>
+          
+          {filteredTransactions.length === 0 && (
+            <div className="py-20 text-center bg-white/5 rounded-[2rem] border border-dashed border-white/10">
+              <div className="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-4">
+                <AlertCircle size={32} className="text-white/20" />
+              </div>
+              <p className="text-white/40 font-bold uppercase tracking-widest text-xs">Henüz bir işlem bulunmuyor</p>
+            </div>
+          )}
         </div>
       </div>
     </div>
@@ -86,88 +245,90 @@ const PlanCard: React.FC<{ icon: any; name: string; price: string; features: str
 }) => {
   const { showToast } = useAppContext();
   return (
-    <Card className={cn('p-6 flex flex-col h-full', active && 'border-lime-primary bg-lime-primary/5')}>
-      <div className={cn('w-12 h-12 cut-corner flex items-center justify-center mb-4', active ? 'bg-lime-primary text-black' : 'bg-text-primary/5 text-text-primary/60')}>
-        <Icon size={24} />
+    <Card className={cn(
+      'p-6 flex flex-col h-full rounded-3xl transition-all duration-500 hover:scale-[1.02] border-white/5', 
+      active ? 'bg-lime-primary/10 border-lime-primary/30 shadow-lg' : 'bg-white/5 hover:bg-white/10'
+    )}>
+      <div className="flex items-center gap-4 mb-4">
+        <div className={cn(
+          'w-10 h-10 rounded-xl flex items-center justify-center transition-transform group-hover:rotate-12', 
+          active ? 'bg-lime-primary text-black shadow-lg shadow-lime-primary/20' : 'bg-white/5 text-white/40'
+        )}>
+          <Icon size={20} />
+        </div>
+        <div>
+          <h4 className="text-sm font-black uppercase tracking-tight">{name}</h4>
+          <div className="flex items-baseline gap-1">
+            <span className="text-lg font-black">€{price}</span>
+            <span className="text-[8px] text-white/40 uppercase tracking-widest font-bold">/ay</span>
+          </div>
+        </div>
       </div>
-      <h4 className="text-xl font-bold mb-1">{name}</h4>
-      <div className="flex items-baseline gap-1 mb-6">
-        <span className="text-2xl font-display">€{price}</span>
-        <span className="text-[10px] text-text-primary/40 uppercase tracking-widest">/ month</span>
-      </div>
-      <ul className="space-y-3 mb-8 flex-1">
-        {features.map((f, i) => (
-          <li key={i} className="text-xs text-text-primary/60 flex items-center gap-2">
-            <div className="w-1 h-1 bg-lime-primary rounded-full" />
+      <ul className="space-y-2 mb-6 flex-1">
+        {features.slice(0, 3).map((f, i) => (
+          <li key={i} className="text-[10px] text-white/60 flex items-center gap-2 font-medium">
+            <div className={cn("w-1 h-1 rounded-full", active ? "bg-lime-primary" : "bg-white/20")} />
             {f}
           </li>
         ))}
       </ul>
-      <Button variant={active ? 'primary' : 'secondary'} className="w-full" onClick={() => showToast(`${name} planına geçildi!`)}>
-        {active ? 'Current Plan' : 'Upgrade'}
+      <Button 
+        variant={active ? 'primary' : 'secondary'} 
+        className={cn("w-full py-3 rounded-xl font-black uppercase tracking-widest text-[8px]", active ? "shadow-lg shadow-lime-primary/20" : "bg-white/5 border-white/10")} 
+        onClick={() => showToast(`${name} planına geçildi!`)}
+      >
+        {active ? 'AKTİF' : 'SEÇ'}
       </Button>
     </Card>
   );
 };
 
-const CountdownTimer: React.FC<{ targetDate: string }> = ({ targetDate }) => {
-  const [timeLeft, setTimeLeft] = React.useState<string>('');
-
-  React.useEffect(() => {
-    const timer = setInterval(() => {
-      const now = new Date().getTime();
-      const target = new Date(targetDate).getTime() + (24 * 60 * 60 * 1000); // Mock: booking is 24h from now
-      const distance = target - now;
-
-      if (distance < 0) {
-        clearInterval(timer);
-        setTimeLeft('BAŞLADI');
-        return;
-      }
-
-      const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-      const seconds = Math.floor((distance % (1000 * 60)) / 1000);
-
-      setTimeLeft(`${hours}s ${minutes}d ${seconds}s`);
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, [targetDate]);
-
-  return (
-    <div className="flex items-center gap-1.5 px-2 py-1 bg-red-500/10 border border-red-500/20 rounded text-[10px] font-mono font-bold text-red-500">
-      <Clock size={10} className="animate-pulse" />
-      {timeLeft}
-    </div>
-  );
-};
-
-const TransactionItem: React.FC<{ icon: string; name: string; date: string; amount: number; currency: string; id?: string; type?: string; timestamp?: string }> = ({
-  icon, name, date, amount, currency, id, type, timestamp
+const TransactionItem: React.FC<{ icon: string; name: string; date: string; amount: number; currency: string; id?: string; type?: string; timestamp?: string; status?: string }> = ({
+  icon, name, date, amount, currency, id, type, timestamp, status
 }) => {
-  const { reportTransaction, t } = useAppContext();
+  const { reportTransaction } = useAppContext();
+  const isRefund = type === 'refund';
+  const isPending = status === 'pending';
+
   return (
-    <div className="flex items-center justify-between p-4 glass rounded-xl cursor-pointer hover:bg-text-primary/5 transition-colors group">
-      <div className="flex items-center gap-4" onClick={() => reportTransaction(id || 'unknown')}>
-        <div className="w-10 h-10 glass rounded-lg flex items-center justify-center text-xl">
+    <div className="flex items-center justify-between p-5 bg-white/5 border border-white/5 rounded-3xl hover:bg-white/10 transition-all group relative overflow-hidden">
+      {isRefund && <div className="absolute left-0 top-0 bottom-0 w-1 bg-lime-primary" />}
+      
+      <div className="flex items-center gap-5 flex-1 min-w-0">
+        <div className={cn(
+          "w-14 h-14 rounded-2xl flex items-center justify-center text-2xl border transition-all",
+          isRefund ? "bg-lime-primary/10 border-lime-primary/20" : "bg-white/5 border-white/5"
+        )}>
           {icon}
         </div>
-        <div>
-          <div className="text-sm font-bold flex items-center gap-2">
+        <div className="min-w-0">
+          <div className="text-sm font-bold flex items-center gap-3 truncate">
             {name}
-            {type === 'booking' && timestamp && <CountdownTimer targetDate={timestamp} />}
+            {isPending && <Badge variant="secondary" className="text-[8px] uppercase tracking-widest py-0.5 bg-yellow-500/10 text-yellow-500 border-yellow-500/20">BEKLİYOR</Badge>}
+            {isRefund && !isPending && <Badge variant="primary" className="text-[8px] uppercase tracking-widest py-0.5">İADE EDİLDİ</Badge>}
           </div>
-          <div className="text-[10px] text-text-primary/40 uppercase tracking-widest">{date}</div>
+          <div className="text-[10px] text-white/40 uppercase tracking-widest font-bold mt-1">{date}</div>
         </div>
       </div>
-      <div className="flex items-center gap-4">
-        <div className={cn('font-mono font-bold', amount > 0 ? 'text-lime-primary' : 'text-text-primary')}>
-          {amount > 0 ? '+' : ''}{amount} {currency}
+
+      <div className="flex items-center gap-8">
+        <div className={cn(
+          'text-xl font-black tracking-tighter', 
+          isRefund ? 'text-lime-primary' : amount > 0 ? 'text-lime-primary' : 'text-white'
+        )}>
+          {isRefund || amount > 0 ? '+' : ''}{amount} <span className="text-xs font-display">{currency}</span>
         </div>
-        <Button variant="ghost" size="sm" className="opacity-0 group-hover:opacity-100 text-red-500" onClick={() => reportTransaction(id || 'unknown')}>
-          {t('report_incorrect_transaction')}
-        </Button>
+        
+        {!isRefund && (
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className="opacity-0 group-hover:opacity-100 text-red-500 hover:bg-red-500/10 text-[10px] font-black uppercase tracking-widest h-10 px-4 rounded-xl transition-all" 
+            onClick={() => reportTransaction(id || 'unknown')}
+          >
+            BİLDİR
+          </Button>
+        )}
       </div>
     </div>
   );
