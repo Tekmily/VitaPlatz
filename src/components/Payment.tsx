@@ -91,16 +91,17 @@ export const Payment: React.FC = () => {
                 <p className="text-xs font-bold text-text-primary/40 uppercase tracking-widest">Yüklenecek Miktarı Seçin</p>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {[100, 250, 500, 1000].map(amount => (
-                    <button
+                    <Button
                       key={amount}
                       onClick={() => setTopUpAmount(amount)}
+                      variant={topUpAmount === amount ? 'primary' : 'secondary'}
                       className={cn(
-                        "py-4 rounded-xl font-black transition-all border",
-                        topUpAmount === amount ? "bg-lime-primary text-black border-lime-primary" : "bg-text-primary/5 text-text-primary border-text-primary/10 hover:bg-text-primary/10"
+                        "py-4 rounded-xl font-black transition-all border h-auto",
+                        topUpAmount === amount ? "border-lime-primary shadow-lg shadow-lime-primary/20" : "bg-text-primary/5 text-text-primary border-text-primary/10 hover:bg-text-primary/10"
                       )}
                     >
                       {amount} VtC
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
@@ -191,16 +192,18 @@ export const Payment: React.FC = () => {
 
           <div className="flex p-1 bg-text-primary/5 rounded-2xl border border-text-primary/5">
             {(['all', 'purchase', 'refund'] as const).map(t => (
-              <button
+              <Button
                 key={t}
                 onClick={() => setFilter(t)}
+                variant={filter === t ? 'primary' : 'ghost'}
+                size="sm"
                 className={cn(
-                  "px-6 py-2.5 text-[10px] font-black uppercase tracking-widest rounded-xl transition-all",
-                  filter === t ? "bg-lime-primary text-black shadow-lg shadow-lime-primary/20" : "text-text-primary/40 hover:text-text-primary"
+                  "px-6 py-2.5 text-[10px] rounded-xl transition-all",
+                  filter === t ? "shadow-lg shadow-lime-primary/20" : "text-text-primary/40 hover:text-text-primary"
                 )}
               >
                 {t === 'all' ? 'HEPSİ' : t === 'purchase' ? 'HARCAMALAR' : 'İADELER'}
-              </button>
+              </Button>
             ))}
           </div>
         </div>

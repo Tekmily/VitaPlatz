@@ -37,20 +37,24 @@ export const Explore: React.FC = () => {
 
       {/* Trending */}
       <div className="flex gap-2 overflow-x-auto no-scrollbar">
-        <button 
-          className={cn("shrink-0 px-4 py-2 glass rounded-full text-xs font-bold transition-all", selectedTag === null ? "bg-lime-primary text-black" : "hover:bg-lime-primary hover:text-black")}
+        <Button 
+          variant={selectedTag === null ? 'primary' : 'glass'}
+          size="sm"
+          className="shrink-0 px-4 py-2 rounded-full text-[10px]"
           onClick={() => setSelectedTag(null)}
         >
           {t('all')}
-        </button>
+        </Button>
         {TRENDING_HASHTAGS.map(tag => (
-          <button 
+          <Button 
             key={tag} 
-            className={cn("shrink-0 px-4 py-2 glass rounded-full text-xs font-bold transition-all", selectedTag === tag ? "bg-lime-primary text-black" : "hover:bg-lime-primary hover:text-black")}
+            variant={selectedTag === tag ? 'primary' : 'glass'}
+            size="sm"
+            className="shrink-0 px-4 py-2 rounded-full text-[10px]"
             onClick={() => setSelectedTag(tag)}
           >
             {tag}
-          </button>
+          </Button>
         ))}
       </div>
 

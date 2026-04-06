@@ -19,7 +19,7 @@ export const Button: React.FC<ButtonProps> = ({
     secondary: 'bg-text-primary/10 dark:bg-text-primary/5 text-text-primary hover:bg-text-primary/20 font-black uppercase tracking-widest',
     outline: 'border-2 border-lime-primary text-lime-primary hover:bg-lime-primary hover:text-black font-black uppercase tracking-widest',
     ghost: 'hover:bg-text-primary/5 text-text-primary font-black uppercase tracking-widest',
-    glass: 'glass hover:bg-text-primary/20 text-text-primary font-black uppercase tracking-widest'
+    glass: 'glass border border-text-primary/10 hover:bg-text-primary/20 text-text-primary font-black uppercase tracking-widest'
   };
 
   const sizes = {
@@ -60,7 +60,7 @@ export const Card: React.FC<React.HTMLAttributes<HTMLDivElement> & { cut?: boole
 );
 
 export const Avatar: React.FC<{ src: string; size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'; isLive?: boolean; hasStory?: boolean; className?: string; cut?: boolean }> = ({
-  src, size = 'md', isLive, hasStory, className, cut = false
+  src, size = 'md', isLive, hasStory, className, cut = true
 }) => {
   const sizes = {
     xs: 'w-6 h-6',

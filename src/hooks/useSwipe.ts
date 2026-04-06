@@ -5,13 +5,16 @@ interface SwipeInput {
   onSwipeRight?: () => void;
   threshold?: number; // Minimum distance in pixels
   velocityThreshold?: number; // Minimum velocity in px/ms
+  disabled?: boolean;
 }
 
-export function useSwipe({ onSwipeLeft, onSwipeRight, threshold = 50, velocityThreshold = 0.3 }: SwipeInput) {
+export function useSwipe({ onSwipeLeft, onSwipeRight, threshold = 50, velocityThreshold = 0.3, disabled = false }: SwipeInput) {
   const touchStart = useRef<{ x: number; y: number; time: number } | null>(null);
   const isDragging = useRef(false);
 
   useEffect(() => {
+    if (disabled) return;
+
     const handleStart = (e: TouchEvent | MouseEvent) => {
       const x = 'touches' in e ? e.touches[0].clientX : e.clientX;
       const y = 'touches' in e ? e.touches[0].clientY : e.clientY;
@@ -76,5 +79,5 @@ export function useSwipe({ onSwipeLeft, onSwipeRight, threshold = 50, velocityTh
       document.removeEventListener('mousemove', handleMove);
       document.removeEventListener('mouseup', handleEnd);
     };
-  }, [onSwipeLeft, onSwipeRight, threshold, velocityThreshold]);
+  }, [onSwipeLeft, onSwipeRight, threshold, velocityThreshold, disabled]);
 }

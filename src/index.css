@@ -42,6 +42,15 @@
   .glass {
     @apply backdrop-blur-xl bg-text-primary/5 border border-text-primary/10;
   }
+  .frosted-glass {
+    @apply backdrop-blur-3xl bg-text-primary/15 border border-text-primary/20;
+  }
+  .ultra-glass {
+    @apply backdrop-blur-3xl bg-text-primary/5 border border-text-primary/5;
+  }
+  .nav-glass {
+    @apply backdrop-blur-3xl bg-text-primary/50 border border-text-primary/20;
+  }
   .glass-dark {
     @apply backdrop-blur-2xl bg-black/20 border border-white/5;
   }

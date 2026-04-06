@@ -183,19 +183,6 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({ initialUser, allStorie
             </button>
           </div>
           
-          <button 
-            onClick={(e) => { e.stopPropagation(); setLiked(!liked); showToast(liked ? 'Unliked' : 'Liked!'); }} 
-            className="p-3 bg-text-primary/10 backdrop-blur-md rounded-full text-text-primary hover:bg-text-primary/20 transition-all"
-          >
-            <Heart size={20} fill={liked ? 'currentColor' : 'none'} className={liked ? 'text-red-500' : ''} />
-          </button>
-          
-          <button 
-            onClick={(e) => { e.stopPropagation(); setActiveSheet('comments'); }} 
-            className="p-3 bg-text-primary/10 backdrop-blur-md rounded-full text-text-primary hover:bg-text-primary/20 transition-all"
-          >
-            <MessageCircle size={20} />
-          </button>
         </div>
       </div>
     </motion.div>

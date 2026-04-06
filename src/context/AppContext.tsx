@@ -64,6 +64,8 @@ interface AppContextType {
   updateCurrentUser: (data: Partial<User>) => void;
   activeProfileTab: string;
   setActiveProfileTab: (tab: string) => void;
+  courtViewMode: 'list' | 'map';
+  setCourtViewMode: (mode: 'list' | 'map') => void;
 }
 
 const DEFAULT_SETTINGS: SettingsState = {
@@ -97,6 +99,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [showInsufficientBalancePrompt, setShowInsufficientBalancePrompt] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [activeProfileTab, setActiveProfileTab] = useState('posts');
+  const [courtViewMode, setCourtViewMode] = useState<'list' | 'map'>('list');
 
   const sendMessage = (text: string, sender: string = 'System') => {
     const newMessage = {
@@ -292,7 +295,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       showInsufficientBalancePrompt, setShowInsufficientBalancePrompt,
       isSidebarCollapsed, setIsSidebarCollapsed,
       updateCurrentUser,
-      activeProfileTab, setActiveProfileTab
+      activeProfileTab, setActiveProfileTab,
+      courtViewMode, setCourtViewMode
     }}>
       {children}
     </AppContext.Provider>

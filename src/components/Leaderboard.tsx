@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Trophy, ChevronRight } from 'lucide-react';
 import { DEMO_USERS } from '@/types';
-import { Avatar } from './UI';
+import { Avatar, Button } from './UI';
 import { cn } from '@/lib/utils';
 import { useAppContext } from '@/context/AppContext';
 
@@ -23,19 +23,21 @@ export const Leaderboard: React.FC = () => {
         
         <div className="flex p-1 bg-text-primary/5 rounded-2xl border border-text-primary/5">
           {(['xp', 'wins', 'streak'] as const).map(f => (
-            <button
+            <Button
               key={f}
               onClick={() => {
                 if (f !== 'xp') showToast(`${f} filtresi yakında!`);
                 else setFilter(f);
               }}
+              variant={filter === f ? 'primary' : 'ghost'}
+              size="sm"
               className={cn(
-                "px-6 py-2.5 text-[10px] font-black uppercase tracking-widest rounded-xl transition-all",
-                filter === f ? "bg-lime-primary text-black shadow-lg shadow-lime-primary/20" : "text-text-primary/40 hover:text-text-primary"
+                "px-6 py-2.5 text-[10px] rounded-xl transition-all",
+                filter === f ? "shadow-lg shadow-lime-primary/20" : "text-text-primary/40 hover:text-text-primary"
               )}
             >
               {f === 'xp' ? 'XP PUANI' : f === 'wins' ? 'GALİBİYET' : 'SERİ'}
-            </button>
+            </Button>
           ))}
         </div>
       </div>

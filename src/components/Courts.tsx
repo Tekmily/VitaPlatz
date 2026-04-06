@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { MapPin, Star, Calendar, Clock, ChevronRight, Map as MapIcon, List, Navigation } from 'lucide-react';
+import { MapPin, Star, Calendar, Clock, ChevronRight, Map as MapIcon, List, Navigation, Globe, ExternalLink, ChevronDown, ChevronUp } from 'lucide-react';
 import { DEMO_COURTS, Court } from '@/types';
 import { Card, Button } from './UI';
 import { formatCurrency, cn } from '@/lib/utils';
@@ -37,11 +37,19 @@ const SetViewOnClick: React.FC<{ coords: [number, number] }> = ({ coords }) => {
 };
 
 export const Courts: React.FC = () => {
-  const { showToast, t, setActiveCourtId } = useAppContext();
-  const [viewMode, setViewMode] = useState<'list' | 'map'>('list');
+  const { showToast, t, setActiveCourtId, settings, courtViewMode, setCourtViewMode } = useAppContext();
+  const [mapType, setMapType] = useState<'vector' | 'satellite'>('vector');
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [selectedCourt, setSelectedCourt] = useState<Court | null>(null);
+  const [isCardsVisible, setIsCardsVisible] = useState(true);
 
+  const isDark = settings.theme === 'dark' || (settings.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+
+  const tileUrl = mapType === 'satellite' 
+    ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+    : isDark 
+      ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+      : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
   useEffect(() => {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
@@ -64,18 +72,18 @@ export const Courts: React.FC = () => {
           <h2 className="font-display text-3xl tracking-wider uppercase">{t('courts')}</h2>
           <div className="flex gap-2">
             <Button 
-              variant={viewMode === 'list' ? 'primary' : 'ghost'} 
+              variant={courtViewMode === 'list' ? 'primary' : 'ghost'} 
               size="sm" 
-              onClick={() => setViewMode('list')}
+              onClick={() => setCourtViewMode('list')}
               className="gap-2"
             >
               <List size={16} />
               {t('list')}
             </Button>
             <Button 
-              variant={viewMode === 'map' ? 'primary' : 'ghost'} 
+              variant={courtViewMode === 'map' ? 'primary' : 'ghost'} 
               size="sm" 
-              onClick={() => setViewMode('map')}
+              onClick={() => setCourtViewMode('map')}
               className="gap-2"
             >
               <MapIcon size={16} />
@@ -87,7 +95,7 @@ export const Courts: React.FC = () => {
 
       <div className="flex-1 relative overflow-hidden">
         <AnimatePresence mode="wait">
-          {viewMode === 'list' ? (
+          {courtViewMode === 'list' ? (
             <motion.div 
               key="list"
               initial={{ opacity: 0, y: 20 }}
@@ -115,7 +123,7 @@ export const Courts: React.FC = () => {
                   zoomControl={false}
                 >
                   <TileLayer
-                    url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+                    url={tileUrl}
                     attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
                   />
                   
@@ -135,12 +143,23 @@ export const Courts: React.FC = () => {
                       }}
                     >
                       <Popup className="custom-popup">
-                        <div className="p-1">
-                          <h4 className="font-bold text-black text-sm">{court.name}</h4>
-                          <p className="text-xs text-gray-600">{court.location}</p>
-                          <Button size="xs" className="mt-2 w-full" onClick={() => setActiveCourtId(court.id)}>
-                            {t('book_now')}
-                          </Button>
+                        <div className="p-1 min-w-[120px]">
+                          <h4 className="font-bold text-black text-xs">{court.name}</h4>
+                          <p className="text-[10px] text-gray-600">{court.location}</p>
+                          <div className="flex flex-col gap-1 mt-2">
+                            <Button size="xs" className="w-full h-6 text-[8px]" onClick={() => setActiveCourtId(court.id)}>
+                              {t('book_now')}
+                            </Button>
+                            <Button 
+                              variant="secondary" 
+                              size="xs" 
+                              className="w-full h-6 text-[8px] gap-1"
+                              onClick={() => window.open(`https://www.google.com/maps/dir/?api=1&destination=${court.lat},${court.lng}`, '_blank')}
+                            >
+                              <ExternalLink size={8} />
+                              Yol Tarifi
+                            </Button>
+                          </div>
                         </div>
                       </Popup>
                     </Marker>
@@ -151,26 +170,56 @@ export const Courts: React.FC = () => {
               )}
 
               {/* Floating Cards on Map */}
-              <div className="absolute bottom-8 left-0 right-0 z-10 px-4 overflow-x-auto no-scrollbar flex gap-4 pb-4">
-                {DEMO_COURTS.map(court => (
-                  <div 
-                    key={court.id} 
-                    className={cn(
-                      "min-w-[280px] transition-all duration-300 transform",
-                      selectedCourt?.id === court.id ? "scale-105 -translate-y-2" : "opacity-90 hover:opacity-100"
-                    )}
-                    onClick={() => {
-                      setSelectedCourt(court);
-                      setUserLocation([court.lat, court.lng]);
-                    }}
-                  >
-                    <CourtCard court={court} onBook={() => setActiveCourtId(court.id)} compact />
-                  </div>
-                ))}
+              <div className="absolute bottom-8 left-0 right-0 z-10 px-4 flex flex-col items-center gap-2">
+                <Button 
+                  variant="glass" 
+                  size="xs" 
+                  className="rounded-full h-6 px-3 gap-1 shadow-lg pointer-events-auto"
+                  onClick={() => setIsCardsVisible(!isCardsVisible)}
+                >
+                  {isCardsVisible ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
+                  <span className="text-[8px] font-black">{isCardsVisible ? 'GİZLE' : 'SAHALARI GÖSTER'}</span>
+                </Button>
+
+                <AnimatePresence>
+                  {isCardsVisible && (
+                    <motion.div 
+                      initial={{ y: 100, opacity: 0 }}
+                      animate={{ y: 0, opacity: 1 }}
+                      exit={{ y: 100, opacity: 0 }}
+                      className="w-full overflow-x-auto no-scrollbar flex gap-2 pb-2 pointer-events-auto"
+                    >
+                      {DEMO_COURTS.map(court => (
+                        <div 
+                          key={court.id} 
+                          className={cn(
+                            "min-w-[80px] transition-all duration-300 transform",
+                            selectedCourt?.id === court.id ? "scale-105 -translate-y-1" : "opacity-90 hover:opacity-100"
+                          )}
+                          onClick={() => {
+                            setSelectedCourt(court);
+                            setUserLocation([court.lat, court.lng]);
+                          }}
+                        >
+                          <CourtCard court={court} onBook={() => setActiveCourtId(court.id)} compact />
+                        </div>
+                      ))}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
 
               {/* Map Controls */}
               <div className="absolute top-4 right-4 z-10 flex flex-col gap-2">
+                <Button 
+                  variant="glass" 
+                  size="icon" 
+                  className="rounded-full w-10 h-10 shadow-lg"
+                  onClick={() => setMapType(mapType === 'vector' ? 'satellite' : 'vector')}
+                  title={mapType === 'vector' ? 'Uydu Görünümü' : 'Harita Görünümü'}
+                >
+                  <Globe size={20} className={cn(mapType === 'satellite' ? 'text-lime-primary' : '')} />
+                </Button>
                 <Button 
                   variant="glass" 
                   size="icon" 
@@ -198,15 +247,15 @@ const CourtCard: React.FC<{ court: any; onBook: () => void; compact?: boolean }>
   const { showToast, t } = useAppContext();
   return (
     <Card className={cn("group cursor-pointer overflow-hidden", compact ? "bg-bg-primary/95 backdrop-blur-md border-lime-primary/20" : "")}>
-      <div className={cn("relative overflow-hidden", compact ? "aspect-[16/9]" : "aspect-video")}>
+      <div className={cn("relative overflow-hidden", compact ? "aspect-video" : "aspect-video")}>
         <img 
           src={court.image} 
           alt={court.name} 
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
           referrerPolicy="no-referrer"
         />
-        <div className="absolute top-3 left-3 glass px-2 py-1 rounded text-[10px] font-bold flex items-center gap-1">
-          <Star size={10} className="text-yellow-400 fill-yellow-400" />
+        <div className={cn("absolute top-2 left-2 glass px-1.5 py-0.5 rounded flex items-center gap-1", compact ? "text-[8px]" : "text-[10px] font-bold")}>
+          <Star size={compact ? 8 : 10} className="text-yellow-400 fill-yellow-400" />
           {court.rating}
         </div>
         {!compact && (
@@ -215,32 +264,44 @@ const CourtCard: React.FC<{ court: any; onBook: () => void; compact?: boolean }>
           </div>
         )}
       </div>
-      <div className={cn("p-4", compact ? "p-3" : "p-4")}>
-        <div className="flex justify-between items-start mb-2">
+      <div className={cn("p-4", compact ? "p-2" : "p-4")}>
+        <div className={cn("flex justify-between items-start", compact ? "mb-1" : "mb-2")}>
           <div className="flex-1 min-w-0">
-            <h3 className={cn("font-bold truncate", compact ? "text-base" : "text-lg")}>{court.name}</h3>
-            <div className="flex items-center gap-1 text-text-primary/40 text-xs truncate">
-              <MapPin size={12} />
+            <h3 className={cn("font-bold truncate", compact ? "text-[10px]" : "text-lg")}>{court.name}</h3>
+            <div className={cn("flex items-center gap-1 text-text-primary/40 truncate", compact ? "text-[8px]" : "text-xs")}>
+              <MapPin size={compact ? 8 : 12} />
               {court.location}
             </div>
           </div>
-          <div className="text-right shrink-0 ml-2">
-            <span className={cn("text-lime-primary font-display", compact ? "text-lg" : "text-xl")}>
-              {formatCurrency(court.price, court.currency)}
-            </span>
-            <div className="text-[10px] text-text-primary/40 uppercase tracking-widest">per hour</div>
-          </div>
+          {!compact && (
+            <div className="text-right shrink-0 ml-2">
+              <span className="text-lime-primary font-display text-xl">
+                {formatCurrency(court.price, court.currency)}
+              </span>
+              <div className="text-[10px] text-text-primary/40 uppercase tracking-widest">per hour</div>
+            </div>
+          )}
         </div>
         
-        <div className={cn("flex gap-2", compact ? "mt-2" : "mt-4")}>
-          <Button className="flex-1" size={compact ? "xs" : "sm"} onClick={onBook}>
-            {t('book_now')}
+        <div className={cn("flex gap-1", compact ? "mt-1" : "mt-4")}>
+          <Button className="flex-1" size={compact ? "xs" : "sm"} onClick={onBook} style={compact ? { fontSize: '8px', padding: '2px 4px', height: '20px' } : {}}>
+            {compact ? 'KİRALA' : t('book_now')}
           </Button>
-          {!compact && (
-            <Button variant="secondary" size="icon" className="shrink-0" onClick={() => showToast('Saha detayları')}>
-              <ChevronRight size={18} />
-            </Button>
-          )}
+          <Button 
+            variant="secondary" 
+            size="icon" 
+            className={cn("shrink-0", compact ? "w-5 h-5" : "")} 
+            onClick={(e) => {
+              e.stopPropagation();
+              if (compact) {
+                window.open(`https://www.google.com/maps/dir/?api=1&destination=${court.lat},${court.lng}`, '_blank');
+              } else {
+                showToast('Saha detayları');
+              }
+            }}
+          >
+            {compact ? <ExternalLink size={10} /> : <ChevronRight size={18} />}
+          </Button>
         </div>
       </div>
     </Card>

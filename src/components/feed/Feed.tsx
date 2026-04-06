@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Heart, MessageCircle, Share2, Bookmark, MoreHorizontal, PlusSquare, Gift } from 'lucide-react';
+import { Heart, MessageCircle, Share2, Bookmark, MoreHorizontal, PlusSquare, Gift, UserPlus, UserCheck } from 'lucide-react';
 import { Post, DEMO_USERS, DEMO_POSTS } from '@/types';
 import { Avatar, Card, Button } from '../UI';
 import { StoryViewer } from '../StoryViewer';
@@ -13,9 +13,9 @@ export const Feed: React.FC = () => {
   const stories = DEMO_USERS.filter(u => u.hasStory || u.isLive);
 
   return (
-    <div className="w-full mx-auto py-4 px-1 sm:px-2 space-y-6">
+    <div className="w-full mx-auto py-4 space-y-6 pt-0">
       {/* Stories */}
-      <div className="sticky top-0 z-30 bg-bg-primary/95 backdrop-blur-md pt-8 pb-4">
+      <div className="sticky top-0 z-30 bg-bg-primary/95 backdrop-blur-md py-3 px-4 border-b border-text-primary/5">
         <div className="flex gap-4 overflow-x-auto no-scrollbar">
           <div className="flex flex-col items-center gap-1 shrink-0 cursor-pointer" onClick={() => setActiveOverlay('create-menu')}>
             <div className="relative">
@@ -46,7 +46,7 @@ export const Feed: React.FC = () => {
       </AnimatePresence>
 
       {/* Posts */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 px-4">
         {DEMO_POSTS.map(post => (
           <PostCard key={post.id} post={post} />
         ))}
@@ -92,11 +92,14 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
               {user.id !== currentUser.id && (
                 <Button 
                   onClick={(e) => { e.stopPropagation(); handleFollow(); }}
-                  variant={isFollowing ? 'secondary' : 'primary'}
-                  size="sm"
-                  className="ml-2 h-6 px-3"
+                  variant="glass"
+                  size="xs"
+                  className={cn(
+                    "ml-2 h-7 w-7 p-0 flex items-center justify-center",
+                    isFollowing ? "text-lime-primary border-lime-primary/30" : "text-text-primary/60"
+                  )}
                 >
-                  {isFollowing ? 'Takibi Bırak' : 'Takip Et'}
+                  {isFollowing ? <UserCheck size={14} /> : <UserPlus size={14} />}
                 </Button>
               )}
             </div>

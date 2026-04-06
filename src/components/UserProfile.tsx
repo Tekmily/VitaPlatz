@@ -1,6 +1,6 @@
 import React, { useRef, useEffect } from 'react';
 import { motion, useMotionValue, useTransform, useSpring } from 'motion/react';
-import { X, MapPin, Calendar, Trophy, Star, Shield, Activity, Settings as SettingsIcon, LogOut, Moon, Sun, Bell, Lock, PlayCircle, Brain, History, CreditCard } from 'lucide-react';
+import { X, MapPin, Calendar, Trophy, Star, Shield, Activity, Settings as SettingsIcon, LogOut, Moon, Sun, Bell, Lock, PlayCircle, Brain, History, CreditCard, UserPlus, UserCheck } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Avatar, Button, Input, Textarea } from './UI';
 import { cn } from '@/lib/utils';
@@ -147,7 +147,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                 src={isEditing ? editData.avatar : editData.avatar} 
                 size="xl" 
                 cut={true}
-                className="w-32 h-32 border-4 border-bg-primary" 
+                className="w-32 h-32 border-none shadow-2xl" 
               />
               {isEditing && (
                 <button 
@@ -203,25 +203,52 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
         <div className="flex-1 overflow-y-auto no-scrollbar pb-safe">
           <div className="px-6 pt-6">
             {/* User Info - Adjusted margin */}
-            <div className="flex justify-between items-end mb-4">
+            <div className="flex justify-between items-start mb-4">
               <div className="w-32" /> {/* Spacer for avatar */}
-              <div className="flex gap-2 mb-2">
-                {!isOwnProfile && (
-                  <>
-                    <Button variant="secondary" className="px-6" onClick={() => showToast('Mesajlaşma yakında!')}>Mesaj</Button>
-                    <Button 
-                      variant={isFollowing ? 'secondary' : 'primary'}
-                      className={cn("px-6", isFollowing ? "bg-red-500 hover:bg-red-600 border-none" : "")} 
-                      onClick={handleFollow}
-                    >
-                      {isFollowing ? 'Takibi Bırak' : 'Takip Et'}
-                    </Button>
-                  </>
-                )}
-                {isOwnProfile && isEditing && (
-                  <div className="flex gap-2">
-                    <Button variant="secondary" className="px-6" onClick={() => setIsEditing(false)}>İptal</Button>
-                    <Button variant="primary" className="px-6" onClick={handleSave}>Kaydet</Button>
+              <div className="flex flex-col items-start gap-4">
+                <div className="flex gap-2">
+                  {!isOwnProfile && (
+                    <>
+                      <Button 
+                        variant="glass" 
+                        className="px-6 py-4 font-black uppercase tracking-widest shadow-lg shadow-lime-primary/20" 
+                        onClick={() => showToast('Mesajlaşma yakında!')}
+                      >
+                        Mesaj
+                      </Button>
+                      <Button 
+                        variant="glass"
+                        className={cn(
+                          "w-12 h-12 p-0 flex items-center justify-center font-black uppercase tracking-widest shadow-lg shadow-lime-primary/20", 
+                          isFollowing ? "text-red-500 border-red-500/30" : "text-lime-primary border-lime-primary/30"
+                        )} 
+                        onClick={handleFollow}
+                      >
+                        {isFollowing ? <UserCheck size={20} /> : <UserPlus size={20} />}
+                      </Button>
+                    </>
+                  )}
+                  {isOwnProfile && isEditing && (
+                    <div className="flex gap-2">
+                      <Button variant="glass" className="px-6 py-4" onClick={() => setIsEditing(false)}>İptal</Button>
+                      <Button variant="glass" className="px-6 py-4" onClick={handleSave}>Kaydet</Button>
+                    </div>
+                  )}
+                </div>
+
+                {!isEditing && (
+                  <div className="text-left w-full">
+                    <div className="flex items-center justify-start gap-2">
+                      <h2 className="text-3xl font-black tracking-tighter italic uppercase leading-none">
+                        {editData.name}
+                      </h2>
+                      {user.isVerified && (
+                        <div className="w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center text-[10px] text-white shadow-lg shadow-blue-500/20">
+                          ✓
+                        </div>
+                      )}
+                    </div>
+                    <div className="text-lime-primary font-black text-sm mt-1">@{editData.username}</div>
                   </div>
                 )}
               </div>
@@ -268,18 +295,6 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                 </div>
               ) : (
                 <>
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-3xl font-black tracking-tighter italic uppercase leading-none">
-                      {editData.name}
-                    </h2>
-                    {user.isVerified && (
-                      <div className="w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center text-[10px] text-white shadow-lg shadow-blue-500/20">
-                        ✓
-                      </div>
-                    )}
-                  </div>
-                  <div className="text-lime-primary font-black text-sm mt-1">@{editData.username}</div>
-                  
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-text-primary/40 font-bold uppercase tracking-widest mt-4">
                     <span className="flex items-center gap-1.5 bg-text-primary/5 px-2 py-1 rounded-lg"><MapPin size={12} className="text-lime-primary" /> {editData.location}</span>
                     <span className="flex items-center gap-1.5 bg-text-primary/5 px-2 py-1 rounded-lg"><Calendar size={12} className="text-lime-primary" /> Joined 2023</span>
@@ -497,10 +512,13 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                 <AdminPanel type="court" data={user} />
               </div>
             ) : (
-              <div className="grid grid-cols-3 gap-1">
+              <div className="grid grid-cols-4 sm:grid-cols-5 gap-1">
                 {(activeTab === 'posts' ? DEMO_POSTS.filter(p => p.userId === user.id) : DEMO_POSTS.filter(p => user.savedPosts.includes(p.id))).map(post => (
-                  <div key={post.id} className="aspect-square bg-text-primary/5 flex items-center justify-center text-text-primary/20">
-                    {post.media ? <img src={post.media} className="w-full h-full object-cover" /> : post.content.substring(0, 10)}
+                  <div 
+                    key={post.id} 
+                    className="aspect-square bg-text-primary/5 flex items-center justify-center text-text-primary/20 relative overflow-hidden transition-transform duration-300 active:scale-[1.5] active:z-50 active:shadow-2xl active:rounded-lg cursor-pointer origin-center"
+                  >
+                    {post.media ? <img src={post.media} className="w-full h-full object-cover" /> : <span className="text-[8px] p-1 text-center">{post.content.substring(0, 20)}</span>}
                   </div>
                 ))}
               </div>

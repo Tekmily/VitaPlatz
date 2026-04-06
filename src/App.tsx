@@ -64,7 +64,8 @@ const AppContent: React.FC = () => {
     setActiveProfileUserId,
     isSidebarCollapsed,
     setIsSidebarCollapsed,
-    showToast
+    showToast,
+    courtViewMode
   } = useAppContext();
   
   const isAdmin = currentUser.role === 'admin' || currentUser.role === 'owner';
@@ -97,6 +98,9 @@ const AppContent: React.FC = () => {
     setActiveMatchId(null);
   }, [activeTab, setActiveOverlay, setActiveSheet, setActiveProfileUserId, setActiveCourtId, setActiveTeamId, setActivePostId, setActiveMatchId]);
 
+  // Disable swipe when in map mode (tab 5)
+  const isSwipeDisabled = activeTab === 5 && courtViewMode === 'map';
+
   useSwipe({
     onSwipeLeft: () => {
       if (activeTab < totalTabs - 1) setActiveTab(activeTab + 1);
@@ -105,7 +109,8 @@ const AppContent: React.FC = () => {
       if (activeTab > 0) setActiveTab(activeTab - 1);
     },
     threshold: 50,
-    velocityThreshold: 0.3
+    velocityThreshold: 0.3,
+    disabled: isSwipeDisabled
   });
 
   if (!isAuthenticated) {
@@ -123,7 +128,7 @@ const AppContent: React.FC = () => {
         {/* Topbar is hidden for Reels and Live to give full screen feel */}
         {activeTab !== 2 && activeTab !== 3 && <Topbar />}
         
-        <div className={cn("h-full w-full", activeTab !== 2 && activeTab !== 3 ? 'pt-24' : '')}>
+        <div className={cn("h-full w-full", activeTab !== 2 && activeTab !== 3 ? 'pt-20' : '')}>
           <motion.div 
             className="flex h-full w-full"
             animate={{ x: `-${activeTab * 100}%` }}

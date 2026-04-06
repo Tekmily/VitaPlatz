@@ -4,15 +4,15 @@ import {
   Home, Search, PlaySquare, Radio, Trophy, 
   MapPin, Users, BarChart3, CreditCard, 
   MessageSquare, Bell, PlusSquare, Menu, Brain, Settings as SettingsIcon, MoreHorizontal,
-  RefreshCcw, ArrowRightLeft, Calculator, Megaphone, PieChart, Smile, ShieldCheck
+  RefreshCcw, ArrowRightLeft, Calculator, Megaphone, PieChart, Smile, ShieldCheck, LogOut, User
 } from 'lucide-react';
 import { useAppContext, OverlayType } from '@/context/AppContext';
 import { LANGUAGES, DEMO_MATCHS } from '@/types';
 import { cn } from '@/lib/utils';
-import { Avatar, Button, Input } from './UI';
+import { Avatar, Button, Input, Card } from './UI';
 
 export const Sidebar: React.FC = () => {
-  const { activeTab, setActiveTab, language, currentUser, setActiveOverlay, setActiveProfileUserId, showToast, isSidebarCollapsed, setIsSidebarCollapsed } = useAppContext();
+  const { activeTab, setActiveTab, language, currentUser, setActiveOverlay, setActiveProfileUserId, showToast, isSidebarCollapsed, setIsSidebarCollapsed, logout } = useAppContext();
   const t = LANGUAGES[language];
   const isAdmin = currentUser.role === 'admin' || currentUser.role === 'owner';
 
@@ -43,7 +43,7 @@ export const Sidebar: React.FC = () => {
   return (
     <>
       <aside className={cn(
-        "hidden md:flex flex-col w-64 h-screen glass border-r border-black/5 dark:border-text-primary/5 fixed left-0 top-0 z-40 transition-transform duration-300",
+        "hidden md:flex flex-col w-64 h-screen frosted-glass border-r border-black/5 dark:border-text-primary/5 fixed left-0 top-0 z-40 transition-transform duration-300",
         isSidebarCollapsed ? "-translate-x-full" : "translate-x-0"
       )}>
         <div className="flex items-center gap-3 p-6 shrink-0">
@@ -110,7 +110,16 @@ export const Sidebar: React.FC = () => {
         <div className="flex items-center gap-3 px-2 cursor-pointer hover:bg-black/5 dark:hover:bg-text-primary/5 p-2 rounded-lg transition-colors group" onClick={() => setActiveProfileUserId(currentUser.id)}>
           <Avatar src={currentUser.avatar} size="md" />
           <div className="flex flex-col flex-1 min-w-0">
-            <span className="text-sm font-bold truncate">{currentUser.name}</span>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-sm font-bold truncate">{currentUser.name}</span>
+              <button 
+                onClick={(e) => { e.stopPropagation(); logout(); }}
+                className="p-1.5 bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white rounded-lg transition-all"
+                title="Çıkış Yap"
+              >
+                <LogOut size={14} />
+              </button>
+            </div>
             <button 
               onClick={(e) => { e.stopPropagation(); setActiveTab(8); }}
               className="text-[10px] font-bold text-lime-primary hover:underline flex items-center gap-1"
@@ -127,49 +136,94 @@ export const Sidebar: React.FC = () => {
 };
 
 export const BottomNav: React.FC = () => {
-  const { activeTab, setActiveTab, setActiveOverlay, currentUser, setActiveProfileUserId, activeProfileUserId } = useAppContext();
+  const { activeTab, setActiveTab, setActiveOverlay, currentUser, setActiveProfileUserId, activeProfileUserId, language } = useAppContext();
+  const t = LANGUAGES[language];
   
+  const [showMore, setShowMore] = React.useState(false);
+
   const navItems = [
-    { icon: Home, id: 0, label: 'Home' },
-    { icon: Search, id: 1, label: 'Explore' },
-    { icon: PlusSquare, id: -1, label: 'Add', isAction: true },
-    { icon: Trophy, id: 4, label: 'Matches' },
+    { icon: Home, id: 0, label: t.feed },
+    { icon: Search, id: 1, label: t.explore },
+    { icon: PlaySquare, id: 2, label: t.reels },
+    { icon: Radio, id: 3, label: t.live },
+    { icon: Trophy, id: 4, label: t.matches },
+    { icon: MapPin, id: 5, label: t.courts },
+    { icon: Users, id: 6, label: t.teams },
+    { icon: BarChart3, id: 7, label: t.leaderboard },
+    { icon: CreditCard, id: 8, label: t.payment },
   ];
 
+  const visibleItems = navItems.slice(0, 4);
+  const hiddenItems = navItems.slice(4);
+
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 h-24 glass backdrop-blur-3xl border-t border-text-primary/10 flex items-center z-50 px-6 pb-safe">
-      <div className="flex-1 flex items-center justify-between h-full max-w-lg mx-auto">
-        {navItems.map((item) => (
+    <nav className="md:hidden fixed bottom-0 left-0 right-0 h-20 frosted-glass border-t border-text-primary/10 flex items-center z-50 px-2 pb-safe">
+      <div className="flex items-center justify-around h-full w-full p-0 m-0 relative">
+        {/* Visible Navigation Items */}
+        {visibleItems.map((item) => (
           <button
             key={item.label}
-            onClick={() => item.isAction ? setActiveOverlay('create-menu') : setActiveTab(item.id)}
+            onClick={() => setActiveTab(item.id)}
             className={cn(
-              'flex flex-col items-center justify-center transition-all shrink-0 relative group',
-              item.isAction 
-                ? 'w-16 h-16 bg-lime-primary cut-corner shadow-[0_0_25px_rgba(163,230,53,0.5)] -mt-12 border-4 border-bg-primary active:scale-90' 
-                : activeTab === item.id 
-                  ? 'w-12 h-12 bg-lime-primary/20 cut-corner text-lime-primary scale-110' 
-                  : 'w-12 h-12 text-text-primary/30 hover:text-text-primary/60 hover:bg-text-primary/5 cut-corner'
+              'flex flex-col items-center justify-center transition-all shrink-0 relative group w-9 h-9 cut-corner bg-transparent',
+              activeTab === item.id
+                ? 'bg-lime-primary/20 text-lime-primary scale-110' 
+                : 'text-text-primary/50 hover:text-text-primary hover:bg-text-primary/10'
             )}
           >
-            <item.icon size={item.isAction ? 32 : 24} className={cn(
-              item.isAction ? "text-black" : "transition-transform"
-            )} />
-            {!item.isAction && activeTab === item.id && (
+            <item.icon size={20} className="transition-transform" />
+            {activeTab === item.id && (
               <motion.div layoutId="bottom-nav-dot" className="absolute -bottom-1 w-1 h-1 bg-lime-primary rounded-full shadow-[0_0_8px_rgba(163,230,53,1)]" />
             )}
           </button>
         ))}
-        
-        <button 
-          onClick={() => setActiveProfileUserId(currentUser.id)}
-          className={cn(
-            "w-14 h-14 cut-corner border-2 transition-all flex items-center justify-center overflow-hidden hover:scale-110 active:scale-95",
-            activeProfileUserId === currentUser.id ? "border-lime-primary shadow-[0_0_20px_rgba(163,230,53,0.4)]" : "border-text-primary/10"
+
+        {/* More Button */}
+        <div className="relative">
+          <button
+            onClick={() => setShowMore(!showMore)}
+            className="flex flex-col items-center justify-center transition-all shrink-0 relative group w-9 h-9 cut-corner text-text-primary/50 hover:text-text-primary hover:bg-text-primary/10"
+          >
+            <MoreHorizontal size={20} />
+          </button>
+          {showMore && (
+            <Card className="absolute bottom-20 right-0 z-50 w-40 p-2 frosted-glass">
+              {hiddenItems.map(item => (
+                <button
+                  key={item.label}
+                  onClick={() => { setActiveTab(item.id); setShowMore(false); }}
+                  className="flex items-center gap-3 w-full p-2 text-sm text-text-primary/80 hover:text-lime-primary hover:bg-lime-primary/10 rounded-lg"
+                >
+                  <item.icon size={16} />
+                  {item.label}
+                </button>
+              ))}
+            </Card>
           )}
-        >
-          <Avatar src={currentUser.avatar} size="md" cut={true} />
-        </button>
+        </div>
+
+        {/* Separator and Profile Button */}
+        <div className="flex items-center gap-2 border-l border-text-primary/20 pl-2">
+          <button 
+            onClick={() => setActiveProfileUserId(currentUser.id)}
+            className={cn(
+              "w-[50px] h-[50px] cut-corner border-2 shrink-0 transition-all flex items-center justify-center overflow-hidden hover:scale-110 active:scale-95",
+              activeProfileUserId === currentUser.id ? "border-lime-primary shadow-[0_0_20px_rgba(163,230,53,0.4)]" : "border-text-primary/10"
+            )}
+          >
+            <Avatar src={currentUser.avatar} size="md" cut={true} />
+          </button>
+        </div>
+        
+        {/* Center Action Button */}
+        <div className="fixed left-1/2 -translate-x-1/2 bottom-16 z-50">
+          <button
+            onClick={() => setActiveOverlay('create-menu')}
+            className="w-9 h-9 bg-lime-primary cut-corner shadow-[0_0_15px_rgba(163,230,53,0.6)] border-2 border-bg-primary active:scale-90 flex items-center justify-center"
+          >
+            <PlusSquare size={18} className="text-black" />
+          </button>
+        </div>
       </div>
     </nav>
   );
@@ -181,10 +235,17 @@ export const Topbar: React.FC = () => {
   
   return (
     <header className={cn(
-      "fixed top-0 left-0 right-0 h-24 glass border-b border-text-primary/5 flex flex-col z-40 transition-all duration-300",
+      "fixed top-0 left-0 right-0 h-20 frosted-glass border-b border-text-primary/5 flex flex-col z-40 transition-all duration-300",
       isSidebarCollapsed ? "md:left-0" : "md:left-64"
     )}>
-      <div className="flex-1 flex items-center justify-between px-2 md:px-4">
+      <div className="h-12 flex items-center justify-between px-2 md:px-4">
+        {/* Mobile Logo */}
+        <div className="md:hidden flex items-center gap-2">
+          <div className="w-8 h-8 bg-lime-primary cut-corner flex items-center justify-center font-display text-lg text-black">
+            V
+          </div>
+        </div>
+
         <div className="flex items-center gap-4 ml-auto">
           <div className="relative flex items-center w-40 md:w-56">
             <Input 
@@ -199,14 +260,15 @@ export const Topbar: React.FC = () => {
             <Search size={14} className="text-text-primary/40 absolute ml-3" />
           </div>
           
-          <Button variant="glass" size="icon" className="relative rounded-xl" onClick={() => setActiveOverlay('notifs')}>
+          <Button variant="glass" size="icon" className="relative rounded-xl w-9 h-9 cut-corner flex items-center justify-center p-0 text-text-primary/50 hover:text-text-primary hover:bg-text-primary/10" onClick={() => setActiveOverlay('notifs')}>
             <Bell size={20} />
-            <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full text-[10px] flex items-center justify-center text-text-primary font-bold border-2 border-bg-primary">
+            <span className="absolute -top-1 -right-1 w-4 h-4 bg-yellow-500 rounded-full text-[10px] flex items-center justify-center text-black font-bold border-2 border-bg-primary">
               3
             </span>
           </Button>
-          <Button variant="glass" size="icon" className="rounded-xl" onClick={() => setIsMessageWindowOpen(true)}>
+          <Button variant="glass" size="icon" className="rounded-xl w-9 h-9 cut-corner flex items-center justify-center p-0 text-text-primary/50 hover:text-text-primary hover:bg-text-primary/10" onClick={() => setIsMessageWindowOpen(true)}>
             <MessageSquare size={20} />
+            <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full text-[10px] flex items-center justify-center text-black font-bold border-2 border-bg-primary">2</span>
           </Button>
         </div>
       </div>

@@ -1,6 +1,6 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Heart, MessageCircle, Share2, Bookmark, Music, ChevronLeft, MoreVertical, PlusSquare } from 'lucide-react';
+import { Heart, MessageCircle, Share2, Bookmark, Music, ChevronLeft, MoreVertical, PlusSquare, UserPlus, UserCheck } from 'lucide-react';
 import { DEMO_USERS } from '@/types';
 import { Avatar, Button, Badge } from './UI';
 import { cn } from '@/lib/utils';
@@ -164,9 +164,17 @@ const ReelItem: React.FC<{ reel: any }> = ({ reel }) => {
               <div className="flex items-center gap-2">
                 <span className="font-black text-sm text-white drop-shadow-lg tracking-tight">@{reel.user.username}</span>
                 {reel.user.id !== currentUser.id && (
-                  <Badge variant="primary" className="h-5 px-2 text-[8px] font-black uppercase tracking-widest bg-lime-primary text-black border-none">
-                    TAKİP ET
-                  </Badge>
+                  <Button 
+                    variant="glass" 
+                    size="xs" 
+                    className="h-6 w-6 p-0 flex items-center justify-center text-white border-white/20"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      showToast('Takip edildi');
+                    }}
+                  >
+                    <UserPlus size={12} />
+                  </Button>
                 )}
               </div>
               <div className="flex items-center gap-1.5 mt-0.5">
