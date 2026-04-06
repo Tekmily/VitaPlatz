@@ -78,7 +78,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
         <Icon size={20} className="text-lime-primary" />
         {title}
       </h3>
-      <div className="space-y-4 bg-text-primary/5 rounded-2xl p-4 border border-text-primary/5">
+      <div className="space-y-4 bg-text-primary/5 rounded-2xl p-4">
         {children}
       </div>
     </div>
@@ -165,7 +165,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
             {isOwnProfile && !isEditing && (
               <button 
                 onClick={() => setIsEditing(true)}
-                className="mt-2 flex items-center gap-1.5 px-3 py-1.5 bg-text-primary/5 hover:bg-text-primary/10 rounded-lg border border-text-primary/10 transition-all group"
+                className="mt-2 flex items-center gap-1.5 px-3 py-1.5 bg-text-primary/5 hover:bg-text-primary/10 rounded-lg transition-all group"
               >
                 <SettingsIcon size={12} className="text-text-primary/40 group-hover:text-lime-primary transition-colors" />
                 <span className="text-[10px] font-bold text-text-primary/60 whitespace-nowrap">Kullanıcı bilgilerini ve fotoğraflarını düzenle</span>
@@ -183,7 +183,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                 rows={2}
               />
             ) : (
-              <div className="bg-black/40 backdrop-blur-md border border-white/10 rounded-xl p-2 shadow-2xl">
+              <div className="bg-black/40 backdrop-blur-md rounded-xl p-2 shadow-2xl">
                 <p className="text-[10px] text-white font-bold italic leading-tight">
                   "{editData.motto}"
                 </p>
@@ -193,7 +193,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
               <span className="text-[8px] font-black text-lime-primary uppercase tracking-widest bg-black/60 backdrop-blur-md px-2 py-1 rounded-lg border border-lime-primary/30 shadow-lg">
                 PRO ATHLETE
               </span>
-              <span className="text-[8px] font-black text-white/80 uppercase tracking-widest bg-black/60 backdrop-blur-md px-2 py-1 rounded-lg border border-white/10 shadow-lg">
+              <span className="text-[8px] font-black text-white/80 uppercase tracking-widest bg-black/60 backdrop-blur-md px-2 py-1 rounded-lg shadow-lg">
                 {user.level} • {user.branch}
               </span>
             </div>
@@ -503,7 +503,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
               </div>
             ) : activeTab === 'ai-scout' ? (
               <div className="pb-20">
-                <div className="glass p-6 rounded-3xl border border-lime-primary/20">
+                <div className="glass p-6 rounded-3xl">
                   <AIScoutContent />
                 </div>
               </div>

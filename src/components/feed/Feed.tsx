@@ -13,7 +13,7 @@ export const Feed: React.FC = () => {
   const stories = DEMO_USERS.filter(u => u.hasStory || u.isLive);
 
   return (
-    <div className="w-full mx-auto py-4 space-y-6 pt-0">
+    <div className="w-full mx-auto py-4 space-y-6 pt-0 glass cut-corner p-4">
       {/* Stories */}
       <div className="sticky top-0 z-30 bg-bg-primary/95 backdrop-blur-md py-3 px-4 border-b border-text-primary/5">
         <div className="flex gap-4 overflow-x-auto no-scrollbar">

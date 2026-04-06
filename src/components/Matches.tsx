@@ -27,16 +27,19 @@ export const Matches: React.FC = () => {
         <StatCard label="Total Played" value="2.4K" icon={CheckCircle2} color="text-purple-500" />
       </div>
 
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between glass cut-corner p-4">
         <h2 className="font-display text-3xl tracking-wider">MATCH CENTER</h2>
         <div className="flex gap-2">
           {['all', 'live', 'upcoming'].map(f => (
             <Button 
               key={f}
               onClick={() => setFilter(f as any)}
-              variant={filter === f ? 'primary' : 'glass'}
+              variant="glass"
               size="sm"
-              className="px-4 py-1 text-[10px]"
+              className={cn(
+                "px-4 py-1 text-[10px] border transition-all", 
+                filter === f ? "border-lime-primary bg-text-primary/20" : "border-text-primary/10"
+              )}
             >
               {f}
             </Button>

@@ -247,27 +247,24 @@ export const Topbar: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-4 ml-auto">
-          <div className="relative flex items-center w-40 md:w-56">
-            <Input 
-              placeholder="Search..." 
-              className="pl-9 py-1.5 text-[10px] h-9"
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  showToast(`Aranıyor: ${(e.target as HTMLInputElement).value}`);
-                }
-              }}
-            />
-            <Search size={14} className="text-text-primary/40 absolute ml-3" />
-          </div>
-          
-          <Button variant="glass" size="icon" className="relative rounded-xl w-9 h-9 cut-corner flex items-center justify-center p-0 text-text-primary/50 hover:text-text-primary hover:bg-text-primary/10" onClick={() => setActiveOverlay('notifs')}>
-            <Bell size={20} />
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            className="relative w-8 h-8 cut-corner flex items-center justify-center p-0 bg-lime-primary text-black hover:bg-lime-primary/90" 
+            onClick={() => setActiveOverlay('notifs')}
+          >
+            <Bell size={18} />
             <span className="absolute -top-1 -right-1 w-4 h-4 bg-yellow-500 rounded-full text-[10px] flex items-center justify-center text-black font-bold border-2 border-bg-primary">
               3
             </span>
           </Button>
-          <Button variant="glass" size="icon" className="rounded-xl w-9 h-9 cut-corner flex items-center justify-center p-0 text-text-primary/50 hover:text-text-primary hover:bg-text-primary/10" onClick={() => setIsMessageWindowOpen(true)}>
-            <MessageSquare size={20} />
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            className="w-8 h-8 cut-corner flex items-center justify-center p-0 bg-lime-primary text-black hover:bg-lime-primary/90" 
+            onClick={() => setIsMessageWindowOpen(true)}
+          >
+            <MessageSquare size={18} />
             <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full text-[10px] flex items-center justify-center text-black font-bold border-2 border-bg-primary">2</span>
           </Button>
         </div>

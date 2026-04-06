@@ -19,9 +19,9 @@ export const Explore: React.FC = () => {
     : [...Array(12)];
 
   return (
-    <div className="max-w-4xl mx-auto py-4 space-y-6 px-4 relative">
+    <div className="max-w-4xl mx-auto py-4 space-y-6 px-4 relative glass cut-corner p-4">
       {/* Search Bar Mobile */}
-      <div className="md:hidden flex items-center bg-text-primary/5 rounded-full px-4 py-3 border border-text-primary/5">
+      <div className="md:hidden flex items-center glass cut-corner px-4 py-3 border border-text-primary/5">
         <Search size={20} className="text-text-primary/40" />
         <input 
           type="text" 

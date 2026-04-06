@@ -81,9 +81,8 @@ export const Avatar: React.FC<{ src: string; size?: 'xs' | 'sm' | 'md' | 'lg' | 
         src={src} 
         alt="avatar" 
         className={cn(
-          'w-full h-full object-cover border-2 border-bg-primary relative z-10',
-          cut ? 'cut-corner' : 'rounded-full',
-          isLive && 'border-red-500'
+          'w-full h-full object-cover relative z-10',
+          cut ? 'cut-corner' : 'rounded-full'
         )}
         referrerPolicy="no-referrer"
       />
@@ -132,12 +131,28 @@ export const User: React.FC<{ name: string; username: string; avatar: string; si
 export const Input: React.FC<React.InputHTMLAttributes<HTMLInputElement>> = ({ className, ...props }) => (
   <input
     className={cn(
-      'w-full bg-text-primary/5 border border-text-primary/10 px-4 py-3 text-text-primary outline-none focus:border-lime-primary transition-all cut-corner',
+      'w-full bg-text-primary/5 px-4 py-3 text-text-primary outline-none focus:border-lime-primary transition-all cut-corner',
       className
     )}
     {...props}
   />
 );
+
+export const PasswordInput: React.FC<React.InputHTMLAttributes<HTMLInputElement>> = ({ className, ...props }) => {
+  const [show, setShow] = React.useState(false);
+  return (
+    <div className="relative w-full">
+      <Input type={show ? 'text' : 'password'} className={className} {...props} />
+      <button 
+        type="button"
+        className="absolute right-4 top-1/2 -translate-y-1/2 text-text-primary/40 hover:text-text-primary"
+        onClick={() => setShow(!show)}
+      >
+        {show ? '👁️' : '👁️‍🗨️'}
+      </button>
+    </div>
+  );
+};
 
 export const Textarea: React.FC<React.TextareaHTMLAttributes<HTMLTextAreaElement>> = ({ className, ...props }) => (
   <textarea
