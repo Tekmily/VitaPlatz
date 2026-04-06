@@ -31,16 +31,15 @@ export const Matches: React.FC = () => {
         <h2 className="font-display text-3xl tracking-wider">MATCH CENTER</h2>
         <div className="flex gap-2">
           {['all', 'live', 'upcoming'].map(f => (
-            <button 
+            <Button 
               key={f}
               onClick={() => setFilter(f as any)}
-              className={cn(
-                "px-3 py-1 glass rounded-full text-[10px] font-bold uppercase",
-                filter === f ? "bg-lime-primary text-black" : "text-text-primary/40"
-              )}
+              variant={filter === f ? 'primary' : 'glass'}
+              size="sm"
+              className="px-4 py-1 text-[10px]"
             >
               {f}
-            </button>
+            </Button>
           ))}
         </div>
       </div>

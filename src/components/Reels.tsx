@@ -13,8 +13,10 @@ const REELS_DATA = [
 ];
 
 export const Reels: React.FC = () => {
+  const { setActiveOverlay } = useAppContext();
+  
   return (
-    <div className="h-[calc(100vh-64px)] md:h-screen w-full overflow-y-scroll snap-y snap-mandatory no-scrollbar bg-bg-primary">
+    <div className="h-[calc(100vh-64px)] md:h-screen w-full overflow-y-scroll snap-y snap-mandatory no-scrollbar bg-bg-primary relative">
       {REELS_DATA.map((reel) => (
         <ReelItem key={reel.id} reel={reel} />
       ))}
@@ -99,49 +101,48 @@ const ReelItem: React.FC<{ reel: any }> = ({ reel }) => {
       {/* Overlay Controls */}
       <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/60 pointer-events-none" />
 
-      {/* Top Controls */}
-      <div className="absolute top-4 left-4 z-20">
-        <Button variant="glass" size="icon" className="rounded-full" onClick={() => setActiveTab(0)}>
-          <ChevronLeft size={24} />
-        </Button>
-      </div>
+      {/* Top Controls removed as per request */}
 
       {/* Side Actions - Now Bottom Right */}
       <div className="absolute right-4 bottom-10 flex flex-col items-center gap-4 z-20">
         <div className="flex flex-col items-center gap-1">
-          <button 
-            className={cn("hover:scale-110 transition-transform", liked ? "text-red-500" : "text-white")}
+          <Button 
+            variant="glass"
+            size="icon"
+            className={cn("hover:scale-110 transition-transform rounded-full", liked ? "text-red-500" : "text-white")}
             onClick={() => setLiked(!liked)}
           >
             <Heart size={24} fill={liked ? "currentColor" : "none"} />
-          </button>
+          </Button>
           <span className="text-[10px] font-bold text-white drop-shadow-md">{reel.likes}</span>
         </div>
 
         <div className="flex flex-col items-center gap-1">
-          <button className="text-white hover:scale-110 transition-transform" onClick={() => setActiveSheet('comments')}>
+          <Button variant="glass" size="icon" className="text-white hover:scale-110 transition-transform rounded-full" onClick={() => setActiveSheet('comments')}>
             <MessageCircle size={24} />
-          </button>
+          </Button>
           <span className="text-[10px] font-bold text-white drop-shadow-md">{reel.comments}</span>
         </div>
 
-        <button className="text-white hover:scale-110 transition-transform" onClick={() => setActiveSheet('share')}>
+        <Button variant="glass" size="icon" className="text-white hover:scale-110 transition-transform rounded-full" onClick={() => setActiveSheet('share')}>
           <Share2 size={24} />
-        </button>
+        </Button>
 
-        <button 
-          className={cn("hover:scale-110 transition-transform", bookmarked ? "text-lime-primary" : "text-white")}
+        <Button 
+          variant="glass"
+          size="icon"
+          className={cn("hover:scale-110 transition-transform rounded-full", bookmarked ? "text-lime-primary" : "text-white")}
           onClick={() => {
             setBookmarked(!bookmarked);
             showToast(bookmarked ? 'Kaydedilenlerden çıkarıldı' : 'Kaydedildi');
           }}
         >
           <Bookmark size={24} fill={bookmarked ? "currentColor" : "none"} />
-        </button>
+        </Button>
 
-        <button className="text-white hover:scale-110 transition-transform" onClick={() => showToast('Seçenekler')}>
+        <Button variant="glass" size="icon" className="text-white hover:scale-110 transition-transform rounded-full" onClick={() => showToast('Seçenekler')}>
           <MoreVertical size={24} />
-        </button>
+        </Button>
 
         <div className="w-8 h-8 rounded-full border border-white/20 p-1 animate-spin-slow">
           <div className="w-full h-full rounded-full bg-gradient-to-tr from-lime-primary to-cyan-400 flex items-center justify-center">

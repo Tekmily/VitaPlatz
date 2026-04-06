@@ -61,9 +61,6 @@ export const Live: React.FC = () => {
       {/* Top Header */}
       <div className="absolute top-4 left-4 right-4 flex justify-between items-start z-20">
         <div className="flex items-center gap-3">
-          <Button variant="glass" size="icon" className="rounded-full" onClick={() => setActiveTab(0)}>
-            <ChevronLeft size={24} />
-          </Button>
           <div className="flex items-center gap-2 glass p-1 pr-4 rounded-full cursor-pointer" onClick={() => setActiveProfileUserId(liveUser.id)}>
             <Avatar src={liveUser.avatar} size="sm" isLive />
             <div className="flex flex-col">

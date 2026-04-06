@@ -28,19 +28,19 @@ export const AdminReviews: React.FC = () => {
         exit={{ scale: 0.9, opacity: 0 }}
         className="glass-modal border border-white/10 rounded-[2.5rem] w-full max-w-4xl overflow-hidden flex flex-col max-h-[85vh] shadow-2xl"
       >
-        <div className="p-6 border-b border-white/5 flex items-center justify-between bg-white/5">
+        <div className="p-6 border-b border-text-primary/5 flex items-center justify-between bg-text-primary/5">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-lime-primary/20 rounded-xl flex items-center justify-center">
               <Smile size={20} className="text-lime-primary" />
             </div>
             <div>
               <h2 className="text-xl font-bold">Memnuniyet Raporları</h2>
-              <p className="text-xs text-white/40 uppercase tracking-widest font-bold">Kullanıcı Geri Bildirimleri</p>
+              <p className="text-xs text-text-primary/40 uppercase tracking-widest font-bold">Kullanıcı Geri Bildirimleri</p>
             </div>
           </div>
           <button 
             onClick={() => setActiveOverlay('none')}
-            className="w-10 h-10 bg-white/5 hover:bg-white/10 rounded-full flex items-center justify-center transition-all"
+            className="w-10 h-10 bg-text-primary/5 hover:bg-text-primary/10 rounded-full flex items-center justify-center transition-all"
           >
             <X size={20} />
           </button>
@@ -49,21 +49,21 @@ export const AdminReviews: React.FC = () => {
         <div className="p-6 flex-1 overflow-y-auto no-scrollbar">
           {/* Stats Summary */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-            <Card className="p-4 bg-white/5 border-white/10 text-center">
+            <Card className="p-4 bg-text-primary/5 border-text-primary/10 text-center">
               <div className="text-2xl font-black text-lime-primary">4.8</div>
-              <div className="text-[10px] font-bold text-white/40 uppercase tracking-widest mt-1">Genel Puan</div>
+              <div className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest mt-1">Genel Puan</div>
             </Card>
-            <Card className="p-4 bg-white/5 border-white/10 text-center">
+            <Card className="p-4 bg-text-primary/5 border-text-primary/10 text-center">
               <div className="text-2xl font-black">1,245</div>
-              <div className="text-[10px] font-bold text-white/40 uppercase tracking-widest mt-1">Toplam Yorum</div>
+              <div className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest mt-1">Toplam Yorum</div>
             </Card>
-            <Card className="p-4 bg-white/5 border-white/10 text-center">
+            <Card className="p-4 bg-text-primary/5 border-text-primary/10 text-center">
               <div className="text-2xl font-black text-blue-400">92%</div>
-              <div className="text-[10px] font-bold text-white/40 uppercase tracking-widest mt-1">Yanıt Oranı</div>
+              <div className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest mt-1">Yanıt Oranı</div>
             </Card>
-            <Card className="p-4 bg-white/5 border-white/10 text-center">
+            <Card className="p-4 bg-text-primary/5 border-text-primary/10 text-center">
               <div className="text-2xl font-black text-lime-primary">82</div>
-              <div className="text-[10px] font-bold text-white/40 uppercase tracking-widest mt-1">NPS Skoru</div>
+              <div className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest mt-1">NPS Skoru</div>
             </Card>
           </div>
 
@@ -81,7 +81,7 @@ export const AdminReviews: React.FC = () => {
                       onClick={() => setFilter(f)}
                       className={cn(
                         "px-3 py-1 rounded-full text-[10px] font-bold border transition-all uppercase tracking-widest",
-                        filter === f ? "bg-lime-primary border-lime-primary text-black" : "bg-white/5 border-white/10 text-white/40 hover:bg-white/10"
+                        filter === f ? "bg-lime-primary border-lime-primary text-black" : "bg-text-primary/5 border-text-primary/10 text-text-primary/40 hover:bg-text-primary/10"
                       )}
                     >
                       {f === 'all' ? 'Tümü' : f === 'published' ? 'Yayında' : 'Raporlanan'}
@@ -91,25 +91,25 @@ export const AdminReviews: React.FC = () => {
               </div>
 
               {reviews.filter(r => filter === 'all' || r.status === filter).map(rev => (
-                <Card key={rev.id} className="p-5 bg-white/5 border-white/5 hover:bg-white/10 transition-all group rounded-3xl">
+                <Card key={rev.id} className="p-5 bg-text-primary/5 border-text-primary/5 hover:bg-text-primary/10 transition-all group rounded-3xl">
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-3">
                       <Avatar src={rev.user.avatar} size="md" />
                       <div>
                         <div className="font-bold text-sm">{rev.user.name}</div>
-                        <div className="text-[10px] text-white/40 uppercase font-bold tracking-widest flex items-center gap-1">
+                        <div className="text-[10px] text-text-primary/40 uppercase font-bold tracking-widest flex items-center gap-1">
                           <Calendar size={10} /> {rev.date}
                         </div>
                       </div>
                     </div>
                     <div className="flex gap-0.5">
                       {[...Array(5)].map((_, i) => (
-                        <Star key={i} size={12} fill={i < rev.rating ? '#D4FF00' : 'none'} className={i < rev.rating ? 'text-lime-primary' : 'text-white/10'} />
+                        <Star key={i} size={12} fill={i < rev.rating ? '#D4FF00' : 'none'} className={i < rev.rating ? 'text-lime-primary' : 'text-text-primary/10'} />
                       ))}
                     </div>
                   </div>
 
-                  <div className="text-sm text-white/80 leading-relaxed mb-6 italic">
+                  <div className="text-sm text-text-primary/80 leading-relaxed mb-6 italic">
                     "{rev.comment}"
                   </div>
 
@@ -128,7 +128,7 @@ export const AdminReviews: React.FC = () => {
             </div>
 
             <div className="space-y-6">
-              <Card className="p-6 bg-white/5 border-white/5 rounded-3xl">
+              <Card className="p-6 bg-text-primary/5 border-text-primary/5 rounded-3xl">
                 <h3 className="font-bold mb-6 flex items-center gap-2 text-lg">
                   <TrendingUp className="text-lime-primary" size={18} /> 
                   Puan Dağılımı
@@ -140,13 +140,13 @@ export const AdminReviews: React.FC = () => {
                         <span className="text-xs font-bold">{star}</span>
                         <Star size={10} fill="#D4FF00" className="text-lime-primary" />
                       </div>
-                      <div className="flex-1 h-1.5 bg-white/5 rounded-full overflow-hidden">
+                      <div className="flex-1 h-1.5 bg-text-primary/5 rounded-full overflow-hidden">
                         <div 
                           className="h-full bg-lime-primary rounded-full" 
                           style={{ width: `${star === 5 ? 85 : star === 4 ? 12 : 1}%` }} 
                         />
                       </div>
-                      <span className="text-[10px] text-white/40 w-8 text-right">
+                      <span className="text-[10px] text-text-primary/40 w-8 text-right">
                         {star === 5 ? '850' : star === 4 ? '120' : '5'}
                       </span>
                     </div>
@@ -154,8 +154,8 @@ export const AdminReviews: React.FC = () => {
                 </div>
               </Card>
 
-              <Card className="p-6 bg-white/5 border-white/5 rounded-3xl text-center">
-                <div className="text-xs text-white/40 mb-2 uppercase font-bold tracking-widest">Müşteri Memnuniyeti</div>
+              <Card className="p-6 bg-text-primary/5 border-text-primary/5 rounded-3xl text-center">
+                <div className="text-xs text-text-primary/40 mb-2 uppercase font-bold tracking-widest">Müşteri Memnuniyeti</div>
                 <div className="text-4xl font-black text-lime-primary">%96</div>
                 <div className="text-[10px] text-lime-primary mt-1 font-bold uppercase tracking-widest">Mükemmel Seviye</div>
               </Card>
@@ -163,7 +163,7 @@ export const AdminReviews: React.FC = () => {
           </div>
         </div>
 
-        <div className="p-6 border-t border-white/5 bg-white/5 flex gap-3">
+        <div className="p-6 border-t border-text-primary/5 bg-text-primary/5 flex gap-3">
           <Button variant="outline" className="flex-1 gap-2" onClick={() => showToast('Rapor indiriliyor...')}>
             <Download size={18} /> Excel İndir
           </Button>

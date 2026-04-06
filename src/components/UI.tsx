@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'glass';
-  size?: 'sm' | 'md' | 'lg' | 'icon';
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'icon';
   cut?: boolean;
 }
 
@@ -15,14 +15,15 @@ export const Button: React.FC<ButtonProps> = ({
   ...props 
 }) => {
   const variants = {
-    primary: 'bg-lime-primary text-black hover:bg-lime-dark font-bold',
-    secondary: 'bg-text-primary/10 dark:bg-text-primary/5 text-text-primary hover:bg-text-primary/20',
-    outline: 'border-2 border-lime-primary text-lime-primary hover:bg-lime-primary hover:text-black',
-    ghost: 'hover:bg-text-primary/5 text-text-primary',
-    glass: 'glass hover:bg-text-primary/20 text-text-primary'
+    primary: 'bg-lime-primary text-black hover:bg-lime-dark font-black uppercase tracking-widest',
+    secondary: 'bg-text-primary/10 dark:bg-text-primary/5 text-text-primary hover:bg-text-primary/20 font-black uppercase tracking-widest',
+    outline: 'border-2 border-lime-primary text-lime-primary hover:bg-lime-primary hover:text-black font-black uppercase tracking-widest',
+    ghost: 'hover:bg-text-primary/5 text-text-primary font-black uppercase tracking-widest',
+    glass: 'glass hover:bg-text-primary/20 text-text-primary font-black uppercase tracking-widest'
   };
 
   const sizes = {
+    xs: 'px-2 py-1 text-[10px]',
     sm: 'px-3 py-1.5 text-xs',
     md: 'px-6 py-2.5 text-sm',
     lg: 'px-8 py-3.5 text-base',
@@ -126,4 +127,24 @@ export const User: React.FC<{ name: string; username: string; avatar: string; si
       <span className={cn("text-text-primary/40", size === 'sm' ? 'text-[10px]' : 'text-xs')}>@{username}</span>
     </div>
   </div>
+);
+
+export const Input: React.FC<React.InputHTMLAttributes<HTMLInputElement>> = ({ className, ...props }) => (
+  <input
+    className={cn(
+      'w-full bg-text-primary/5 border border-text-primary/10 px-4 py-3 text-text-primary outline-none focus:border-lime-primary transition-all cut-corner',
+      className
+    )}
+    {...props}
+  />
+);
+
+export const Textarea: React.FC<React.TextareaHTMLAttributes<HTMLTextAreaElement>> = ({ className, ...props }) => (
+  <textarea
+    className={cn(
+      'w-full bg-text-primary/5 border border-text-primary/10 px-4 py-3 text-text-primary outline-none focus:border-lime-primary transition-all cut-corner resize-none',
+      className
+    )}
+    {...props}
+  />
 );

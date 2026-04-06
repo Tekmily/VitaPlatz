@@ -30,22 +30,22 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
         >
           {/* Handle for mobile */}
           <div className="w-full flex justify-center pt-3 pb-1 sm:hidden">
-            <div className="w-12 h-1 bg-white/10 rounded-full" />
+            <div className="w-12 h-1 bg-text-primary/10 rounded-full" />
           </div>
 
           {/* Header with Actions */}
-          <div className="p-5 sm:p-6 border-b border-white/5 flex items-center justify-between">
+          <div className="p-5 sm:p-6 border-b border-text-primary/5 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-lime-primary/10 rounded-xl flex items-center justify-center border border-lime-primary/20">
                 <Trophy size={18} className="text-lime-primary" />
               </div>
               <div>
                 <h2 className="text-base font-black tracking-tight uppercase italic">Maç Detayları</h2>
-                <p className="text-[10px] text-white/40 uppercase tracking-[0.2em] font-bold">{match.sport} • {match.status === 'live' ? 'CANLI' : 'YAKINDA'}</p>
+                <p className="text-[10px] text-text-primary/40 uppercase tracking-[0.2em] font-bold">{match.sport} • {match.status === 'live' ? 'CANLI' : 'YAKINDA'}</p>
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <button onClick={onClose} className="w-8 h-8 bg-white/5 hover:bg-white/10 rounded-lg flex items-center justify-center transition-all">
+              <button onClick={onClose} className="w-8 h-8 bg-text-primary/5 hover:bg-text-primary/10 rounded-lg flex items-center justify-center transition-all">
                 <X size={16} />
               </button>
             </div>
@@ -71,11 +71,11 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
               {/* Score & Time */}
               <div className="flex flex-col items-center justify-center w-1/3">
                 <div className="flex items-center gap-3 mb-2">
-                  <div className="text-5xl sm:text-6xl font-display font-black tracking-tighter text-white drop-shadow-2xl">
+                  <div className="text-5xl sm:text-6xl font-display font-black tracking-tighter text-text-primary drop-shadow-2xl">
                     {match.teamA.score}
                   </div>
-                  <div className="text-2xl font-bold text-white/20">-</div>
-                  <div className="text-5xl sm:text-6xl font-display font-black tracking-tighter text-white drop-shadow-2xl">
+                  <div className="text-2xl font-bold text-text-primary/20">-</div>
+                  <div className="text-5xl sm:text-6xl font-display font-black tracking-tighter text-text-primary drop-shadow-2xl">
                     {match.teamB.score}
                   </div>
                 </div>
@@ -86,8 +86,8 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
                     <span className="text-xs font-black text-red-500 tracking-widest">{match.minute}'</span>
                   </div>
                 ) : (
-                  <div className="px-4 py-1.5 bg-white/5 border border-white/10 rounded-full">
-                    <span className="text-xs font-bold text-white/60 tracking-widest">{match.timestamp}</span>
+                  <div className="px-4 py-1.5 bg-text-primary/5 border border-text-primary/10 rounded-full">
+                    <span className="text-xs font-bold text-text-primary/60 tracking-widest">{match.timestamp}</span>
                   </div>
                 )}
               </div>
@@ -106,9 +106,9 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
 
             {match.channel && (
               <div className="mt-8 flex justify-center">
-                <div className="px-4 py-2 bg-black/40 backdrop-blur-md border border-white/5 rounded-2xl flex items-center gap-3">
+                <div className="px-4 py-2 bg-text-primary/5 backdrop-blur-md border border-text-primary/5 rounded-2xl flex items-center gap-3">
                   <div className="w-2 h-2 rounded-full bg-lime-primary shadow-[0_0_8px_rgba(163,230,53,0.8)]" />
-                  <span className="text-[10px] font-black text-white/80 uppercase tracking-[0.2em]">{match.channel}</span>
+                  <span className="text-[10px] font-black text-text-primary/80 uppercase tracking-[0.2em]">{match.channel}</span>
                 </div>
               </div>
             )}
@@ -124,8 +124,7 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
                 </h3>
                 <button className="text-xs font-bold text-lime-primary hover:underline">Tümünü Gör</button>
               </div>
-              
-              <div className="grid gap-3">
+                            <div className="grid gap-3">
                 {[
                   { label: 'Topla Oynama', a: 55, b: 45, unit: '%' },
                   { label: 'Toplam Şut', a: 12, b: 8, unit: '' },
@@ -133,13 +132,13 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
                   { label: 'Köşe Vuruşu', a: 4, b: 2, unit: '' },
                   { label: 'Fauller', a: 8, b: 11, unit: '' },
                 ].map((stat, idx) => (
-                  <div key={idx} className="bg-white/5 rounded-2xl p-4 border border-white/5">
-                    <div className="flex justify-between text-xs font-bold mb-3 uppercase tracking-wider text-white/40">
-                      <span className="text-white">{stat.a}{stat.unit}</span>
+                  <div key={idx} className="bg-text-primary/5 rounded-2xl p-4 border border-text-primary/5">
+                    <div className="flex justify-between text-xs font-bold mb-3 uppercase tracking-wider text-text-primary/40">
+                      <span className="text-text-primary">{stat.a}{stat.unit}</span>
                       <span>{stat.label}</span>
-                      <span className="text-white">{stat.b}{stat.unit}</span>
+                      <span className="text-text-primary">{stat.b}{stat.unit}</span>
                     </div>
-                    <div className="flex h-2 rounded-full overflow-hidden bg-white/5">
+                    <div className="flex h-2 rounded-full overflow-hidden bg-text-primary/5">
                       <motion.div 
                         initial={{ width: 0 }}
                         animate={{ width: `${(stat.a / (stat.a + stat.b)) * 100}%` }}
@@ -148,7 +147,7 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
                       <motion.div 
                         initial={{ width: 0 }}
                         animate={{ width: `${(stat.b / (stat.a + stat.b)) * 100}%` }}
-                        className="bg-white/20" 
+                        className="bg-text-primary/20" 
                       />
                     </div>
                   </div>
@@ -158,23 +157,23 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
 
             {/* Venue & Info */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="bg-white/5 rounded-3xl p-5 border border-white/5 flex items-center gap-4 group cursor-pointer hover:bg-white/10 transition-all">
+              <div className="bg-text-primary/5 rounded-3xl p-5 border border-text-primary/5 flex items-center gap-4 group cursor-pointer hover:bg-text-primary/10 transition-all">
                 <div className="w-12 h-12 bg-lime-primary/10 rounded-2xl flex items-center justify-center text-lime-primary group-hover:scale-110 transition-all">
                   <MapPin size={24} />
                 </div>
                 <div className="flex-1">
-                  <div className="text-[10px] font-bold text-white/40 uppercase tracking-widest mb-1">Konum</div>
+                  <div className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest mb-1">Konum</div>
                   <div className="text-sm font-bold">NeonPitch Arena</div>
                 </div>
-                <ChevronRight size={16} className="text-white/20" />
+                <ChevronRight size={16} className="text-text-primary/20" />
               </div>
               
-              <div className="bg-white/5 rounded-3xl p-5 border border-white/5 flex items-center gap-4">
+              <div className="bg-text-primary/5 rounded-3xl p-5 border border-text-primary/5 flex items-center gap-4">
                 <div className="w-12 h-12 bg-blue-500/10 rounded-2xl flex items-center justify-center text-blue-500">
                   <Users size={24} />
                 </div>
                 <div>
-                  <div className="text-[10px] font-bold text-white/40 uppercase tracking-widest mb-1">Seyirci</div>
+                  <div className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest mb-1">Seyirci</div>
                   <div className="text-sm font-bold">1,240 / 1,500</div>
                 </div>
               </div>
@@ -199,7 +198,7 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
         </div>
 
         {/* Footer Action */}
-        <div className="p-6 border-t border-white/5 bg-white/5">
+        <div className="p-6 border-t border-text-primary/5 bg-text-primary/5">
           <Button 
             className="w-full py-5 text-lg font-black uppercase tracking-widest rounded-2xl shadow-[0_10px_20px_rgba(163,230,53,0.2)]" 
             onClick={() => showToast('Canlı yayına bağlanılıyor...')}

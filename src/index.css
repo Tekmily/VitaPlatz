@@ -1,5 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
 @import "tailwindcss";
+@import url('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css');
 
 @theme {
   --font-sans: "Syne", ui-sans-serif, system-ui, sans-serif;
@@ -19,10 +20,10 @@
 
 @layer base {
   :root {
-    --bg-primary: #e6ddc5; /* Dark beige */
-    --text-primary: #1a1a1a;
-    --glass-bg: rgba(0, 0, 0, 0.05);
-    --glass-border: rgba(0, 0, 0, 0.1);
+    --bg-primary: #fafafa; /* Very light off-white */
+    --text-primary: #0a0a0a; /* Almost black */
+    --glass-bg: rgba(0, 0, 0, 0.03);
+    --glass-border: rgba(0, 0, 0, 0.08);
   }
 
   .dark {
@@ -42,10 +43,10 @@
     @apply backdrop-blur-xl bg-text-primary/5 border border-text-primary/10;
   }
   .glass-dark {
-    @apply backdrop-blur-2xl bg-text-primary/10 border border-text-primary/10;
+    @apply backdrop-blur-2xl bg-black/20 border border-white/5;
   }
   .glass-light {
-    @apply backdrop-blur-xl bg-bg-primary/60 border border-text-primary/5;
+    @apply backdrop-blur-xl bg-white/60 border border-black/5;
   }
   .cut-corner {
     clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px);

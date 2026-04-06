@@ -1,0 +1,231 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { X, Radio, Users, MessageSquare, Heart, Share2, Settings, Mic, Camera, Zap, Trophy, ShieldCheck } from 'lucide-react';
+import { useAppContext } from '@/context/AppContext';
+import { Button, Avatar } from './UI';
+import { cn } from '@/lib/utils';
+
+export const LiveStreamOverlay: React.FC = () => {
+  const { setActiveOverlay, showToast, currentUser } = useAppContext();
+  const [isStarting, setIsStarting] = useState(false);
+  const [isLive, setIsLive] = useState(false);
+  const [title, setTitle] = useState('');
+  const [category, setCategory] = useState('Futbol');
+  const [viewers, setViewers] = useState(0);
+  const [messages, setMessages] = useState<{ id: string; user: string; text: string }[]>([]);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  const startLive = () => {
+    if (!title.trim()) {
+      showToast('Lütfen yayın başlığı girin');
+      return;
+    }
+    setIsStarting(true);
+    setTimeout(() => {
+      setIsStarting(false);
+      setIsLive(true);
+      showToast('Yayındasınız!');
+      // Simulate viewers and messages
+      const interval = setInterval(() => {
+        setViewers(prev => prev + Math.floor(Math.random() * 10));
+      }, 3000);
+      return () => clearInterval(interval);
+    }, 2000);
+  };
+
+  useEffect(() => {
+    if (isLive) {
+      const msgInterval = setInterval(() => {
+        const newMsg = {
+          id: Math.random().toString(36).substr(2, 9),
+          user: ['Ali', 'Ayşe', 'Mehmet', 'Can', 'Selin'][Math.floor(Math.random() * 5)],
+          text: ['Harika yayın!', 'Başarılar!', 'Süpersin!', '🔥🔥🔥', 'Hangi mevkide oynuyorsun?'][Math.floor(Math.random() * 5)]
+        };
+        setMessages(prev => [newMsg, ...prev].slice(0, 5));
+      }, 2000);
+      return () => clearInterval(msgInterval);
+    }
+  }, [isLive]);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 bg-black z-[80] flex flex-col overflow-hidden"
+    >
+      {/* Background Video Simulation */}
+      <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/80 z-0">
+        <img 
+          src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=80" 
+          className="w-full h-full object-cover opacity-40 blur-sm"
+          alt="Live Background"
+        />
+      </div>
+
+      {/* Header */}
+      <div className="relative z-10 p-4 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <Avatar src={currentUser.avatar} size="md" className="border-2 border-lime-primary" />
+          <div>
+            <h3 className="text-white font-bold text-sm">{currentUser.name}</h3>
+            <div className="flex items-center gap-2">
+              {isLive ? (
+                <div className="flex items-center gap-1.5 px-2 py-0.5 bg-red-500 rounded text-[10px] font-black text-white uppercase animate-pulse">
+                  <Radio size={10} /> CANLI
+                </div>
+              ) : (
+                <span className="text-white/40 text-[10px] font-bold uppercase tracking-widest">Yayın Hazırlığı</span>
+              )}
+              {isLive && (
+                <div className="flex items-center gap-1 text-white/60 text-[10px] font-bold">
+                  <Users size={10} /> {viewers}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+        <button 
+          onClick={() => setActiveOverlay('none')}
+          className="w-10 h-10 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center text-white transition-colors"
+        >
+          <X size={20} />
+        </button>
+      </div>
+
+      {/* Main Content */}
+      <div className="relative z-10 flex-1 flex flex-col items-center justify-center p-6">
+        {!isLive ? (
+          <motion.div 
+            initial={{ y: 20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            className="w-full max-w-md space-y-6"
+          >
+            <div className="text-center space-y-2">
+              <div className="w-20 h-20 bg-red-500/20 rounded-full flex items-center justify-center text-red-500 mx-auto mb-4 border border-red-500/30">
+                <Radio size={40} className="animate-pulse" />
+              </div>
+              <h2 className="text-3xl font-display font-black text-white tracking-tighter italic uppercase">Canlı Yayın <span className="text-red-500">Başlat</span></h2>
+              <p className="text-white/40 text-sm">Takipçilerinle anlık etkileşime geç ve yeteneklerini sergile.</p>
+            </div>
+
+            <div className="space-y-4 bg-white/5 p-6 rounded-[2rem] border border-white/10 backdrop-blur-xl">
+              <div className="space-y-2">
+                <label className="text-[10px] font-black text-white/40 uppercase tracking-widest ml-2">Yayın Başlığı</label>
+                <input 
+                  type="text" 
+                  placeholder="Örn: Antrenman Günlüğü #1"
+                  className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-white outline-none focus:border-red-500 transition-colors"
+                  value={title}
+                  onChange={e => setTitle(e.target.value)}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-[10px] font-black text-white/40 uppercase tracking-widest ml-2">Kategori</label>
+                <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2">
+                  {['Futbol', 'Basketbol', 'Tenis', 'Fitness', 'Sohbet'].map(cat => (
+                    <button
+                      key={cat}
+                      onClick={() => setCategory(cat)}
+                      className={cn(
+                        "px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all border",
+                        category === cat ? "bg-red-500 border-red-500 text-white" : "bg-white/5 border-white/10 text-white/40 hover:bg-white/10"
+                      )}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 pt-4">
+                <div className="bg-white/5 p-3 rounded-2xl border border-white/5 flex items-center gap-3">
+                  <div className="w-8 h-8 bg-blue-500/10 rounded-lg flex items-center justify-center text-blue-500">
+                    <Mic size={16} />
+                  </div>
+                  <span className="text-[10px] font-bold text-white/60">Mikrofon Açık</span>
+                </div>
+                <div className="bg-white/5 p-3 rounded-2xl border border-white/5 flex items-center gap-3">
+                  <div className="w-8 h-8 bg-purple-500/10 rounded-lg flex items-center justify-center text-purple-500">
+                    <Camera size={16} />
+                  </div>
+                  <span className="text-[10px] font-bold text-white/60">HD Kamera</span>
+                </div>
+              </div>
+            </div>
+
+            <Button 
+              className="w-full py-5 text-lg font-black uppercase tracking-widest rounded-2xl bg-red-500 hover:bg-red-600 shadow-[0_10px_30px_rgba(239,68,68,0.3)]"
+              onClick={startLive}
+              disabled={isStarting}
+            >
+              {isStarting ? 'Hazırlanıyor...' : 'YAYINA BAŞLA'}
+            </Button>
+          </motion.div>
+        ) : (
+          <div className="w-full h-full flex flex-col">
+            {/* Live Interaction Overlay */}
+            <div className="flex-1" />
+            
+            <div className="p-6 space-y-6">
+              {/* Messages */}
+              <div className="space-y-3 max-w-[80%]">
+                <AnimatePresence>
+                  {messages.map((msg) => (
+                    <motion.div
+                      key={msg.id}
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, scale: 0.8 }}
+                      className="bg-black/40 backdrop-blur-md p-3 rounded-2xl border border-white/5 flex flex-col gap-1"
+                    >
+                      <span className="text-[10px] font-black text-lime-primary uppercase">{msg.user}</span>
+                      <span className="text-sm text-white/90">{msg.text}</span>
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+              </div>
+
+              {/* Controls */}
+              <div className="flex items-center gap-4">
+                <div className="flex-1 bg-white/10 backdrop-blur-xl border border-white/10 rounded-full px-4 py-3 flex items-center gap-3">
+                  <MessageSquare size={18} className="text-white/40" />
+                  <input 
+                    type="text" 
+                    placeholder="Bir şeyler yaz..." 
+                    className="bg-transparent border-none outline-none text-sm text-white w-full placeholder:text-white/20"
+                  />
+                </div>
+                <button className="w-12 h-12 bg-red-500 rounded-full flex items-center justify-center text-white shadow-lg active:scale-90 transition-transform">
+                  <Heart size={24} fill="currentColor" />
+                </button>
+                <button className="w-12 h-12 bg-white/10 backdrop-blur-xl rounded-full flex items-center justify-center text-white active:scale-90 transition-transform">
+                  <Share2 size={24} />
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Footer Info */}
+      {!isLive && (
+        <div className="relative z-10 p-8 flex justify-center gap-8 border-t border-white/5">
+          <div className="flex flex-col items-center gap-2 text-white/20">
+            <ShieldCheck size={20} />
+            <span className="text-[8px] font-black uppercase tracking-widest">Güvenli</span>
+          </div>
+          <div className="flex flex-col items-center gap-2 text-white/20">
+            <Zap size={20} />
+            <span className="text-[8px] font-black uppercase tracking-widest">Düşük Gecikme</span>
+          </div>
+          <div className="flex flex-col items-center gap-2 text-white/20">
+            <Trophy size={20} />
+            <span className="text-[8px] font-black uppercase tracking-widest">XP Kazan</span>
+          </div>
+        </div>
+      )}
+    </motion.div>
+  );
+};

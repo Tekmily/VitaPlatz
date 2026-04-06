@@ -27,19 +27,19 @@ export const AdminRefunds: React.FC = () => {
         exit={{ scale: 0.9, opacity: 0 }}
         className="glass-modal border border-white/10 rounded-[2.5rem] w-full max-w-4xl overflow-hidden flex flex-col max-h-[85vh] shadow-2xl"
       >
-        <div className="p-6 border-b border-white/5 flex items-center justify-between bg-white/5">
+        <div className="p-6 border-b border-text-primary/5 flex items-center justify-between bg-text-primary/5">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-lime-primary/20 rounded-xl flex items-center justify-center">
               <RefreshCcw size={20} className="text-lime-primary" />
             </div>
             <div>
               <h2 className="text-xl font-bold">Para İade İnceleme</h2>
-              <p className="text-xs text-white/40 uppercase tracking-widest font-bold">İade Taleplerini Yönetin</p>
+              <p className="text-xs text-text-primary/40 uppercase tracking-widest font-bold">İade Taleplerini Yönetin</p>
             </div>
           </div>
           <button 
             onClick={() => setActiveOverlay('none')}
-            className="w-10 h-10 bg-white/5 hover:bg-white/10 rounded-full flex items-center justify-center transition-all"
+            className="w-10 h-10 bg-text-primary/5 hover:bg-text-primary/10 rounded-full flex items-center justify-center transition-all"
           >
             <X size={20} />
           </button>
@@ -49,35 +49,35 @@ export const AdminRefunds: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
             <Card className="p-4 bg-lime-primary/10 border-lime-primary/20 text-center">
               <div className="text-2xl font-black text-lime-primary">12</div>
-              <div className="text-[10px] font-bold text-white/40 uppercase tracking-widest mt-1">Bekleyen Talep</div>
+              <div className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest mt-1">Bekleyen Talep</div>
             </Card>
-            <Card className="p-4 bg-white/5 border-white/10 text-center">
+            <Card className="p-4 bg-text-primary/5 border-text-primary/10 text-center">
               <div className="text-2xl font-black">45</div>
-              <div className="text-[10px] font-bold text-white/40 uppercase tracking-widest mt-1">Onaylanan</div>
+              <div className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest mt-1">Onaylanan</div>
             </Card>
-            <Card className="p-4 bg-white/5 border-white/10 text-center">
+            <Card className="p-4 bg-text-primary/5 border-text-primary/10 text-center">
               <div className="text-2xl font-black text-lime-primary">14,250</div>
-              <div className="text-[10px] font-bold text-white/40 uppercase tracking-widest mt-1">Toplam İade (VtC)</div>
+              <div className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest mt-1">Toplam İade (VtC)</div>
             </Card>
           </div>
 
           <div className="space-y-4">
             {refunds.map(refund => (
-              <Card key={refund.id} className="p-5 bg-white/5 border-white/5 hover:bg-white/10 transition-all group rounded-3xl">
+              <Card key={refund.id} className="p-5 bg-text-primary/5 border-text-primary/5 hover:bg-text-primary/10 transition-all group rounded-3xl">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                   <div className="flex items-center gap-4">
                     <Avatar src={refund.user.avatar} size="lg" />
                     <div>
                       <div className="font-bold text-sm">{refund.user.name}</div>
-                      <div className="text-[10px] text-white/40 flex items-center gap-1 uppercase font-bold tracking-widest">
+                      <div className="text-[10px] text-text-primary/40 flex items-center gap-1 uppercase font-bold tracking-widest">
                         <Calendar size={10} /> {refund.date} • ID: {refund.id}
                       </div>
                     </div>
                   </div>
                   
                   <div className="flex-1">
-                    <div className="text-[10px] text-white/40 uppercase font-bold mb-1 tracking-widest">İade Nedeni</div>
-                    <div className="text-sm text-white/80 italic">"{refund.reason}"</div>
+                    <div className="text-[10px] text-text-primary/40 uppercase font-bold mb-1 tracking-widest">İade Nedeni</div>
+                    <div className="text-sm text-text-primary/80 italic">"{refund.reason}"</div>
                   </div>
 
                   <div className="flex items-center gap-6">
@@ -108,7 +108,7 @@ export const AdminRefunds: React.FC = () => {
           </div>
         </div>
 
-        <div className="p-6 border-t border-white/5 bg-white/5">
+        <div className="p-6 border-t border-text-primary/5 bg-text-primary/5">
           <Button className="w-full py-4 text-lg font-black uppercase tracking-widest" onClick={() => setActiveOverlay('none')}>Kapat</Button>
         </div>
       </motion.div>

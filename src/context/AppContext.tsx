@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { User, DEMO_USERS, SettingsState, LanguageCode, Booking, LANGUAGES } from '@/types';
 
-export type OverlayType = 'none' | 'profile' | 'inbox' | 'chat' | 'edit-profile' | 'userlist' | 'ai-scout' | 'newpost' | 'notifs' | 'settings' | 'messaging' | 'admin-refunds' | 'admin-payments' | 'admin-expenses' | 'admin-ads' | 'admin-reviews' | 'admin-transfer' | 'story-create';
+export type OverlayType = 'none' | 'profile' | 'inbox' | 'chat' | 'edit-profile' | 'userlist' | 'ai-scout' | 'newpost' | 'notifs' | 'settings' | 'messaging' | 'admin-refunds' | 'admin-payments' | 'admin-expenses' | 'admin-ads' | 'admin-reviews' | 'admin-transfer' | 'story-create' | 'reels-create' | 'live-stream' | 'create-menu';
 type SheetType = 'none' | 'comments' | 'share' | 'gift' | 'match' | 'court';
 
 interface AppContextType {
@@ -62,6 +62,8 @@ interface AppContextType {
   isSidebarCollapsed: boolean;
   setIsSidebarCollapsed: (val: boolean) => void;
   updateCurrentUser: (data: Partial<User>) => void;
+  activeProfileTab: string;
+  setActiveProfileTab: (tab: string) => void;
 }
 
 const DEFAULT_SETTINGS: SettingsState = {
@@ -94,6 +96,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [showInsufficientBalancePrompt, setShowInsufficientBalancePrompt] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [activeProfileTab, setActiveProfileTab] = useState('posts');
 
   const sendMessage = (text: string, sender: string = 'System') => {
     const newMessage = {
@@ -288,7 +291,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       toastMessage, showToast,
       showInsufficientBalancePrompt, setShowInsufficientBalancePrompt,
       isSidebarCollapsed, setIsSidebarCollapsed,
-      updateCurrentUser
+      updateCurrentUser,
+      activeProfileTab, setActiveProfileTab
     }}>
       {children}
     </AppContext.Provider>

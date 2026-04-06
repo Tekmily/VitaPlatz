@@ -34,6 +34,9 @@ import { AdminExpenses } from './components/admin/AdminExpenses';
 import { AdminAds } from './components/admin/AdminAds';
 import { AdminReviews } from './components/admin/AdminReviews';
 import { StoryCreate } from './components/StoryCreate';
+import { CreateMenu } from './components/CreateMenu';
+import { LiveStreamOverlay } from './components/LiveStreamOverlay';
+import { ReelsCreationOverlay } from './components/ReelsCreationOverlay';
 import { useSwipe } from './hooks/useSwipe';
 import { motion, AnimatePresence } from 'motion/react';
 import { Menu, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -117,7 +120,6 @@ const AppContent: React.FC = () => {
         "flex-1 pb-20 md:pb-0 relative h-screen w-full overflow-hidden transition-all duration-300",
         isSidebarCollapsed ? "md:ml-0" : "md:ml-64"
       )}>
-        {activeTab !== 2 && activeTab !== 3 && <SidebarToggleButton />}
         {/* Topbar is hidden for Reels and Live to give full screen feel */}
         {activeTab !== 2 && activeTab !== 3 && <Topbar />}
         
@@ -148,6 +150,9 @@ const AppContent: React.FC = () => {
         {activeOverlay === 'notifs' && <Notifications />}
         {activeOverlay === 'newpost' && <NewPostOverlay />}
         {activeOverlay === 'story-create' && <StoryCreate />}
+        {activeOverlay === 'create-menu' && <CreateMenu />}
+        {activeOverlay === 'live-stream' && <LiveStreamOverlay />}
+        {activeOverlay === 'reels-create' && <ReelsCreationOverlay />}
         {activeOverlay === 'admin-refunds' && isAdmin && <AdminRefunds />}
         {activeOverlay === 'admin-transfer' && isAdmin && <AdminTransfer />}
         {activeOverlay === 'admin-expenses' && isAdmin && <AdminExpenses />}

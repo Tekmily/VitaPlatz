@@ -70,5 +70,8 @@
   "replies": "Replies",
   "hide_replies": "Hide Replies",
   "add_comment": "Add a comment...",
-  "comments": "Comments"
+  "comments": "Comments",
+  "list": "List",
+  "map": "Map",
+  "book_now": "Book Now"
 }

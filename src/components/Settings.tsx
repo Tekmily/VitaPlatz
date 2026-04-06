@@ -6,7 +6,7 @@ import { SettingsState, LanguageCode, LANGUAGES } from '@/types';
 import { cn } from '@/lib/utils';
 
 export const Settings: React.FC = () => {
-  const { settings, updateSetting, language, setLanguage, accentColor, setAccentColor, setActiveOverlay, showToast } = useAppContext();
+  const { settings, updateSetting, language, setLanguage, accentColor, setAccentColor, setActiveOverlay, showToast, setActiveProfileTab, setActiveProfileUserId, currentUser } = useAppContext();
   const t = LANGUAGES[language];
 
   const Toggle = ({ checked, onChange }: { checked: boolean; onChange: () => void }) => (
@@ -124,6 +124,25 @@ export const Settings: React.FC = () => {
             <SettingRow label="Gizli Hesap" description="Sadece takipçilerin gönderilerini görebilir" control={<Toggle checked={settings.privateAccount} onChange={() => updateSetting('privateAccount', !settings.privateAccount)} />} />
             <SettingRow label="Çevrimiçi Durumu" control={<Toggle checked={settings.onlineStatus} onChange={() => updateSetting('onlineStatus', !settings.onlineStatus)} />} />
             <SettingRow label="Aramalarda Görün" control={<Toggle checked={settings.searchVisible} onChange={() => updateSetting('searchVisible', !settings.searchVisible)} />} />
+          </Section>
+
+          <Section title="Hesap" icon={Accessibility}>
+            <SettingRow 
+              label="Hesap Geçmişi" 
+              description="Tüm işlemlerinizi ve hareketlerinizi görüntüleyin"
+              control={
+                <button 
+                  onClick={() => {
+                    setActiveProfileTab('history');
+                    setActiveProfileUserId(currentUser.id);
+                    setActiveOverlay('none');
+                  }}
+                  className="flex items-center gap-1 text-lime-primary font-bold hover:underline"
+                >
+                  Görüntüle <ChevronRight size={16} />
+                </button>
+              }
+            />
           </Section>
 
           <Section title="Medya" icon={PlayCircle}>

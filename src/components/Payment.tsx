@@ -41,20 +41,20 @@ export const Payment: React.FC = () => {
       {/* Premium Wallet Header */}
       <div className="relative group">
         <div className="absolute inset-0 bg-gradient-to-r from-lime-primary/20 to-cyan-500/20 blur-3xl rounded-[3rem] opacity-50 group-hover:opacity-80 transition-opacity" />
-        <Card className="relative p-10 bg-black/40 backdrop-blur-3xl border border-white/10 rounded-[3rem] overflow-hidden shadow-2xl">
+        <Card className="relative p-10 bg-text-primary/5 backdrop-blur-3xl border border-text-primary/10 overflow-hidden shadow-2xl">
           <div className="absolute top-0 right-0 w-64 h-64 bg-lime-primary/10 blur-[100px] -mr-32 -mt-32 rounded-full" />
           
           <div className="flex flex-col md:flex-row justify-between items-center gap-8 relative z-10">
             <div className="text-center md:text-left">
               <div className="flex items-center justify-center md:justify-start gap-2 mb-2">
                 <div className="w-2 h-2 bg-lime-primary rounded-full animate-pulse" />
-                <span className="text-[10px] text-white/40 uppercase tracking-[0.3em] font-black">Güncel Bakiye</span>
+                <span className="text-[10px] text-text-primary/40 uppercase tracking-[0.3em] font-black">Güncel Bakiye</span>
               </div>
               <h2 className="text-6xl font-black tracking-tighter flex items-baseline gap-3">
                 {currentUser.VtCoinBalance}
                 <span className="text-2xl text-lime-primary font-display">VtC</span>
               </h2>
-              <p className="text-xs text-white/20 mt-2 font-bold uppercase tracking-widest">Hesap No: VT-9928-1102</p>
+              <p className="text-xs text-text-primary/20 mt-2 font-bold uppercase tracking-widest">Hesap No: VT-9928-1102</p>
             </div>
 
             <div className="flex flex-col sm:flex-row gap-4 w-full md:w-auto">
@@ -64,7 +64,7 @@ export const Payment: React.FC = () => {
               >
                 <ArrowUpRight size={24} /> YÜKLE
               </Button>
-              <Button variant="secondary" className="h-16 px-8 rounded-2xl gap-3 text-lg font-black bg-white/5 border-white/10 hover:bg-white/10 hover:scale-105 active:scale-95 transition-all" onClick={() => showToast('Para çekme ekranı yakında!')}>
+              <Button variant="secondary" className="h-16 px-8 rounded-2xl gap-3 text-lg font-black bg-text-primary/5 border-text-primary/10 hover:bg-text-primary/10 hover:scale-105 active:scale-95 transition-all" onClick={() => showToast('Para çekme ekranı yakında!')}>
                 <ArrowDownLeft size={24} /> ÇEK
               </Button>
             </div>
@@ -81,14 +81,14 @@ export const Payment: React.FC = () => {
             exit={{ height: 0, opacity: 0 }}
             className="overflow-hidden"
           >
-            <Card className="p-8 bg-white/5 border-lime-primary/20 rounded-[2.5rem] space-y-8">
+            <Card className="p-8 bg-text-primary/5 border-lime-primary/20 space-y-8">
               <div className="flex items-center justify-between">
                 <h3 className="text-xl font-black uppercase tracking-tighter">Bakiye Yükle</h3>
-                <button onClick={() => setShowTopUp(false)} className="text-white/40 hover:text-white"><X size={24} /></button>
+                <button onClick={() => setShowTopUp(false)} className="text-text-primary/40 hover:text-text-primary"><X size={24} /></button>
               </div>
 
               <div className="space-y-4">
-                <p className="text-xs font-bold text-white/40 uppercase tracking-widest">Yüklenecek Miktarı Seçin</p>
+                <p className="text-xs font-bold text-text-primary/40 uppercase tracking-widest">Yüklenecek Miktarı Seçin</p>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {[100, 250, 500, 1000].map(amount => (
                     <button
@@ -96,7 +96,7 @@ export const Payment: React.FC = () => {
                       onClick={() => setTopUpAmount(amount)}
                       className={cn(
                         "py-4 rounded-xl font-black transition-all border",
-                        topUpAmount === amount ? "bg-lime-primary text-black border-lime-primary" : "bg-white/5 text-white border-white/10 hover:bg-white/10"
+                        topUpAmount === amount ? "bg-lime-primary text-black border-lime-primary" : "bg-text-primary/5 text-text-primary border-text-primary/10 hover:bg-text-primary/10"
                       )}
                     >
                       {amount} VtC
@@ -109,21 +109,21 @@ export const Payment: React.FC = () => {
                 <motion.div 
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="space-y-6 pt-4 border-t border-white/5"
+                  className="space-y-6 pt-4 border-t border-text-primary/5"
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <label className="text-[10px] font-black text-white/40 uppercase tracking-widest">Kart Numarası</label>
-                      <input type="text" placeholder="**** **** **** ****" className="w-full h-12 bg-white/5 border border-white/10 rounded-xl px-4 text-sm focus:border-lime-primary outline-none transition-colors" />
+                      <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest">Kart Numarası</label>
+                      <input type="text" placeholder="**** **** **** ****" className="w-full h-12 bg-text-primary/5 border border-text-primary/10 rounded-xl px-4 text-sm focus:border-lime-primary outline-none transition-colors" />
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <label className="text-[10px] font-black text-white/40 uppercase tracking-widest">SKT</label>
-                        <input type="text" placeholder="MM/YY" className="w-full h-12 bg-white/5 border border-white/10 rounded-xl px-4 text-sm focus:border-lime-primary outline-none transition-colors" />
+                        <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest">SKT</label>
+                        <input type="text" placeholder="MM/YY" className="w-full h-12 bg-text-primary/5 border border-text-primary/10 rounded-xl px-4 text-sm focus:border-lime-primary outline-none transition-colors" />
                       </div>
                       <div className="space-y-2">
-                        <label className="text-[10px] font-black text-white/40 uppercase tracking-widest">CVV</label>
-                        <input type="text" placeholder="***" className="w-full h-12 bg-white/5 border border-white/10 rounded-xl px-4 text-sm focus:border-lime-primary outline-none transition-colors" />
+                        <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest">CVV</label>
+                        <input type="text" placeholder="***" className="w-full h-12 bg-text-primary/5 border border-text-primary/10 rounded-xl px-4 text-sm focus:border-lime-primary outline-none transition-colors" />
                       </div>
                     </div>
                   </div>
@@ -151,9 +151,9 @@ export const Payment: React.FC = () => {
       {/* Subscription Plans */}
       <div className="space-y-6">
         <div className="flex items-center gap-4">
-          <div className="h-px flex-1 bg-gradient-to-r from-transparent to-white/10" />
-          <h3 className="font-black text-xl tracking-[0.2em] uppercase text-white/60">Üyelik Planları</h3>
-          <div className="h-px flex-1 bg-gradient-to-l from-transparent to-white/10" />
+          <div className="h-px flex-1 bg-gradient-to-r from-transparent to-text-primary/10" />
+          <h3 className="font-black text-xl tracking-[0.2em] uppercase text-text-primary/60">Üyelik Planları</h3>
+          <div className="h-px flex-1 bg-gradient-to-l from-transparent to-text-primary/10" />
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -189,14 +189,14 @@ export const Payment: React.FC = () => {
             <h3 className="font-black text-2xl tracking-tighter uppercase">Hesap Hareketleri</h3>
           </div>
 
-          <div className="flex p-1 bg-white/5 rounded-2xl border border-white/5">
+          <div className="flex p-1 bg-text-primary/5 rounded-2xl border border-text-primary/5">
             {(['all', 'purchase', 'refund'] as const).map(t => (
               <button
                 key={t}
                 onClick={() => setFilter(t)}
                 className={cn(
                   "px-6 py-2.5 text-[10px] font-black uppercase tracking-widest rounded-xl transition-all",
-                  filter === t ? "bg-lime-primary text-black shadow-lg shadow-lime-primary/20" : "text-white/40 hover:text-white"
+                  filter === t ? "bg-lime-primary text-black shadow-lg shadow-lime-primary/20" : "text-text-primary/40 hover:text-text-primary"
                 )}
               >
                 {t === 'all' ? 'HEPSİ' : t === 'purchase' ? 'HARCAMALAR' : 'İADELER'}
@@ -227,11 +227,11 @@ export const Payment: React.FC = () => {
           </AnimatePresence>
           
           {filteredTransactions.length === 0 && (
-            <div className="py-20 text-center bg-white/5 rounded-[2rem] border border-dashed border-white/10">
-              <div className="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-4">
-                <AlertCircle size={32} className="text-white/20" />
+            <div className="py-20 text-center bg-text-primary/5 rounded-[2rem] border border-dashed border-text-primary/10">
+              <div className="w-16 h-16 bg-text-primary/5 rounded-full flex items-center justify-center mx-auto mb-4">
+                <AlertCircle size={32} className="text-text-primary/20" />
               </div>
-              <p className="text-white/40 font-bold uppercase tracking-widest text-xs">Henüz bir işlem bulunmuyor</p>
+              <p className="text-text-primary/40 font-bold uppercase tracking-widest text-xs">Henüz bir işlem bulunmuyor</p>
             </div>
           )}
         </div>
@@ -246,13 +246,13 @@ const PlanCard: React.FC<{ icon: any; name: string; price: string; features: str
   const { showToast } = useAppContext();
   return (
     <Card className={cn(
-      'p-6 flex flex-col h-full rounded-3xl transition-all duration-500 hover:scale-[1.02] border-white/5', 
-      active ? 'bg-lime-primary/10 border-lime-primary/30 shadow-lg' : 'bg-white/5 hover:bg-white/10'
+      'p-6 flex flex-col h-full transition-all duration-500 hover:scale-[1.02] border-text-primary/5', 
+      active ? 'bg-lime-primary/10 border-lime-primary/30 shadow-lg' : 'bg-text-primary/5 hover:bg-text-primary/10'
     )}>
       <div className="flex items-center gap-4 mb-4">
         <div className={cn(
           'w-10 h-10 rounded-xl flex items-center justify-center transition-transform group-hover:rotate-12', 
-          active ? 'bg-lime-primary text-black shadow-lg shadow-lime-primary/20' : 'bg-white/5 text-white/40'
+          active ? 'bg-lime-primary text-black shadow-lg shadow-lime-primary/20' : 'bg-text-primary/5 text-text-primary/40'
         )}>
           <Icon size={20} />
         </div>
@@ -260,21 +260,21 @@ const PlanCard: React.FC<{ icon: any; name: string; price: string; features: str
           <h4 className="text-sm font-black uppercase tracking-tight">{name}</h4>
           <div className="flex items-baseline gap-1">
             <span className="text-lg font-black">€{price}</span>
-            <span className="text-[8px] text-white/40 uppercase tracking-widest font-bold">/ay</span>
+            <span className="text-[8px] text-text-primary/40 uppercase tracking-widest font-bold">/ay</span>
           </div>
         </div>
       </div>
       <ul className="space-y-2 mb-6 flex-1">
         {features.slice(0, 3).map((f, i) => (
-          <li key={i} className="text-[10px] text-white/60 flex items-center gap-2 font-medium">
-            <div className={cn("w-1 h-1 rounded-full", active ? "bg-lime-primary" : "bg-white/20")} />
+          <li key={i} className="text-[10px] text-text-primary/60 flex items-center gap-2 font-medium">
+            <div className={cn("w-1 h-1 rounded-full", active ? "bg-lime-primary" : "bg-text-primary/20")} />
             {f}
           </li>
         ))}
       </ul>
       <Button 
         variant={active ? 'primary' : 'secondary'} 
-        className={cn("w-full py-3 rounded-xl font-black uppercase tracking-widest text-[8px]", active ? "shadow-lg shadow-lime-primary/20" : "bg-white/5 border-white/10")} 
+        className={cn("w-full py-3 rounded-xl font-black uppercase tracking-widest text-[8px]", active ? "shadow-lg shadow-lime-primary/20" : "bg-text-primary/5 border-text-primary/10")} 
         onClick={() => showToast(`${name} planına geçildi!`)}
       >
         {active ? 'AKTİF' : 'SEÇ'}
@@ -291,13 +291,13 @@ const TransactionItem: React.FC<{ icon: string; name: string; date: string; amou
   const isPending = status === 'pending';
 
   return (
-    <div className="flex items-center justify-between p-5 bg-white/5 border border-white/5 rounded-3xl hover:bg-white/10 transition-all group relative overflow-hidden">
+    <Card className="flex items-center justify-between p-5 bg-text-primary/5 border border-text-primary/5 hover:bg-text-primary/10 transition-all group relative overflow-hidden">
       {isRefund && <div className="absolute left-0 top-0 bottom-0 w-1 bg-lime-primary" />}
       
       <div className="flex items-center gap-5 flex-1 min-w-0">
         <div className={cn(
           "w-14 h-14 rounded-2xl flex items-center justify-center text-2xl border transition-all",
-          isRefund ? "bg-lime-primary/10 border-lime-primary/20" : "bg-white/5 border-white/5"
+          isRefund ? "bg-lime-primary/10 border-lime-primary/20" : "bg-text-primary/5 border-text-primary/5"
         )}>
           {icon}
         </div>
@@ -307,14 +307,14 @@ const TransactionItem: React.FC<{ icon: string; name: string; date: string; amou
             {isPending && <Badge variant="secondary" className="text-[8px] uppercase tracking-widest py-0.5 bg-yellow-500/10 text-yellow-500 border-yellow-500/20">BEKLİYOR</Badge>}
             {isRefund && !isPending && <Badge variant="primary" className="text-[8px] uppercase tracking-widest py-0.5">İADE EDİLDİ</Badge>}
           </div>
-          <div className="text-[10px] text-white/40 uppercase tracking-widest font-bold mt-1">{date}</div>
+          <div className="text-[10px] text-text-primary/40 uppercase tracking-widest font-bold mt-1">{date}</div>
         </div>
       </div>
 
       <div className="flex items-center gap-8">
         <div className={cn(
           'text-xl font-black tracking-tighter', 
-          isRefund ? 'text-lime-primary' : amount > 0 ? 'text-lime-primary' : 'text-white'
+          isRefund ? 'text-lime-primary' : amount > 0 ? 'text-lime-primary' : 'text-text-primary'
         )}>
           {isRefund || amount > 0 ? '+' : ''}{amount} <span className="text-xs font-display">{currency}</span>
         </div>
@@ -330,6 +330,6 @@ const TransactionItem: React.FC<{ icon: string; name: string; date: string; amou
           </Button>
         )}
       </div>
-    </div>
+    </Card>
   );
 };

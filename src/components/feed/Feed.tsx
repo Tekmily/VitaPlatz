@@ -15,16 +15,16 @@ export const Feed: React.FC = () => {
   return (
     <div className="w-full mx-auto py-4 px-1 sm:px-2 space-y-6">
       {/* Stories */}
-      <div className="sticky top-0 z-30 bg-bg-primary/95 backdrop-blur-md pt-4 pb-2">
+      <div className="sticky top-0 z-30 bg-bg-primary/95 backdrop-blur-md pt-8 pb-4">
         <div className="flex gap-4 overflow-x-auto no-scrollbar">
-          <div className="flex flex-col items-center gap-1 shrink-0 cursor-pointer" onClick={() => setActiveOverlay('story-create')}>
+          <div className="flex flex-col items-center gap-1 shrink-0 cursor-pointer" onClick={() => setActiveOverlay('create-menu')}>
             <div className="relative">
               <Avatar src={DEMO_USERS[0].avatar} size="lg" cut={true} />
               <div className="absolute bottom-0 right-0 bg-lime-primary rounded-full p-0.5 border-2 border-black">
                 <PlusSquare size={12} className="text-black" />
               </div>
             </div>
-            <span className="text-[10px] text-text-primary/60">Your Story</span>
+            <span className="text-[10px] text-text-primary/60">Paylaş</span>
           </div>
           {stories.map(user => (
             <div key={user.id} className="flex flex-col items-center gap-1 shrink-0 cursor-pointer group" onClick={() => setSelectedStoryUser(user)}>
@@ -90,15 +90,14 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
               <span className="text-sm font-bold">{user.name}</span>
               {user.isVerified && <div className="w-3 h-3 bg-blue-500 rounded-full flex items-center justify-center text-[8px]">✓</div>}
               {user.id !== currentUser.id && (
-                <button 
+                <Button 
                   onClick={(e) => { e.stopPropagation(); handleFollow(); }}
-                  className={cn(
-                    "ml-2 text-[10px] font-bold px-2 py-0.5 rounded-full transition-colors",
-                    isFollowing ? "bg-red-500/20 text-red-500 hover:bg-red-500/30" : "bg-lime-primary text-black hover:bg-lime-dark"
-                  )}
+                  variant={isFollowing ? 'secondary' : 'primary'}
+                  size="sm"
+                  className="ml-2 h-6 px-3"
                 >
                   {isFollowing ? 'Takibi Bırak' : 'Takip Et'}
-                </button>
+                </Button>
               )}
             </div>
             <span className="text-xs text-text-primary/40">@{user.username} • {post.timestamp}</span>
@@ -159,33 +158,39 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
 
       <div className="p-4 flex items-center justify-between border-t border-text-primary/5">
         <div className="flex items-center gap-6">
-          <button 
+          <Button 
+            variant="ghost" 
+            size="sm"
             onClick={() => setLiked(!liked)}
-            className={cn('flex items-center gap-1.5 transition-colors', liked ? 'text-red-500' : 'text-text-primary/60 hover:text-text-primary')}
+            className={cn('flex items-center gap-1.5 transition-colors h-auto p-0 bg-transparent hover:bg-transparent', liked ? 'text-red-500' : 'text-text-primary/60 hover:text-text-primary')}
           >
             <Heart size={20} fill={liked ? 'currentColor' : 'none'} />
             <span className="text-xs font-bold">{post.likes + (liked ? 1 : 0)}</span>
-          </button>
-          <button 
-            className={cn('flex items-center gap-1.5 transition-colors', isExpanded ? 'text-lime-primary' : 'text-text-primary/60 hover:text-text-primary')} 
+          </Button>
+          <Button 
+            variant="ghost"
+            size="sm"
+            className={cn('flex items-center gap-1.5 transition-colors h-auto p-0 bg-transparent hover:bg-transparent', isExpanded ? 'text-lime-primary' : 'text-text-primary/60 hover:text-text-primary')} 
             onClick={() => setIsExpanded(!isExpanded)}
           >
             <MessageCircle size={20} />
             <span className="text-xs font-bold">{post.comments}</span>
-          </button>
-          <button className="text-text-primary/60 hover:text-text-primary transition-colors" onClick={() => setActiveSheet('share')}>
+          </Button>
+          <Button variant="ghost" size="icon" className="text-text-primary/60 hover:text-text-primary transition-colors h-auto p-0 bg-transparent hover:bg-transparent" onClick={() => setActiveSheet('share')}>
             <Share2 size={20} />
-          </button>
-          <button className="text-text-primary/60 hover:text-text-primary transition-colors" onClick={() => setActiveSheet('gift')}>
+          </Button>
+          <Button variant="ghost" size="icon" className="text-text-primary/60 hover:text-text-primary transition-colors h-auto p-0 bg-transparent hover:bg-transparent" onClick={() => setActiveSheet('gift')}>
             <Gift size={20} />
-          </button>
+          </Button>
         </div>
-        <button 
-          className={cn('transition-colors', isSaved ? 'text-lime-primary' : 'text-text-primary/60 hover:text-text-primary')} 
+        <Button 
+          variant="ghost"
+          size="icon"
+          className={cn('transition-colors h-auto p-0 bg-transparent hover:bg-transparent', isSaved ? 'text-lime-primary' : 'text-text-primary/60 hover:text-text-primary')} 
           onClick={handleBookmark}
         >
           <Bookmark size={20} fill={isSaved ? 'currentColor' : 'none'} />
-        </button>
+        </Button>
       </div>
     </Card>
   );

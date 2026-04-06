@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ChevronRight, ArrowLeft } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
-import { Button } from './UI';
+import { Button, Input } from './UI';
 import { cn } from '@/lib/utils';
 import { DEMO_USERS } from '@/types';
 
@@ -25,6 +25,7 @@ export const Auth: React.FC = () => {
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     const credentials: Record<string, string> = {
+      'yusuftekmil@vitaplatz.app': 'vita123',
       'admin@vitaplatz.app': 'admin123',
       'owner@vitaplatz.app': 'owner123',
       'user@vitaplatz.app': 'user123'
@@ -33,6 +34,7 @@ export const Auth: React.FC = () => {
     if (credentials[email] === password) {
       // Find corresponding user in DEMO_USERS
       const user = DEMO_USERS.find(u => {
+        if (email === 'yusuftekmil@vitaplatz.app') return u.username === 'yusuftekmil';
         if (email === 'admin@vitaplatz.app') return u.role === 'admin';
         if (email === 'owner@vitaplatz.app') return u.role === 'owner';
         return u.role === 'user';
@@ -101,21 +103,19 @@ export const Auth: React.FC = () => {
 
               <form onSubmit={handleLogin} className="space-y-4">
                 <div>
-                  <input 
+                  <Input 
                     type="email" 
                     placeholder="Email (test@vitaplatz.app)" 
                     value={email}
                     onChange={e => setEmail(e.target.value)}
-                    className="w-full bg-text-primary/5 border border-text-primary/10 rounded-xl px-4 py-3 text-text-primary outline-none focus:border-lime-primary transition-colors"
                   />
                 </div>
                 <div>
-                  <input 
+                  <Input 
                     type="password" 
                     placeholder="Password (vita123)" 
                     value={password}
                     onChange={e => setPassword(e.target.value)}
-                    className="w-full bg-text-primary/5 border border-text-primary/10 rounded-xl px-4 py-3 text-text-primary outline-none focus:border-lime-primary transition-colors"
                   />
                 </div>
                 <Button type="submit" className="w-full py-4 text-lg">Sign In</Button>
@@ -130,16 +130,16 @@ export const Auth: React.FC = () => {
                 <h3 className="text-xs font-bold text-text-primary/40 uppercase tracking-widest mb-3">Test Accounts</h3>
                 <div className="space-y-2">
                   <div className="flex justify-between text-[10px]">
+                    <span className="text-text-primary/60">User: yusuftekmil@vitaplatz.app</span>
+                    <span className="text-lime-primary">vita123</span>
+                  </div>
+                  <div className="flex justify-between text-[10px]">
                     <span className="text-text-primary/60">Admin: admin@vitaplatz.app</span>
                     <span className="text-lime-primary">admin123</span>
                   </div>
                   <div className="flex justify-between text-[10px]">
                     <span className="text-text-primary/60">Owner: owner@vitaplatz.app</span>
                     <span className="text-lime-primary">owner123</span>
-                  </div>
-                  <div className="flex justify-between text-[10px]">
-                    <span className="text-text-primary/60">User: user@vitaplatz.app</span>
-                    <span className="text-lime-primary">user123</span>
                   </div>
                 </div>
               </div>
@@ -172,9 +172,9 @@ export const Auth: React.FC = () => {
               </div>
 
               <div className="space-y-4">
-                <input type="text" placeholder="Full Name" className="w-full bg-text-primary/5 border border-text-primary/10 rounded-xl px-4 py-3 text-text-primary outline-none focus:border-lime-primary" />
-                <input type="email" placeholder="Email" className="w-full bg-text-primary/5 border border-text-primary/10 rounded-xl px-4 py-3 text-text-primary outline-none focus:border-lime-primary" />
-                <input type="password" placeholder="Password" className="w-full bg-text-primary/5 border border-text-primary/10 rounded-xl px-4 py-3 text-text-primary outline-none focus:border-lime-primary" />
+                <Input type="text" placeholder="Full Name" />
+                <Input type="email" placeholder="Email" />
+                <Input type="password" placeholder="Password" />
                 <Button onClick={() => setStep('register-2')} className="w-full py-4 text-lg mt-4">Continue</Button>
               </div>
             </motion.div>
@@ -207,16 +207,18 @@ export const Auth: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 {['Football', 'Basketball', 'Tennis', 'Swimming', 'MMA', 'Running'].map(b => (
-                  <button 
+                  <Button 
                     key={b}
                     onClick={() => setBranch(b)}
+                    variant={branch === b ? 'primary' : 'secondary'}
                     className={cn(
-                      'p-4 rounded-xl border transition-all text-left font-bold',
-                      branch === b ? 'bg-lime-primary/20 border-lime-primary text-lime-primary' : 'bg-text-primary/5 border-text-primary/10 text-text-primary hover:bg-text-primary/10'
+                      'p-4 h-auto text-left flex flex-col items-start gap-1',
+                      branch === b ? 'shadow-lg shadow-lime-primary/20' : ''
                     )}
                   >
-                    {b}
-                  </button>
+                    <span className="text-xs opacity-60 font-medium lowercase tracking-normal">Branch</span>
+                    <span className="text-sm">{b}</span>
+                  </Button>
                 ))}
               </div>
               <Button 
@@ -256,21 +258,22 @@ export const Auth: React.FC = () => {
 
               <div className="space-y-3">
                 {['Beginner', 'Intermediate', 'Advanced', 'Professional', 'Elite'].map((l, i) => (
-                  <button 
+                  <Button 
                     key={l}
                     onClick={() => setLevel(l)}
+                    variant={level === l ? 'primary' : 'secondary'}
                     className={cn(
-                      'w-full p-4 rounded-xl border transition-all flex items-center justify-between',
-                      level === l ? 'bg-lime-primary/20 border-lime-primary text-lime-primary' : 'bg-text-primary/5 border-text-primary/10 text-text-primary hover:bg-text-primary/10'
+                      'w-full p-4 h-auto flex items-center justify-between',
+                      level === l ? 'shadow-lg shadow-lime-primary/20' : ''
                     )}
                   >
-                    <span className="font-bold">{l}</span>
+                    <span className="text-sm">{l}</span>
                     <div className="flex gap-1">
                       {[...Array(5)].map((_, j) => (
-                        <div key={j} className={cn('w-2 h-4 rounded-sm', j <= i ? (level === l ? 'bg-lime-primary' : 'bg-text-primary/40') : 'bg-text-primary/10')} />
+                        <div key={j} className={cn('w-2 h-4 rounded-sm', j <= i ? (level === l ? 'bg-black' : 'bg-text-primary/40') : 'bg-text-primary/10')} />
                       ))}
                     </div>
-                  </button>
+                  </Button>
                 ))}
               </div>
               <Button 

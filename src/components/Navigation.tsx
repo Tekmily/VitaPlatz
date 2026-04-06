@@ -9,7 +9,7 @@ import {
 import { useAppContext, OverlayType } from '@/context/AppContext';
 import { LANGUAGES, DEMO_MATCHS } from '@/types';
 import { cn } from '@/lib/utils';
-import { Avatar, Button } from './UI';
+import { Avatar, Button, Input } from './UI';
 
 export const Sidebar: React.FC = () => {
   const { activeTab, setActiveTab, language, currentUser, setActiveOverlay, setActiveProfileUserId, showToast, isSidebarCollapsed, setIsSidebarCollapsed } = useAppContext();
@@ -42,25 +42,6 @@ export const Sidebar: React.FC = () => {
 
   return (
     <>
-      {/* Sidebar Toggle - Always visible but moves with sidebar */}
-      <div 
-        className={cn(
-          "hidden md:flex fixed top-6 z-30 transition-all duration-300 ease-in-out",
-          isSidebarCollapsed ? "left-6" : "left-[210px]"
-        )}
-      >
-        <button 
-          onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-          className="w-8 h-8 flex items-center justify-center bg-white/5 hover:bg-lime-primary rounded-lg border border-white/10 transition-all group shadow-xl backdrop-blur-md"
-        >
-          {isSidebarCollapsed ? (
-            <Menu size={16} className="text-lime-primary group-hover:text-black" />
-          ) : (
-            <MoreHorizontal size={16} className="text-white/40 group-hover:text-black" />
-          )}
-        </button>
-      </div>
-
       <aside className={cn(
         "hidden md:flex flex-col w-64 h-screen glass border-r border-black/5 dark:border-text-primary/5 fixed left-0 top-0 z-40 transition-transform duration-300",
         isSidebarCollapsed ? "-translate-x-full" : "translate-x-0"
@@ -70,12 +51,15 @@ export const Sidebar: React.FC = () => {
             V
           </div>
           <span className="font-display text-2xl tracking-wider">VITAPLATZ</span>
-          <button 
-            onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-            className="ml-auto p-1 text-text-primary/60 hover:text-text-primary transition-colors"
+        </div>
+
+        <div className="px-4 mb-6">
+          <Button 
+            className="w-full py-4 rounded-xl font-black uppercase tracking-widest gap-3 shadow-lg shadow-lime-primary/20"
+            onClick={() => setActiveOverlay('create-menu')}
           >
-            {isSidebarCollapsed ? <Menu size={20} /> : '<'}
-          </button>
+            <PlusSquare size={20} /> Oluştur
+          </Button>
         </div>
 
       <nav className="flex-1 overflow-y-auto no-scrollbar px-4 space-y-1 pb-6">
@@ -153,24 +137,26 @@ export const BottomNav: React.FC = () => {
   ];
 
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 h-20 glass backdrop-blur-3xl border-t border-white/10 flex items-center z-50 px-8 pb-safe">
+    <nav className="md:hidden fixed bottom-0 left-0 right-0 h-24 glass backdrop-blur-3xl border-t border-text-primary/10 flex items-center z-50 px-6 pb-safe">
       <div className="flex-1 flex items-center justify-between h-full max-w-lg mx-auto">
         {navItems.map((item) => (
           <button
             key={item.label}
-            onClick={() => item.isAction ? setActiveOverlay('story-create') : setActiveTab(item.id)}
+            onClick={() => item.isAction ? setActiveOverlay('create-menu') : setActiveTab(item.id)}
             className={cn(
               'flex flex-col items-center justify-center transition-all shrink-0 relative group',
               item.isAction 
-                ? 'w-14 h-14 bg-lime-primary rounded-2xl shadow-[0_0_25px_rgba(163,230,53,0.5)] -mt-10 border-4 border-bg-primary active:scale-90' 
-                : activeTab === item.id ? 'text-lime-primary scale-110' : 'text-white/30 hover:text-white/60'
+                ? 'w-16 h-16 bg-lime-primary cut-corner shadow-[0_0_25px_rgba(163,230,53,0.5)] -mt-12 border-4 border-bg-primary active:scale-90' 
+                : activeTab === item.id 
+                  ? 'w-12 h-12 bg-lime-primary/20 cut-corner text-lime-primary scale-110' 
+                  : 'w-12 h-12 text-text-primary/30 hover:text-text-primary/60 hover:bg-text-primary/5 cut-corner'
             )}
           >
-            <item.icon size={item.isAction ? 28 : 22} className={cn(
+            <item.icon size={item.isAction ? 32 : 24} className={cn(
               item.isAction ? "text-black" : "transition-transform"
             )} />
             {!item.isAction && activeTab === item.id && (
-              <motion.div layoutId="bottom-nav-dot" className="absolute -bottom-2.5 w-1 h-1 bg-lime-primary rounded-full shadow-[0_0_8px_rgba(163,230,53,1)]" />
+              <motion.div layoutId="bottom-nav-dot" className="absolute -bottom-1 w-1 h-1 bg-lime-primary rounded-full shadow-[0_0_8px_rgba(163,230,53,1)]" />
             )}
           </button>
         ))}
@@ -178,11 +164,11 @@ export const BottomNav: React.FC = () => {
         <button 
           onClick={() => setActiveProfileUserId(currentUser.id)}
           className={cn(
-            "w-9 h-9 rounded-xl border-2 transition-all flex items-center justify-center overflow-hidden hover:scale-110 active:scale-95",
-            activeProfileUserId === currentUser.id ? "border-lime-primary shadow-[0_0_15px_rgba(163,230,53,0.4)]" : "border-white/10"
+            "w-14 h-14 cut-corner border-2 transition-all flex items-center justify-center overflow-hidden hover:scale-110 active:scale-95",
+            activeProfileUserId === currentUser.id ? "border-lime-primary shadow-[0_0_20px_rgba(163,230,53,0.4)]" : "border-text-primary/10"
           )}
         >
-          <Avatar src={currentUser.avatar} size="xs" />
+          <Avatar src={currentUser.avatar} size="md" cut={true} />
         </button>
       </div>
     </nav>
@@ -199,30 +185,29 @@ export const Topbar: React.FC = () => {
       isSidebarCollapsed ? "md:left-0" : "md:left-64"
     )}>
       <div className="flex-1 flex items-center justify-between px-2 md:px-4">
-        <div className="flex items-center bg-black/5 dark:bg-text-primary/5 rounded-full px-4 py-2 w-full max-w-sm border border-black/5 dark:border-text-primary/5 ml-4">
-          <Search size={18} className="text-text-primary/40" />
-          <input 
-            type="text" 
-            placeholder="Search athletes, teams, courts..." 
-            className="bg-transparent border-none outline-none ml-3 text-sm w-full text-text-primary placeholder:text-text-primary/20"
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                showToast(`Aranıyor: ${e.currentTarget.value}`);
-              }
-            }}
-          />
-        </div>
-
-        <div className="flex items-center gap-4">
-          <button className="relative text-text-primary/60 hover:text-text-primary transition-colors" onClick={() => setActiveOverlay('notifs')}>
-            <Bell size={22} />
+        <div className="flex items-center gap-4 ml-auto">
+          <div className="relative flex items-center w-40 md:w-56">
+            <Input 
+              placeholder="Search..." 
+              className="pl-9 py-1.5 text-[10px] h-9"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  showToast(`Aranıyor: ${(e.target as HTMLInputElement).value}`);
+                }
+              }}
+            />
+            <Search size={14} className="text-text-primary/40 absolute ml-3" />
+          </div>
+          
+          <Button variant="glass" size="icon" className="relative rounded-xl" onClick={() => setActiveOverlay('notifs')}>
+            <Bell size={20} />
             <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full text-[10px] flex items-center justify-center text-text-primary font-bold border-2 border-bg-primary">
               3
             </span>
-          </button>
-          <button className="text-text-primary/60 hover:text-text-primary transition-colors" onClick={() => setIsMessageWindowOpen(true)}>
-            <MessageSquare size={22} />
-          </button>
+          </Button>
+          <Button variant="glass" size="icon" className="rounded-xl" onClick={() => setIsMessageWindowOpen(true)}>
+            <MessageSquare size={20} />
+          </Button>
         </div>
       </div>
 
