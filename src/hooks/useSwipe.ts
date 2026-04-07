@@ -9,36 +9,58 @@ interface SwipeInput {
 }
 
 export function useSwipe({ onSwipeLeft, onSwipeRight, threshold = 50, velocityThreshold = 0.3, disabled = false }: SwipeInput) {
-  const touchStart = useRef<{ x: number; y: number; time: number } | null>(null);
+  const touchStart = useRef<{ x: number; y: number; time: number; isCaptured: boolean } | null>(null);
   const isDragging = useRef(false);
 
   useEffect(() => {
     if (disabled) return;
 
+    const isHorizontalScrollable = (el: HTMLElement | null): boolean => {
+      if (!el || el === document.body || el === document.documentElement) return false;
+      
+      if (el.hasAttribute && el.hasAttribute('data-swipe-ignore')) return true;
+      
+      try {
+        const style = window.getComputedStyle(el);
+        const overflowX = style.getPropertyValue('overflow-x');
+        const isScrollable = overflowX === 'auto' || overflowX === 'scroll';
+        const canScroll = el.scrollWidth > el.clientWidth;
+        
+        if (isScrollable && canScroll) return true;
+      } catch (e) {
+        // Ignore errors for SVG elements etc.
+      }
+      return isHorizontalScrollable(el.parentElement);
+    };
+
     const handleStart = (e: TouchEvent | MouseEvent) => {
+      const target = e.target as HTMLElement;
+      const isCaptured = isHorizontalScrollable(target);
+      
       const x = 'touches' in e ? e.touches[0].clientX : e.clientX;
       const y = 'touches' in e ? e.touches[0].clientY : e.clientY;
-      touchStart.current = { x, y, time: Date.now() };
+      touchStart.current = { x, y, time: Date.now(), isCaptured };
       isDragging.current = true;
     };
 
     const handleMove = (e: TouchEvent | MouseEvent) => {
       if (!isDragging.current) return;
-      // Prevent default scrolling if we are swiping horizontally
-      if (touchStart.current) {
-        const x = 'touches' in e ? e.touches[0].clientX : e.clientX;
-        const y = 'touches' in e ? e.touches[0].clientY : e.clientY;
-        const dx = Math.abs(x - touchStart.current.x);
-        const dy = Math.abs(y - touchStart.current.y);
-        // If horizontal movement is greater than vertical, it's a swipe
-        if (dx > dy && dx > 10) {
-          // e.preventDefault(); // Can't prevent default on passive listeners easily, handled via CSS touch-action
-        }
-      }
+    };
+
+    const handleCancel = () => {
+      touchStart.current = null;
+      isDragging.current = false;
     };
 
     const handleEnd = (e: TouchEvent | MouseEvent) => {
       if (!isDragging.current || !touchStart.current) return;
+      
+      // If the touch started in a horizontally scrollable area, ignore it for screen swipe
+      if (touchStart.current.isCaptured) {
+        touchStart.current = null;
+        isDragging.current = false;
+        return;
+      }
       
       const x = 'changedTouches' in e ? e.changedTouches[0].clientX : e.clientX;
       const y = 'changedTouches' in e ? e.changedTouches[0].clientY : e.clientY;
@@ -65,6 +87,7 @@ export function useSwipe({ onSwipeLeft, onSwipeRight, threshold = 50, velocityTh
     document.addEventListener('touchstart', handleStart, { passive: true });
     document.addEventListener('touchmove', handleMove, { passive: true });
     document.addEventListener('touchend', handleEnd);
+    document.addEventListener('touchcancel', handleCancel);
     
     document.addEventListener('mousedown', handleStart);
     document.addEventListener('mousemove', handleMove);
@@ -74,6 +97,7 @@ export function useSwipe({ onSwipeLeft, onSwipeRight, threshold = 50, velocityTh
       document.removeEventListener('touchstart', handleStart);
       document.removeEventListener('touchmove', handleMove);
       document.removeEventListener('touchend', handleEnd);
+      document.removeEventListener('touchcancel', handleCancel);
       
       document.removeEventListener('mousedown', handleStart);
       document.removeEventListener('mousemove', handleMove);

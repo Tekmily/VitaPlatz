@@ -116,12 +116,13 @@ export const Courts: React.FC = () => {
               className="absolute inset-0 z-0"
             >
               {userLocation && (
-                <MapContainer 
-                  center={userLocation} 
-                  zoom={13} 
-                  style={{ height: '100%', width: '100%', background: '#0a0a0a' }}
-                  zoomControl={false}
-                >
+                <div className="w-full h-full" data-swipe-ignore="true">
+                  <MapContainer 
+                    center={userLocation} 
+                    zoom={13} 
+                    style={{ height: '100%', width: '100%', background: '#0a0a0a' }}
+                    zoomControl={false}
+                  >
                   <TileLayer
                     url={tileUrl}
                     attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
@@ -167,6 +168,7 @@ export const Courts: React.FC = () => {
 
                   <SetViewOnClick coords={userLocation} />
                 </MapContainer>
+                </div>
               )}
 
               {/* Floating Cards on Map */}

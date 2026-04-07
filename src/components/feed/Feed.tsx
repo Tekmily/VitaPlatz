@@ -30,7 +30,7 @@ export const Feed: React.FC = () => {
     >
       {/* Stories */}
       <div className="sticky top-0 z-30 bg-bg-primary/95 backdrop-blur-md py-3 border-b border-text-primary/5">
-        <div className="flex gap-4 overflow-x-auto no-scrollbar px-4">
+        <div className="flex gap-4 overflow-x-auto no-scrollbar px-4 touch-action-pan-y" style={{ touchAction: 'pan-y' }} data-swipe-ignore="true">
           <div className="flex flex-col items-center gap-1 shrink-0 cursor-pointer" onClick={() => setActiveOverlay('create-menu')}>
             <div className="relative">
               <Avatar src={DEMO_USERS[0].avatar} size="lg" cut={true} />

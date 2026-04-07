@@ -16,7 +16,7 @@ export const Reels: React.FC = () => {
   const { setActiveOverlay } = useAppContext();
   
   return (
-    <div className="h-[calc(100vh-64px)] md:h-screen w-full overflow-y-scroll snap-y snap-mandatory no-scrollbar bg-bg-primary relative">
+    <div className="h-[calc(100vh-64px)] md:h-screen w-full overflow-y-scroll snap-y snap-mandatory no-scrollbar bg-bg-primary relative" data-swipe-ignore="true">
       {REELS_DATA.map((reel) => (
         <ReelItem key={reel.id} reel={reel} />
       ))}

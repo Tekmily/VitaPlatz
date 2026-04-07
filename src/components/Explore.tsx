@@ -42,7 +42,7 @@ export const Explore: React.FC = () => {
       </div>
 
       {/* Trending */}
-      <div className="flex gap-2 overflow-x-auto no-scrollbar">
+      <div className="flex gap-2 overflow-x-auto no-scrollbar" style={{ touchAction: 'pan-y' }} data-swipe-ignore="true">
         <Button 
           variant="ghost"
           size="sm"

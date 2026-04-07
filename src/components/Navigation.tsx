@@ -299,6 +299,7 @@ export const Topbar: React.FC = () => {
           className="flex gap-8 whitespace-nowrap pl-24"
           animate={{ x: [0, -1000] }}
           transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
+          data-swipe-ignore="true"
         >
           {liveMatches.map(m => (
             <div 
