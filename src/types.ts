@@ -135,6 +135,23 @@ export const DEMO_TEAMS: Team[] = [
   { id: 't1', name: 'FC Wolves', logo: '🐺', members: 24, wins: 45, points: 1200, xp: 8500, branch: 'Football', bio: 'Elite football club based in Istanbul.' },
   { id: 't2', name: 'Berlin Ballers', logo: '🏀', members: 12, wins: 32, points: 850, xp: 6200, branch: 'Basketball', bio: 'Street basketball legends from Berlin.' },
   { id: 't3', name: 'Ankara Aces', logo: '🎾', members: 8, wins: 15, points: 400, xp: 3100, branch: 'Tennis', bio: 'Professional tennis academy.' },
+  { id: 't4', name: 'London Lions', logo: '🦁', members: 20, wins: 28, points: 700, xp: 5500, branch: 'Football', bio: 'Strong football team from London.' },
+  { id: 't5', name: 'Tokyo Titans', logo: '⚔️', members: 15, wins: 20, points: 600, xp: 4800, branch: 'MMA', bio: 'Elite MMA fighters from Tokyo.' },
+  { id: 't6', name: 'Paris Pacers', logo: '🏃', members: 10, wins: 10, points: 300, xp: 2500, branch: 'Running', bio: 'Professional running club.' },
+  { id: 't7', name: 'Rome Raiders', logo: '🏐', members: 14, wins: 25, points: 750, xp: 5800, branch: 'Volleyball', bio: 'Volleyball team from Rome.' },
+  { id: 't8', name: 'Madrid Masters', logo: '🎾', members: 6, wins: 18, points: 500, xp: 4000, branch: 'Tennis', bio: 'Elite tennis masters.' },
+  { id: 't9', name: 'New York Nets', logo: '🏀', members: 11, wins: 30, points: 900, xp: 6500, branch: 'Basketball', bio: 'Urban basketball team.' },
+  { id: 't10', name: 'Sydney Sharks', logo: '🦈', members: 18, wins: 22, points: 650, xp: 5000, branch: 'Swimming', bio: 'Professional swimming club.' },
+  { id: 't11', name: 'Cairo Kings', logo: '👑', members: 22, wins: 26, points: 720, xp: 5600, branch: 'Football', bio: 'Football royalty from Cairo.' },
+  { id: 't12', name: 'Toronto Tigers', logo: '🐅', members: 13, wins: 19, points: 550, xp: 4200, branch: 'MMA', bio: 'Fierce MMA fighters.' },
+  { id: 't13', name: 'Dubai Dashers', logo: '⚡', members: 9, wins: 12, points: 350, xp: 2800, branch: 'Running', bio: 'Fast runners from Dubai.' },
+  { id: 't14', name: 'Rio Rebels', logo: '🏐', members: 16, wins: 24, points: 700, xp: 5400, branch: 'Volleyball', bio: 'Rebellious volleyball team.' },
+  { id: 't15', name: 'Moscow Meteors', logo: '☄️', members: 7, wins: 16, points: 450, xp: 3500, branch: 'Tennis', bio: 'Fast-paced tennis players.' },
+  { id: 't16', name: 'Seoul Stars', logo: '⭐', members: 12, wins: 28, points: 800, xp: 6000, branch: 'Basketball', bio: 'Star basketball players.' },
+  { id: 't17', name: 'Cape Town Currents', logo: '🌊', members: 19, wins: 21, points: 600, xp: 4600, branch: 'Swimming', bio: 'Swimming club from Cape Town.' },
+  { id: 't18', name: 'Mumbai Monarchs', logo: '🏰', members: 25, wins: 27, points: 750, xp: 5900, branch: 'Football', bio: 'Football monarchs from Mumbai.' },
+  { id: 't19', name: 'Chicago Champs', logo: '🏆', members: 14, wins: 35, points: 950, xp: 7000, branch: 'Basketball', bio: 'Championship basketball team.' },
+  { id: 't20', name: 'Athens Athletes', logo: '🏛️', members: 10, wins: 14, points: 400, xp: 3200, branch: 'Running', bio: 'Athletes from Athens.' },
 ];
 
 export const DEMO_USERS: User[] = [
@@ -1147,194 +1164,49 @@ export const DEMO_POSTS: Post[] = [
 ];
 
 export const DEMO_MATCHS: Match[] = [
-  { 
-    id: 'm1', 
-    sport: 'Football', 
-    teamA: { name: 'FC Wolves', logo: '🐺', score: 2 }, 
-    teamB: { name: 'Red Stars', logo: '⭐', score: 1 }, 
-    status: 'live', 
-    minute: 67, 
-    timestamp: 'Now',
-    image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80',
-    channel: 'beIN Sports 1'
-  },
-  { 
-    id: 'm2', 
-    sport: 'Basketball', 
-    teamA: { name: 'Berlin Ballers', logo: '🏀', score: 78 }, 
-    teamB: { name: 'München Bulls', logo: '🐂', score: 72 }, 
-    status: 'live', 
-    minute: 34, 
-    timestamp: 'Now',
-    image: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=800&q=80',
-    channel: 'EuroLeague TV'
-  },
-  { 
-    id: 'm3', 
-    sport: 'Tennis', 
-    teamA: { name: 'Nadal', logo: '🎾', score: 2 }, 
-    teamB: { name: 'Federer', logo: '🎾', score: 1 }, 
-    status: 'live', 
-    timestamp: 'Now',
-    image: 'https://images.unsplash.com/photo-1595435064212-c4818826d730?auto=format&fit=crop&w=800&q=80',
-    channel: 'Tennis Channel'
-  },
-  { 
-    id: 'm4', 
-    sport: 'Volleyball', 
-    teamA: { name: 'Eczacıbaşı', logo: '🏐', score: 2 }, 
-    teamB: { name: 'Vakıfbank', logo: '🏐', score: 0 }, 
-    status: 'live', 
-    timestamp: 'Now',
-    image: 'https://images.unsplash.com/photo-1592656094267-764a45160876?auto=format&fit=crop&w=800&q=80',
-    channel: 'TRT Spor'
-  },
-  { 
-    id: 'm5', 
-    sport: 'MMA', 
-    teamA: { name: 'McGregor', logo: '🥊', score: 0 }, 
-    teamB: { name: 'Poirier', logo: '🥊', score: 0 }, 
-    status: 'upcoming', 
-    timestamp: '22:00',
-    image: 'https://images.unsplash.com/photo-1595078475328-1ab05d0a6a0e?auto=format&fit=crop&w=800&q=80',
-    channel: 'S Sport'
-  },
-  { 
-    id: 'm6', 
-    sport: 'Football', 
-    teamA: { name: 'Real Madrid', logo: '👑', score: 0 }, 
-    teamB: { name: 'Barcelona', logo: '🔵', score: 0 }, 
-    status: 'upcoming', 
-    timestamp: '21:00',
-    image: 'https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=800&q=80',
-    channel: 'D-Smart'
-  },
+  { id: 'm1', sport: 'Football', teamA: { name: 'FC Wolves', logo: '🐺', score: 2 }, teamB: { name: 'Red Stars', logo: '⭐', score: 1 }, status: 'live', minute: 67, timestamp: 'Now', image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80', channel: 'beIN Sports 1' },
+  { id: 'm2', sport: 'Basketball', teamA: { name: 'Berlin Ballers', logo: '🏀', score: 88 }, teamB: { name: 'City Hoops', logo: '🏙️', score: 92 }, status: 'live', minute: 34, timestamp: 'Now', image: 'https://images.unsplash.com/photo-1504450758481-7338eba7524a?auto=format&fit=crop&w=800&q=80', channel: 'S Sport' },
+  { id: 'm3', sport: 'Tennis', teamA: { name: 'Ankara Aces', logo: '🎾', score: 1 }, teamB: { name: 'Izmir Nets', logo: '🕸️', score: 0 }, status: 'upcoming', timestamp: '18:00', image: 'https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?auto=format&fit=crop&w=800&q=80' },
+  { id: 'm4', sport: 'Football', teamA: { name: 'London Lions', logo: '🦁', score: 0 }, teamB: { name: 'Paris Pacers', logo: '🏃', score: 0 }, status: 'upcoming', timestamp: '20:00', image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80' },
+  { id: 'm5', sport: 'MMA', teamA: { name: 'Tokyo Titans', logo: '⚔️', score: 0 }, teamB: { name: 'Rome Raiders', logo: '🏐', score: 0 }, status: 'upcoming', timestamp: '21:00', image: 'https://images.unsplash.com/photo-1599058917212-d750089bc07e?auto=format&fit=crop&w=800&q=80' },
+  { id: 'm6', sport: 'Football', teamA: { name: 'Cairo Kings', logo: '👑', score: 1 }, teamB: { name: 'Madrid Masters', logo: '🎾', score: 1 }, status: 'finished', timestamp: 'Yesterday', image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80' },
+  { id: 'm7', sport: 'Basketball', teamA: { name: 'New York Nets', logo: '🏀', score: 102 }, teamB: { name: 'Sydney Sharks', logo: '🦈', score: 98 }, status: 'finished', timestamp: 'Yesterday', image: 'https://images.unsplash.com/photo-1504450758481-7338eba7524a?auto=format&fit=crop&w=800&q=80' },
+  { id: 'm8', sport: 'Tennis', teamA: { name: 'Toronto Tigers', logo: '🐅', score: 2 }, teamB: { name: 'Dubai Dashers', logo: '⚡', score: 0 }, status: 'finished', timestamp: '2 days ago', image: 'https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?auto=format&fit=crop&w=800&q=80' },
+  { id: 'm9', sport: 'Football', teamA: { name: 'Rio Rebels', logo: '🏐', score: 3 }, teamB: { name: 'Moscow Meteors', logo: '☄️', score: 2 }, status: 'upcoming', timestamp: '22:00', image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80' },
+  { id: 'm10', sport: 'MMA', teamA: { name: 'Seoul Stars', logo: '⭐', score: 0 }, teamB: { name: 'Cape Town Currents', logo: '🌊', score: 0 }, status: 'upcoming', timestamp: '23:00', image: 'https://images.unsplash.com/photo-1599058917212-d750089bc07e?auto=format&fit=crop&w=800&q=80' },
+  { id: 'm11', sport: 'Football', teamA: { name: 'Mumbai Monarchs', logo: '🏰', score: 1 }, teamB: { name: 'Chicago Champs', logo: '🏆', score: 0 }, status: 'upcoming', timestamp: '15:00', image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80' },
+  { id: 'm12', sport: 'Basketball', teamA: { name: 'Athens Athletes', logo: '🏛️', score: 85 }, teamB: { name: 'FC Wolves', logo: '🐺', score: 89 }, status: 'upcoming', timestamp: '16:00', image: 'https://images.unsplash.com/photo-1504450758481-7338eba7524a?auto=format&fit=crop&w=800&q=80' },
+  { id: 'm13', sport: 'Tennis', teamA: { name: 'Berlin Ballers', logo: '🏀', score: 0 }, teamB: { name: 'Ankara Aces', logo: '🎾', score: 0 }, status: 'upcoming', timestamp: '17:00', image: 'https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?auto=format&fit=crop&w=800&q=80' },
+  { id: 'm14', sport: 'Football', teamA: { name: 'London Lions', logo: '🦁', score: 2 }, teamB: { name: 'Tokyo Titans', logo: '⚔️', score: 2 }, status: 'upcoming', timestamp: '19:00', image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80' },
+  { id: 'm15', sport: 'MMA', teamA: { name: 'Paris Pacers', logo: '🏃', score: 0 }, teamB: { name: 'Rome Raiders', logo: '🏐', score: 0 }, status: 'upcoming', timestamp: '20:00', image: 'https://images.unsplash.com/photo-1599058917212-d750089bc07e?auto=format&fit=crop&w=800&q=80' },
+  { id: 'm16', sport: 'Football', teamA: { name: 'Madrid Masters', logo: '🎾', score: 1 }, teamB: { name: 'New York Nets', logo: '🏀', score: 0 }, status: 'finished', timestamp: '3 days ago', image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80' },
+  { id: 'm17', sport: 'Basketball', teamA: { name: 'Sydney Sharks', logo: '🦈', score: 95 }, teamB: { name: 'Cairo Kings', logo: '👑', score: 90 }, status: 'finished', timestamp: '3 days ago', image: 'https://images.unsplash.com/photo-1504450758481-7338eba7524a?auto=format&fit=crop&w=800&q=80' },
+  { id: 'm18', sport: 'Tennis', teamA: { name: 'Toronto Tigers', logo: '🐅', score: 1 }, teamB: { name: 'Dubai Dashers', logo: '⚡', score: 2 }, status: 'finished', timestamp: '4 days ago', image: 'https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?auto=format&fit=crop&w=800&q=80' },
+  { id: 'm19', sport: 'Football', teamA: { name: 'Rio Rebels', logo: '🏐', score: 0 }, teamB: { name: 'Moscow Meteors', logo: '☄️', score: 1 }, status: 'upcoming', timestamp: '21:00', image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80' },
+  { id: 'm20', sport: 'MMA', teamA: { name: 'Seoul Stars', logo: '⭐', score: 0 }, teamB: { name: 'Cape Town Currents', logo: '🌊', score: 0 }, status: 'upcoming', timestamp: '22:00', image: 'https://images.unsplash.com/photo-1599058917212-d750089bc07e?auto=format&fit=crop&w=800&q=80' },
 ];
 
 export const DEMO_COURTS: Court[] = [
-  {
-    id: 'c1',
-    name: 'NeonPitch Arena',
-    location: 'İstanbul',
-    lat: 41.0082,
-    lng: 28.9784,
-    price: 120,
-    currency: 'VtC',
-    rating: 4.8,
-    image: 'https://images.unsplash.com/photo-1529900748604-07564a03e7a6?auto=format&fit=crop&w=800&q=80',
-    occupancy: 45,
-    sport: 'Football',
-    description: 'Modern football pitch with high-quality artificial grass and neon lighting.',
-    maxPlayers: 14,
-    positions: {
-      'GK-A': { available: true }, 'LB-A': { available: true }, 'CB-A': { available: true }, 'RB-A': { available: true }, 'CM-A': { available: false }, 'ST-A': { available: true }, 'LW-A': { available: true },
-      'GK-B': { available: true }, 'LB-B': { available: true }, 'CB-B': { available: true }, 'RB-B': { available: true }, 'CM-B': { available: true }, 'ST-B': { available: true }, 'RW-B': { available: false }
-    }
-  },
-  {
-    id: 'c2',
-    name: 'Sky Padel Club',
-    location: 'Berlin',
-    lat: 52.5200,
-    lng: 13.4050,
-    price: 45,
-    currency: 'VtC',
-    rating: 4.9,
-    image: 'https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=800&q=80',
-    occupancy: 68,
-    sport: 'Tennis',
-    description: 'Premium tennis and padel courts with panoramic city views.',
-    maxPlayers: 4,
-    positions: {
-      'Player 1 - Team A': { available: true },
-      'Player 2 - Team A': { available: true },
-      'Player 1 - Team B': { available: true },
-      'Player 2 - Team B': { available: false }
-    }
-  },
-  {
-    id: 'c3',
-    name: 'HoopDreams Center',
-    location: 'New York',
-    lat: 40.7128,
-    lng: -74.0060,
-    price: 80,
-    currency: 'VtC',
-    rating: 4.7,
-    image: 'https://images.unsplash.com/photo-1544919982-b61976f0ba43?auto=format&fit=crop&w=800&q=80',
-    occupancy: 30,
-    sport: 'Basketball',
-    description: 'Indoor professional basketball courts with hardwood floors.',
-    maxPlayers: 10,
-    positions: {
-      'PG-A': { available: true }, 'SG-A': { available: true }, 'SF-A': { available: true }, 'PF-A': { available: false }, 'C-A': { available: true },
-      'PG-B': { available: true }, 'SG-B': { available: true }, 'SF-B': { available: true }, 'PF-B': { available: true }, 'C-B': { available: true }
-    }
-  },
-  {
-    id: 'c4',
-    name: 'AquaElite Pool',
-    location: 'London',
-    lat: 51.5074,
-    lng: -0.1278,
-    price: 35,
-    currency: 'VtC',
-    rating: 4.6,
-    image: 'https://images.unsplash.com/photo-1530549387631-afb16881127e?auto=format&fit=crop&w=800&q=80',
-    occupancy: 20,
-    sport: 'Swimming',
-    description: 'Olympic-sized swimming pool with temperature control.',
-    maxPlayers: 8,
-    positions: {
-      'Lane 1': { available: true },
-      'Lane 2': { available: true },
-      'Lane 3': { available: false },
-      'Lane 4': { available: true }
-    }
-  },
-  {
-    id: 'c5',
-    name: 'IronFist Gym',
-    location: 'Las Vegas',
-    lat: 36.1699,
-    lng: -115.1398,
-    price: 150,
-    currency: 'VtC',
-    rating: 4.9,
-    image: 'https://images.unsplash.com/photo-1595078475328-1ab05d0a6a0e?auto=format&fit=crop&w=800&q=80',
-    occupancy: 55,
-    sport: 'MMA',
-    description: 'Professional MMA training facility with octagons and heavy bags.',
-    maxPlayers: 2,
-    positions: {
-      'Octagon 1': { available: true },
-      'Octagon 2': { available: false },
-      'Heavy Bag 1': { available: true },
-      'Heavy Bag 2': { available: true }
-    }
-  },
-  {
-    id: 'c6',
-    name: 'VoleyPark Arena',
-    location: 'Ankara',
-    lat: 39.9334,
-    lng: 32.8597,
-    price: 60,
-    currency: 'VtC',
-    rating: 4.5,
-    image: 'https://images.unsplash.com/photo-1592656094267-764a45160876?auto=format&fit=crop&w=800&q=80',
-    occupancy: 40,
-    sport: 'Volleyball',
-    description: 'Professional indoor volleyball courts with high ceilings.',
-    maxPlayers: 12,
-    positions: {
-      'Setter': { available: true },
-      'Outside Hitter': { available: true },
-      'Opposite': { available: true },
-      'Middle Blocker': { available: false },
-      'Libero': { available: true }
-    }
-  }
+  { id: 'c1', name: 'NeonPitch Arena', location: 'İstanbul', lat: 41.0082, lng: 28.9784, price: 120, currency: 'VtC', rating: 4.8, image: 'https://images.unsplash.com/photo-1529900748604-07564a03e7a6?auto=format&fit=crop&w=800&q=80', occupancy: 45, sport: 'Football', description: 'Modern football pitch.', maxPlayers: 14, positions: { 'GK': { available: true }, 'DEF': { available: true }, 'MID': { available: true }, 'FWD': { available: true } } },
+  { id: 'c2', name: 'Hoops Haven', location: 'İstanbul', lat: 41.0122, lng: 28.9760, price: 100, currency: 'VtC', rating: 4.5, image: 'https://images.unsplash.com/photo-1504450758481-7338eba7524a?auto=format&fit=crop&w=800&q=80', occupancy: 60, sport: 'Basketball', description: 'Indoor basketball court.', maxPlayers: 10, positions: { 'PG': { available: true }, 'SG': { available: true }, 'SF': { available: true }, 'PF': { available: true }, 'C': { available: true } } },
+  { id: 'c3', name: 'Ace Court', location: 'Ankara', lat: 39.9334, lng: 32.8597, price: 150, currency: 'VtC', rating: 4.9, image: 'https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?auto=format&fit=crop&w=800&q=80', occupancy: 30, sport: 'Tennis', description: 'Professional tennis court.', maxPlayers: 4, positions: { 'Singles': { available: true }, 'Doubles': { available: true } } },
+  { id: 'c4', name: 'London Pitch', location: 'London', lat: 51.5074, lng: -0.1278, price: 200, currency: 'VtC', rating: 4.7, image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80', occupancy: 50, sport: 'Football', description: 'Outdoor football pitch.', maxPlayers: 14, positions: { 'GK': { available: true }, 'DEF': { available: true }, 'MID': { available: true }, 'FWD': { available: true } } },
+  { id: 'c5', name: 'Tokyo Dojo', location: 'Tokyo', lat: 35.6762, lng: 139.6503, price: 180, currency: 'VtC', rating: 4.6, image: 'https://images.unsplash.com/photo-1599058917212-d750089bc07e?auto=format&fit=crop&w=800&q=80', occupancy: 40, sport: 'MMA', description: 'MMA training center.', maxPlayers: 2, positions: { 'Fighter1': { available: true }, 'Fighter2': { available: true } } },
+  { id: 'c6', name: 'Paris Track', location: 'Paris', lat: 48.8566, lng: 2.3522, price: 90, currency: 'VtC', rating: 4.4, image: 'https://images.unsplash.com/photo-1552674605-db6ffd4faceb?auto=format&fit=crop&w=800&q=80', occupancy: 20, sport: 'Running', description: 'Athletic track.', maxPlayers: 20, positions: { 'Lane1': { available: true }, 'Lane2': { available: true } } },
+  { id: 'c7', name: 'Rome Court', location: 'Rome', lat: 41.9028, lng: 12.4964, price: 110, currency: 'VtC', rating: 4.3, image: 'https://images.unsplash.com/photo-1554068865-24ce3e1325fe?auto=format&fit=crop&w=800&q=80', occupancy: 35, sport: 'Volleyball', description: 'Indoor volleyball court.', maxPlayers: 12, positions: { 'Setter': { available: true }, 'Hitter': { available: true } } },
+  { id: 'c8', name: 'Madrid Court', location: 'Madrid', lat: 40.4168, lng: -3.7038, price: 130, currency: 'VtC', rating: 4.6, image: 'https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?auto=format&fit=crop&w=800&q=80', occupancy: 25, sport: 'Tennis', description: 'Outdoor tennis court.', maxPlayers: 4, positions: { 'Singles': { available: true }, 'Doubles': { available: true } } },
+  { id: 'c9', name: 'New York Court', location: 'New York', lat: 40.7128, lng: -74.0060, price: 160, currency: 'VtC', rating: 4.7, image: 'https://images.unsplash.com/photo-1504450758481-7338eba7524a?auto=format&fit=crop&w=800&q=80', occupancy: 55, sport: 'Basketball', description: 'Street basketball court.', maxPlayers: 10, positions: { 'PG': { available: true }, 'SG': { available: true }, 'SF': { available: true }, 'PF': { available: true }, 'C': { available: true } } },
+  { id: 'c10', name: 'Sydney Pool', location: 'Sydney', lat: -33.8688, lng: 151.2093, price: 140, currency: 'VtC', rating: 4.8, image: 'https://images.unsplash.com/photo-1530541930197-ff16ac968b0e?auto=format&fit=crop&w=800&q=80', occupancy: 50, sport: 'Swimming', description: 'Olympic swimming pool.', maxPlayers: 8, positions: { 'Lane1': { available: true }, 'Lane2': { available: true } } },
+  { id: 'c11', name: 'Cairo Pitch', location: 'Cairo', lat: 30.0444, lng: 31.2357, price: 110, currency: 'VtC', rating: 4.5, image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80', occupancy: 40, sport: 'Football', description: 'Outdoor football pitch.', maxPlayers: 14, positions: { 'GK': { available: true }, 'DEF': { available: true }, 'MID': { available: true }, 'FWD': { available: true } } },
+  { id: 'c12', name: 'Toronto Dojo', location: 'Toronto', lat: 43.6532, lng: -79.3832, price: 170, currency: 'VtC', rating: 4.6, image: 'https://images.unsplash.com/photo-1599058917212-d750089bc07e?auto=format&fit=crop&w=800&q=80', occupancy: 30, sport: 'MMA', description: 'MMA training center.', maxPlayers: 2, positions: { 'Fighter1': { available: true }, 'Fighter2': { available: true } } },
+  { id: 'c13', name: 'Dubai Track', location: 'Dubai', lat: 25.2048, lng: 55.2708, price: 100, currency: 'VtC', rating: 4.4, image: 'https://images.unsplash.com/photo-1552674605-db6ffd4faceb?auto=format&fit=crop&w=800&q=80', occupancy: 15, sport: 'Running', description: 'Athletic track.', maxPlayers: 20, positions: { 'Lane1': { available: true }, 'Lane2': { available: true } } },
+  { id: 'c14', name: 'Rio Court', location: 'Rio', lat: -22.9068, lng: -43.1729, price: 120, currency: 'VtC', rating: 4.3, image: 'https://images.unsplash.com/photo-1554068865-24ce3e1325fe?auto=format&fit=crop&w=800&q=80', occupancy: 30, sport: 'Volleyball', description: 'Indoor volleyball court.', maxPlayers: 12, positions: { 'Setter': { available: true }, 'Hitter': { available: true } } },
+  { id: 'c15', name: 'Moscow Court', location: 'Moscow', lat: 55.7558, lng: 37.6173, price: 140, currency: 'VtC', rating: 4.5, image: 'https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?auto=format&fit=crop&w=800&q=80', occupancy: 20, sport: 'Tennis', description: 'Outdoor tennis court.', maxPlayers: 4, positions: { 'Singles': { available: true }, 'Doubles': { available: true } } },
+  { id: 'c16', name: 'Seoul Court', location: 'Seoul', lat: 37.5665, lng: 126.9780, price: 150, currency: 'VtC', rating: 4.7, image: 'https://images.unsplash.com/photo-1504450758481-7338eba7524a?auto=format&fit=crop&w=800&q=80', occupancy: 50, sport: 'Basketball', description: 'Street basketball court.', maxPlayers: 10, positions: { 'PG': { available: true }, 'SG': { available: true }, 'SF': { available: true }, 'PF': { available: true }, 'C': { available: true } } },
+  { id: 'c17', name: 'Cape Town Pool', location: 'Cape Town', lat: -33.9249, lng: 18.4241, price: 130, currency: 'VtC', rating: 4.8, image: 'https://images.unsplash.com/photo-1530541930197-ff16ac968b0e?auto=format&fit=crop&w=800&q=80', occupancy: 40, sport: 'Swimming', description: 'Olympic swimming pool.', maxPlayers: 8, positions: { 'Lane1': { available: true }, 'Lane2': { available: true } } },
+  { id: 'c18', name: 'Mumbai Pitch', location: 'Mumbai', lat: 19.0760, lng: 72.8777, price: 100, currency: 'VtC', rating: 4.4, image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80', occupancy: 35, sport: 'Football', description: 'Outdoor football pitch.', maxPlayers: 14, positions: { 'GK': { available: true }, 'DEF': { available: true }, 'MID': { available: true }, 'FWD': { available: true } } },
+  { id: 'c19', name: 'Chicago Court', location: 'Chicago', lat: 41.8781, lng: -87.6298, price: 170, currency: 'VtC', rating: 4.8, image: 'https://images.unsplash.com/photo-1504450758481-7338eba7524a?auto=format&fit=crop&w=800&q=80', occupancy: 60, sport: 'Basketball', description: 'Street basketball court.', maxPlayers: 10, positions: { 'PG': { available: true }, 'SG': { available: true }, 'SF': { available: true }, 'PF': { available: true }, 'C': { available: true } } },
+  { id: 'c20', name: 'Athens Track', location: 'Athens', lat: 37.9838, lng: 23.7275, price: 80, currency: 'VtC', rating: 4.2, image: 'https://images.unsplash.com/photo-1552674605-db6ffd4faceb?auto=format&fit=crop&w=800&q=80', occupancy: 10, sport: 'Running', description: 'Athletic track.', maxPlayers: 20, positions: { 'Lane1': { available: true }, 'Lane2': { available: true } } },
 ];
 
 import tr from '@/locales/tr.json';

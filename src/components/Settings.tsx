@@ -81,8 +81,8 @@ export const Settings: React.FC = () => {
             />
             <div className="pt-4 mt-4 border-t border-text-primary/10">
               <div className="font-medium mb-3">Tema Rengi</div>
-              <div className="flex gap-3">
-                {['#5ca815', '#3b82f6', '#ef4444', '#eab308', '#ec4899'].map(color => (
+              <div className="flex gap-3 flex-wrap">
+                {['#5ca815', '#3b82f6', '#ef4444', '#eab308', '#ec4899', '#8b5cf6', '#06b6d4', '#f97316', '#10b981', '#a855f7'].map(color => (
                   <button
                     key={color}
                     onClick={() => { setAccentColor(color); showToast('Tema rengi güncellendi'); }}

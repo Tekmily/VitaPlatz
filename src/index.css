@@ -112,14 +112,18 @@
   .glass-light {
     @apply backdrop-blur-xl bg-white/80 border border-black/5;
   }
-  .cut-corner {
-    clip-path: polygon(var(--cut-size) 0, 100% 0, 100% calc(100% - var(--cut-size)), calc(100% - var(--cut-size)) 100%, 0 100%, 0 var(--cut-size));
-    border-radius: 0;
-  }
-  .cut-corner-sm {
-    clip-path: polygon(var(--cut-size-sm) 0, 100% 0, 100% calc(100% - var(--cut-size-sm)), calc(100% - var(--cut-size-sm)) 100%, 0 100%, 0 var(--cut-size-sm));
-    border-radius: 0;
-  }
+}
+
+@utility cut-corner {
+  clip-path: polygon(var(--cut-size) 0, 100% 0, 100% calc(100% - var(--cut-size)), calc(100% - var(--cut-size)) 100%, 0 100%, 0 var(--cut-size));
+  border-radius: 0;
+}
+@utility cut-corner-sm {
+  clip-path: polygon(var(--cut-size-sm) 0, 100% 0, 100% calc(100% - var(--cut-size-sm)), calc(100% - var(--cut-size-sm)) 100%, 0 100%, 0 var(--cut-size-sm));
+  border-radius: 0;
+}
+
+@layer utilities {
   .rounded-default {
     border-radius: var(--border-radius-default);
   }
@@ -174,7 +178,7 @@
 
   /* Merkezi Kart Tasarımı (Central Card Design) */
   .central-card {
-    @apply backdrop-blur-xl bg-bg-card border border-border-card shadow-sm transition-all duration-500 relative overflow-hidden rounded-2xl p-6;
+    @apply backdrop-blur-xl bg-bg-card border border-border-card shadow-none transition-all duration-500 relative overflow-hidden cut-corner p-6;
   }
   .central-card::before {
     content: '';
