@@ -18,7 +18,7 @@ export const Matches: React.FC = () => {
   const filteredMatches = DEMO_MATCHS.filter(m => filter === 'all' || m.status === filter);
 
   return (
-    <div className="max-w-4xl mx-auto py-4 px-4 space-y-8 relative">
+    <div className="w-full py-4 px-4 space-y-8 relative">
       {/* Stats Row */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <StatCard label="Live Matches" value="12" icon={Radio} color="text-red-500" />

@@ -125,20 +125,20 @@ export const Auth: React.FC = () => {
                 <button onClick={() => setStep('register-1')} className="text-lime-primary font-bold text-sm">Create Account</button>
               </div>
 
-              <div className="mt-8 p-4 bg-lime-primary cut-corner text-black">
-                <h3 className="text-xs font-bold text-black/60 uppercase tracking-widest mb-3">Test Accounts</h3>
+              <div className="mt-8 p-4 bg-text-primary/5 border border-text-primary/10 cut-corner">
+                <h3 className="text-xs font-bold text-text-primary/40 uppercase tracking-widest mb-3">Test Accounts</h3>
                 <div className="space-y-2">
                   <div className="flex justify-between text-[10px]">
-                    <span className="text-black/80">User: yusuftekmil@vitaplatz.app</span>
-                    <span className="font-bold">vita123</span>
+                    <span className="text-text-primary/60">User: yusuftekmil@vitaplatz.app</span>
+                    <span className="text-lime-primary font-bold">vita123</span>
                   </div>
                   <div className="flex justify-between text-[10px]">
-                    <span className="text-black/80">Admin: admin@vitaplatz.app</span>
-                    <span className="font-bold">admin123</span>
+                    <span className="text-text-primary/60">Admin: admin@vitaplatz.app</span>
+                    <span className="text-lime-primary font-bold">admin123</span>
                   </div>
                   <div className="flex justify-between text-[10px]">
-                    <span className="text-black/80">Owner: owner@vitaplatz.app</span>
-                    <span className="font-bold">owner123</span>
+                    <span className="text-text-primary/60">Owner: owner@vitaplatz.app</span>
+                    <span className="text-lime-primary font-bold">owner123</span>
                   </div>
                 </div>
               </div>
