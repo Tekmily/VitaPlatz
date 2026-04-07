@@ -2,7 +2,7 @@ import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Heart, MessageCircle, Share2, Bookmark, MoreHorizontal, PlusSquare, Gift, UserPlus, UserCheck } from 'lucide-react';
 import { Post, DEMO_USERS, DEMO_POSTS } from '@/types';
-import { Avatar, Card, Button } from '../UI';
+import { Avatar, Card, Button } from '../ui/UI';
 import { StoryViewer } from '../StoryViewer';
 import { cn } from '@/lib/utils';
 import { useAppContext } from '@/context/AppContext';
@@ -14,7 +14,7 @@ export const Feed: React.FC = () => {
 
   return (
     <div 
-      className="w-full h-full overflow-y-auto pt-0 glass cut-corner p-4"
+      className="w-full pt-0"
       onTouchStart={(e) => {
         const touch = e.touches[0];
         (e.currentTarget as any).startY = touch.clientY;

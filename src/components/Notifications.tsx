@@ -2,7 +2,7 @@ import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Heart, MessageCircle, UserPlus, Trophy } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
-import { Avatar } from './UI';
+import { Avatar } from './ui/UI';
 import { cn } from '@/lib/utils';
 
 const DEMO_NOTIFICATIONS = [

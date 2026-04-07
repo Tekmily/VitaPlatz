@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Radio, Users, MessageSquare, Heart, Share2, Settings, Mic, Camera, Zap, Trophy, ShieldCheck } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
-import { Button, Avatar } from './UI';
+import { Button, Avatar } from './ui/UI';
 import { cn } from '@/lib/utils';
 
 export const LiveStreamOverlay: React.FC = () => {

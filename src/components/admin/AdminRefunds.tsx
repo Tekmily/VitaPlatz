@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { RefreshCcw, CheckCircle2, XCircle, AlertCircle, Search, Filter, X, CreditCard, Calendar } from 'lucide-react';
-import { Card, Button, Badge, Avatar } from '../UI';
+import { Card, Button, Badge, Avatar } from '../ui/UI';
 import { useAppContext } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
 

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Wallet, CreditCard, ArrowUpRight, ArrowDownLeft, Zap, Trophy, Diamond, History, Clock, Search, Filter, RefreshCcw, CheckCircle2, AlertCircle, X } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
-import { Card, Button, Badge } from './UI';
+import { Card, Button, Badge } from './ui/UI';
 import { formatCurrency, cn } from '@/lib/utils';
 
 export const Payment: React.FC = () => {

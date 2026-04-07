@@ -2,7 +2,7 @@ import React, { useRef, useEffect } from 'react';
 import { motion, useMotionValue, useTransform, useSpring } from 'motion/react';
 import { X, MapPin, Calendar, Trophy, Star, Shield, Activity, Settings as SettingsIcon, LogOut, Moon, Sun, Bell, Lock, PlayCircle, Brain, History, CreditCard, UserPlus, UserCheck } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
-import { Avatar, Button, Input, Textarea } from './UI';
+import { Avatar, Button, Input, Textarea } from './ui/UI';
 import { cn } from '@/lib/utils';
 import { DEMO_POSTS, DEMO_COURTS, LanguageCode, LANGUAGES, Transaction } from '@/types';
 import { AIScoutContent } from './AIScout';

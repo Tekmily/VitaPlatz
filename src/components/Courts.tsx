@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { MapPin, Star, Calendar, Clock, ChevronRight, Map as MapIcon, List, Navigation, Globe, ExternalLink, ChevronDown, ChevronUp } from 'lucide-react';
 import { DEMO_COURTS, Court } from '@/types';
-import { Card, Button } from './UI';
+import { Card, Button } from './ui/UI';
 import { formatCurrency, cn } from '@/lib/utils';
 import { CourtDetailsModal } from './CourtDetailsModal';
 import { useAppContext } from '@/context/AppContext';

@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { X, Gift as GiftIcon, Zap, Star, Crown, Heart } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
-import { Button } from './UI';
+import { Button } from './ui/UI';
 
 const GIFTS = [
   { id: 'g1', name: 'Rose', icon: '🌹', price: 10, xp: 5 },

@@ -7,8 +7,8 @@
   --font-display: "Bebas Neue", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-lime-primary: #5ca815;
-  --color-lime-dark: #84cc16;
+  --color-lime-primary: #c4f000;
+  --color-lime-dark: #a3cc00;
   
   --radius-cut: 14px;
   --radius-cuts: 9px;
@@ -16,20 +16,38 @@
 
   --color-bg-primary: var(--bg-primary);
   --color-text-primary: var(--text-primary);
+  --color-bg-sidebar: var(--bg-sidebar);
+  --color-text-sidebar: var(--text-sidebar);
+  --color-bg-card: var(--bg-card);
+  --color-border-card: var(--border-card);
 }
 
 @layer base {
   :root {
-    --bg-primary: #f2e8cf; /* Beige background */
-    --text-primary: #2d2a26; /* Dark brown-gray text for better contrast with beige */
-    --glass-bg: rgba(255, 255, 255, 0.2);
-    --glass-border: rgba(255, 255, 255, 0.3);
+    --bg-primary: #F7F5F0; /* Lighter, elegant beige */
+    --text-primary: #2C2A28; /* Deep warm gray/brown */
+    
+    --bg-sidebar: #E1D9C5; /* Darker beige for menus in light theme */
+    --text-sidebar: #2C2A28; /* Dark text for sidebar in light theme */
+    
+    --bg-card: rgba(255, 255, 255, 0.7);
+    --border-card: rgba(44, 42, 40, 0.08);
+
+    --glass-bg: rgba(255, 255, 255, 0.5);
+    --glass-border: rgba(44, 42, 40, 0.05);
   }
 
   .dark {
-    --bg-primary: #121212; /* Dark gray */
-    --text-primary: #f5f5f5;
-    --glass-bg: rgba(255, 255, 255, 0.1);
+    --bg-primary: #151413; 
+    --text-primary: #EAE8E3;
+    
+    --bg-sidebar: #0D0C0B;
+    --text-sidebar: #EAE8E3;
+    
+    --bg-card: rgba(28, 27, 26, 0.7);
+    --border-card: rgba(234, 232, 227, 0.06);
+
+    --glass-bg: rgba(21, 20, 19, 0.5);
     --glass-border: rgba(255, 255, 255, 0.05);
   }
 
@@ -40,22 +58,22 @@
 
 @layer utilities {
   .glass {
-    @apply backdrop-blur-xl bg-text-primary/5 border border-text-primary/10;
+    @apply backdrop-blur-xl bg-bg-card border border-border-card shadow-sm;
   }
   .frosted-glass {
-    @apply backdrop-blur-3xl bg-text-primary/15 border border-text-primary/20;
+    @apply backdrop-blur-3xl bg-bg-card border border-border-card shadow-md;
   }
   .ultra-glass {
-    @apply backdrop-blur-3xl bg-text-primary/5 border border-text-primary/5;
+    @apply backdrop-blur-3xl bg-bg-card border border-border-card;
   }
   .nav-glass {
-    @apply backdrop-blur-3xl bg-text-primary/50 border border-text-primary/20;
+    @apply backdrop-blur-3xl bg-bg-sidebar/95 border border-border-card;
   }
   .glass-dark {
-    @apply backdrop-blur-2xl bg-black/20 border border-white/5;
+    @apply backdrop-blur-2xl bg-black/40 border border-white/10;
   }
   .glass-light {
-    @apply backdrop-blur-xl bg-white/60 border border-black/5;
+    @apply backdrop-blur-xl bg-white/80 border border-black/5;
   }
   .cut-corner {
     clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px);

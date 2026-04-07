@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ChevronRight, ArrowLeft } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
-import { Button, Input } from './UI';
+import { Button, Input } from './ui/UI';
 import { cn } from '@/lib/utils';
 import { DEMO_USERS } from '@/types';
 
@@ -96,12 +96,11 @@ export const Auth: React.FC = () => {
               exit={{ opacity: 0, x: 20 }}
               className="space-y-6"
             >
-              <div className="text-center mb-8">
-                <h2 className="text-2xl font-bold mb-2">Welcome Back</h2>
-                <p className="text-text-primary/60 text-sm">Enter your details to access your account</p>
-              </div>
-
               <form onSubmit={handleLogin} className="space-y-4">
+                <div className="text-center mb-8">
+                  <h2 className="text-2xl font-bold mb-2">Welcome Back</h2>
+                  <p className="text-text-primary/60 text-sm">Enter your details to access your account</p>
+                </div>
                 <div>
                   <Input 
                     type="email" 
@@ -126,20 +125,20 @@ export const Auth: React.FC = () => {
                 <button onClick={() => setStep('register-1')} className="text-lime-primary font-bold text-sm">Create Account</button>
               </div>
 
-              <div className="mt-8 p-4 bg-text-primary/5 border border-text-primary/10 rounded-2xl">
-                <h3 className="text-xs font-bold text-text-primary/40 uppercase tracking-widest mb-3">Test Accounts</h3>
+              <div className="mt-8 p-4 bg-lime-primary cut-corner text-black">
+                <h3 className="text-xs font-bold text-black/60 uppercase tracking-widest mb-3">Test Accounts</h3>
                 <div className="space-y-2">
                   <div className="flex justify-between text-[10px]">
-                    <span className="text-text-primary/60">User: yusuftekmil@vitaplatz.app</span>
-                    <span className="text-lime-primary">vita123</span>
+                    <span className="text-black/80">User: yusuftekmil@vitaplatz.app</span>
+                    <span className="font-bold">vita123</span>
                   </div>
                   <div className="flex justify-between text-[10px]">
-                    <span className="text-text-primary/60">Admin: admin@vitaplatz.app</span>
-                    <span className="text-lime-primary">admin123</span>
+                    <span className="text-black/80">Admin: admin@vitaplatz.app</span>
+                    <span className="font-bold">admin123</span>
                   </div>
                   <div className="flex justify-between text-[10px]">
-                    <span className="text-text-primary/60">Owner: owner@vitaplatz.app</span>
-                    <span className="text-lime-primary">owner123</span>
+                    <span className="text-black/80">Owner: owner@vitaplatz.app</span>
+                    <span className="font-bold">owner123</span>
                   </div>
                 </div>
               </div>
@@ -155,7 +154,7 @@ export const Auth: React.FC = () => {
               className="space-y-6"
             >
               <div className="flex items-center gap-4 mb-8">
-                <button onClick={() => setStep('login')} className="w-8 h-8 glass rounded-full flex items-center justify-center">
+                <button onClick={() => setStep('login')} className="w-8 h-8 bg-lime-primary text-black cut-corner flex items-center justify-center hover:scale-105 transition-transform">
                   <ArrowLeft size={16} />
                 </button>
                 <div className="flex-1">
@@ -189,7 +188,7 @@ export const Auth: React.FC = () => {
               className="space-y-6"
             >
               <div className="flex items-center gap-4 mb-8">
-                <button onClick={() => setStep('register-1')} className="w-8 h-8 glass rounded-full flex items-center justify-center">
+                <button onClick={() => setStep('register-1')} className="w-8 h-8 bg-lime-primary text-black cut-corner flex items-center justify-center hover:scale-105 transition-transform">
                   <ArrowLeft size={16} />
                 </button>
                 <div className="flex-1">
@@ -240,7 +239,7 @@ export const Auth: React.FC = () => {
               className="space-y-6"
             >
               <div className="flex items-center gap-4 mb-8">
-                <button onClick={() => setStep('register-2')} className="w-8 h-8 glass rounded-full flex items-center justify-center">
+                <button onClick={() => setStep('register-2')} className="w-8 h-8 bg-lime-primary text-black cut-corner flex items-center justify-center hover:scale-105 transition-transform">
                   <ArrowLeft size={16} />
                 </button>
                 <div className="flex-1">

@@ -4,7 +4,7 @@ import { X, Calendar, Clock, MapPin, CreditCard, CheckCircle2, User } from 'luci
 import { useAppContext } from '@/context/AppContext';
 import { Court } from '@/types';
 import { cn } from '@/lib/utils';
-import { Button } from './UI';
+import { Button } from './ui/UI';
 
 interface CourtDetailsModalProps {
   court: Court;

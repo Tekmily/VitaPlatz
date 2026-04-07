@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Users, Trophy, Star, Shield, ChevronRight } from 'lucide-react';
-import { Card, Button, Avatar } from './UI';
+import { Card, Button, Avatar } from './ui/UI';
 import { SportBranch, DEMO_TEAMS } from '@/types';
 import { useAppContext } from '@/context/AppContext';
 

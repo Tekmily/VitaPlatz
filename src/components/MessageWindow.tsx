@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { MessageCircle, X, Send, Users, User, Search, MoreVertical, Phone, Video, Image as ImageIcon, Smile } from 'lucide-react';
-import { Button, Avatar, Badge } from './UI';
+import { Button, Avatar, Badge } from './ui/UI';
 import { cn } from '@/lib/utils';
 import { useAppContext } from '@/context/AppContext';
 import { motion, AnimatePresence } from 'motion/react';

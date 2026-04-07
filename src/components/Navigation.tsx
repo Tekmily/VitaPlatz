@@ -9,7 +9,7 @@ import {
 import { useAppContext, OverlayType } from '@/context/AppContext';
 import { LANGUAGES, DEMO_MATCHS } from '@/types';
 import { cn } from '@/lib/utils';
-import { Avatar, Button, Input, Card } from './UI';
+import { Avatar, Button, Input, Card } from './ui/UI';
 
 export const Sidebar: React.FC = () => {
   const { activeTab, setActiveTab, language, currentUser, setActiveOverlay, setActiveProfileUserId, showToast, isSidebarCollapsed, setIsSidebarCollapsed, logout, accentColor } = useAppContext();
@@ -18,32 +18,31 @@ export const Sidebar: React.FC = () => {
 
   const menuItems = [
     { icon: Home, label: t.feed, id: 0 },
-    { icon: Search, label: t.explore, id: 1 },
-    { icon: PlaySquare, label: t.reels, id: 2 },
-    { icon: Radio, label: t.live, id: 3 },
-    { icon: Trophy, label: t.matches, id: 4 },
-    { icon: MapPin, label: t.courts, id: 5 },
-    { icon: Users, label: t.teams, id: 6 },
-    { icon: BarChart3, label: t.leaderboard, id: 7 },
-    { icon: CreditCard, label: t.payment, id: 8 },
+    { icon: PlaySquare, label: t.reels, id: 1 },
+    { icon: Radio, label: t.live, id: 2 },
+    { icon: Trophy, label: t.matches, id: 3 },
+    { icon: MapPin, label: t.courts, id: 4 },
+    { icon: Users, label: t.teams, id: 5 },
+    { icon: BarChart3, label: t.leaderboard, id: 6 },
+    { icon: CreditCard, label: t.payment, id: 7 },
   ];
 
   const filteredMenuItems = isAdmin 
-    ? menuItems.filter(item => ![4, 5, 7, 8].includes(item.id)) 
+    ? menuItems.filter(item => ![3, 4, 6, 7].includes(item.id)) 
     : menuItems;
 
   const adminMenuItems = [
-    { icon: RefreshCcw, label: 'Para İade İnceleme', id: 9 },
-    { icon: ArrowRightLeft, label: 'Bankaya Transfer', id: 10 },
-    { icon: Calculator, label: 'Gider Hesaplama', id: 11 },
-    { icon: Megaphone, label: 'Reklam Ver', id: 12 },
-    { icon: Smile, label: 'Memnuniyet Raporu', id: 13 },
+    { icon: RefreshCcw, label: 'Para İade İnceleme', id: 8 },
+    { icon: ArrowRightLeft, label: 'Bankaya Transfer', id: 9 },
+    { icon: Calculator, label: 'Gider Hesaplama', id: 10 },
+    { icon: Megaphone, label: 'Reklam Ver', id: 11 },
+    { icon: Smile, label: 'Memnuniyet Raporu', id: 12 },
   ];
 
   return (
     <>
       <aside className={cn(
-        "hidden md:flex flex-col w-64 h-screen frosted-glass border-r border-black/5 dark:border-text-primary/5 fixed left-0 top-0 z-40 transition-transform duration-300",
+        "hidden md:flex flex-col w-64 h-screen bg-bg-sidebar text-text-sidebar border-r border-text-sidebar/10 fixed left-0 top-0 z-40 transition-transform duration-300",
         isSidebarCollapsed ? "-translate-x-full" : "translate-x-0"
       )}>
         <div className="flex items-center gap-3 p-6 shrink-0 bg-transparent m-4">
@@ -52,7 +51,7 @@ export const Sidebar: React.FC = () => {
           </div>
           <div className="flex items-center gap-1">
             <span className="font-display text-2xl tracking-wider" style={{ color: accentColor }}>VITA</span>
-            <span className="font-display text-2xl tracking-wider text-black">PLATZ</span>
+            <span className="font-display text-2xl tracking-wider text-text-sidebar">PLATZ</span>
           </div>
         </div>
 
@@ -72,21 +71,21 @@ export const Sidebar: React.FC = () => {
             key={item.id}
             onClick={() => setActiveTab(item.id)}
             className={cn(
-              'w-full flex items-center gap-4 px-4 py-3 transition-all cut-corner group',
-              activeTab === item.id ? 'bg-lime-primary/10 text-lime-primary' : 'text-text-primary/60 hover:text-text-primary hover:bg-black/5 dark:hover:bg-text-primary/5'
+              'w-full flex items-center gap-4 px-4 py-3 transition-all cut-corner group cursor-pointer',
+              activeTab === item.id ? 'bg-lime-primary text-black shadow-md' : 'text-text-sidebar/60 hover:text-text-sidebar hover:bg-text-sidebar/5'
             )}
           >
-            <item.icon size={22} className={cn(activeTab === item.id ? 'text-lime-primary' : 'group-hover:scale-110 transition-transform')} />
+            <item.icon size={22} className={cn(activeTab === item.id ? 'text-black' : 'group-hover:scale-110 transition-transform')} />
             <span className="font-medium">{item.label}</span>
             {activeTab === item.id && (
-              <motion.div layoutId="active-pill" className="ml-auto w-1 h-6 bg-lime-primary rounded-full" />
+              <motion.div layoutId="active-pill" className="ml-auto w-1 h-6 bg-black rounded-full" />
             )}
           </button>
         ))}
 
         {isAdmin && (
-          <div className="pt-4 mt-4 border-t border-black/5 dark:border-text-primary/5 space-y-1">
-            <div className="px-4 mb-2 text-[10px] font-bold text-text-primary/20 uppercase tracking-widest flex items-center gap-2">
+          <div className="pt-4 mt-4 border-t border-text-sidebar/10 space-y-1">
+            <div className="px-4 mb-2 text-[10px] font-bold text-text-sidebar/40 uppercase tracking-widest flex items-center gap-2">
               <ShieldCheck size={12} />
               Saha Sahibi Paneli
             </div>
@@ -95,14 +94,14 @@ export const Sidebar: React.FC = () => {
                 key={item.id}
                 onClick={() => setActiveTab(item.id)}
                 className={cn(
-                  'w-full flex items-center gap-4 px-4 py-3 transition-all cut-corner group',
-                  activeTab === item.id ? 'bg-lime-primary/10 text-lime-primary' : 'text-text-primary/60 hover:text-text-primary hover:bg-black/5 dark:hover:bg-text-primary/5'
+                  'w-full flex items-center gap-4 px-4 py-3 transition-all cut-corner group cursor-pointer',
+                  activeTab === item.id ? 'bg-lime-primary text-black shadow-md' : 'text-text-sidebar/60 hover:text-text-sidebar hover:bg-text-sidebar/5'
                 )}
               >
-                <item.icon size={22} className={cn(activeTab === item.id ? 'text-lime-primary' : 'group-hover:scale-110 transition-transform')} />
+                <item.icon size={22} className={cn(activeTab === item.id ? 'text-black' : 'group-hover:scale-110 transition-transform')} />
                 <span className="font-medium">{item.label}</span>
                 {activeTab === item.id && (
-                  <motion.div layoutId="active-pill" className="ml-auto w-1 h-6 bg-lime-primary rounded-full" />
+                  <motion.div layoutId="active-pill" className="ml-auto w-1 h-6 bg-black rounded-full" />
                 )}
               </button>
             ))}
@@ -110,15 +109,15 @@ export const Sidebar: React.FC = () => {
         )}
       </nav>
 
-      <div className="p-4 border-t border-black/5 dark:border-text-primary/5 shrink-0">
-        <div className="flex items-center gap-3 px-2 cursor-pointer hover:bg-black/5 dark:hover:bg-text-primary/5 p-2 rounded-lg transition-colors group cut-corner bg-bg-primary" onClick={() => setActiveProfileUserId(currentUser.id)}>
+      <div className="p-4 border-t border-text-sidebar/10 shrink-0">
+        <div className="flex items-center gap-3 px-2 cursor-pointer hover:bg-text-sidebar/5 p-2 rounded-lg transition-colors group cut-corner bg-bg-sidebar text-text-sidebar" onClick={() => setActiveProfileUserId(currentUser.id)}>
           <Avatar src={currentUser.avatar} size="md" />
           <div className="flex flex-col flex-1 min-w-0">
             <div className="flex items-center justify-between gap-2">
               <span className="text-sm font-bold truncate">{currentUser.name}</span>
             </div>
             <button 
-              onClick={(e) => { e.stopPropagation(); setActiveTab(8); }}
+              onClick={(e) => { e.stopPropagation(); setActiveTab(7); }}
               className="text-[10px] font-bold text-lime-primary hover:underline flex items-center gap-1"
             >
               <CreditCard size={10} />
@@ -147,21 +146,20 @@ export const BottomNav: React.FC = () => {
 
   const navItems = [
     { icon: Home, id: 0, label: t.feed },
-    { icon: Search, id: 1, label: t.explore },
-    { icon: PlaySquare, id: 2, label: t.reels },
-    { icon: Radio, id: 3, label: t.live },
-    { icon: Trophy, id: 4, label: t.matches },
-    { icon: MapPin, id: 5, label: t.courts },
-    { icon: Users, id: 6, label: t.teams },
-    { icon: BarChart3, id: 7, label: t.leaderboard },
-    { icon: CreditCard, id: 8, label: t.payment },
+    { icon: PlaySquare, id: 1, label: t.reels },
+    { icon: Radio, id: 2, label: t.live },
+    { icon: Trophy, id: 3, label: t.matches },
+    { icon: MapPin, id: 4, label: t.courts },
+    { icon: Users, id: 5, label: t.teams },
+    { icon: BarChart3, id: 6, label: t.leaderboard },
+    { icon: CreditCard, id: 7, label: t.payment },
   ];
 
   const visibleItems = navItems.slice(0, 4);
   const hiddenItems = navItems.slice(4);
 
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 h-20 frosted-glass border-t border-text-primary/10 flex items-center z-50 px-2 pb-safe">
+    <nav className="md:hidden fixed bottom-0 left-0 right-0 h-20 nav-glass flex items-center z-50 px-2 pb-safe">
       <div className="flex items-center justify-around h-full w-full p-0 m-0 relative">
         {/* Visible Navigation Items */}
         {visibleItems.map((item) => (
@@ -169,15 +167,15 @@ export const BottomNav: React.FC = () => {
             key={item.label}
             onClick={() => setActiveTab(item.id)}
             className={cn(
-              'flex flex-col items-center justify-center transition-all shrink-0 relative group w-9 h-9 cut-corner bg-transparent',
+              'flex flex-col items-center justify-center transition-all shrink-0 relative group w-9 h-9 cut-corner bg-transparent cursor-pointer',
               activeTab === item.id
-                ? 'bg-lime-primary/20 text-lime-primary scale-110' 
-                : 'text-text-primary/50 hover:text-text-primary hover:bg-text-primary/10'
+                ? 'bg-lime-primary text-black scale-110 shadow-md' 
+                : 'text-text-sidebar/50 hover:text-text-sidebar hover:bg-text-sidebar/10'
             )}
           >
             <item.icon size={20} className="transition-transform" />
             {activeTab === item.id && (
-              <motion.div layoutId="bottom-nav-dot" className="absolute -bottom-1 w-1 h-1 bg-lime-primary rounded-full shadow-[0_0_8px_rgba(163,230,53,1)]" />
+              <motion.div layoutId="bottom-nav-dot" className="absolute -bottom-1 w-1 h-1 bg-black rounded-full shadow-[0_0_8px_rgba(0,0,0,0.5)]" />
             )}
           </button>
         ))}
@@ -186,33 +184,33 @@ export const BottomNav: React.FC = () => {
         <div className="relative">
           <button
             onClick={() => setShowMore(!showMore)}
-            className="flex flex-col items-center justify-center transition-all shrink-0 relative group w-9 h-9 cut-corner text-text-primary/50 hover:text-text-primary hover:bg-text-primary/10"
+            className="flex flex-col items-center justify-center transition-all shrink-0 relative group w-9 h-9 cut-corner text-text-sidebar/50 hover:text-text-sidebar hover:bg-text-sidebar/10 cursor-pointer"
           >
             <MoreHorizontal size={20} />
           </button>
           {showMore && (
-            <Card className="absolute bottom-20 right-0 z-50 w-40 p-2 frosted-glass">
+            <div className="absolute bottom-20 right-0 z-50 w-40 p-2 bg-bg-sidebar border border-text-sidebar/10 shadow-xl rounded-xl">
               {hiddenItems.map(item => (
                 <button
                   key={item.label}
                   onClick={() => { setActiveTab(item.id); setShowMore(false); }}
-                  className="flex items-center gap-3 w-full p-2 text-sm text-text-primary/80 hover:text-lime-primary hover:bg-lime-primary/10 rounded-lg"
+                  className="flex items-center gap-3 w-full p-2 text-sm text-text-sidebar/80 hover:text-lime-primary hover:bg-text-sidebar/10 rounded-lg"
                 >
                   <item.icon size={16} />
                   {item.label}
                 </button>
               ))}
-            </Card>
+            </div>
           )}
         </div>
 
         {/* Separator and Profile Button */}
-        <div className="flex items-center gap-2 border-l border-text-primary/20 pl-2">
+        <div className="flex items-center gap-2 border-l border-text-sidebar/20 pl-2">
           <button 
             onClick={() => setActiveProfileUserId(currentUser.id)}
             className={cn(
               "w-[50px] h-[50px] cut-corner border-2 shrink-0 transition-all flex items-center justify-center overflow-hidden hover:scale-110 active:scale-95",
-              activeProfileUserId === currentUser.id ? "border-lime-primary shadow-[0_0_20px_rgba(163,230,53,0.4)]" : "border-text-primary/10"
+              activeProfileUserId === currentUser.id ? "border-lime-primary shadow-[0_0_20px_rgba(163,230,53,0.4)]" : "border-text-sidebar/10"
             )}
           >
             <Avatar src={currentUser.avatar} size="md" cut={true} />
@@ -239,7 +237,7 @@ export const Topbar: React.FC = () => {
   
   return (
     <header className={cn(
-      "fixed top-0 left-0 right-0 h-20 frosted-glass border-b border-text-primary/5 flex flex-col z-40 transition-all duration-300",
+      "fixed top-0 left-0 right-0 h-20 nav-glass text-text-sidebar flex flex-col z-40 transition-all duration-300",
       isSidebarCollapsed ? "md:left-0" : "md:left-64"
     )}>
       <div className="h-12 flex items-center justify-between px-2 md:px-4">
@@ -250,7 +248,7 @@ export const Topbar: React.FC = () => {
           </div>
           <div className="flex flex-col">
             <span className="font-display text-lg tracking-wider" style={{ color: accentColor }}>VITA</span>
-            <span className="font-display text-lg tracking-wider text-black">PLATZ</span>
+            <span className="font-display text-lg tracking-wider text-text-sidebar">PLATZ</span>
           </div>
         </div>
 
@@ -286,11 +284,11 @@ export const Topbar: React.FC = () => {
 
       {/* Live Ticker */}
       <div 
-        className="h-8 bg-lime-primary/5 border-t border-text-primary/5 overflow-hidden flex items-center relative"
+        className="h-8 bg-lime-primary/5 border-t border-text-sidebar/10 overflow-hidden flex items-center relative"
       >
         <div 
           className="absolute left-0 top-0 bottom-0 px-8 bg-lime-primary text-red-600 font-bold text-[10px] flex items-center z-20 shadow-[10px_0_20px_rgba(0,0,0,0.5)] cursor-pointer animate-fade"
-          onClick={() => setActiveTab(4)}
+          onClick={() => setActiveTab(3)}
         >
           LIVE
         </div>
@@ -305,15 +303,15 @@ export const Topbar: React.FC = () => {
               key={m.id} 
               className="flex items-center gap-3 text-[10px] font-bold cursor-pointer hover:text-lime-primary transition-colors group"
               onClick={() => {
-                setActiveTab(4);
+                setActiveTab(3);
                 setActiveMatchId(m.id);
               }}
             >
               <span>{m.teamA.logo} {m.teamA.name}</span>
               <span className="text-lime-primary group-hover:scale-110 transition-transform">{m.teamA.score} - {m.teamB.score}</span>
               <span>{m.teamB.name} {m.teamB.logo}</span>
-              <span className="text-text-primary/40">{m.minute}'</span>
-              <div className="w-1 h-1 rounded-full bg-text-primary/20 mx-2" />
+              <span className="text-text-sidebar/40">{m.minute}'</span>
+              <div className="w-1 h-1 rounded-full bg-text-sidebar/20 mx-2" />
             </div>
           ))}
           {/* Duplicate for loop */}
@@ -322,15 +320,15 @@ export const Topbar: React.FC = () => {
               key={`${m.id}-dup`} 
               className="flex items-center gap-3 text-[10px] font-bold cursor-pointer hover:text-lime-primary transition-colors group"
               onClick={() => {
-                setActiveTab(4);
+                setActiveTab(3);
                 setActiveMatchId(m.id);
               }}
             >
               <span>{m.teamA.logo} {m.teamA.name}</span>
               <span className="text-lime-primary group-hover:scale-110 transition-transform">{m.teamA.score} - {m.teamB.score}</span>
               <span>{m.teamB.name} {m.teamB.logo}</span>
-              <span className="text-text-primary/40">{m.minute}'</span>
-              <div className="w-1 h-1 rounded-full bg-text-primary/20 mx-2" />
+              <span className="text-text-sidebar/40">{m.minute}'</span>
+              <div className="w-1 h-1 rounded-full bg-text-sidebar/20 mx-2" />
             </div>
           ))}
         </motion.div>

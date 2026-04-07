@@ -2,7 +2,7 @@ import React from 'react';
 import { motion } from 'motion/react';
 import { X, Shield, Users, Trophy, Star, MapPin, Calendar } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
-import { Avatar, Button } from './UI';
+import { Avatar, Button } from './ui/UI';
 import { cn } from '@/lib/utils';
 
 interface TeamProfileProps {

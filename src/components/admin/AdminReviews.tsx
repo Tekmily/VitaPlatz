@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { Star, MessageSquare, User, Calendar, Filter, Download, X, Search, CheckCircle2, AlertCircle, TrendingUp, Smile } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
-import { Button, Card, Avatar } from '../UI';
+import { Button, Card, Avatar } from '../ui/UI';
 
 export const AdminReviews: React.FC = () => {
   const { setActiveOverlay, showToast } = useAppContext();

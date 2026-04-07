@@ -4,7 +4,7 @@ import {
   Clock, Star, Activity, CheckCircle2, AlertCircle, RefreshCcw, 
   ArrowRightLeft, CreditCard, Calculator, Megaphone, Smile 
 } from 'lucide-react';
-import { Card, Button, Badge } from './UI';
+import { Card, Button, Badge } from './ui/UI';
 import { useAppContext } from '@/context/AppContext';
 import { SportBranch } from '@/types';
 import { cn } from '@/lib/utils';

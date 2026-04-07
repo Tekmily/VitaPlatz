@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, ChevronLeft, ChevronRight, Heart, MessageCircle, Send, Gift, MoreVertical, Share2 } from 'lucide-react';
-import { Avatar, Button } from './UI';
+import { Avatar, Button } from './ui/UI';
 import { useAppContext } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
 
@@ -92,9 +92,9 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({ initialUser, allStorie
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[200] bg-bg-primary flex items-center justify-center"
+      className="fixed inset-0 z-[200] bg-black flex items-center justify-center"
     >
-      <div className="relative w-full h-full max-w-lg bg-bg-primary shadow-2xl overflow-hidden">
+      <div className="relative w-full h-full bg-black overflow-hidden">
         {/* Progress Bars */}
         <div className="absolute top-4 left-4 right-4 z-50 flex gap-1">
           {stories.map((_, index) => (
@@ -132,16 +132,25 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({ initialUser, allStorie
         </div>
 
         {/* Content */}
-        <div className="w-full h-full relative">
+        <div className="w-full h-full relative flex items-center justify-center overflow-hidden">
+          {/* Blurred Background Reflection */}
+          <div 
+            className="absolute inset-0 z-0 bg-cover bg-center blur-2xl opacity-60 scale-110"
+            style={{ backgroundImage: `url(${stories[currentStoryIndex].url})` }}
+          />
+          {/* Frosted Glass Overlay */}
+          <div className="absolute inset-0 z-0 bg-black/40 backdrop-blur-md" />
+
+          {/* Main Image */}
           <img 
             src={stories[currentStoryIndex].url} 
             alt="Story" 
-            className="w-full h-full object-cover"
+            className="w-full h-full object-contain relative z-10 drop-shadow-2xl"
             referrerPolicy="no-referrer"
           />
           
           {/* Navigation Areas */}
-          <div className="absolute inset-0 flex">
+          <div className="absolute inset-0 flex z-20">
             <div className="flex-1 cursor-pointer" onClick={handlePrev} />
             <div className="flex-1 cursor-pointer" onClick={handleNext} />
           </div>

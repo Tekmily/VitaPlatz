@@ -2,7 +2,7 @@ import React from 'react';
 import { motion } from 'motion/react';
 import { AlertCircle, X } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
-import { Button } from './UI';
+import { Button } from './ui/UI';
 
 export const InsufficientBalanceModal: React.FC = () => {
   const { 

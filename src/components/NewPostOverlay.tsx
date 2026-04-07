@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { X, Image, Video, BarChart2, MapPin, Send } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
-import { Button, Avatar } from './UI';
+import { Button, Avatar } from './ui/UI';
 
 export const NewPostOverlay: React.FC = () => {
   const { setActiveOverlay, showToast, currentUser, t } = useAppContext();

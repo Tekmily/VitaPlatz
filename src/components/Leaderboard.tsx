@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Trophy, ChevronRight } from 'lucide-react';
 import { DEMO_USERS } from '@/types';
-import { Avatar, Button } from './UI';
+import { Avatar, Button } from './ui/UI';
 import { cn } from '@/lib/utils';
 import { useAppContext } from '@/context/AppContext';
 

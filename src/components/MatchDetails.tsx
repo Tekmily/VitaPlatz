@@ -4,7 +4,7 @@ import { X, Clock, MapPin, Users, Activity, Trophy, Share2, Bell, Star, ChevronR
 import { useAppContext } from '@/context/AppContext';
 import { Match } from '@/types';
 import { cn } from '@/lib/utils';
-import { Button } from './UI';
+import { Button } from './ui/UI';
 
 interface MatchDetailsProps {
   match: Match;

@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { X, Brain, Activity, Target, Zap, Shield, Download } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
-import { Button } from './UI';
+import { Button } from './ui/UI';
 
 const radarData = [
   { subject: 'Pace', A: 85, fullMark: 100 },

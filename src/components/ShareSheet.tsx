@@ -2,7 +2,7 @@ import React from 'react';
 import { motion } from 'motion/react';
 import { X, Copy, MessageCircle, Twitter, Facebook, Mail } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
-import { Avatar } from './UI';
+import { Avatar } from './ui/UI';
 
 const SHARE_OPTIONS = [
   { id: 'copy', name: 'Copy Link', icon: <Copy size={24} />, color: 'bg-zinc-700' },

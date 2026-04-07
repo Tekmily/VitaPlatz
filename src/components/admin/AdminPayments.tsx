@@ -1,6 +1,6 @@
 import React from 'react';
 import { CreditCard, DollarSign, TrendingUp, TrendingDown, Calendar, Search, Filter, Download } from 'lucide-react';
-import { Card, Button, Badge } from '../UI';
+import { Card, Button, Badge } from '../ui/UI';
 import { useAppContext } from '@/context/AppContext';
 import { motion } from 'motion/react';
 

@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Camera, Video, Music, Sparkles, Scissors, Mic, Zap, Play, Check, ChevronRight, Share2, Info, PlaySquare, Image as ImageIcon } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
-import { Button, Avatar } from './UI';
+import { Button, Avatar } from './ui/UI';
 import { cn } from '@/lib/utils';
 
 export const ReelsCreationOverlay: React.FC = () => {

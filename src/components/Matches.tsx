@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { Radio, Calendar, CheckCircle2, ChevronRight, Activity } from 'lucide-react';
 import { DEMO_MATCHS } from '@/types';
-import { Card, Button } from './UI';
+import { Card, Button } from './ui/UI';
 import { cn } from '@/lib/utils';
 import { MatchDetails } from './MatchDetails';
 

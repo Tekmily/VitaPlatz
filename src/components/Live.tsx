@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Heart, Share2, Gift, ChevronLeft, Users, Send } from 'lucide-react';
 import { DEMO_USERS } from '@/types';
-import { Avatar, Button, Card } from './UI';
+import { Avatar, Button, Card } from './ui/UI';
 import { cn } from '@/lib/utils';
 import { useAppContext } from '@/context/AppContext';
 

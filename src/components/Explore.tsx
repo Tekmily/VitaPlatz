@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { Search, TrendingUp, Grid, MapPin, Users, Heart, MessageCircle, X } from 'lucide-react';
-import { Card, Avatar, Badge, Button } from './UI';
+import { Card, Avatar, Badge, Button } from './ui/UI';
 import { cn } from '@/lib/utils';
 import { useAppContext } from '@/context/AppContext';
 
@@ -19,20 +19,27 @@ export const Explore: React.FC = () => {
     : [...Array(12)];
 
   return (
-    <div className="max-w-4xl mx-auto py-4 space-y-6 px-4 relative bg-bg-primary border border-text-primary/10 rounded-3xl p-6">
-      {/* Search Bar Mobile */}
-      <div className="md:hidden flex items-center bg-bg-primary border border-text-primary/10 rounded-2xl px-4 py-3">
-        <Search size={20} className="text-text-primary/40" />
-        <input 
-          type="text" 
-          placeholder={t('search_placeholder')} 
-          className="bg-transparent border-none outline-none ml-3 text-sm w-full text-text-primary"
-          onKeyPress={(e) => {
-            if (e.key === 'Enter') {
-              showToast(`${t('searching')}: ${(e.target as HTMLInputElement).value}`);
-            }
-          }}
-        />
+    <div className="max-w-4xl mx-auto py-4 space-y-6 px-4 relative bg-bg-primary border border-text-primary/10 rounded-3xl p-6 mb-24 mt-8">
+      {/* Search Bar Mobile & Header */}
+      <div className="flex flex-col gap-6 mb-6">
+        <div className="flex items-center gap-4">
+          <div className="h-px bg-text-primary/10 flex-1" />
+          <span className="text-xs font-bold text-text-primary/40 uppercase tracking-widest">Keşfet</span>
+          <div className="h-px bg-text-primary/10 flex-1" />
+        </div>
+        <div className="md:hidden flex items-center bg-bg-primary border border-text-primary/10 rounded-2xl px-4 py-3">
+          <Search size={20} className="text-text-primary/40" />
+          <input 
+            type="text" 
+            placeholder={t('search_placeholder')} 
+            className="bg-transparent border-none outline-none ml-3 text-sm w-full text-text-primary"
+            onKeyPress={(e) => {
+              if (e.key === 'Enter') {
+                showToast(`${t('searching')}: ${(e.target as HTMLInputElement).value}`);
+              }
+            }}
+          />
+        </div>
       </div>
 
       {/* Trending */}
@@ -79,7 +86,7 @@ export const Explore: React.FC = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.05 }}
               className={cn(
-                'relative aspect-square overflow-hidden group cursor-pointer rounded-lg',
+                'relative aspect-square overflow-hidden group cursor-pointer cut-corner',
                 i % 5 === 0 ? 'col-span-2 row-span-2' : ''
               )}
               onClick={() => setSelectedImage(imgSrc)}

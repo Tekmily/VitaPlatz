@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowRightLeft, CreditCard, Building2, CheckCircle2, XCircle, AlertCircle, Search, Filter } from 'lucide-react';
-import { Card, Button, Badge, Avatar } from '../UI';
+import { Card, Button, Badge, Avatar } from '../ui/UI';
 import { useAppContext } from '@/context/AppContext';
 import { motion } from 'motion/react';
 

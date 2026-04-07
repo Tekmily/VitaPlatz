@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Send } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
-import { Avatar } from './UI';
+import { Avatar } from './ui/UI';
 
 export const CommentsSheet: React.FC = () => {
   const { setActiveSheet, currentUser, t } = useAppContext();
