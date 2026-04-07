@@ -19,7 +19,7 @@ export const Explore: React.FC = () => {
     : [...Array(12)];
 
   return (
-    <div className="max-w-4xl mx-auto py-4 space-y-6 px-4 relative">
+    <div className="w-full py-4 space-y-6 px-4 md:px-8 relative">
       <div className="flex items-center gap-4 mb-6">
         <div className="h-px bg-text-primary/10 flex-1" />
         <span className="text-xs font-bold text-text-primary/40 uppercase tracking-widest">Keşfet</span>
@@ -75,7 +75,7 @@ export const Explore: React.FC = () => {
       </div>
 
       {/* Grid */}
-      <div className="grid grid-cols-3 gap-1 md:gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 md:gap-4">
         {filteredImages.map((_, i) => {
           const imgSrc = `https://picsum.photos/seed/${selectedTag ? selectedTag.replace('#', '') : 'sport'}${i}/800/800`;
           return (
@@ -85,22 +85,21 @@ export const Explore: React.FC = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.05 }}
               className={cn(
-                'relative aspect-square overflow-hidden group cursor-pointer rounded-lg',
-                i % 5 === 0 ? 'col-span-2 row-span-2' : ''
+                'explore-card aspect-square group',
+                i % 7 === 0 ? 'sm:col-span-2 sm:row-span-2' : ''
               )}
               onClick={() => setSelectedImage(imgSrc)}
             >
               <img 
                 src={imgSrc} 
                 alt="explore" 
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                 referrerPolicy="no-referrer"
               />
               <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-4">
-                <div className="flex items-center gap-1 text-sm font-bold">
+                <div className="flex items-center gap-1 text-sm font-bold text-white">
                   <Heart size={18} fill="white" /> {Math.floor(Math.random() * 1000)}
                 </div>
-                <div className="flex items-center gap-1 text-sm font-bold">
+                <div className="flex items-center gap-1 text-sm font-bold text-white">
                   <MessageCircle size={18} fill="white" /> {Math.floor(Math.random() * 100)}
                 </div>
               </div>
@@ -131,7 +130,7 @@ export const Explore: React.FC = () => {
                 initial={{ scale: 0.9, y: 40, opacity: 0 }}
                 animate={{ scale: 1, y: 0, opacity: 1 }}
                 exit={{ scale: 0.9, y: 40, opacity: 0 }}
-                className="relative max-w-5xl w-full flex flex-col md:flex-row items-stretch bg-black/40 rounded-[2.5rem] overflow-hidden border border-white/10 shadow-2xl"
+                className="relative max-w-5xl w-full flex flex-col md:flex-row items-stretch bg-black/40 cut-corner overflow-hidden border border-white/10 shadow-2xl"
                 onClick={(e) => e.stopPropagation()}
               >
                 {/* Image Section */}
@@ -155,7 +154,7 @@ export const Explore: React.FC = () => {
                   </div>
 
                   <div className="flex-1 space-y-4">
-                    <Badge variant="primary" className="uppercase tracking-widest text-[10px] py-1 px-3">
+                    <Badge variant="black" className="uppercase tracking-widest text-[10px] py-1 px-3">
                       {selectedTag || '#sport'}
                     </Badge>
                     <p className="text-sm text-white/70 leading-relaxed italic">
@@ -174,9 +173,27 @@ export const Explore: React.FC = () => {
                     </div>
                   </div>
 
-                  <Button variant="black" className="w-full mt-8 py-4 font-black uppercase tracking-widest text-xs" onClick={() => setSelectedImage(null)}>
-                    Kapat
-                  </Button>
+                  {/* Comments Section - Third Div */}
+                  <div className="mt-6 flex-1 overflow-hidden flex flex-col">
+                    <h4 className="text-[10px] font-black uppercase tracking-widest text-white/40 mb-3">Yorumlar</h4>
+                    <div className="flex-1 overflow-y-auto no-scrollbar space-y-3 pr-2">
+                      {[
+                        { user: 'pro_player', text: 'Harika bir kare! 🔥' },
+                        { user: 'coach_x', text: 'Teknik mükemmel görünüyor.' },
+                        { user: 'fan_01', text: 'Nerede burası?' },
+                        { user: 'athlete_life', text: 'Motivasyon kaynağı 👏' },
+                        { user: 'sport_news', text: 'Yarınki maçta başarılar!' },
+                      ].map((comment, idx) => (
+                        <div key={idx} className="flex gap-2 items-start">
+                          <Avatar src={`https://i.pravatar.cc/150?u=${comment.user}`} size="xs" />
+                          <div className="flex-1">
+                            <div className="text-[10px] font-bold text-white">{comment.user}</div>
+                            <div className="text-[11px] text-white/60 leading-tight">{comment.text}</div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </motion.div>
             </motion.div>

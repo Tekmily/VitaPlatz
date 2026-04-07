@@ -3,26 +3,12 @@ import { motion } from 'motion/react';
 import { X, Moon, Sun, Bell, Lock, PlayCircle, Accessibility, ChevronRight } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { SettingsState, LanguageCode, LANGUAGES } from '@/types';
+import { Button, Select, Toggle } from './ui/UI';
 import { cn } from '@/lib/utils';
 
 export const Settings: React.FC = () => {
   const { settings, updateSetting, language, setLanguage, accentColor, setAccentColor, setActiveOverlay, showToast, setActiveProfileTab, setActiveProfileUserId, currentUser } = useAppContext();
   const t = LANGUAGES[language];
-
-  const Toggle = ({ checked, onChange }: { checked: boolean; onChange: () => void }) => (
-    <button 
-      onClick={() => { onChange(); showToast('Ayar güncellendi'); }}
-      className={cn(
-        "w-12 h-6 rounded-full transition-colors relative",
-        checked ? "bg-lime-primary" : "bg-text-primary/20"
-      )}
-    >
-      <div className={cn(
-        "w-5 h-5 bg-white rounded-full absolute top-0.5 transition-transform",
-        checked ? "translate-x-6.5" : "translate-x-0.5"
-      )} />
-    </button>
-  );
 
   const Section = ({ title, icon: Icon, children }: any) => (
     <div className="mb-8">
@@ -30,19 +16,19 @@ export const Settings: React.FC = () => {
         <Icon size={20} className="text-lime-primary" />
         {title}
       </h3>
-      <div className="space-y-4 bg-text-primary/5 rounded-2xl p-4 border border-text-primary/5">
+      <div className="space-y-4 bg-text-primary/5 cut-corner p-4 border border-text-primary/5">
         {children}
       </div>
     </div>
   );
 
-  const SettingRow = ({ label, description, control }: any) => (
+  const ToggleRow = ({ label, description, checked, onChange }: any) => (
     <div className="flex items-center justify-between">
       <div>
         <div className="font-medium">{label}</div>
         {description && <div className="text-xs text-text-primary/40 mt-1">{description}</div>}
       </div>
-      {control}
+      <Toggle checked={checked} onChange={() => { onChange(); showToast('Ayar güncellendi'); }} />
     </div>
   );
 
@@ -71,13 +57,15 @@ export const Settings: React.FC = () => {
 
         <div className="p-6">
           <Section title="Görünüm & Dil" icon={Moon}>
-            <SettingRow 
+            <ToggleRow 
               label="Karanlık Mod" 
-              control={<Toggle checked={settings.darkMode} onChange={() => updateSetting('darkMode', !settings.darkMode)} />} 
+              checked={settings.darkMode} 
+              onChange={() => updateSetting('darkMode', !settings.darkMode)} 
             />
-            <SettingRow 
+            <ToggleRow 
               label="Animasyonlar" 
-              control={<Toggle checked={settings.animations} onChange={() => updateSetting('animations', !settings.animations)} />} 
+              checked={settings.animations} 
+              onChange={() => updateSetting('animations', !settings.animations)} 
             />
             <div className="pt-4 mt-4 border-t border-text-primary/10">
               <div className="font-medium mb-3">Tema Rengi</div>
@@ -97,10 +85,9 @@ export const Settings: React.FC = () => {
             </div>
             <div className="pt-4 mt-4 border-t border-text-primary/10">
               <div className="font-medium mb-3">Dil</div>
-              <select 
+              <Select 
                 value={language}
                 onChange={(e) => { setLanguage(e.target.value as LanguageCode); showToast('Dil güncellendi'); }}
-                className="w-full bg-black/50 border border-text-primary/10 rounded-xl p-3 text-text-primary outline-none"
               >
                 <option value="TR">Türkçe</option>
                 <option value="EN">English</option>
@@ -110,45 +97,45 @@ export const Settings: React.FC = () => {
                 <option value="RU">Русский</option>
                 <option value="AR">العربية</option>
                 <option value="ZH">中文</option>
-              </select>
+              </Select>
             </div>
           </Section>
 
           <Section title="Bildirimler" icon={Bell}>
-            <SettingRow label="Push Bildirimleri" control={<Toggle checked={settings.pushNotifications} onChange={() => updateSetting('pushNotifications', !settings.pushNotifications)} />} />
-            <SettingRow label="Mesaj Bildirimleri" control={<Toggle checked={settings.dmNotifications} onChange={() => updateSetting('dmNotifications', !settings.dmNotifications)} />} />
-            <SettingRow label="Canlı Yayın Bildirimleri" control={<Toggle checked={settings.liveNotifications} onChange={() => updateSetting('liveNotifications', !settings.liveNotifications)} />} />
+            <ToggleRow label="Push Bildirimleri" checked={settings.pushNotifications} onChange={() => updateSetting('pushNotifications', !settings.pushNotifications)} />
+            <ToggleRow label="Mesaj Bildirimleri" checked={settings.dmNotifications} onChange={() => updateSetting('dmNotifications', !settings.dmNotifications)} />
+            <ToggleRow label="Canlı Yayın Bildirimleri" checked={settings.liveNotifications} onChange={() => updateSetting('liveNotifications', !settings.liveNotifications)} />
           </Section>
 
           <Section title="Gizlilik" icon={Lock}>
-            <SettingRow label="Gizli Hesap" description="Sadece takipçilerin gönderilerini görebilir" control={<Toggle checked={settings.privateAccount} onChange={() => updateSetting('privateAccount', !settings.privateAccount)} />} />
-            <SettingRow label="Çevrimiçi Durumu" control={<Toggle checked={settings.onlineStatus} onChange={() => updateSetting('onlineStatus', !settings.onlineStatus)} />} />
-            <SettingRow label="Aramalarda Görün" control={<Toggle checked={settings.searchVisible} onChange={() => updateSetting('searchVisible', !settings.searchVisible)} />} />
+            <ToggleRow label="Gizli Hesap" description="Sadece takipçilerin gönderilerini görebilir" checked={settings.privateAccount} onChange={() => updateSetting('privateAccount', !settings.privateAccount)} />
+            <ToggleRow label="Çevrimiçi Durumu" checked={settings.onlineStatus} onChange={() => updateSetting('onlineStatus', !settings.onlineStatus)} />
+            <ToggleRow label="Aramalarda Görün" checked={settings.searchVisible} onChange={() => updateSetting('searchVisible', !settings.searchVisible)} />
           </Section>
 
           <Section title="Hesap" icon={Accessibility}>
-            <SettingRow 
-              label="Hesap Geçmişi" 
-              description="Tüm işlemlerinizi ve hareketlerinizi görüntüleyin"
-              control={
-                <button 
-                  onClick={() => {
-                    setActiveProfileTab('history');
-                    setActiveProfileUserId(currentUser.id);
-                    setActiveOverlay('none');
-                  }}
-                  className="flex items-center gap-1 text-lime-primary font-bold hover:underline"
-                >
-                  Görüntüle <ChevronRight size={16} />
-                </button>
-              }
-            />
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="font-medium">Hesap Geçmişi</div>
+                <div className="text-xs text-text-primary/40 mt-1">Tüm işlemlerinizi ve hareketlerinizi görüntüleyin</div>
+              </div>
+              <button 
+                onClick={() => {
+                  setActiveProfileTab('history');
+                  setActiveProfileUserId(currentUser.id);
+                  setActiveOverlay('none');
+                }}
+                className="flex items-center gap-1 text-lime-primary font-bold hover:underline"
+              >
+                Görüntüle <ChevronRight size={16} />
+              </button>
+            </div>
           </Section>
 
           <Section title="Medya" icon={PlayCircle}>
-            <SettingRow label="Otomatik Oynatma" control={<Toggle checked={settings.autoPlay} onChange={() => updateSetting('autoPlay', !settings.autoPlay)} />} />
-            <SettingRow label="Sessiz Başlat" control={<Toggle checked={settings.startMuted} onChange={() => updateSetting('startMuted', !settings.startMuted)} />} />
-            <SettingRow label="Veri Tasarrufu" description="Düşük kaliteli video oynatır" control={<Toggle checked={settings.dataSaver} onChange={() => updateSetting('dataSaver', !settings.dataSaver)} />} />
+            <ToggleRow label="Otomatik Oynatma" checked={settings.autoPlay} onChange={() => updateSetting('autoPlay', !settings.autoPlay)} />
+            <ToggleRow label="Sessiz Başlat" checked={settings.startMuted} onChange={() => updateSetting('startMuted', !settings.startMuted)} />
+            <ToggleRow label="Veri Tasarrufu" description="Düşük kaliteli video oynatır" checked={settings.dataSaver} onChange={() => updateSetting('dataSaver', !settings.dataSaver)} />
           </Section>
 
         </div>

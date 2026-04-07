@@ -59,7 +59,7 @@ export const Auth: React.FC = () => {
           transition={{ duration: 0.5, ease: "easeOut" }}
           className="flex flex-col items-center"
         >
-          <div className="w-24 h-24 bg-lime-primary cut-corner flex items-center justify-center font-display text-6xl text-black mb-6">
+          <div className="w-24 h-24 bg-lime-primary cut-corner flex items-center justify-center font-display text-6xl text-black mb-6 shadow-2xl shadow-lime-primary/20">
             V
           </div>
           <h1 className="font-display text-4xl tracking-widest text-text-primary mb-8">VITAPLATZ</h1>
@@ -125,7 +125,7 @@ export const Auth: React.FC = () => {
                 <button onClick={() => setStep('register-1')} className="text-lime-primary font-bold text-sm">Create Account</button>
               </div>
 
-              <div className="mt-8 p-4 bg-text-primary/5 border border-text-primary/10 cut-corner">
+              <div className="mt-8 p-4 central-card !p-4 bg-text-primary/5">
                 <h3 className="text-xs font-bold text-text-primary/40 uppercase tracking-widest mb-3">Test Accounts</h3>
                 <div className="space-y-2">
                   <div className="flex justify-between text-[10px]">

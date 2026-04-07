@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { X, Brain, Activity, Target, Zap, Shield, Download } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
-import { Button } from './ui/UI';
+import { Button, Input } from './ui/UI';
 
 const radarData = [
   { subject: 'Pace', A: 85, fullMark: 100 },
@@ -81,10 +81,9 @@ export const AIScoutContent: React.FC = () => {
               </div>
             </div>
             <div className="flex gap-2">
-              <input 
-                type="text" 
+              <Input 
                 placeholder="Soru sor..." 
-                className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-xs outline-none focus:border-lime-primary transition-all"
+                className="flex-1 h-10 text-xs"
                 onKeyPress={(e) => {
                   if (e.key === 'Enter') {
                     showToast('AI Analiz ediyor...');
@@ -92,7 +91,7 @@ export const AIScoutContent: React.FC = () => {
                   }
                 }}
               />
-              <Button size="sm" className="h-auto px-4" onClick={() => showToast('AI Analiz ediyor...')}>Sor</Button>
+              <Button size="sm" className="h-10 px-4" onClick={() => showToast('AI Analiz ediyor...')}>Sor</Button>
             </div>
           </div>
         </div>

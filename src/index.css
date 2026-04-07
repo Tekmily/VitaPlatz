@@ -78,6 +78,13 @@
   body {
     @apply bg-bg-primary text-text-primary font-sans antialiased overflow-hidden transition-colors duration-300;
   }
+  span {
+    @apply bg-transparent text-inherit transition-all;
+  }
+
+  .span-accent {
+    @apply bg-black text-white px-2 py-0.5 cut-corner-sm hover:bg-gray-800;
+  }
 }
 
 @layer utilities {
@@ -176,6 +183,61 @@
     @apply bg-black text-white hover:bg-gray-800;
   }
 
+  /* Merkezi Input Stilleri */
+  .input-base {
+    @apply w-full bg-text-primary/5 px-4 py-3 text-text-primary outline-none focus:border-lime-primary transition-all cut-corner;
+  }
+  .textarea-base {
+    @apply w-full bg-text-primary/5 border border-text-primary/10 px-4 py-3 text-text-primary outline-none focus:border-lime-primary transition-all cut-corner resize-none;
+  }
+  .select-base {
+    @apply w-full bg-text-primary/5 border border-text-primary/10 cut-corner p-3 text-text-primary outline-none appearance-none cursor-pointer focus:border-lime-primary transition-all;
+  }
+
+  /* Merkezi Toggle Stilleri */
+  .toggle-base {
+    @apply w-12 h-6 rounded-full transition-all duration-300 relative cursor-pointer border border-text-primary/5;
+  }
+  .toggle-thumb {
+    @apply w-5 h-5 bg-white rounded-full absolute top-0.5 transition-all duration-300 shadow-sm;
+  }
+
+  /* Merkezi Badge Stilleri */
+  .badge-base {
+    @apply inline-flex items-center px-3 py-1 cut-corner-sm text-[10px] font-black uppercase tracking-widest;
+  }
+  .badge-primary {
+    @apply bg-lime-primary text-black;
+  }
+  .badge-secondary {
+    @apply bg-text-primary/10 dark:bg-text-primary/5 text-text-primary;
+  }
+  .badge-outline {
+    @apply border border-black/10 dark:border-text-primary/20 text-text-primary/60 bg-transparent;
+  }
+  .badge-danger {
+    @apply bg-red-500 text-white;
+  }
+  .badge-black {
+    @apply bg-black text-white hover:bg-gray-800 transition-colors cursor-pointer;
+  }
+
+  /* Merkezi Avatar Stilleri */
+  .avatar-base {
+    @apply w-full h-full object-cover relative z-10;
+  }
+
+  /* Merkezi Navigasyon Stilleri */
+  .nav-button {
+    @apply w-full flex items-center gap-4 px-4 py-3 transition-all cut-corner cursor-pointer;
+  }
+  .nav-button-active {
+    @apply bg-lime-primary text-black shadow-md;
+  }
+  .nav-button-inactive {
+    @apply text-text-sidebar/60 hover:text-text-sidebar hover:bg-text-sidebar/5;
+  }
+
   /* Merkezi Kart Tasarımı (Central Card Design) */
   .central-card {
     @apply backdrop-blur-xl bg-bg-card border border-border-card shadow-none transition-all duration-500 relative overflow-hidden cut-corner p-6;
@@ -189,6 +251,20 @@
   }
   .central-card:hover::before {
     @apply opacity-100;
+  }
+
+  /* Explore Card Design - Matching Sidebar Button */
+  .explore-card {
+    @apply relative overflow-hidden transition-all duration-300 cut-corner cursor-pointer border border-transparent;
+  }
+  .explore-card:hover {
+    @apply border-lime-primary/50 shadow-lg shadow-lime-primary/10 scale-[1.02];
+  }
+  .explore-card img {
+    @apply w-full h-full object-cover transition-transform duration-500;
+  }
+  .explore-card:hover img {
+    @apply scale-110;
   }
 }
 

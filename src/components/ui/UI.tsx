@@ -1,5 +1,6 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
+import { ChevronDown } from 'lucide-react';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'glass' | 'black';
@@ -82,7 +83,7 @@ export const Avatar: React.FC<{ src: string; size?: 'xs' | 'sm' | 'md' | 'lg' | 
         src={src} 
         alt="avatar" 
         className={cn(
-          'w-full h-full object-cover relative z-10',
+          'avatar-base',
           cut ? 'cut-corner' : 'rounded-full'
         )}
         referrerPolicy="no-referrer"
@@ -96,19 +97,20 @@ export const Avatar: React.FC<{ src: string; size?: 'xs' | 'sm' | 'md' | 'lg' | 
   );
 };
 
-export const Badge: React.FC<{ children: React.ReactNode; variant?: 'primary' | 'secondary' | 'outline' | 'danger'; className?: string }> = ({ 
+export const Badge: React.FC<{ children: React.ReactNode; variant?: 'primary' | 'secondary' | 'outline' | 'danger' | 'black'; className?: string }> = ({ 
   children, variant = 'primary', className 
 }) => {
   const variants = {
-    primary: 'bg-lime-primary text-black',
-    secondary: 'bg-text-primary/10 dark:bg-text-primary/5 text-text-primary',
-    outline: 'border border-black/10 dark:border-text-primary/20 text-text-primary/60',
-    danger: 'bg-red-500 text-text-primary'
+    primary: 'badge-primary',
+    secondary: 'badge-secondary',
+    outline: 'badge-outline',
+    danger: 'badge-danger',
+    black: 'badge-black'
   };
 
   return (
     <span className={cn(
-      'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider',
+      'badge-base',
       variants[variant],
       className
     )}>
@@ -131,10 +133,7 @@ export const User: React.FC<{ name: string; username: string; avatar: string; si
 
 export const Input: React.FC<React.InputHTMLAttributes<HTMLInputElement>> = ({ className, ...props }) => (
   <input
-    className={cn(
-      'w-full bg-text-primary/5 px-4 py-3 text-text-primary outline-none focus:border-lime-primary transition-all cut-corner',
-      className
-    )}
+    className={cn('input-base', className)}
     {...props}
   />
 );
@@ -157,10 +156,34 @@ export const PasswordInput: React.FC<React.InputHTMLAttributes<HTMLInputElement>
 
 export const Textarea: React.FC<React.TextareaHTMLAttributes<HTMLTextAreaElement>> = ({ className, ...props }) => (
   <textarea
-    className={cn(
-      'w-full bg-text-primary/5 border border-text-primary/10 px-4 py-3 text-text-primary outline-none focus:border-lime-primary transition-all cut-corner resize-none',
-      className
-    )}
+    className={cn('textarea-base', className)}
     {...props}
   />
+);
+
+export const Select: React.FC<React.SelectHTMLAttributes<HTMLSelectElement>> = ({ className, children, ...props }) => (
+  <div className="relative w-full">
+    <select className={cn('select-base', className)} {...props}>
+      {children}
+    </select>
+    <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none opacity-40">
+      <ChevronDown size={16} />
+    </div>
+  </div>
+);
+
+export const Toggle: React.FC<{ checked: boolean; onChange: () => void; className?: string }> = ({ checked, onChange, className }) => (
+  <button 
+    onClick={onChange}
+    className={cn(
+      "toggle-base",
+      checked ? "bg-lime-primary" : "bg-text-primary/20",
+      className
+    )}
+  >
+    <div className={cn(
+      "toggle-thumb",
+      checked ? "translate-x-6.5" : "translate-x-0.5"
+    )} />
+  </button>
 );

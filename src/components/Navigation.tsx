@@ -72,8 +72,8 @@ export const Sidebar: React.FC = () => {
             key={item.id}
             onClick={() => item.isOverlay ? setActiveOverlay(item.id) : setActiveTab(item.id)}
             className={cn(
-              'w-full flex items-center gap-4 px-4 py-3 transition-all cut-corner group cursor-pointer',
-              (activeTab === item.id || activeOverlay === item.id) ? 'bg-lime-primary text-black shadow-md' : 'text-text-sidebar/60 hover:text-text-sidebar hover:bg-text-sidebar/5'
+              'nav-button',
+              (activeTab === item.id || activeOverlay === item.id) ? 'nav-button-active' : 'nav-button-inactive'
             )}
           >
             <item.icon size={22} className={cn((activeTab === item.id || activeOverlay === item.id) ? 'text-black' : 'group-hover:scale-110 transition-transform')} />
@@ -95,8 +95,8 @@ export const Sidebar: React.FC = () => {
                 key={item.label}
                 onClick={() => setActiveOverlay(item.overlay as any)}
                 className={cn(
-                  'w-full flex items-center gap-4 px-4 py-3 transition-all cut-corner group cursor-pointer',
-                  activeOverlay === item.overlay ? 'bg-lime-primary text-black shadow-md' : 'text-text-sidebar/60 hover:text-text-sidebar hover:bg-text-sidebar/5'
+                  'nav-button',
+                  activeOverlay === item.overlay ? 'nav-button-active' : 'nav-button-inactive'
                 )}
               >
                 <item.icon size={22} className={cn(activeOverlay === item.overlay ? 'text-black' : 'group-hover:scale-110 transition-transform')} />

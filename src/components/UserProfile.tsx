@@ -2,7 +2,7 @@ import React, { useRef, useEffect } from 'react';
 import { motion, useMotionValue, useTransform, useSpring } from 'motion/react';
 import { X, MapPin, Calendar, Trophy, Star, Shield, Activity, Settings as SettingsIcon, LogOut, Moon, Sun, Bell, Lock, PlayCircle, Brain, History, CreditCard, UserPlus, UserCheck } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
-import { Avatar, Button, Input, Textarea } from './ui/UI';
+import { Avatar, Button, Input, Textarea, Select, Toggle } from './ui/UI';
 import { cn } from '@/lib/utils';
 import { DEMO_POSTS, DEMO_COURTS, LanguageCode, LANGUAGES, Transaction } from '@/types';
 import { AIScoutContent } from './AIScout';
@@ -57,19 +57,14 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
     }
   };
 
-  const Toggle = ({ checked, onChange }: { checked: boolean; onChange: () => void }) => (
-    <button 
-      onClick={() => { onChange(); showToast('Ayar güncellendi'); }}
-      className={cn(
-        "w-12 h-6 rounded-full transition-colors relative",
-        checked ? "bg-lime-primary" : "bg-text-primary/20"
-      )}
-    >
-      <div className={cn(
-        "w-5 h-5 bg-white rounded-full absolute top-0.5 transition-transform",
-        checked ? "translate-x-6.5" : "translate-x-0.5"
-      )} />
-    </button>
+  const ToggleRow = ({ label, description, checked, onChange }: any) => (
+    <div className="flex items-center justify-between">
+      <div>
+        <div className="font-medium">{label}</div>
+        {description && <div className="text-xs text-text-primary/40 mt-1">{description}</div>}
+      </div>
+      <Toggle checked={checked} onChange={() => { onChange(); showToast('Ayar güncellendi'); }} />
+    </div>
   );
 
   const Section = ({ title, icon: Icon, children }: any) => (
@@ -78,7 +73,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
         <Icon size={20} className="text-lime-primary" />
         {title}
       </h3>
-      <div className="space-y-4 bg-text-primary/5 rounded-2xl p-4">
+      <div className="space-y-4 bg-text-primary/5 cut-corner p-4">
         {children}
       </div>
     </div>
@@ -393,7 +388,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                           key={t}
                           onClick={() => updateSetting('theme', t)}
                           className={cn(
-                            "py-2 rounded-xl text-xs font-bold border transition-all",
+                            "py-2 cut-corner text-xs font-bold border transition-all",
                             settings.theme === t ? "bg-lime-primary/20 border-lime-primary text-lime-primary" : "bg-text-primary/5 border-text-primary/10 text-text-primary/40 hover:bg-text-primary/10"
                           )}
                         >
@@ -402,9 +397,10 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                       ))}
                     </div>
                   </div>
-                  <SettingRow 
+                  <ToggleRow 
                     label="Animasyonlar" 
-                    control={<Toggle checked={settings.animations} onChange={() => updateSetting('animations', !settings.animations)} />} 
+                    checked={settings.animations} 
+                    onChange={() => updateSetting('animations', !settings.animations)} 
                   />
                   <div className="pt-4 mt-4 border-t border-text-primary/10">
                     <div className="font-medium mb-3">Tema Rengi</div>
@@ -424,10 +420,9 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                   </div>
                   <div className="pt-4 mt-4 border-t border-text-primary/10">
                     <div className="font-medium mb-3">Dil</div>
-                    <select 
+                    <Select 
                       value={language}
                       onChange={(e) => { setLanguage(e.target.value as LanguageCode); showToast('Dil güncellendi'); }}
-                      className="w-full bg-black/50 border border-text-primary/10 rounded-xl p-3 text-text-primary outline-none"
                     >
                       <option value="TR">Türkçe</option>
                       <option value="EN">English</option>
@@ -437,36 +432,36 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                       <option value="RU">Русский</option>
                       <option value="AR">العربية</option>
                       <option value="ZH">中文</option>
-                    </select>
+                    </Select>
                   </div>
                 </Section>
 
                 <Section title="Bildirimler" icon={Bell}>
-                  <SettingRow label="Push Bildirimleri" control={<Toggle checked={settings.pushNotifications} onChange={() => updateSetting('pushNotifications', !settings.pushNotifications)} />} />
-                  <SettingRow label="Mesaj Bildirimleri" control={<Toggle checked={settings.dmNotifications} onChange={() => updateSetting('dmNotifications', !settings.dmNotifications)} />} />
-                  <SettingRow label="Canlı Yayın Bildirimleri" control={<Toggle checked={settings.liveNotifications} onChange={() => updateSetting('liveNotifications', !settings.liveNotifications)} />} />
+                  <ToggleRow label="Push Bildirimleri" checked={settings.pushNotifications} onChange={() => updateSetting('pushNotifications', !settings.pushNotifications)} />
+                  <ToggleRow label="Mesaj Bildirimleri" checked={settings.dmNotifications} onChange={() => updateSetting('dmNotifications', !settings.dmNotifications)} />
+                  <ToggleRow label="Canlı Yayın Bildirimleri" checked={settings.liveNotifications} onChange={() => updateSetting('liveNotifications', !settings.liveNotifications)} />
                 </Section>
 
                 <Section title="Gizlilik" icon={Lock}>
-                  <SettingRow label="Gizli Hesap" description="Sadece takipçilerin gönderilerini görebilir" control={<Toggle checked={settings.privateAccount} onChange={() => updateSetting('privateAccount', !settings.privateAccount)} />} />
-                  <SettingRow label="Çevrimiçi Durumu" control={<Toggle checked={settings.onlineStatus} onChange={() => updateSetting('onlineStatus', !settings.onlineStatus)} />} />
+                  <ToggleRow label="Gizli Hesap" description="Sadece takipçilerin gönderilerini görebilir" checked={settings.privateAccount} onChange={() => updateSetting('privateAccount', !settings.privateAccount)} />
+                  <ToggleRow label="Çevrimiçi Durumu" checked={settings.onlineStatus} onChange={() => updateSetting('onlineStatus', !settings.onlineStatus)} />
                 </Section>
 
                 <Section title="Hesap" icon={SettingsIcon}>
-                  <SettingRow 
-                    label="Hesap Geçmişi" 
-                    description="Tüm işlemlerinizi ve hareketlerinizi görüntüleyin"
-                    control={
-                      <Button 
-                        variant="secondary" 
-                        size="sm" 
-                        className="rounded-lg"
-                        onClick={() => setActiveTab('history')}
-                      >
-                        Görüntüle
-                      </Button>
-                    }
-                  />
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="font-medium">Hesap Geçmişi</div>
+                      <div className="text-xs text-text-primary/40 mt-1">Tüm işlemlerinizi ve hareketlerinizi görüntüleyin</div>
+                    </div>
+                    <Button 
+                      variant="secondary" 
+                      size="sm" 
+                      className="rounded-lg"
+                      onClick={() => setActiveTab('history')}
+                    >
+                      Görüntüle
+                    </Button>
+                  </div>
                   <div className="h-px bg-text-primary/10 my-4" />
                   <Button 
                     variant="primary" 
