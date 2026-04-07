@@ -19,7 +19,7 @@ export const Explore: React.FC = () => {
     : [...Array(12)];
 
   return (
-    <div className="max-w-4xl mx-auto py-4 space-y-6 px-4 relative bg-bg-primary border border-text-primary/10 rounded-3xl p-6 mb-24 mt-8">
+    <div className="max-w-4xl mx-auto py-4 space-y-6 px-4 relative">
       <div className="flex items-center gap-4 mb-6">
         <div className="h-px bg-text-primary/10 flex-1" />
         <span className="text-xs font-bold text-text-primary/40 uppercase tracking-widest">Keşfet</span>

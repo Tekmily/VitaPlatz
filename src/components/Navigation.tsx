@@ -18,25 +18,26 @@ export const Sidebar: React.FC = () => {
 
   const menuItems = [
     { icon: Home, label: t.feed, id: 0 },
-    { icon: PlaySquare, label: t.reels, id: 1 },
-    { icon: Radio, label: t.live, id: 2 },
-    { icon: Trophy, label: t.matches, id: 3 },
-    { icon: MapPin, label: t.courts, id: 4 },
-    { icon: Users, label: t.teams, id: 5 },
-    { icon: BarChart3, label: t.leaderboard, id: 6 },
-    { icon: CreditCard, label: t.payment, id: 7 },
+    { icon: Search, label: t.explore, id: 1 },
+    { icon: PlaySquare, label: t.reels, id: 2 },
+    { icon: Radio, label: t.live, id: 3 },
+    { icon: Trophy, label: t.matches, id: 4 },
+    { icon: MapPin, label: t.courts, id: 5 },
+    { icon: Users, label: t.teams, id: 6 },
+    { icon: BarChart3, label: t.leaderboard, id: 7 },
+    { icon: CreditCard, label: t.payment, id: 8 },
   ];
 
   const filteredMenuItems = isAdmin 
-    ? menuItems.filter(item => ![3, 4, 6, 7].includes(item.id)) 
+    ? menuItems.filter(item => ![4, 5, 7, 8].includes(item.id)) 
     : menuItems;
 
   const adminMenuItems = [
-    { icon: RefreshCcw, label: 'Para İade İnceleme', id: 8 },
-    { icon: ArrowRightLeft, label: 'Bankaya Transfer', id: 9 },
-    { icon: Calculator, label: 'Gider Hesaplama', id: 10 },
-    { icon: Megaphone, label: 'Reklam Ver', id: 11 },
-    { icon: Smile, label: 'Memnuniyet Raporu', id: 12 },
+    { icon: RefreshCcw, label: 'Para İade İnceleme', id: 9 },
+    { icon: ArrowRightLeft, label: 'Bankaya Transfer', id: 10 },
+    { icon: Calculator, label: 'Gider Hesaplama', id: 11 },
+    { icon: Megaphone, label: 'Reklam Ver', id: 12 },
+    { icon: Smile, label: 'Memnuniyet Raporu', id: 13 },
   ];
 
   return (
@@ -117,7 +118,7 @@ export const Sidebar: React.FC = () => {
               <span className="text-sm font-bold truncate">{currentUser.name}</span>
             </div>
             <button 
-              onClick={(e) => { e.stopPropagation(); setActiveTab(7); }}
+              onClick={(e) => { e.stopPropagation(); setActiveTab(8); }}
               className="text-[10px] font-bold text-lime-primary hover:underline flex items-center gap-1"
             >
               <CreditCard size={10} />
@@ -146,13 +147,14 @@ export const BottomNav: React.FC = () => {
 
   const navItems = [
     { icon: Home, id: 0, label: t.feed },
-    { icon: PlaySquare, id: 1, label: t.reels },
-    { icon: Radio, id: 2, label: t.live },
-    { icon: Trophy, id: 3, label: t.matches },
-    { icon: MapPin, id: 4, label: t.courts },
-    { icon: Users, id: 5, label: t.teams },
-    { icon: BarChart3, id: 6, label: t.leaderboard },
-    { icon: CreditCard, id: 7, label: t.payment },
+    { icon: Search, id: 1, label: t.explore },
+    { icon: PlaySquare, id: 2, label: t.reels },
+    { icon: Radio, id: 3, label: t.live },
+    { icon: Trophy, id: 4, label: t.matches },
+    { icon: MapPin, id: 5, label: t.courts },
+    { icon: Users, id: 6, label: t.teams },
+    { icon: BarChart3, id: 7, label: t.leaderboard },
+    { icon: CreditCard, id: 8, label: t.payment },
   ];
 
   const visibleItems = navItems.slice(0, 4);
@@ -288,7 +290,7 @@ export const Topbar: React.FC = () => {
       >
         <div 
           className="absolute left-0 top-0 bottom-0 px-8 bg-lime-primary text-red-600 font-bold text-[10px] flex items-center z-20 shadow-[10px_0_20px_rgba(0,0,0,0.5)] cursor-pointer animate-fade"
-          onClick={() => setActiveTab(3)}
+          onClick={() => setActiveTab(4)}
         >
           LIVE
         </div>
@@ -303,7 +305,7 @@ export const Topbar: React.FC = () => {
               key={m.id} 
               className="flex items-center gap-3 text-[10px] font-bold cursor-pointer hover:text-lime-primary transition-colors group"
               onClick={() => {
-                setActiveTab(3);
+                setActiveTab(4);
                 setActiveMatchId(m.id);
               }}
             >
@@ -320,7 +322,7 @@ export const Topbar: React.FC = () => {
               key={`${m.id}-dup`} 
               className="flex items-center gap-3 text-[10px] font-bold cursor-pointer hover:text-lime-primary transition-colors group"
               onClick={() => {
-                setActiveTab(3);
+                setActiveTab(4);
                 setActiveMatchId(m.id);
               }}
             >

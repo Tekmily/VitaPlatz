@@ -69,7 +69,7 @@ const AppContent: React.FC = () => {
   } = useAppContext();
   
   const isAdmin = currentUser.role === 'admin' || currentUser.role === 'owner';
-  const totalTabs = 8; // Simplified tabs for users, admin features are now overlays or specific views
+  const totalTabs = 9; // Simplified tabs for users, admin features are now overlays or specific views
 
   const profileUser = (activeProfileUserId || activeOverlay === 'settings') 
     ? DEMO_USERS.find(u => u.id === (activeProfileUserId || currentUser.id)) 
@@ -98,8 +98,8 @@ const AppContent: React.FC = () => {
     setActiveMatchId(null);
   }, [activeTab, setActiveOverlay, setActiveSheet, setActiveProfileUserId, setActiveCourtId, setActiveTeamId, setActivePostId, setActiveMatchId]);
 
-  // Disable swipe when in map mode (tab 4)
-  const isSwipeDisabled = activeTab === 4 && courtViewMode === 'map';
+  // Disable swipe when in map mode (tab 5)
+  const isSwipeDisabled = activeTab === 5 && courtViewMode === 'map';
 
   useSwipe({
     onSwipeLeft: () => {
@@ -126,9 +126,9 @@ const AppContent: React.FC = () => {
         isSidebarCollapsed ? "md:ml-0" : "md:ml-64"
       )}>
         {/* Topbar is hidden for Reels and Live to give full screen feel */}
-        {activeTab !== 1 && activeTab !== 2 && <Topbar />}
+        {activeTab !== 2 && activeTab !== 3 && <Topbar />}
         
-        <div className={cn("h-full w-full", activeTab !== 1 && activeTab !== 2 ? 'pt-20' : '')}>
+        <div className={cn("h-full w-full", activeTab !== 2 && activeTab !== 3 ? 'pt-20' : '')}>
           <motion.div 
             className="flex h-full w-full"
             animate={{ x: `-${activeTab * 100}%` }}
@@ -136,6 +136,8 @@ const AppContent: React.FC = () => {
           >
             <div className="min-w-full h-full overflow-y-auto no-scrollbar">
               <Feed />
+            </div>
+            <div className="min-w-full h-full overflow-y-auto no-scrollbar">
               <Explore />
             </div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar"><Reels /></div>
