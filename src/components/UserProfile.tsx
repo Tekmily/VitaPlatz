@@ -226,6 +226,13 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                       >
                         {isFollowing ? <UserCheck size={20} /> : <UserPlus size={20} />}
                       </Button>
+                      <Button 
+                        variant="glass"
+                        className="w-12 h-12 p-0 flex items-center justify-center font-black uppercase tracking-widest shadow-lg shadow-lime-primary/20 text-lime-primary border-lime-primary/30" 
+                        onClick={() => setActiveTab('ai-scout')}
+                      >
+                        <Brain size={20} />
+                      </Button>
                     </>
                   )}
                   {isOwnProfile && isEditing && (
@@ -342,6 +349,12 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
               >
                 {t('saved')}
               </button>
+              <button 
+                className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'ai-scout' ? "border-lime-primary text-lime-primary" : "border-transparent text-text-primary/40")}
+                onClick={() => { setActiveTab('ai-scout'); setActiveProfileTab('ai-scout'); }}
+              >
+                AI Scout
+              </button>
               {isOwnProfile && (
                 <>
                   <button 
@@ -349,12 +362,6 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                     onClick={() => { setActiveTab('history'); setActiveProfileTab('history'); }}
                   >
                     Hesap Geçmişi
-                  </button>
-                  <button 
-                    className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'ai-scout' ? "border-lime-primary text-lime-primary" : "border-transparent text-text-primary/40")}
-                    onClick={() => { setActiveTab('ai-scout'); setActiveProfileTab('ai-scout'); }}
-                  >
-                    AI Scout
                   </button>
                   {isManagementVisible && (
                     <button 

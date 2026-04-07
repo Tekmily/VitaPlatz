@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { Radio, Calendar, CheckCircle2, ChevronRight, Activity } from 'lucide-react';
 import { DEMO_MATCHS } from '@/types';
-import { Card, Button } from './ui/UI';
+import { Button } from './ui/UI';
 import { cn } from '@/lib/utils';
 import { MatchDetails } from './MatchDetails';
 
@@ -66,15 +66,15 @@ export const Matches: React.FC = () => {
 };
 
 const StatCard: React.FC<{ label: string; value: string; icon: any; color: string }> = ({ label, value, icon: Icon, color }) => (
-  <Card className="p-4 flex flex-col items-center justify-center text-center">
+  <div className="central-card p-4 flex flex-col items-center justify-center text-center">
     <Icon size={20} className={cn('mb-2', color)} />
     <div className="text-xl font-display">{value}</div>
     <div className="text-[10px] text-text-primary/40 uppercase tracking-widest">{label}</div>
-  </Card>
+  </div>
 );
 
 const MatchCard: React.FC<{ match: any; onClick: () => void }> = ({ match, onClick }) => (
-  <Card className="overflow-hidden hover:bg-text-primary/5 transition-colors cursor-pointer group" onClick={onClick}>
+  <div className="central-card !p-0 overflow-hidden hover:bg-text-primary/5 transition-colors cursor-pointer group" onClick={onClick}>
     <div className="relative h-32 overflow-hidden">
       <img 
         src={match.image || 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80'} 
@@ -117,5 +117,5 @@ const MatchCard: React.FC<{ match: any; onClick: () => void }> = ({ match, onCli
         <span className="text-[10px] font-bold text-center truncate w-full">{match.teamB.name}</span>
       </div>
     </div>
-  </Card>
+  </div>
 );

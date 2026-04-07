@@ -1,6 +1,6 @@
 import React from 'react';
 import { CreditCard, DollarSign, TrendingUp, TrendingDown, Calendar, Search, Filter, Download } from 'lucide-react';
-import { Card, Button, Badge } from '../ui/UI';
+import { Button, Badge } from '../ui/UI';
 import { useAppContext } from '@/context/AppContext';
 import { motion } from 'motion/react';
 
@@ -38,25 +38,25 @@ export const AdminPayments: React.FC = () => {
 
       <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-6xl mx-auto w-full">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <Card className="p-4 bg-text-primary/5 border-text-primary/10">
+          <div className="central-card !p-4 bg-text-primary/5 border-text-primary/10">
             <div className="text-xs font-bold text-text-primary/40 uppercase mb-1">Toplam Bakiye</div>
             <div className="text-3xl font-display text-lime-primary">124,500 VtC</div>
-          </Card>
-          <Card className="p-4 bg-lime-primary/10 border-lime-primary/20">
+          </div>
+          <div className="central-card !p-4 bg-lime-primary/10 border-lime-primary/20">
             <div className="text-xs font-bold text-lime-primary uppercase mb-1">Aylık Gelir</div>
             <div className="text-3xl font-display">+45,200 VtC</div>
-          </Card>
-          <Card className="p-4 bg-red-500/10 border-red-500/20">
+          </div>
+          <div className="central-card !p-4 bg-red-500/10 border-red-500/20">
             <div className="text-xs font-bold text-red-500 uppercase mb-1">Aylık Gider</div>
             <div className="text-3xl font-display">-12,800 VtC</div>
-          </Card>
-          <Card className="p-4 bg-text-primary/5 border-text-primary/10">
+          </div>
+          <div className="central-card !p-4 bg-text-primary/5 border-text-primary/10">
             <div className="text-xs font-bold text-text-primary/40 uppercase mb-1">Net Kar</div>
             <div className="text-3xl font-display text-cyan-400">32,400 VtC</div>
-          </Card>
+          </div>
         </div>
 
-        <Card className="bg-text-primary/5 border-text-primary/10 overflow-hidden">
+        <div className="central-card !p-0 bg-text-primary/5 border-text-primary/10 overflow-hidden">
           <div className="p-4 border-b border-text-primary/10 flex items-center justify-between">
             <h3 className="font-bold">Son İşlemler</h3>
             <div className="flex gap-2">
@@ -92,7 +92,7 @@ export const AdminPayments: React.FC = () => {
               </div>
             ))}
           </div>
-        </Card>
+        </div>
       </div>
     </div>
   );

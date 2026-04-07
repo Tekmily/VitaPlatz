@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { Search, TrendingUp, Grid, MapPin, Users, Heart, MessageCircle, X } from 'lucide-react';
-import { Card, Avatar, Badge, Button } from './ui/UI';
+import { Avatar, Badge, Button } from './ui/UI';
 import { cn } from '@/lib/utils';
 import { useAppContext } from '@/context/AppContext';
 

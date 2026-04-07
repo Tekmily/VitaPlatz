@@ -1,6 +1,6 @@
 import React from 'react';
 import { Calculator, DollarSign, TrendingDown, PieChart, CheckCircle2, XCircle, AlertCircle, Search, Filter, Plus } from 'lucide-react';
-import { Card, Button, Badge } from '../ui/UI';
+import { Button, Badge } from '../ui/UI';
 import { useAppContext } from '@/context/AppContext';
 import { motion } from 'motion/react';
 
@@ -38,22 +38,22 @@ export const AdminExpenses: React.FC = () => {
 
       <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-6xl mx-auto w-full">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Card className="p-4 bg-text-primary/5 border-text-primary/10">
+          <div className="central-card !p-4 bg-text-primary/5 border-text-primary/10">
             <div className="text-xs font-bold text-text-primary/40 uppercase mb-1">Aylık Toplam Gider</div>
             <div className="text-3xl font-display text-red-500">12,800 VtC</div>
-          </Card>
-          <Card className="p-4 bg-text-primary/5 border-text-primary/10">
+          </div>
+          <div className="central-card !p-4 bg-text-primary/5 border-text-primary/10">
             <div className="text-xs font-bold text-text-primary/40 uppercase mb-1">Ödenen</div>
             <div className="text-3xl font-display text-lime-primary">11,600 VtC</div>
-          </Card>
-          <Card className="p-4 bg-text-primary/5 border-text-primary/10">
+          </div>
+          <div className="central-card !p-4 bg-text-primary/5 border-text-primary/10">
             <div className="text-xs font-bold text-text-primary/40 uppercase mb-1">Bekleyen</div>
             <div className="text-3xl font-display text-yellow-500">1,200 VtC</div>
-          </Card>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <Card className="p-6 bg-text-primary/5 border-text-primary/10">
+          <div className="central-card !p-6 bg-text-primary/5 border-text-primary/10">
             <h3 className="font-bold mb-6 flex items-center gap-2 text-lg">
               <PieChart className="text-lime-primary" /> 
               Kategori Dağılımı
@@ -77,9 +77,9 @@ export const AdminExpenses: React.FC = () => {
                 </div>
               ))}
             </div>
-          </Card>
+          </div>
 
-          <Card className="bg-text-primary/5 border-text-primary/10 overflow-hidden">
+          <div className="central-card !p-0 bg-text-primary/5 border-text-primary/10 overflow-hidden">
             <div className="p-4 border-b border-text-primary/10 flex items-center justify-between">
               <h3 className="font-bold">Gider Listesi</h3>
               <Button variant="ghost" size="sm">Hepsini Gör</Button>
@@ -111,7 +111,7 @@ export const AdminExpenses: React.FC = () => {
                 </div>
               ))}
             </div>
-          </Card>
+          </div>
         </div>
       </div>
     </div>

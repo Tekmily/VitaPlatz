@@ -2,7 +2,7 @@ import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Heart, MessageCircle, Share2, Bookmark, MoreHorizontal, PlusSquare, Gift, UserPlus, UserCheck } from 'lucide-react';
 import { Post, DEMO_USERS, DEMO_POSTS } from '@/types';
-import { Avatar, Card, Button } from '../ui/UI';
+import { Avatar, Button } from '../ui/UI';
 import { StoryViewer } from '../StoryViewer';
 import { cn } from '@/lib/utils';
 import { useAppContext } from '@/context/AppContext';
@@ -95,7 +95,7 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
   };
 
   return (
-    <Card className="bg-text-primary/5">
+    <div className="central-card !p-0 bg-text-primary/5">
       <div className="p-4 flex items-center justify-between">
         <div className="flex items-center gap-3 cursor-pointer" onClick={handleUserClick}>
           <Avatar src={user.avatar} size="md" />
@@ -209,6 +209,6 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
           <Bookmark size={20} fill={isSaved ? 'currentColor' : 'none'} />
         </Button>
       </div>
-    </Card>
+    </div>
   );
 };

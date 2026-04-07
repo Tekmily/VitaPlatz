@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, PlaySquare, Radio, PlusSquare, Image, Video, Camera, Mic, Zap, Trophy, Users } from 'lucide-react';
+import { X, PlaySquare, Radio, PlusSquare, Image, Video, Camera, Mic, Zap, Trophy, Users, Brain } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
 
@@ -39,6 +39,14 @@ export const CreateMenu: React.FC = () => {
       color: 'bg-orange-500', 
       desc: '24 saatlik anlık paylaşım',
       action: () => setActiveOverlay('story-create')
+    },
+    { 
+      id: 'ai-scout', 
+      label: 'AI Scout\'a Sor', 
+      icon: Brain, 
+      color: 'bg-lime-primary', 
+      desc: 'Yapay zeka ile analiz yap',
+      action: () => setActiveOverlay('ai-scout')
     }
   ];
 

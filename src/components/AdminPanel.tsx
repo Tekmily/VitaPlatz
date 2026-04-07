@@ -4,7 +4,7 @@ import {
   Clock, Star, Activity, CheckCircle2, AlertCircle, RefreshCcw, 
   ArrowRightLeft, CreditCard, Calculator, Megaphone, Smile 
 } from 'lucide-react';
-import { Card, Button, Badge } from './ui/UI';
+import { Button, Badge } from './ui/UI';
 import { useAppContext } from '@/context/AppContext';
 import { SportBranch } from '@/types';
 import { cn } from '@/lib/utils';
@@ -83,7 +83,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ type, data }) => {
 };
 
 const StatCard: React.FC<{ icon: React.ReactNode; label: string; value: any; unit?: string; trend: string; color: string }> = ({ icon, label, value, unit, trend, color }) => (
-  <Card className="p-4 bg-text-primary/5 border-text-primary/10 relative overflow-hidden group">
+  <div className="central-card !p-4 bg-text-primary/5 border-text-primary/10 relative overflow-hidden group">
     <div className={cn("absolute -right-4 -top-4 w-24 h-24 rounded-full blur-2xl group-hover:opacity-40 transition-opacity opacity-20", 
       color === 'lime' ? 'bg-lime-primary' : 
       color === 'cyan' ? 'bg-cyan-400' : 
@@ -99,7 +99,7 @@ const StatCard: React.FC<{ icon: React.ReactNode; label: string; value: any; uni
     <div className={cn("text-[10px] mt-1 font-bold", trend.startsWith('+') ? 'text-lime-primary' : 'text-text-primary/40')}>
       {trend}
     </div>
-  </Card>
+  </div>
 );
 
 const DashboardAction: React.FC<{ icon: React.ReactNode; title: string; desc: string; onClick: () => void; badge?: string }> = ({ icon, title, desc, onClick, badge }) => (

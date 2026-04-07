@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { RefreshCcw, CheckCircle2, XCircle, AlertCircle, Search, Filter, X, CreditCard, Calendar } from 'lucide-react';
-import { Card, Button, Badge, Avatar } from '../ui/UI';
+import { Button, Badge, Avatar } from '../ui/UI';
 import { useAppContext } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
 
@@ -47,23 +47,23 @@ export const AdminRefunds: React.FC = () => {
 
         <div className="p-6 flex-1 overflow-y-auto no-scrollbar">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-            <Card className="p-4 bg-lime-primary/10 border-lime-primary/20 text-center">
+            <div className="central-card !p-4 bg-lime-primary/10 border-lime-primary/20 text-center">
               <div className="text-2xl font-black text-lime-primary">12</div>
               <div className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest mt-1">Bekleyen Talep</div>
-            </Card>
-            <Card className="p-4 bg-text-primary/5 border-text-primary/10 text-center">
+            </div>
+            <div className="central-card !p-4 bg-text-primary/5 border-text-primary/10 text-center">
               <div className="text-2xl font-black">45</div>
               <div className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest mt-1">Onaylanan</div>
-            </Card>
-            <Card className="p-4 bg-text-primary/5 border-text-primary/10 text-center">
+            </div>
+            <div className="central-card !p-4 bg-text-primary/5 border-text-primary/10 text-center">
               <div className="text-2xl font-black text-lime-primary">14,250</div>
               <div className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest mt-1">Toplam İade (VtC)</div>
-            </Card>
+            </div>
           </div>
 
           <div className="space-y-4">
             {refunds.map(refund => (
-              <Card key={refund.id} className="p-5 bg-text-primary/5 border-text-primary/5 hover:bg-text-primary/10 transition-all group rounded-3xl">
+              <div key={refund.id} className="central-card !p-5 bg-text-primary/5 border-text-primary/5 hover:bg-text-primary/10 transition-all group rounded-3xl">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                   <div className="flex items-center gap-4">
                     <Avatar src={refund.user.avatar} size="lg" />
@@ -103,7 +103,7 @@ export const AdminRefunds: React.FC = () => {
                     </div>
                   </div>
                 </div>
-              </Card>
+              </div>
             ))}
           </div>
         </div>

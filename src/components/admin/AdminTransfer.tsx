@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowRightLeft, CreditCard, Building2, CheckCircle2, XCircle, AlertCircle, Search, Filter } from 'lucide-react';
-import { Card, Button, Badge, Avatar } from '../ui/UI';
+import { Button, Badge, Avatar } from '../ui/UI';
 import { useAppContext } from '@/context/AppContext';
 import { motion } from 'motion/react';
 
@@ -37,23 +37,23 @@ export const AdminTransfer: React.FC = () => {
 
       <div className="flex-1 overflow-y-auto p-6 space-y-4 max-w-5xl mx-auto w-full">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-          <Card className="p-4 bg-lime-primary/10 border-lime-primary/20">
+          <div className="central-card !p-4 bg-lime-primary/10 border-lime-primary/20">
             <div className="text-xs font-bold text-lime-primary uppercase mb-1">Bekleyen Transferler</div>
             <div className="text-3xl font-display">8</div>
-          </Card>
-          <Card className="p-4 bg-text-primary/5 border-text-primary/10">
+          </div>
+          <div className="central-card !p-4 bg-text-primary/5 border-text-primary/10">
             <div className="text-xs font-bold text-text-primary/40 uppercase mb-1">Bu Ay Tamamlanan</div>
             <div className="text-3xl font-display">124</div>
-          </Card>
-          <Card className="p-4 bg-text-primary/5 border-text-primary/10">
+          </div>
+          <div className="central-card !p-4 bg-text-primary/5 border-text-primary/10">
             <div className="text-xs font-bold text-text-primary/40 uppercase mb-1">Toplam Transfer Tutarı</div>
             <div className="text-3xl font-display text-lime-primary">45,250 VtC</div>
-          </Card>
+          </div>
         </div>
 
         <div className="space-y-3">
           {transfers.map(transfer => (
-            <Card key={transfer.id} className="p-4 bg-text-primary/5 hover:bg-text-primary/10 transition-colors border-text-primary/5">
+            <div key={transfer.id} className="central-card !p-4 bg-text-primary/5 hover:bg-text-primary/10 transition-colors border-text-primary/5">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
                   <Avatar src={transfer.user.avatar} size="lg" />
@@ -93,7 +93,7 @@ export const AdminTransfer: React.FC = () => {
                   <Button variant="ghost" size="sm">Detaylar</Button>
                 </div>
               </div>
-            </Card>
+            </div>
           ))}
         </div>
       </div>

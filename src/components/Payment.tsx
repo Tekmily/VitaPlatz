@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Wallet, CreditCard, ArrowUpRight, ArrowDownLeft, Zap, Trophy, Diamond, History, Clock, Search, Filter, RefreshCcw, CheckCircle2, AlertCircle, X } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
-import { Card, Button, Badge } from './ui/UI';
+import { Button, Badge } from './ui/UI';
 import { formatCurrency, cn } from '@/lib/utils';
 
 export const Payment: React.FC = () => {
@@ -11,14 +11,48 @@ export const Payment: React.FC = () => {
   const [showTopUp, setShowTopUp] = useState(false);
   const [topUpAmount, setTopUpAmount] = useState<number | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [cardDetails, setCardDetails] = useState({
+    number: '',
+    expiry: '',
+    cvv: ''
+  });
+
+  const formatCardNumber = (value: string) => {
+    const v = value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+    const matches = v.match(/\d{4,16}/g);
+    const match = matches && matches[0] || '';
+    const parts = [];
+
+    for (let i = 0, len = match.length; i < len; i += 4) {
+      parts.push(match.substring(i, i + 4));
+    }
+
+    if (parts.length) {
+      return parts.join(' ');
+    } else {
+      return v;
+    }
+  };
+
+  const formatExpiry = (value: string) => {
+    const v = value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+    if (v.length >= 2) {
+      return v.substring(0, 2) + '/' + v.substring(2, 4);
+    }
+    return v;
+  };
 
   const handleTopUp = () => {
-    if (!topUpAmount) return;
+    if (!topUpAmount || cardDetails.number.length < 19 || cardDetails.expiry.length < 5 || cardDetails.cvv.length < 3) {
+      showToast('Lütfen kart bilgilerini eksiksiz girin.');
+      return;
+    }
     setIsProcessing(true);
     setTimeout(() => {
       setIsProcessing(false);
       setShowTopUp(false);
       setTopUpAmount(null);
+      setCardDetails({ number: '', expiry: '', cvv: '' });
       showToast(`${topUpAmount} VtCoin hesabınıza yüklendi!`);
     }, 2000);
   };
@@ -37,11 +71,11 @@ export const Payment: React.FC = () => {
   });
 
   return (
-    <div className="max-w-5xl mx-auto py-8 px-4 space-y-12 pb-24">
+    <div className="w-full py-8 px-4 md:px-8 space-y-12 pb-24">
       {/* Premium Wallet Header */}
       <div className="relative group">
         <div className="absolute inset-0 bg-gradient-to-r from-lime-primary/20 to-cyan-500/20 blur-3xl rounded-[3rem] opacity-50 group-hover:opacity-80 transition-opacity" />
-        <Card className="relative p-10 bg-text-primary/5 backdrop-blur-3xl border border-text-primary/10 overflow-hidden shadow-2xl">
+        <div className="central-card !p-10 bg-text-primary/5 backdrop-blur-3xl border border-text-primary/10 overflow-hidden shadow-2xl">
           <div className="absolute top-0 right-0 w-64 h-64 bg-lime-primary/10 blur-[100px] -mr-32 -mt-32 rounded-full" />
           
           <div className="flex flex-col md:flex-row justify-between items-center gap-8 relative z-10">
@@ -69,7 +103,7 @@ export const Payment: React.FC = () => {
               </Button>
             </div>
           </div>
-        </Card>
+        </div>
       </div>
 
       {/* Top-up Form */}
@@ -81,7 +115,7 @@ export const Payment: React.FC = () => {
             exit={{ height: 0, opacity: 0 }}
             className="overflow-hidden"
           >
-            <Card className="p-8 bg-text-primary/5 border-lime-primary/20 space-y-8">
+            <div className="central-card !p-8 bg-text-primary/5 border-lime-primary/20 space-y-8">
               <div className="flex items-center justify-between">
                 <h3 className="text-xl font-black uppercase tracking-tighter">Bakiye Yükle</h3>
                 <button onClick={() => setShowTopUp(false)} className="text-text-primary/40 hover:text-text-primary"><X size={24} /></button>
@@ -115,16 +149,37 @@ export const Payment: React.FC = () => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest">Kart Numarası</label>
-                      <input type="text" placeholder="**** **** **** ****" className="w-full h-12 bg-text-primary/5 border border-text-primary/10 rounded-xl px-4 text-sm focus:border-lime-primary outline-none transition-colors" />
+                      <input 
+                        type="text" 
+                        placeholder="**** **** **** ****" 
+                        maxLength={19}
+                        value={cardDetails.number}
+                        onChange={(e) => setCardDetails({ ...cardDetails, number: formatCardNumber(e.target.value) })}
+                        className="w-full h-12 bg-text-primary/5 border border-text-primary/10 rounded-xl px-4 text-sm focus:border-lime-primary outline-none transition-colors font-mono tracking-widest" 
+                      />
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest">SKT</label>
-                        <input type="text" placeholder="MM/YY" className="w-full h-12 bg-text-primary/5 border border-text-primary/10 rounded-xl px-4 text-sm focus:border-lime-primary outline-none transition-colors" />
+                        <input 
+                          type="text" 
+                          placeholder="MM/YY" 
+                          maxLength={5}
+                          value={cardDetails.expiry}
+                          onChange={(e) => setCardDetails({ ...cardDetails, expiry: formatExpiry(e.target.value) })}
+                          className="w-full h-12 bg-text-primary/5 border border-text-primary/10 rounded-xl px-4 text-sm focus:border-lime-primary outline-none transition-colors font-mono tracking-widest" 
+                        />
                       </div>
                       <div className="space-y-2">
                         <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest">CVV</label>
-                        <input type="text" placeholder="***" className="w-full h-12 bg-text-primary/5 border border-text-primary/10 rounded-xl px-4 text-sm focus:border-lime-primary outline-none transition-colors" />
+                        <input 
+                          type="text" 
+                          placeholder="***" 
+                          maxLength={3}
+                          value={cardDetails.cvv}
+                          onChange={(e) => setCardDetails({ ...cardDetails, cvv: e.target.value.replace(/[^0-9]/g, '') })}
+                          className="w-full h-12 bg-text-primary/5 border border-text-primary/10 rounded-xl px-4 text-sm focus:border-lime-primary outline-none transition-colors font-mono tracking-widest" 
+                        />
                       </div>
                     </div>
                   </div>
@@ -144,7 +199,7 @@ export const Payment: React.FC = () => {
                   </Button>
                 </motion.div>
               )}
-            </Card>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -248,8 +303,8 @@ const PlanCard: React.FC<{ icon: any; name: string; price: string; features: str
 }) => {
   const { showToast } = useAppContext();
   return (
-    <Card className={cn(
-      'p-6 flex flex-col h-full transition-all duration-500 hover:scale-[1.02] border-text-primary/5', 
+    <div className={cn(
+      'central-card flex flex-col h-full transition-all duration-500 hover:scale-[1.02] border-text-primary/5', 
       active ? 'bg-lime-primary/10 border-lime-primary/30 shadow-lg' : 'bg-text-primary/5 hover:bg-text-primary/10'
     )}>
       <div className="flex items-center gap-4 mb-4">
@@ -282,7 +337,7 @@ const PlanCard: React.FC<{ icon: any; name: string; price: string; features: str
       >
         {active ? 'AKTİF' : 'SEÇ'}
       </Button>
-    </Card>
+    </div>
   );
 };
 
@@ -294,7 +349,7 @@ const TransactionItem: React.FC<{ icon: string; name: string; date: string; amou
   const isPending = status === 'pending';
 
   return (
-    <Card className="flex items-center justify-between p-5 bg-text-primary/5 border border-text-primary/5 hover:bg-text-primary/10 transition-all group relative overflow-hidden">
+    <div className="central-card flex items-center justify-between !p-5 bg-text-primary/5 border border-text-primary/5 hover:bg-text-primary/10 transition-all group relative overflow-hidden">
       {isRefund && <div className="absolute left-0 top-0 bottom-0 w-1 bg-lime-primary" />}
       
       <div className="flex items-center gap-5 flex-1 min-w-0">
@@ -333,6 +388,6 @@ const TransactionItem: React.FC<{ icon: string; name: string; date: string; amou
           </Button>
         )}
       </div>
-    </Card>
+    </div>
   );
 };

@@ -33,7 +33,7 @@ export const AIScoutContent: React.FC = () => {
             <Target size={18} className="text-lime-primary" />
             Player Attributes
           </h3>
-          <div className="h-[300px] bg-black/50 rounded-2xl p-4 border border-text-primary/5">
+          <div className="central-card h-[300px] !p-4">
             <ResponsiveContainer width="100%" height="100%">
               <RadarChart cx="50%" cy="50%" outerRadius="80%" data={radarData}>
                 <PolarGrid stroke="rgba(255,255,255,0.1)" />
@@ -46,13 +46,13 @@ export const AIScoutContent: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-2 gap-4">
-          <div className="bg-black/50 border border-text-primary/5 p-4 rounded-2xl">
+          <div className="central-card !p-4">
             <div className="text-text-primary/60 text-sm mb-1 flex items-center gap-2">
               <Activity size={14} /> Work Rate
             </div>
             <div className="text-2xl font-bold text-lime-primary">High/Med</div>
           </div>
-          <div className="bg-black/50 border border-text-primary/5 p-4 rounded-2xl">
+          <div className="central-card !p-4">
             <div className="text-text-primary/60 text-sm mb-1 flex items-center gap-2">
               <Zap size={14} /> Explosiveness
             </div>
@@ -66,9 +66,43 @@ export const AIScoutContent: React.FC = () => {
         <div>
           <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
             <Brain size={18} className="text-lime-primary" />
+            AI Scout'a Soru Sor
+          </h3>
+          <div className="central-card !p-5 space-y-4">
+            <div className="h-40 overflow-y-auto no-scrollbar space-y-3 mb-4">
+              <div className="bg-text-primary/5 p-3 rounded-xl rounded-tl-none text-xs text-text-primary/80">
+                Merhaba! Ben AI Scout. Performansın, antrenmanların veya taktiklerin hakkında bana her şeyi sorabilirsin.
+              </div>
+              <div className="bg-lime-primary/10 border border-lime-primary/20 p-3 rounded-xl rounded-tr-none text-xs text-lime-primary ml-8">
+                Hücumda nasıl daha etkili olabilirim?
+              </div>
+              <div className="bg-text-primary/5 p-3 rounded-xl rounded-tl-none text-xs text-text-primary/80">
+                Verilerine göre, dar alanda top sürme becerin çok yüksek. Kanat organizasyonlarında içe kat ederek şut çekmeyi denemelisin.
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <input 
+                type="text" 
+                placeholder="Soru sor..." 
+                className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-xs outline-none focus:border-lime-primary transition-all"
+                onKeyPress={(e) => {
+                  if (e.key === 'Enter') {
+                    showToast('AI Analiz ediyor...');
+                    (e.target as HTMLInputElement).value = '';
+                  }
+                }}
+              />
+              <Button size="sm" className="h-auto px-4" onClick={() => showToast('AI Analiz ediyor...')}>Sor</Button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
+            <Brain size={18} className="text-lime-primary" />
             AI Analysis Report
           </h3>
-          <div className="bg-black/50 border border-text-primary/5 p-5 rounded-2xl space-y-4 text-sm leading-relaxed text-text-primary/80">
+          <div className="central-card !p-5 space-y-4 text-sm leading-relaxed text-text-primary/80">
             <p>
               <strong className="text-text-primary">Strengths:</strong> Exceptional dribbling in tight spaces. High acceleration allows for quick breakaways. Vision and passing accuracy are above average for this tier.
             </p>
@@ -86,7 +120,7 @@ export const AIScoutContent: React.FC = () => {
             <Shield size={18} className="text-lime-primary" />
             Recent Match Ratings
           </h3>
-          <div className="h-[200px] bg-black/50 rounded-2xl p-4 border border-text-primary/5">
+          <div className="central-card h-[200px] !p-4">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={performanceData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />

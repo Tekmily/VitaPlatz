@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { Star, MessageSquare, User, Calendar, Filter, Download, X, Search, CheckCircle2, AlertCircle, TrendingUp, Smile } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
-import { Button, Card, Avatar } from '../ui/UI';
+import { Button, Badge, Avatar } from '../ui/UI';
 
 export const AdminReviews: React.FC = () => {
   const { setActiveOverlay, showToast } = useAppContext();
@@ -49,22 +49,22 @@ export const AdminReviews: React.FC = () => {
         <div className="p-6 flex-1 overflow-y-auto no-scrollbar">
           {/* Stats Summary */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-            <Card className="p-4 bg-text-primary/5 border-text-primary/10 text-center">
+            <div className="central-card !p-4 bg-text-primary/5 border-text-primary/10 text-center">
               <div className="text-2xl font-black text-lime-primary">4.8</div>
               <div className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest mt-1">Genel Puan</div>
-            </Card>
-            <Card className="p-4 bg-text-primary/5 border-text-primary/10 text-center">
+            </div>
+            <div className="central-card !p-4 bg-text-primary/5 border-text-primary/10 text-center">
               <div className="text-2xl font-black">1,245</div>
               <div className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest mt-1">Toplam Yorum</div>
-            </Card>
-            <Card className="p-4 bg-text-primary/5 border-text-primary/10 text-center">
+            </div>
+            <div className="central-card !p-4 bg-text-primary/5 border-text-primary/10 text-center">
               <div className="text-2xl font-black text-blue-400">92%</div>
               <div className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest mt-1">Yanıt Oranı</div>
-            </Card>
-            <Card className="p-4 bg-text-primary/5 border-text-primary/10 text-center">
+            </div>
+            <div className="central-card !p-4 bg-text-primary/5 border-text-primary/10 text-center">
               <div className="text-2xl font-black text-lime-primary">82</div>
               <div className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest mt-1">NPS Skoru</div>
-            </Card>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -91,7 +91,7 @@ export const AdminReviews: React.FC = () => {
               </div>
 
               {reviews.filter(r => filter === 'all' || r.status === filter).map(rev => (
-                <Card key={rev.id} className="p-5 bg-text-primary/5 border-text-primary/5 hover:bg-text-primary/10 transition-all group rounded-3xl">
+                <div key={rev.id} className="central-card !p-5 bg-text-primary/5 border-text-primary/5 hover:bg-text-primary/10 transition-all group rounded-3xl">
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-3">
                       <Avatar src={rev.user.avatar} size="md" />
@@ -123,12 +123,12 @@ export const AdminReviews: React.FC = () => {
                       </Button>
                     )}
                   </div>
-                </Card>
+                </div>
               ))}
             </div>
 
             <div className="space-y-6">
-              <Card className="p-6 bg-text-primary/5 border-text-primary/5 rounded-3xl">
+              <div className="central-card !p-6 bg-text-primary/5 border-text-primary/5 rounded-3xl">
                 <h3 className="font-bold mb-6 flex items-center gap-2 text-lg">
                   <TrendingUp className="text-lime-primary" size={18} /> 
                   Puan Dağılımı
@@ -152,13 +152,13 @@ export const AdminReviews: React.FC = () => {
                     </div>
                   ))}
                 </div>
-              </Card>
+              </div>
 
-              <Card className="p-6 bg-text-primary/5 border-text-primary/5 rounded-3xl text-center">
+              <div className="central-card !p-6 bg-text-primary/5 border-text-primary/5 rounded-3xl text-center">
                 <div className="text-xs text-text-primary/40 mb-2 uppercase font-bold tracking-widest">Müşteri Memnuniyeti</div>
                 <div className="text-4xl font-black text-lime-primary">%96</div>
                 <div className="text-[10px] text-lime-primary mt-1 font-bold uppercase tracking-widest">Mükemmel Seviye</div>
-              </Card>
+              </div>
             </div>
           </div>
         </div>

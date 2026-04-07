@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Users, Trophy, Star, Shield, ChevronRight } from 'lucide-react';
-import { Card, Button, Avatar } from './ui/UI';
+import { Users, Trophy, Star, Shield, ChevronRight, Brain } from 'lucide-react';
+import { Button, Avatar } from './ui/UI';
 import { SportBranch, DEMO_TEAMS } from '@/types';
 import { useAppContext } from '@/context/AppContext';
 
@@ -9,13 +9,13 @@ export const Teams: React.FC = () => {
   const { showToast, setActiveTeamId } = useAppContext();
 
   return (
-    <div className="max-w-4xl mx-auto py-4 px-4 space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="w-full py-4 space-y-6">
+      <div className="flex items-center justify-between px-4 md:px-8">
         <h2 className="font-display text-3xl tracking-wider">ELITE CLUBS</h2>
         <Button variant="primary" size="sm" onClick={() => showToast('Takım oluşturma yakında!')}>Create Team</Button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 px-4 md:px-8">
         {DEMO_TEAMS.map(team => (
           <TeamCard key={team.id} team={team} onClick={() => setActiveTeamId(team.id)} />
         ))}
@@ -27,8 +27,8 @@ export const Teams: React.FC = () => {
 const TeamCard: React.FC<{ team: any; onClick: () => void }> = ({ team, onClick }) => {
   const { showToast } = useAppContext();
   return (
-    <Card className="p-6 group cursor-pointer" onClick={onClick}>
-      <div className="flex items-start justify-between mb-6">
+    <div className="central-card group cursor-pointer" onClick={onClick}>
+      <div className="flex items-start justify-between mb-6 relative z-10">
         <div className="flex items-center gap-4">
           <div className="w-16 h-16 glass rounded-2xl flex items-center justify-center text-4xl group-hover:scale-110 transition-transform">
             {team.logo}
@@ -47,18 +47,33 @@ const TeamCard: React.FC<{ team: any; onClick: () => void }> = ({ team, onClick 
       </div>
 
       <div className="grid grid-cols-3 gap-4 mb-6">
-        <div className="text-center">
-          <div className="text-lg font-display">{team.members}</div>
+        <div className="text-center bg-lime-primary/5 rounded-xl py-2 border border-lime-primary/10">
+          <div className="text-lg font-display text-lime-primary">{team.members}</div>
           <div className="text-[8px] text-text-primary/40 uppercase tracking-widest">Members</div>
         </div>
-        <div className="text-center border-x border-text-primary/5">
+        <div className="text-center bg-lime-primary/5 rounded-xl py-2 border border-lime-primary/10">
           <div className="text-lg font-display text-lime-primary">{team.wins}</div>
           <div className="text-[8px] text-text-primary/40 uppercase tracking-widest">Wins</div>
         </div>
-        <div className="text-center">
-          <div className="text-lg font-display">{team.xp}</div>
+        <div className="text-center bg-lime-primary/5 rounded-xl py-2 border border-lime-primary/10">
+          <div className="text-lg font-display text-lime-primary">{team.xp}</div>
           <div className="text-[8px] text-text-primary/40 uppercase tracking-widest">XP</div>
         </div>
+      </div>
+
+      <div className="mb-6 p-3 bg-black/40 rounded-xl border border-white/5">
+        <div className="flex items-center justify-between mb-2">
+          <span className="text-[10px] font-black text-lime-primary uppercase tracking-tighter flex items-center gap-1">
+            <Brain size={10} /> AI Scout Score
+          </span>
+          <span className="text-xs font-bold text-white">{(85 + team.id * 2)}/100</span>
+        </div>
+        <div className="w-full h-1 bg-white/10 rounded-full overflow-hidden">
+          <div className="h-full bg-lime-primary" style={{ width: `${85 + team.id * 2}%` }} />
+        </div>
+        <p className="text-[9px] text-text-primary/40 mt-2 italic">
+          "Bu takım hücum varyasyonlarında %{(90 - team.id)} başarı oranına sahip."
+        </p>
       </div>
 
       <div className="flex items-center justify-between">
@@ -72,6 +87,6 @@ const TeamCard: React.FC<{ team: any; onClick: () => void }> = ({ team, onClick 
         </div>
         <Button variant="outline" size="sm" className="h-8 text-[10px]" onClick={(e) => { e.stopPropagation(); showToast('Katılma isteği gönderildi'); }}>Join Team</Button>
       </div>
-    </Card>
+    </div>
   );
 };

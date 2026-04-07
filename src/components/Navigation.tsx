@@ -9,10 +9,10 @@ import {
 import { useAppContext, OverlayType } from '@/context/AppContext';
 import { LANGUAGES, DEMO_MATCHS } from '@/types';
 import { cn } from '@/lib/utils';
-import { Avatar, Button, Input, Card } from './ui/UI';
+import { Avatar, Button, Input } from './ui/UI';
 
 export const Sidebar: React.FC = () => {
-  const { activeTab, setActiveTab, language, currentUser, setActiveOverlay, setActiveProfileUserId, showToast, isSidebarCollapsed, setIsSidebarCollapsed, logout, accentColor } = useAppContext();
+  const { activeTab, setActiveTab, language, currentUser, setActiveOverlay, activeOverlay, setActiveProfileUserId, showToast, isSidebarCollapsed, setIsSidebarCollapsed, logout, accentColor } = useAppContext();
   const t = LANGUAGES[language];
   const isAdmin = currentUser.role === 'admin' || currentUser.role === 'owner';
 
@@ -29,15 +29,15 @@ export const Sidebar: React.FC = () => {
   ];
 
   const filteredMenuItems = isAdmin 
-    ? menuItems.filter(item => ![4, 5, 7, 8].includes(item.id)) 
+    ? menuItems.filter(item => typeof item.id === 'number' && ![4, 5, 7, 8].includes(item.id)) 
     : menuItems;
 
   const adminMenuItems = [
-    { icon: RefreshCcw, label: 'Para İade İnceleme', id: 9 },
-    { icon: ArrowRightLeft, label: 'Bankaya Transfer', id: 10 },
-    { icon: Calculator, label: 'Gider Hesaplama', id: 11 },
-    { icon: Megaphone, label: 'Reklam Ver', id: 12 },
-    { icon: Smile, label: 'Memnuniyet Raporu', id: 13 },
+    { icon: RefreshCcw, label: 'Para İade İnceleme', overlay: 'admin-refunds' },
+    { icon: ArrowRightLeft, label: 'Bankaya Transfer', overlay: 'admin-transfer' },
+    { icon: Calculator, label: 'Gider Hesaplama', overlay: 'admin-expenses' },
+    { icon: Megaphone, label: 'Reklam Ver', overlay: 'admin-ads' },
+    { icon: Smile, label: 'Memnuniyet Raporu', overlay: 'admin-reviews' },
   ];
 
   return (
@@ -67,18 +67,18 @@ export const Sidebar: React.FC = () => {
         </div>
 
       <nav className="flex-1 overflow-y-auto no-scrollbar px-4 space-y-1 pb-6">
-        {filteredMenuItems.map((item) => (
+        {filteredMenuItems.map((item: any) => (
           <button
             key={item.id}
-            onClick={() => setActiveTab(item.id)}
+            onClick={() => item.isOverlay ? setActiveOverlay(item.id) : setActiveTab(item.id)}
             className={cn(
               'w-full flex items-center gap-4 px-4 py-3 transition-all cut-corner group cursor-pointer',
-              activeTab === item.id ? 'bg-lime-primary text-black shadow-md' : 'text-text-sidebar/60 hover:text-text-sidebar hover:bg-text-sidebar/5'
+              (activeTab === item.id || activeOverlay === item.id) ? 'bg-lime-primary text-black shadow-md' : 'text-text-sidebar/60 hover:text-text-sidebar hover:bg-text-sidebar/5'
             )}
           >
-            <item.icon size={22} className={cn(activeTab === item.id ? 'text-black' : 'group-hover:scale-110 transition-transform')} />
+            <item.icon size={22} className={cn((activeTab === item.id || activeOverlay === item.id) ? 'text-black' : 'group-hover:scale-110 transition-transform')} />
             <span className="font-medium">{item.label}</span>
-            {activeTab === item.id && (
+            {(activeTab === item.id || activeOverlay === item.id) && (
               <motion.div layoutId="active-pill" className="ml-auto w-1 h-6 bg-black rounded-full" />
             )}
           </button>
@@ -90,19 +90,19 @@ export const Sidebar: React.FC = () => {
               <ShieldCheck size={12} />
               Saha Sahibi Paneli
             </div>
-            {adminMenuItems.map((item) => (
+            {adminMenuItems.map((item: any) => (
               <button
-                key={item.id}
-                onClick={() => setActiveTab(item.id)}
+                key={item.label}
+                onClick={() => setActiveOverlay(item.overlay as any)}
                 className={cn(
                   'w-full flex items-center gap-4 px-4 py-3 transition-all cut-corner group cursor-pointer',
-                  activeTab === item.id ? 'bg-lime-primary text-black shadow-md' : 'text-text-sidebar/60 hover:text-text-sidebar hover:bg-text-sidebar/5'
+                  activeOverlay === item.overlay ? 'bg-lime-primary text-black shadow-md' : 'text-text-sidebar/60 hover:text-text-sidebar hover:bg-text-sidebar/5'
                 )}
               >
-                <item.icon size={22} className={cn(activeTab === item.id ? 'text-black' : 'group-hover:scale-110 transition-transform')} />
+                <item.icon size={22} className={cn(activeOverlay === item.overlay ? 'text-black' : 'group-hover:scale-110 transition-transform')} />
                 <span className="font-medium">{item.label}</span>
-                {activeTab === item.id && (
-                  <motion.div layoutId="active-pill" className="ml-auto w-1 h-6 bg-black rounded-full" />
+                {activeOverlay === item.overlay && (
+                  <motion.div layoutId="active-pill-admin" className="ml-auto w-1 h-6 bg-black rounded-full" />
                 )}
               </button>
             ))}
@@ -140,7 +140,7 @@ export const Sidebar: React.FC = () => {
 };
 
 export const BottomNav: React.FC = () => {
-  const { activeTab, setActiveTab, setActiveOverlay, currentUser, setActiveProfileUserId, activeProfileUserId, language } = useAppContext();
+  const { activeTab, setActiveTab, setActiveOverlay, activeOverlay, currentUser, setActiveProfileUserId, activeProfileUserId, language } = useAppContext();
   const t = LANGUAGES[language];
   
   const [showMore, setShowMore] = React.useState(false);
@@ -164,19 +164,19 @@ export const BottomNav: React.FC = () => {
     <nav className="md:hidden fixed bottom-0 left-0 right-0 h-20 nav-glass flex items-center z-50 px-2 pb-safe">
       <div className="flex items-center justify-around h-full w-full p-0 m-0 relative">
         {/* Visible Navigation Items */}
-        {visibleItems.map((item) => (
+        {visibleItems.map((item: any) => (
           <button
             key={item.label}
-            onClick={() => setActiveTab(item.id)}
+            onClick={() => item.isOverlay ? setActiveOverlay(item.id) : setActiveTab(item.id)}
             className={cn(
               'flex flex-col items-center justify-center transition-all shrink-0 relative group w-9 h-9 cut-corner bg-transparent cursor-pointer',
-              activeTab === item.id
+              (activeTab === item.id || activeOverlay === item.id)
                 ? 'bg-lime-primary text-black scale-110 shadow-md' 
                 : 'text-text-sidebar/50 hover:text-text-sidebar hover:bg-text-sidebar/10'
             )}
           >
             <item.icon size={20} className="transition-transform" />
-            {activeTab === item.id && (
+            {(activeTab === item.id || activeOverlay === item.id) && (
               <motion.div layoutId="bottom-nav-dot" className="absolute -bottom-1 w-1 h-1 bg-black rounded-full shadow-[0_0_8px_rgba(0,0,0,0.5)]" />
             )}
           </button>
@@ -192,11 +192,23 @@ export const BottomNav: React.FC = () => {
           </button>
           {showMore && (
             <div className="absolute bottom-20 right-0 z-50 w-40 p-2 bg-bg-sidebar border border-text-sidebar/10 shadow-xl rounded-xl">
-              {hiddenItems.map(item => (
+              {hiddenItems.map((item: any) => (
                 <button
                   key={item.label}
-                  onClick={() => { setActiveTab(item.id); setShowMore(false); }}
-                  className="flex items-center gap-3 w-full p-2 text-sm text-text-sidebar/80 hover:text-lime-primary hover:bg-text-sidebar/10 rounded-lg"
+                  onClick={() => { 
+                    if (item.isOverlay) {
+                      setActiveOverlay(item.id);
+                    } else {
+                      setActiveTab(item.id);
+                    }
+                    setShowMore(false); 
+                  }}
+                  className={cn(
+                    "flex items-center gap-3 w-full p-2 text-sm transition-all rounded-lg",
+                    (activeTab === item.id || activeOverlay === item.id)
+                      ? "text-lime-primary bg-lime-primary/10 font-bold"
+                      : "text-text-sidebar/80 hover:text-lime-primary hover:bg-text-sidebar/10"
+                  )}
                 >
                   <item.icon size={16} />
                   {item.label}
@@ -234,7 +246,7 @@ export const BottomNav: React.FC = () => {
 };
 
 export const Topbar: React.FC = () => {
-  const { currentUser, setActiveOverlay, showToast, setActiveTab, setIsMessageWindowOpen, isSidebarCollapsed, setIsSidebarCollapsed, setActiveMatchId, accentColor, chatList, notifications } = useAppContext();
+  const { currentUser, setActiveOverlay, showToast, setActiveTab, setIsMessageWindowOpen, isSidebarCollapsed, setIsSidebarCollapsed, setActiveMatchId, accentColor, chatList, notifications, activeOverlay, activeTab } = useAppContext();
   const liveMatches = DEMO_MATCHS.filter(m => m.status === 'live');
   
   return (

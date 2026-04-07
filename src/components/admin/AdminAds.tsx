@@ -1,6 +1,6 @@
 import React from 'react';
 import { Megaphone, PieChart, TrendingUp, Users, Target, CheckCircle2, XCircle, AlertCircle, Search, Filter, Plus, Play } from 'lucide-react';
-import { Card, Button, Badge } from '../ui/UI';
+import { Button, Badge } from '../ui/UI';
 import { useAppContext } from '@/context/AppContext';
 import { motion } from 'motion/react';
 
@@ -37,22 +37,22 @@ export const AdminAds: React.FC = () => {
 
       <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-6xl mx-auto w-full">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <Card className="p-4 bg-text-primary/5 border-text-primary/10">
+          <div className="central-card !p-4 bg-text-primary/5 border-text-primary/10">
             <div className="text-xs font-bold text-text-primary/40 uppercase mb-1">Toplam Erişim</div>
             <div className="text-3xl font-display text-lime-primary">45.2K</div>
-          </Card>
-          <Card className="p-4 bg-text-primary/5 border-text-primary/10">
+          </div>
+          <div className="central-card !p-4 bg-text-primary/5 border-text-primary/10">
             <div className="text-xs font-bold text-text-primary/40 uppercase mb-1">Ort. CTR</div>
             <div className="text-3xl font-display text-cyan-400">4.8%</div>
-          </Card>
-          <Card className="p-4 bg-text-primary/5 border-text-primary/10">
+          </div>
+          <div className="central-card !p-4 bg-text-primary/5 border-text-primary/10">
             <div className="text-xs font-bold text-text-primary/40 uppercase mb-1">Aktif Kampanya</div>
             <div className="text-3xl font-display text-yellow-500">2</div>
-          </Card>
-          <Card className="p-4 bg-text-primary/5 border-text-primary/10">
+          </div>
+          <div className="central-card !p-4 bg-text-primary/5 border-text-primary/10">
             <div className="text-xs font-bold text-text-primary/40 uppercase mb-1">Harcanan Bütçe</div>
             <div className="text-3xl font-display text-lime-primary">3,650 VtC</div>
-          </Card>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -62,7 +62,7 @@ export const AdminAds: React.FC = () => {
               Aktif Kampanyalar
             </h3>
             {campaigns.map(ad => (
-              <Card key={ad.id} className="p-6 bg-text-primary/5 border-text-primary/10 hover:bg-text-primary/10 transition-colors">
+              <div key={ad.id} className="central-card !p-6 bg-text-primary/5 border-text-primary/10 hover:bg-text-primary/10 transition-colors">
                 <div className="flex items-center justify-between mb-6">
                   <div className="flex items-center gap-3">
                     <div className={cn(
@@ -109,11 +109,11 @@ export const AdminAds: React.FC = () => {
                     {ad.status === 'active' ? 'Durdur' : 'Başlat'}
                   </Button>
                 </div>
-              </Card>
+              </div>
             ))}
           </div>
 
-          <Card className="p-6 bg-text-primary/5 border-text-primary/10 h-fit">
+          <div className="central-card !p-6 bg-text-primary/5 border-text-primary/10 h-fit">
             <h3 className="font-bold mb-6 flex items-center gap-2 text-lg">
               <TrendingUp className="text-lime-primary" /> 
               Reklam Analizi
@@ -156,7 +156,7 @@ export const AdminAds: React.FC = () => {
                 </Button>
               </div>
             </div>
-          </Card>
+          </div>
         </div>
       </div>
     </div>

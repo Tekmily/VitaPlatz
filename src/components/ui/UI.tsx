@@ -15,12 +15,12 @@ export const Button: React.FC<ButtonProps> = ({
   ...props 
 }) => {
   const variants = {
-    primary: 'bg-lime-primary text-black hover:bg-lime-dark font-black uppercase tracking-widest',
-    secondary: 'bg-text-primary/10 dark:bg-text-primary/5 text-text-primary hover:bg-text-primary/20 font-black uppercase tracking-widest',
-    outline: 'border-2 border-lime-primary text-lime-primary hover:bg-lime-primary hover:text-black font-black uppercase tracking-widest',
-    ghost: 'hover:bg-text-primary/5 text-text-primary font-black uppercase tracking-widest',
-    glass: 'glass border border-text-primary/10 hover:bg-text-primary/20 text-text-primary font-black uppercase tracking-widest',
-    black: 'bg-black text-white hover:bg-gray-800 font-black uppercase tracking-widest cursor-pointer'
+    primary: 'btn-primary',
+    secondary: 'btn-secondary',
+    outline: 'btn-outline',
+    ghost: 'btn-ghost',
+    glass: 'btn-glass',
+    black: 'btn-black'
   };
 
   const sizes = {
@@ -34,8 +34,8 @@ export const Button: React.FC<ButtonProps> = ({
   return (
     <button
       className={cn(
-        'inline-flex items-center justify-center transition-all active:scale-95 disabled:opacity-50 disabled:pointer-events-none cursor-pointer',
-        cut && (size === 'sm' ? 'cut-corner-sm' : 'cut-corner'),
+        'btn-base',
+        cut ? (size === 'sm' || size === 'xs' ? 'cut-corner-sm' : 'cut-corner') : 'rounded-default',
         variants[variant],
         sizes[size],
         className
@@ -52,8 +52,8 @@ export const Card: React.FC<React.HTMLAttributes<HTMLDivElement> & { cut?: boole
   ...props
 }) => (
   <div className={cn(
-    'glass overflow-hidden',
-    cut && 'cut-corner',
+    'card-base overflow-hidden',
+    cut ? 'cut-corner' : 'rounded-default',
     className
   )} {...props}>
     {children}

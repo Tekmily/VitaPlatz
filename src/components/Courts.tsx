@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { MapPin, Star, Calendar, Clock, ChevronRight, Map as MapIcon, List, Navigation, Globe, ExternalLink, ChevronDown, ChevronUp } from 'lucide-react';
 import { DEMO_COURTS, Court } from '@/types';
-import { Card, Button } from './ui/UI';
+import { Button } from './ui/UI';
 import { formatCurrency, cn } from '@/lib/utils';
 import { CourtDetailsModal } from './CourtDetailsModal';
 import { useAppContext } from '@/context/AppContext';
@@ -67,7 +67,7 @@ export const Courts: React.FC = () => {
 
   return (
     <div className="h-full flex flex-col">
-      <div className="max-w-4xl mx-auto w-full py-4 px-4 space-y-6 shrink-0">
+      <div className="w-full py-4 px-4 md:px-8 space-y-6 shrink-0">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-3xl tracking-wider uppercase">{t('courts')}</h2>
           <div className="flex gap-2">
@@ -101,7 +101,7 @@ export const Courts: React.FC = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
-              className="max-w-4xl mx-auto px-4 pb-8 grid grid-cols-1 md:grid-cols-2 gap-6"
+              className="w-full px-4 md:px-8 pb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6"
             >
               {DEMO_COURTS.map(court => (
                 <CourtCard key={court.id} court={court} onBook={() => setActiveCourtId(court.id)} />
@@ -248,7 +248,7 @@ export const Courts: React.FC = () => {
 const CourtCard: React.FC<{ court: any; onBook: () => void; compact?: boolean }> = ({ court, onBook, compact }) => {
   const { showToast, t } = useAppContext();
   return (
-    <Card className={cn("group cursor-pointer overflow-hidden", compact ? "bg-bg-primary/95 backdrop-blur-md border-lime-primary/20" : "")}>
+    <div className={cn("central-card group cursor-pointer overflow-hidden !p-0", compact ? "bg-bg-primary/95 backdrop-blur-md border-lime-primary/20" : "")} onClick={onBook}>
       <div className={cn("relative overflow-hidden", compact ? "aspect-video" : "aspect-video")}>
         <img 
           src={court.image} 
@@ -306,6 +306,6 @@ const CourtCard: React.FC<{ court: any; onBook: () => void; compact?: boolean }>
           </Button>
         </div>
       </div>
-    </Card>
+    </div>
   );
 };

@@ -103,4 +103,48 @@ npm run dev
 npm run build
 ```
 
+---
+
+## 🎨 5. Merkezi Tasarım Sistemi (Centralized Design System)
+
+Uygulama, sürdürülebilirliği ve ölçeklenebilirliği artırmak amacıyla **Merkezi Tasarım Sistemi** mimarisiyle kurgulanmıştır. Bu yapı sayesinde, uygulamanın herhangi bir yerindeki buton, kart veya temel UI elementinin tasarımı (renk, köşe yuvarlama, gölge vb.) tek bir noktadan (`index.css`) değiştirilebilir. Yeni eklenen her sayfa veya bileşen, bu merkezi kuralları otomatik olarak miras alır.
+
+### Nasıl Çalışır?
+
+1. **Tasarım Token'ları (`index.css`):** Tüm renkler, köşe kesim boyutları (`--cut-size`), border-radius değerleri CSS değişkenleri (CSS Variables) olarak tanımlanır.
+2. **Merkezi Sınıflar (`@layer components`):** `.btn-base`, `.btn-primary`, `.card-base` gibi sınıflar bu değişkenleri tüketir.
+3. **UI Bileşenleri (`UI.tsx`):** `Button`, `Card` gibi React bileşenleri, hardcoded (sabit) Tailwind sınıfları yerine bu merkezi sınıfları kullanır.
+
+Bu sayede, örneğin uygulamanın ana rengini veya butonların köşe kesim stilini değiştirmek istediğinizde, sadece `index.css` dosyasındaki değişkenleri güncellemeniz yeterlidir. Tüm uygulama anında yeni tasarıma uyum sağlar.
+
+### Mimari Diyagram
+
+```mermaid
+graph TD
+    subgraph "Tasarım Merkezi (index.css)"
+        A[CSS Değişkenleri<br>--cut-size, --btn-primary-bg] --> B[Merkezi Sınıflar<br>.btn-base, .card-base]
+    end
+
+    subgraph "UI Kütüphanesi (UI.tsx)"
+        B --> C[Button Component]
+        B --> D[Card Component]
+        B --> E[Input Component]
+    end
+
+    subgraph "Uygulama Ekranları"
+        C --> F[Feed.tsx]
+        D --> F
+        C --> G[Explore.tsx]
+        D --> G
+        C --> H[Yeni Eklenen Sayfalar]
+        D --> H
+    end
+
+    style A fill:#c4f000,stroke:#000,stroke-width:2px,color:#000
+    style B fill:#E1D9C5,stroke:#000,stroke-width:2px,color:#000
+    style C fill:#F7F5F0,stroke:#000,stroke-width:1px,color:#000
+    style D fill:#F7F5F0,stroke:#000,stroke-width:1px,color:#000
+    style E fill:#F7F5F0,stroke:#000,stroke-width:1px,color:#000
+```
+
 *Bu doküman, uygulamanın mevcut mimarisini ve kod kalitesini belgelemek amacıyla hazırlanmıştır. Gelecekteki geliştirmeler için bir referans noktasıdır.*

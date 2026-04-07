@@ -35,6 +35,26 @@
 
     --glass-bg: rgba(255, 255, 255, 0.5);
     --glass-border: rgba(44, 42, 40, 0.05);
+
+    /* --- MERKEZİ TASARIM SİSTEMİ (CENTRALIZED DESIGN SYSTEM) --- */
+    /* Şekil ve Kenar (Shape & Borders) */
+    --cut-size: 20px;
+    --cut-size-sm: 10px;
+    --border-radius-default: 16px;
+    
+    /* Buton Renkleri (Button Colors) */
+    --btn-primary-bg: var(--color-lime-primary);
+    --btn-primary-text: #000000;
+    --btn-primary-hover: var(--color-lime-dark);
+    
+    --btn-secondary-bg: rgba(44, 42, 40, 0.1);
+    --btn-secondary-text: var(--text-primary);
+    --btn-secondary-hover: rgba(44, 42, 40, 0.2);
+    
+    --btn-outline-border: var(--color-lime-primary);
+    --btn-outline-text: var(--color-lime-primary);
+    --btn-outline-hover-bg: var(--color-lime-primary);
+    --btn-outline-hover-text: #000000;
   }
 
   .dark {
@@ -49,6 +69,10 @@
 
     --glass-bg: rgba(21, 20, 19, 0.5);
     --glass-border: rgba(255, 255, 255, 0.05);
+
+    /* Buton Renkleri (Karanlık Mod) */
+    --btn-secondary-bg: rgba(234, 232, 227, 0.05);
+    --btn-secondary-hover: rgba(234, 232, 227, 0.15);
   }
 
   body {
@@ -59,6 +83,19 @@
 @layer utilities {
   .glass {
     @apply backdrop-blur-xl bg-bg-card border border-border-card shadow-sm;
+  }
+  .card-base {
+    @apply backdrop-blur-xl bg-bg-card border border-border-card shadow-sm transition-all duration-500 relative overflow-hidden;
+  }
+  .card-base::before {
+    content: '';
+    @apply absolute top-0 right-0 w-32 h-32 bg-lime-primary/5 blur-[60px] -mr-16 -mt-16 rounded-full transition-opacity duration-500 opacity-0;
+  }
+  .card-base:hover {
+    @apply scale-[1.02] shadow-2xl shadow-lime-primary/10 border-lime-primary/30;
+  }
+  .card-base:hover::before {
+    @apply opacity-100;
   }
   .frosted-glass {
     @apply backdrop-blur-3xl bg-bg-card border border-border-card shadow-md;
@@ -76,10 +113,15 @@
     @apply backdrop-blur-xl bg-white/80 border border-black/5;
   }
   .cut-corner {
-    clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px);
+    clip-path: polygon(var(--cut-size) 0, 100% 0, 100% calc(100% - var(--cut-size)), calc(100% - var(--cut-size)) 100%, 0 100%, 0 var(--cut-size));
+    border-radius: 0;
   }
   .cut-corner-sm {
-    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    clip-path: polygon(var(--cut-size-sm) 0, 100% 0, 100% calc(100% - var(--cut-size-sm)), calc(100% - var(--cut-size-sm)) 100%, 0 100%, 0 var(--cut-size-sm));
+    border-radius: 0;
+  }
+  .rounded-default {
+    border-radius: var(--border-radius-default);
   }
   .glass-modal {
     @apply backdrop-blur-3xl bg-bg-primary/95 border border-text-primary/10 shadow-2xl;
@@ -90,6 +132,59 @@
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
+  }
+}
+
+@layer components {
+  /* Merkezi Buton Stilleri */
+  .btn-base {
+    @apply inline-flex items-center justify-center transition-all active:scale-95 disabled:opacity-50 disabled:pointer-events-none cursor-pointer font-black uppercase tracking-widest;
+  }
+  .btn-primary {
+    background-color: var(--btn-primary-bg);
+    color: var(--btn-primary-text);
+  }
+  .btn-primary:hover {
+    background-color: var(--btn-primary-hover);
+  }
+  .btn-secondary {
+    background-color: var(--btn-secondary-bg);
+    color: var(--btn-secondary-text);
+  }
+  .btn-secondary:hover {
+    background-color: var(--btn-secondary-hover);
+  }
+  .btn-outline {
+    border: 2px solid var(--btn-outline-border);
+    color: var(--btn-outline-text);
+  }
+  .btn-outline:hover {
+    background-color: var(--btn-outline-hover-bg);
+    color: var(--btn-outline-hover-text);
+  }
+  .btn-ghost {
+    @apply hover:bg-text-primary/5 text-text-primary;
+  }
+  .btn-glass {
+    @apply border border-text-primary/10 hover:bg-text-primary/20 text-text-primary backdrop-blur-xl bg-bg-card shadow-sm;
+  }
+  .btn-black {
+    @apply bg-black text-white hover:bg-gray-800;
+  }
+
+  /* Merkezi Kart Tasarımı (Central Card Design) */
+  .central-card {
+    @apply backdrop-blur-xl bg-bg-card border border-border-card shadow-sm transition-all duration-500 relative overflow-hidden rounded-2xl p-6;
+  }
+  .central-card::before {
+    content: '';
+    @apply absolute top-0 right-0 w-32 h-32 bg-lime-primary/5 blur-[60px] -mr-16 -mt-16 rounded-full transition-opacity duration-500 opacity-0;
+  }
+  .central-card:hover {
+    @apply scale-[1.02] shadow-2xl shadow-lime-primary/10 border-lime-primary/30;
+  }
+  .central-card:hover::before {
+    @apply opacity-100;
   }
 }
 
