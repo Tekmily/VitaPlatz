@@ -19,9 +19,9 @@ export const Explore: React.FC = () => {
     : [...Array(12)];
 
   return (
-    <div className="max-w-4xl mx-auto py-4 space-y-6 px-4 relative glass cut-corner p-4">
+    <div className="max-w-4xl mx-auto py-4 space-y-6 px-4 relative bg-bg-primary border border-text-primary/10 rounded-3xl p-6">
       {/* Search Bar Mobile */}
-      <div className="md:hidden flex items-center glass cut-corner px-4 py-3 border border-text-primary/5">
+      <div className="md:hidden flex items-center bg-bg-primary border border-text-primary/10 rounded-2xl px-4 py-3">
         <Search size={20} className="text-text-primary/40" />
         <input 
           type="text" 
@@ -38,9 +38,14 @@ export const Explore: React.FC = () => {
       {/* Trending */}
       <div className="flex gap-2 overflow-x-auto no-scrollbar">
         <Button 
-          variant={selectedTag === null ? 'primary' : 'glass'}
+          variant="ghost"
           size="sm"
-          className="shrink-0 px-4 py-2 rounded-full text-[10px]"
+          className={cn(
+            "shrink-0 px-6 py-3 text-[11px] font-bold uppercase tracking-widest cut-corner transition-colors",
+            selectedTag === null 
+              ? "bg-lime-primary text-black hover:bg-lime-primary/90" 
+              : "bg-black/5 hover:bg-black/10 text-text-primary"
+          )}
           onClick={() => setSelectedTag(null)}
         >
           {t('all')}
@@ -48,9 +53,14 @@ export const Explore: React.FC = () => {
         {TRENDING_HASHTAGS.map(tag => (
           <Button 
             key={tag} 
-            variant={selectedTag === tag ? 'primary' : 'glass'}
+            variant="ghost"
             size="sm"
-            className="shrink-0 px-4 py-2 rounded-full text-[10px]"
+            className={cn(
+              "shrink-0 px-6 py-3 text-[11px] font-bold uppercase tracking-widest cut-corner transition-colors",
+              selectedTag === tag 
+                ? "bg-lime-primary text-black hover:bg-lime-primary/90" 
+                : "bg-black/5 hover:bg-black/10 text-text-primary"
+            )}
             onClick={() => setSelectedTag(tag)}
           >
             {tag}
@@ -158,7 +168,7 @@ export const Explore: React.FC = () => {
                     </div>
                   </div>
 
-                  <Button className="w-full mt-8 py-4 font-black uppercase tracking-widest text-xs" onClick={() => setSelectedImage(null)}>
+                  <Button variant="black" className="w-full mt-8 py-4 font-black uppercase tracking-widest text-xs" onClick={() => setSelectedImage(null)}>
                     Kapat
                   </Button>
                 </div>

@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 import { Avatar, Button, Input, Card } from './UI';
 
 export const Sidebar: React.FC = () => {
-  const { activeTab, setActiveTab, language, currentUser, setActiveOverlay, setActiveProfileUserId, showToast, isSidebarCollapsed, setIsSidebarCollapsed, logout } = useAppContext();
+  const { activeTab, setActiveTab, language, currentUser, setActiveOverlay, setActiveProfileUserId, showToast, isSidebarCollapsed, setIsSidebarCollapsed, logout, accentColor } = useAppContext();
   const t = LANGUAGES[language];
   const isAdmin = currentUser.role === 'admin' || currentUser.role === 'owner';
 
@@ -46,19 +46,23 @@ export const Sidebar: React.FC = () => {
         "hidden md:flex flex-col w-64 h-screen frosted-glass border-r border-black/5 dark:border-text-primary/5 fixed left-0 top-0 z-40 transition-transform duration-300",
         isSidebarCollapsed ? "-translate-x-full" : "translate-x-0"
       )}>
-        <div className="flex items-center gap-3 p-6 shrink-0">
+        <div className="flex items-center gap-3 p-6 shrink-0 bg-transparent m-4">
           <div className="w-10 h-10 bg-lime-primary cut-corner flex items-center justify-center font-display text-2xl text-black">
             V
           </div>
-          <span className="font-display text-2xl tracking-wider">VITAPLATZ</span>
+          <div className="flex items-center gap-1">
+            <span className="font-display text-2xl tracking-wider" style={{ color: accentColor }}>VITA</span>
+            <span className="font-display text-2xl tracking-wider text-black">PLATZ</span>
+          </div>
         </div>
 
         <div className="px-4 mb-6">
           <Button 
-            className="w-full py-4 rounded-xl font-black uppercase tracking-widest gap-3 shadow-lg shadow-lime-primary/20"
+            style={{ backgroundColor: accentColor }}
+            className="w-full py-6 cut-corner font-black uppercase tracking-widest gap-3 border-none text-black hover:opacity-90 shadow-none transition-all"
             onClick={() => setActiveOverlay('create-menu')}
           >
-            <PlusSquare size={20} /> Oluştur
+            <PlusSquare size={20} className="text-black" /> Oluştur
           </Button>
         </div>
 
@@ -68,7 +72,7 @@ export const Sidebar: React.FC = () => {
             key={item.id}
             onClick={() => setActiveTab(item.id)}
             className={cn(
-              'w-full flex items-center gap-4 px-4 py-3 transition-all rounded-lg group',
+              'w-full flex items-center gap-4 px-4 py-3 transition-all cut-corner group',
               activeTab === item.id ? 'bg-lime-primary/10 text-lime-primary' : 'text-text-primary/60 hover:text-text-primary hover:bg-black/5 dark:hover:bg-text-primary/5'
             )}
           >
@@ -91,7 +95,7 @@ export const Sidebar: React.FC = () => {
                 key={item.id}
                 onClick={() => setActiveTab(item.id)}
                 className={cn(
-                  'w-full flex items-center gap-4 px-4 py-3 transition-all rounded-lg group',
+                  'w-full flex items-center gap-4 px-4 py-3 transition-all cut-corner group',
                   activeTab === item.id ? 'bg-lime-primary/10 text-lime-primary' : 'text-text-primary/60 hover:text-text-primary hover:bg-black/5 dark:hover:bg-text-primary/5'
                 )}
               >
@@ -107,18 +111,11 @@ export const Sidebar: React.FC = () => {
       </nav>
 
       <div className="p-4 border-t border-black/5 dark:border-text-primary/5 shrink-0">
-        <div className="flex items-center gap-3 px-2 cursor-pointer hover:bg-black/5 dark:hover:bg-text-primary/5 p-2 rounded-lg transition-colors group" onClick={() => setActiveProfileUserId(currentUser.id)}>
+        <div className="flex items-center gap-3 px-2 cursor-pointer hover:bg-black/5 dark:hover:bg-text-primary/5 p-2 rounded-lg transition-colors group cut-corner bg-bg-primary" onClick={() => setActiveProfileUserId(currentUser.id)}>
           <Avatar src={currentUser.avatar} size="md" />
           <div className="flex flex-col flex-1 min-w-0">
             <div className="flex items-center justify-between gap-2">
               <span className="text-sm font-bold truncate">{currentUser.name}</span>
-              <button 
-                onClick={(e) => { e.stopPropagation(); logout(); }}
-                className="p-1.5 bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white rounded-lg transition-all"
-                title="Çıkış Yap"
-              >
-                <LogOut size={14} />
-              </button>
             </div>
             <button 
               onClick={(e) => { e.stopPropagation(); setActiveTab(8); }}
@@ -128,6 +125,13 @@ export const Sidebar: React.FC = () => {
               {currentUser.VtCoinBalance} VtCoin
             </button>
           </div>
+          <button 
+            onClick={(e) => { e.stopPropagation(); logout(); }}
+            className="p-2 cut-corner bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white transition-all"
+            title="Çıkış Yap"
+          >
+            <LogOut size={16} />
+          </button>
         </div>
       </div>
     </aside>
@@ -230,7 +234,7 @@ export const BottomNav: React.FC = () => {
 };
 
 export const Topbar: React.FC = () => {
-  const { currentUser, setActiveOverlay, showToast, setActiveTab, setIsMessageWindowOpen, isSidebarCollapsed, setIsSidebarCollapsed, setActiveMatchId } = useAppContext();
+  const { currentUser, setActiveOverlay, showToast, setActiveTab, setIsMessageWindowOpen, isSidebarCollapsed, setIsSidebarCollapsed, setActiveMatchId, accentColor, chatList, notifications } = useAppContext();
   const liveMatches = DEMO_MATCHS.filter(m => m.status === 'live');
   
   return (
@@ -244,28 +248,38 @@ export const Topbar: React.FC = () => {
           <div className="w-8 h-8 bg-lime-primary cut-corner flex items-center justify-center font-display text-lg text-black">
             V
           </div>
+          <div className="flex flex-col">
+            <span className="font-display text-lg tracking-wider" style={{ color: accentColor }}>VITA</span>
+            <span className="font-display text-lg tracking-wider text-black">PLATZ</span>
+          </div>
         </div>
 
         <div className="flex items-center gap-4 ml-auto">
           <Button 
             variant="ghost" 
             size="icon" 
-            className="relative w-8 h-8 cut-corner flex items-center justify-center p-0 bg-lime-primary text-black hover:bg-lime-primary/90" 
+            className="relative w-9 h-9 cut-corner flex items-center justify-center p-0 bg-lime-primary text-black hover:bg-lime-primary/90" 
             onClick={() => setActiveOverlay('notifs')}
           >
             <Bell size={18} />
-            <span className="absolute -top-1 -right-1 w-4 h-4 bg-yellow-500 rounded-full text-[10px] flex items-center justify-center text-black font-bold border-2 border-bg-primary">
-              3
-            </span>
+            {notifications.filter(n => !n.read).length > 0 && (
+              <span className="absolute -top-1 -right-1 w-4 h-4 bg-yellow-500 rounded-full text-[10px] flex items-center justify-center text-black font-bold border-2 border-bg-primary">
+                {notifications.filter(n => !n.read).length}
+              </span>
+            )}
           </Button>
           <Button 
             variant="ghost" 
             size="icon" 
-            className="w-8 h-8 cut-corner flex items-center justify-center p-0 bg-lime-primary text-black hover:bg-lime-primary/90" 
+            className="relative w-9 h-9 cut-corner flex items-center justify-center p-0 bg-lime-primary text-black hover:bg-lime-primary/90" 
             onClick={() => setIsMessageWindowOpen(true)}
           >
             <MessageSquare size={18} />
-            <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full text-[10px] flex items-center justify-center text-black font-bold border-2 border-bg-primary">2</span>
+            {chatList.reduce((sum, chat) => sum + chat.unread, 0) > 0 && (
+              <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full text-[10px] flex items-center justify-center text-black font-bold border-2 border-bg-primary">
+                {chatList.reduce((sum, chat) => sum + chat.unread, 0)}
+              </span>
+            )}
           </Button>
         </div>
       </div>
@@ -275,7 +289,7 @@ export const Topbar: React.FC = () => {
         className="h-8 bg-lime-primary/5 border-t border-text-primary/5 overflow-hidden flex items-center relative"
       >
         <div 
-          className="absolute left-0 top-0 bottom-0 px-4 bg-lime-primary text-black font-bold text-[10px] flex items-center z-20 shadow-[10px_0_20px_rgba(0,0,0,0.5)] cursor-pointer"
+          className="absolute left-0 top-0 bottom-0 px-8 bg-lime-primary text-red-600 font-bold text-[10px] flex items-center z-20 shadow-[10px_0_20px_rgba(0,0,0,0.5)] cursor-pointer animate-fade"
           onClick={() => setActiveTab(4)}
         >
           LIVE

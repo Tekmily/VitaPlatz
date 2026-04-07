@@ -20,10 +20,10 @@
 
 @layer base {
   :root {
-    --bg-primary: #fafafa; /* Very light off-white */
-    --text-primary: #0a0a0a; /* Almost black */
-    --glass-bg: rgba(0, 0, 0, 0.03);
-    --glass-border: rgba(0, 0, 0, 0.08);
+    --bg-primary: #f2e8cf; /* Beige background */
+    --text-primary: #2d2a26; /* Dark brown-gray text for better contrast with beige */
+    --glass-bg: rgba(255, 255, 255, 0.2);
+    --glass-border: rgba(255, 255, 255, 0.3);
   }
 
   .dark {
@@ -86,4 +86,20 @@
 @keyframes pulse {
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: .5; transform: scale(1.2); }
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+.animate-blink {
+  animation: blink 1s step-end infinite;
+}
+
+@keyframes fade {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+.animate-fade {
+  animation: fade 3s ease-in-out infinite;
 }

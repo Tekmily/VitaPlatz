@@ -284,7 +284,7 @@ const CourtCard: React.FC<{ court: any; onBook: () => void; compact?: boolean }>
         </div>
         
         <div className={cn("flex gap-1", compact ? "mt-1" : "mt-4")}>
-          <Button className="flex-1" size={compact ? "xs" : "sm"} onClick={onBook} style={compact ? { fontSize: '8px', padding: '2px 4px', height: '20px' } : {}}>
+          <Button variant="black" className="flex-1" size={compact ? "xs" : "sm"} onClick={onBook} style={compact ? { fontSize: '8px', padding: '2px 4px', height: '20px' } : {}}>
             {compact ? 'KİRALA' : t('book_now')}
           </Button>
           <Button 

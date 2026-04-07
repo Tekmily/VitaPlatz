@@ -13,10 +13,24 @@ export const Feed: React.FC = () => {
   const stories = DEMO_USERS.filter(u => u.hasStory || u.isLive);
 
   return (
-    <div className="w-full mx-auto py-4 space-y-6 pt-0 glass cut-corner p-4">
+    <div 
+      className="w-full h-full overflow-y-auto pt-0 glass cut-corner p-4"
+      onTouchStart={(e) => {
+        const touch = e.touches[0];
+        (e.currentTarget as any).startY = touch.clientY;
+      }}
+      onTouchEnd={(e) => {
+        const touch = e.changedTouches[0];
+        const startY = (e.currentTarget as any).startY;
+        if (touch.clientY - startY > 100) {
+          showToast('Akış yenileniyor...');
+          window.location.reload();
+        }
+      }}
+    >
       {/* Stories */}
-      <div className="sticky top-0 z-30 bg-bg-primary/95 backdrop-blur-md py-3 px-4 border-b border-text-primary/5">
-        <div className="flex gap-4 overflow-x-auto no-scrollbar">
+      <div className="sticky top-0 z-30 bg-bg-primary/95 backdrop-blur-md py-3 border-b border-text-primary/5">
+        <div className="flex gap-4 overflow-x-auto no-scrollbar px-4">
           <div className="flex flex-col items-center gap-1 shrink-0 cursor-pointer" onClick={() => setActiveOverlay('create-menu')}>
             <div className="relative">
               <Avatar src={DEMO_USERS[0].avatar} size="lg" cut={true} />
@@ -165,7 +179,7 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
             variant="ghost" 
             size="sm"
             onClick={() => setLiked(!liked)}
-            className={cn('flex items-center gap-1.5 transition-colors h-auto p-0 bg-transparent hover:bg-transparent', liked ? 'text-red-500' : 'text-text-primary/60 hover:text-text-primary')}
+            className={cn('flex items-center gap-1.5 transition-colors h-auto p-2 cut-corner bg-black/5 hover:bg-black/10', liked ? 'text-red-500' : 'text-text-primary/60 hover:text-text-primary')}
           >
             <Heart size={20} fill={liked ? 'currentColor' : 'none'} />
             <span className="text-xs font-bold">{post.likes + (liked ? 1 : 0)}</span>
@@ -173,23 +187,23 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
           <Button 
             variant="ghost"
             size="sm"
-            className={cn('flex items-center gap-1.5 transition-colors h-auto p-0 bg-transparent hover:bg-transparent', isExpanded ? 'text-lime-primary' : 'text-text-primary/60 hover:text-text-primary')} 
+            className={cn('flex items-center gap-1.5 transition-colors h-auto p-2 cut-corner bg-black/5 hover:bg-black/10', isExpanded ? 'text-lime-primary' : 'text-text-primary/60 hover:text-text-primary')} 
             onClick={() => setIsExpanded(!isExpanded)}
           >
             <MessageCircle size={20} />
             <span className="text-xs font-bold">{post.comments}</span>
           </Button>
-          <Button variant="ghost" size="icon" className="text-text-primary/60 hover:text-text-primary transition-colors h-auto p-0 bg-transparent hover:bg-transparent" onClick={() => setActiveSheet('share')}>
+          <Button variant="ghost" size="icon" className="text-text-primary/60 hover:text-text-primary transition-colors h-auto p-2 cut-corner bg-black/5 hover:bg-black/10" onClick={() => setActiveSheet('share')}>
             <Share2 size={20} />
           </Button>
-          <Button variant="ghost" size="icon" className="text-text-primary/60 hover:text-text-primary transition-colors h-auto p-0 bg-transparent hover:bg-transparent" onClick={() => setActiveSheet('gift')}>
+          <Button variant="ghost" size="icon" className="text-text-primary/60 hover:text-text-primary transition-colors h-auto p-2 cut-corner bg-black/5 hover:bg-black/10" onClick={() => setActiveSheet('gift')}>
             <Gift size={20} />
           </Button>
         </div>
         <Button 
           variant="ghost"
           size="icon"
-          className={cn('transition-colors h-auto p-0 bg-transparent hover:bg-transparent', isSaved ? 'text-lime-primary' : 'text-text-primary/60 hover:text-text-primary')} 
+          className={cn('transition-colors h-auto p-2 cut-corner bg-black/5 hover:bg-black/10', isSaved ? 'text-lime-primary' : 'text-text-primary/60 hover:text-text-primary')} 
           onClick={handleBookmark}
         >
           <Bookmark size={20} fill={isSaved ? 'currentColor' : 'none'} />

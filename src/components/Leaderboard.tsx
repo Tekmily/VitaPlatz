@@ -53,7 +53,7 @@ export const Leaderboard: React.FC = () => {
             <Avatar src={top3[1].avatar} size="lg" className="border-4 border-gray-400/30 relative z-10" />
             <div className="absolute -top-8 left-1/2 -translate-x-1/2 text-3xl drop-shadow-lg">🥈</div>
           </div>
-          <div className="w-24 h-32 bg-text-primary/5 backdrop-blur-xl border border-text-primary/10 rounded-t-3xl flex flex-col items-center justify-center shadow-2xl group-hover:bg-text-primary/10 transition-all">
+          <div className="w-24 h-32 bg-text-primary/5 backdrop-blur-xl border border-transparent cut-corner flex flex-col items-center justify-center shadow-2xl group-hover:bg-text-primary/10 transition-all">
             <span className="text-xs font-black text-text-primary/40 uppercase">2. SIRA</span>
             <span className="text-sm font-black mt-1 truncate max-w-[80px]">{top3[1].name}</span>
             <span className="text-[10px] text-lime-primary font-bold mt-2">{top3[1].xp} XP</span>
@@ -67,7 +67,7 @@ export const Leaderboard: React.FC = () => {
             <Avatar src={top3[0].avatar} size="xl" className="border-4 border-lime-primary relative z-10 shadow-[0_0_30px_rgba(163,230,53,0.3)]" />
             <div className="absolute -top-10 left-1/2 -translate-x-1/2 text-5xl drop-shadow-2xl animate-bounce-slow">👑</div>
           </div>
-          <div className="w-32 h-44 bg-lime-primary/10 backdrop-blur-2xl border border-lime-primary/30 rounded-t-[2.5rem] flex flex-col items-center justify-center shadow-2xl group-hover:bg-lime-primary/20 transition-all">
+          <div className="w-32 h-44 bg-lime-primary/10 backdrop-blur-2xl border border-transparent cut-corner flex flex-col items-center justify-center shadow-2xl group-hover:bg-lime-primary/20 transition-all">
             <span className="text-xs font-black text-lime-primary uppercase tracking-widest">ŞAMPİYON</span>
             <span className="text-lg font-black mt-1 truncate max-w-[100px]">{top3[0].name}</span>
             <span className="text-xs font-black text-text-primary mt-2">{top3[0].xp} XP</span>
@@ -81,7 +81,7 @@ export const Leaderboard: React.FC = () => {
             <Avatar src={top3[2].avatar} size="lg" className="border-4 border-amber-700/30 relative z-10" />
             <div className="absolute -top-8 left-1/2 -translate-x-1/2 text-3xl drop-shadow-lg">🥉</div>
           </div>
-          <div className="w-24 h-28 bg-text-primary/5 backdrop-blur-xl border border-text-primary/10 rounded-t-3xl flex flex-col items-center justify-center shadow-2xl group-hover:bg-text-primary/10 transition-all">
+          <div className="w-24 h-28 bg-text-primary/5 backdrop-blur-xl border border-transparent cut-corner flex flex-col items-center justify-center shadow-2xl group-hover:bg-text-primary/10 transition-all">
             <span className="text-xs font-black text-text-primary/40 uppercase">3. SIRA</span>
             <span className="text-sm font-black mt-1 truncate max-w-[80px]">{top3[2].name}</span>
             <span className="text-[10px] text-lime-primary font-bold mt-2">{top3[2].xp} XP</span>
@@ -97,7 +97,7 @@ export const Leaderboard: React.FC = () => {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.05 }}
-            className="flex items-center justify-between p-5 bg-text-primary/5 border border-text-primary/5 rounded-3xl group hover:bg-text-primary/10 transition-all cursor-pointer relative overflow-hidden" 
+            className="flex items-center justify-between p-5 bg-text-primary/5 border border-text-primary/5 cut-corner group hover:bg-text-primary/10 transition-all cursor-pointer relative overflow-hidden" 
             onClick={() => setActiveProfileUserId(user.id)}
           >
             <div className="flex items-center gap-6">

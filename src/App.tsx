@@ -128,7 +128,7 @@ const AppContent: React.FC = () => {
         {/* Topbar is hidden for Reels and Live to give full screen feel */}
         {activeTab !== 2 && activeTab !== 3 && <Topbar />}
         
-        <div className={cn("h-full w-full", activeTab !== 2 && activeTab !== 3 ? 'pt-20' : '')}>
+        <div className={cn("h-full w-full frosted-glass cut-corner", activeTab !== 2 && activeTab !== 3 ? 'pt-20' : '')}>
           <motion.div 
             className="flex h-full w-full"
             animate={{ x: `-${activeTab * 100}%` }}

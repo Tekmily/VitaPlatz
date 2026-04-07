@@ -19,7 +19,8 @@ export const Button: React.FC<ButtonProps> = ({
     secondary: 'bg-text-primary/10 dark:bg-text-primary/5 text-text-primary hover:bg-text-primary/20 font-black uppercase tracking-widest',
     outline: 'border-2 border-lime-primary text-lime-primary hover:bg-lime-primary hover:text-black font-black uppercase tracking-widest',
     ghost: 'hover:bg-text-primary/5 text-text-primary font-black uppercase tracking-widest',
-    glass: 'glass border border-text-primary/10 hover:bg-text-primary/20 text-text-primary font-black uppercase tracking-widest'
+    glass: 'glass border border-text-primary/10 hover:bg-text-primary/20 text-text-primary font-black uppercase tracking-widest',
+    black: 'bg-black text-white hover:bg-gray-800 font-black uppercase tracking-widest cursor-pointer'
   };
 
   const sizes = {

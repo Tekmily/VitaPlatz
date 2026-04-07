@@ -6,18 +6,18 @@ import { useAppContext } from '@/context/AppContext';
 import { motion, AnimatePresence } from 'motion/react';
 
 export const MessageWindow: React.FC = () => {
-  const { isMessageWindowOpen, setIsMessageWindowOpen, showToast, t } = useAppContext();
+  const { isMessageWindowOpen, setIsMessageWindowOpen, showToast, t, chatList, setChatList } = useAppContext();
   const [activeTab, setActiveTab] = useState<'all' | 'direct' | 'groups'>('all');
   const [selectedChat, setSelectedChat] = useState<any | null>(null);
 
-  const chats = [
-    { id: 1, name: 'Futbol Grubu', type: 'group', lastMsg: 'Ali: Maç ne zaman?', time: '2m', unread: 3, avatar: '⚽' },
-    { id: 2, name: 'Ali Öztürk', type: 'direct', lastMsg: 'Tamamdır, görüşürüz.', time: '15m', unread: 0, avatar: 'https://i.pravatar.cc/150?u=ali' },
-    { id: 3, name: 'Tenis Kulübü', type: 'group', lastMsg: 'Hoca: Yarın ders var.', time: '1h', unread: 1, avatar: '🎾' },
-    { id: 4, name: 'Sude Kaya', type: 'direct', lastMsg: 'Saha kiralandı mı?', time: '2h', unread: 0, avatar: 'https://i.pravatar.cc/150?u=sude' },
-  ];
+  const filteredChats = activeTab === 'all' ? chatList : chatList.filter(c => c.type === (activeTab === 'direct' ? 'direct' : 'group'));
 
-  const filteredChats = activeTab === 'all' ? chats : chats.filter(c => c.type === (activeTab === 'direct' ? 'direct' : 'group'));
+  const handleChatClick = (chat: any) => {
+    setSelectedChat(chat);
+    if (chat.unread > 0) {
+      setChatList(prev => prev.map(c => c.id === chat.id ? { ...c, unread: 0 } : c));
+    }
+  };
 
   return (
     <div className="fixed bottom-4 right-4 z-[100] pointer-events-none">
@@ -70,7 +70,7 @@ export const MessageWindow: React.FC = () => {
                   {filteredChats.map(chat => (
                     <button 
                       key={chat.id}
-                      onClick={() => setSelectedChat(chat)}
+                      onClick={() => handleChatClick(chat)}
                       className="w-full p-3 hover:bg-text-primary/5 rounded-2xl flex items-center gap-3 transition-all group border border-transparent"
                     >
                       <div className="relative">

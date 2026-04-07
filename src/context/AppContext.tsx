@@ -66,6 +66,11 @@ interface AppContextType {
   setActiveProfileTab: (tab: string) => void;
   courtViewMode: 'list' | 'map';
   setCourtViewMode: (mode: 'list' | 'map') => void;
+  chatList: any[];
+  setChatList: React.Dispatch<React.SetStateAction<any[]>>;
+  notifications: any[];
+  setNotifications: React.Dispatch<React.SetStateAction<any[]>>;
+  markNotificationAsRead: (id: number) => void;
 }
 
 const DEFAULT_SETTINGS: SettingsState = {
@@ -100,6 +105,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [activeProfileTab, setActiveProfileTab] = useState('posts');
   const [courtViewMode, setCourtViewMode] = useState<'list' | 'map'>('list');
+  const [chatList, setChatList] = useState([
+    { id: 1, name: 'Futbol Grubu', type: 'group', lastMsg: 'Ali: Maç ne zaman?', time: '2m', unread: 3, avatar: '⚽' },
+    { id: 2, name: 'Ali Öztürk', type: 'direct', lastMsg: 'Tamamdır, görüşürüz.', time: '15m', unread: 0, avatar: 'https://i.pravatar.cc/150?u=ali' },
+    { id: 3, name: 'Tenis Kulübü', type: 'group', lastMsg: 'Hoca: Yarın ders var.', time: '1h', unread: 1, avatar: '🎾' },
+    { id: 4, name: 'Sude Kaya', type: 'direct', lastMsg: 'Saha kiralandı mı?', time: '2h', unread: 0, avatar: 'https://i.pravatar.cc/150?u=sude' },
+  ]);
+
+  const [notifications, setNotifications] = useState([
+    { id: 1, type: 'like', user: 'Kaan Demir', text: 'gönderini beğendi.', time: '2d', read: false },
+    { id: 2, type: 'comment', user: 'Sude Yılmaz', text: 'gönderine yorum yaptı: "Harika maçtı!"', time: '1s', read: false },
+    { id: 3, type: 'follow', user: 'Ali Vefa', text: 'seni takip etmeye başladı.', time: '3s', read: true },
+    { id: 4, type: 'match', user: 'VitaPlatz', text: 'Yaklaşan maçın 1 saat sonra başlıyor.', time: '5s', read: true },
+  ]);
+
+  const markNotificationAsRead = (id: number) => {
+    setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
+  };
 
   const sendMessage = (text: string, sender: string = 'System') => {
     const newMessage = {
@@ -296,7 +318,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       isSidebarCollapsed, setIsSidebarCollapsed,
       updateCurrentUser,
       activeProfileTab, setActiveProfileTab,
-      courtViewMode, setCourtViewMode
+      courtViewMode, setCourtViewMode,
+      chatList, setChatList,
+      notifications, setNotifications, markNotificationAsRead
     }}>
       {children}
     </AppContext.Provider>

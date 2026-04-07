@@ -13,11 +13,12 @@ const DEMO_NOTIFICATIONS = [
 ];
 
 export const Notifications: React.FC = () => {
-  const { activeOverlay, setActiveOverlay, setActiveTab, setActiveProfileUserId, setActivePostId, showToast } = useAppContext();
+  const { activeOverlay, setActiveOverlay, setActiveTab, setActiveProfileUserId, setActivePostId, showToast, notifications, markNotificationAsRead } = useAppContext();
 
   if (activeOverlay !== 'notifs') return null;
 
   const handleNotificationClick = (notif: any) => {
+    markNotificationAsRead(notif.id);
     setActiveOverlay('none');
     
     switch (notif.type) {
@@ -70,7 +71,7 @@ export const Notifications: React.FC = () => {
         </div>
 
         <div className="flex-1 overflow-y-auto p-4 space-y-4 no-scrollbar">
-          {DEMO_NOTIFICATIONS.map((notif) => (
+          {notifications.map((notif) => (
             <div 
               key={notif.id} 
               onClick={() => handleNotificationClick(notif)}

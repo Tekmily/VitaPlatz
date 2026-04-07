@@ -66,7 +66,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
         transition={{ type: "spring", damping: 25, stiffness: 200 }}
-        className="bg-black/60 backdrop-blur-3xl border-t sm:border border-white/10 sm:rounded-[2.5rem] rounded-t-[2.5rem] w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh] shadow-2xl"
+        className="bg-black/60 backdrop-blur-3xl border-t sm:border border-white/10 cut-corner w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh] shadow-2xl"
       >
         <div className="p-5 sm:p-6 border-b border-white/5 flex items-center justify-between">
           <h2 className="text-base font-black tracking-tight uppercase italic">{t('court_details')}</h2>
