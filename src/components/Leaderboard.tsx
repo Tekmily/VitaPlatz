@@ -113,7 +113,7 @@ export const Leaderboard: React.FC = () => {
             </div>
             
             <div className="flex items-center gap-6">
-              <div className="text-right">
+              <div className="stats-box !bg-transparent border-none min-w-[80px]">
                 <div className="text-xl font-black tracking-tighter text-lime-primary">{user.xp}</div>
                 <div className="text-[8px] text-text-primary/20 font-black uppercase tracking-widest">XP PUANI</div>
               </div>

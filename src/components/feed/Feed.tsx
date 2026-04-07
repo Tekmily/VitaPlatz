@@ -120,9 +120,14 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
             <span className="text-xs text-text-primary/40">@{user.username} • {post.timestamp}</span>
           </div>
         </div>
-        <button className="text-text-primary/40 hover:text-text-primary" onClick={() => showToast('Seçenekler')}>
+        <Button 
+          variant="ghost" 
+          size="icon" 
+          className="text-text-primary/40 hover:text-text-primary" 
+          onClick={() => showToast('Seçenekler')}
+        >
           <MoreHorizontal size={20} />
-        </button>
+        </Button>
       </div>
 
       <div className="px-4 pb-3">

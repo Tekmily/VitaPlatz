@@ -111,7 +111,7 @@ export const Sidebar: React.FC = () => {
       </nav>
 
       <div className="p-4 border-t border-text-sidebar/10 shrink-0">
-        <div className="flex items-center gap-3 px-2 cursor-pointer hover:bg-text-sidebar/5 p-2 rounded-lg transition-colors group cut-corner bg-bg-sidebar text-text-sidebar" onClick={() => setActiveProfileUserId(currentUser.id)}>
+        <div className="central-card !p-2 flex items-center gap-3 cursor-pointer hover:bg-text-sidebar/5 transition-colors group" onClick={() => setActiveProfileUserId(currentUser.id)}>
           <Avatar src={currentUser.avatar} size="md" />
           <div className="flex flex-col flex-1 min-w-0">
             <div className="flex items-center justify-between gap-2">

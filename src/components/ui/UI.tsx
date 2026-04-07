@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 import { ChevronDown } from 'lucide-react';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'glass' | 'black';
+  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'glass' | 'black' | 'warning';
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'icon';
   cut?: boolean;
 }
@@ -21,7 +21,8 @@ export const Button: React.FC<ButtonProps> = ({
     outline: 'btn-outline',
     ghost: 'btn-ghost',
     glass: 'btn-glass',
-    black: 'btn-black'
+    black: 'btn-black',
+    warning: 'btn-warning'
   };
 
   const sizes = {

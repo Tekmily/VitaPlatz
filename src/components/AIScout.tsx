@@ -147,13 +147,13 @@ export const AIScout: React.FC = () => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4 backdrop-blur-sm overflow-y-auto"
+      className="modal-overlay"
     >
       <motion.div
         initial={{ scale: 0.9, y: 20 }}
         animate={{ scale: 1, y: 0 }}
         exit={{ scale: 0.9, y: 20 }}
-        className="glass-modal cut-corner w-full max-w-4xl overflow-hidden my-8"
+        className="modal-content sm:rounded-[2.5rem] rounded-[2.5rem] w-full max-w-4xl my-8"
       >
         {/* Header */}
         <div className="p-6 border-b border-text-primary/10 flex items-center justify-between sticky top-0 bg-bg-primary/80 backdrop-blur-md z-10">

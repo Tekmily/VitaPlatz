@@ -38,13 +38,13 @@ export const InsufficientBalanceModal: React.FC = () => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 bg-black/80 z-[100] flex items-center justify-center p-4 backdrop-blur-sm"
+      className="modal-overlay"
     >
       <motion.div
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.9, opacity: 0 }}
-        className="glass-modal cut-corner w-full max-w-sm overflow-hidden flex flex-col p-6 text-center"
+        className="modal-content sm:rounded-[2.5rem] rounded-[2.5rem] w-full max-w-sm p-6 text-center"
       >
         <div className="w-16 h-16 bg-red-500/20 text-red-500 rounded-full flex items-center justify-center mx-auto mb-4">
           <AlertCircle size={32} />

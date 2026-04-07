@@ -41,6 +41,7 @@ export const Courts: React.FC = () => {
   const [mapType, setMapType] = useState<'vector' | 'satellite'>('vector');
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [selectedCourt, setSelectedCourt] = useState<Court | null>(null);
+  const [modalMode, setModalMode] = useState<'details' | 'booking'>('details');
   const [isCardsVisible, setIsCardsVisible] = useState(true);
 
   const isDark = settings.theme === 'dark' || (settings.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
@@ -101,10 +102,21 @@ export const Courts: React.FC = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
-              className="w-full px-4 md:px-8 pb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6"
+              className="absolute inset-0 overflow-y-auto no-scrollbar px-4 md:px-8 pb-24 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 auto-rows-max"
             >
               {DEMO_COURTS.map(court => (
-                <CourtCard key={court.id} court={court} onBook={() => setActiveCourtId(court.id)} />
+                <CourtCard 
+                  key={court.id} 
+                  court={court} 
+                  onBook={() => {
+                    setSelectedCourt(court);
+                    setModalMode('booking');
+                  }} 
+                  onDetail={() => {
+                    setSelectedCourt(court);
+                    setModalMode('details');
+                  }}
+                />
               ))}
             </motion.div>
           ) : (
@@ -140,7 +152,10 @@ export const Courts: React.FC = () => {
                       position={[court.lat, court.lng]} 
                       icon={customIcon}
                       eventHandlers={{
-                        click: () => setSelectedCourt(court)
+                        click: () => {
+                          setSelectedCourt(court);
+                          setModalMode('details');
+                        }
                       }}
                     >
                       <Popup className="custom-popup">
@@ -148,7 +163,10 @@ export const Courts: React.FC = () => {
                           <h4 className="font-bold text-black text-xs">{court.name}</h4>
                           <p className="text-[10px] text-gray-600">{court.location}</p>
                           <div className="flex flex-col gap-1 mt-2">
-                            <Button size="xs" className="w-full h-6 text-[8px]" onClick={() => setActiveCourtId(court.id)}>
+                            <Button size="xs" className="w-full h-6 text-[8px]" onClick={() => {
+                              setSelectedCourt(court);
+                              setModalMode('booking');
+                            }}>
                               {t('book_now')}
                             </Button>
                             <Button 
@@ -200,10 +218,18 @@ export const Courts: React.FC = () => {
                           )}
                           onClick={() => {
                             setSelectedCourt(court);
+                            setModalMode('details');
                             setUserLocation([court.lat, court.lng]);
                           }}
                         >
-                          <CourtCard court={court} onBook={() => setActiveCourtId(court.id)} compact />
+                          <CourtCard 
+                            court={court} 
+                            onBook={() => {
+                              setSelectedCourt(court);
+                              setModalMode('booking');
+                            }} 
+                            compact 
+                          />
                         </div>
                       ))}
                     </motion.div>
@@ -241,14 +267,27 @@ export const Courts: React.FC = () => {
           )}
         </AnimatePresence>
       </div>
+
+      <AnimatePresence>
+        {selectedCourt && (
+          <CourtDetailsModal 
+            court={selectedCourt} 
+            initialMode={modalMode}
+            onClose={() => setSelectedCourt(null)} 
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 };
 
-const CourtCard: React.FC<{ court: any; onBook: () => void; compact?: boolean }> = ({ court, onBook, compact }) => {
+const CourtCard: React.FC<{ court: any; onBook: () => void; onDetail?: () => void; compact?: boolean }> = ({ court, onBook, onDetail, compact }) => {
   const { showToast, t } = useAppContext();
   return (
-    <div className={cn("central-card group cursor-pointer overflow-hidden !p-0", compact ? "bg-bg-primary/95 backdrop-blur-md border-lime-primary/20" : "")} onClick={onBook}>
+    <div 
+      className={cn("central-card group cursor-pointer overflow-hidden !p-0", compact ? "bg-bg-primary/95 backdrop-blur-md border-lime-primary/20" : "")}
+      onClick={() => onDetail?.()}
+    >
       <div className={cn("relative overflow-hidden", compact ? "aspect-video" : "aspect-video")}>
         <img 
           src={court.image} 
@@ -286,19 +325,25 @@ const CourtCard: React.FC<{ court: any; onBook: () => void; compact?: boolean }>
         </div>
         
         <div className={cn("flex gap-1", compact ? "mt-1" : "mt-4")}>
-          <Button variant="black" className="flex-1" size={compact ? "xs" : "sm"} onClick={onBook} style={compact ? { fontSize: '8px', padding: '2px 4px', height: '20px' } : {}}>
-            {compact ? 'KİRALA' : t('book_now')}
+          <Button 
+            variant="primary" 
+            className="flex-1 !bg-lime-primary !text-black hover:!bg-lime-primary/90"
+            size={compact ? "xs" : "sm"} 
+            onClick={(e) => { e.stopPropagation(); onBook(); }} 
+            style={compact ? { fontSize: '8px', padding: '2px 4px', height: '20px' } : {}}
+          >
+            {compact ? 'KİRALA' : 'KİRALAMA'}
           </Button>
           <Button 
             variant="secondary" 
             size="icon" 
-            className={cn("shrink-0", compact ? "w-5 h-5" : "")} 
+            className={cn("shrink-0", compact ? "w-5 h-5" : "")}
             onClick={(e) => {
               e.stopPropagation();
               if (compact) {
                 window.open(`https://www.google.com/maps/dir/?api=1&destination=${court.lat},${court.lng}`, '_blank');
               } else {
-                showToast('Saha detayları');
+                onDetail?.();
               }
             }}
           >

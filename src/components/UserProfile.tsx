@@ -158,13 +158,15 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
               )}
             </div>
             {isOwnProfile && !isEditing && (
-              <button 
+              <Button 
+                variant="secondary"
+                size="sm"
                 onClick={() => setIsEditing(true)}
-                className="mt-2 flex items-center gap-1.5 px-3 py-1.5 bg-text-primary/5 hover:bg-text-primary/10 rounded-lg transition-all group"
+                className="mt-2 flex items-center gap-1.5 px-3 py-1.5 bg-text-primary/5 hover:bg-text-primary/10 rounded-lg transition-all group border-none"
               >
                 <SettingsIcon size={12} className="text-text-primary/40 group-hover:text-lime-primary transition-colors" />
                 <span className="text-[10px] font-bold text-text-primary/60 whitespace-nowrap">Kullanıcı bilgilerini ve fotoğraflarını düzenle</span>
-              </button>
+              </Button>
             )}
           </div>
 
@@ -318,14 +320,14 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                   </div>
 
                   {/* Follow/Following Info */}
-                  <div className="flex gap-6 mt-6 text-[10px] font-black uppercase tracking-widest">
-                    <div className="cursor-pointer hover:text-lime-primary transition-colors">
-                      <span className="text-text-primary text-base mr-1">{user.following.length}</span> <span className="text-text-primary/20">TAKİP</span>
-                    </div>
-                    <div className="cursor-pointer hover:text-lime-primary transition-colors">
-                      <span className="text-text-primary text-base mr-1">{user.followers.length}</span> <span className="text-text-primary/20">TAKİPÇİ</span>
-                    </div>
-                  </div>
+              <div className="flex gap-6 mt-6 text-[10px] font-black uppercase tracking-widest">
+                <Button variant="ghost" className="p-0 h-auto hover:text-lime-primary transition-colors border-none">
+                  <span className="text-text-primary text-base mr-1">{user.following.length}</span> <span className="text-text-primary/20">TAKİP</span>
+                </Button>
+                <Button variant="ghost" className="p-0 h-auto hover:text-lime-primary transition-colors border-none">
+                  <span className="text-text-primary text-base mr-1">{user.followers.length}</span> <span className="text-text-primary/20">TAKİPÇİ</span>
+                </Button>
+              </div>
                 </>
               )}
             </div>

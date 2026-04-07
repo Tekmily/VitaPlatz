@@ -92,10 +92,10 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({ initialUser, allStorie
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[200] bg-black flex items-center justify-center"
+      className="modal-overlay !p-0"
       data-swipe-ignore="true"
     >
-      <div className="relative w-full h-full bg-black overflow-hidden">
+      <div className="relative w-full h-full bg-black/40 backdrop-blur-3xl overflow-hidden">
         {/* Progress Bars */}
         <div className="absolute top-4 left-4 right-4 z-50 flex gap-1">
           {stories.map((_, index) => (

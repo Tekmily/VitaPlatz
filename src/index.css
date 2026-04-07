@@ -55,6 +55,10 @@
     --btn-outline-text: var(--color-lime-primary);
     --btn-outline-hover-bg: var(--color-lime-primary);
     --btn-outline-hover-text: #000000;
+
+    --btn-warning-bg: #fbbf24; /* Amber/Yellow */
+    --btn-warning-text: #000000;
+    --btn-warning-hover: #f59e0b;
   }
 
   .dark {
@@ -135,7 +139,16 @@
     border-radius: var(--border-radius-default);
   }
   .glass-modal {
-    @apply backdrop-blur-3xl bg-bg-primary/95 border border-text-primary/10 shadow-2xl;
+    @apply backdrop-blur-3xl bg-bg-card/40 border border-border-card shadow-2xl;
+  }
+  .glass-blur {
+    @apply backdrop-blur-3xl bg-white/5 dark:bg-black/10 border border-white/10 dark:border-white/5;
+  }
+  .modal-overlay {
+    @apply fixed inset-0 bg-white/5 dark:bg-black/20 backdrop-blur-2xl z-[100] flex items-end sm:items-center justify-center sm:p-4;
+  }
+  .modal-content {
+    @apply bg-bg-card/40 backdrop-blur-3xl border sm:border border-border-card w-full overflow-hidden flex flex-col max-h-[90vh] shadow-2xl relative;
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
@@ -149,7 +162,7 @@
 @layer components {
   /* Merkezi Buton Stilleri */
   .btn-base {
-    @apply inline-flex items-center justify-center transition-all active:scale-95 disabled:opacity-50 disabled:pointer-events-none cursor-pointer font-black uppercase tracking-widest;
+    @apply inline-flex items-center justify-center transition-all active:scale-95 disabled:opacity-50 disabled:pointer-events-none cursor-pointer font-black uppercase tracking-widest border-2 border-transparent;
   }
   .btn-primary {
     background-color: var(--btn-primary-bg);
@@ -181,6 +194,13 @@
   }
   .btn-black {
     @apply bg-black text-white hover:bg-gray-800;
+  }
+  .btn-warning {
+    background-color: var(--btn-warning-bg);
+    color: var(--btn-warning-text);
+  }
+  .btn-warning:hover {
+    background-color: var(--btn-warning-hover);
   }
 
   /* Merkezi Input Stilleri */
@@ -265,6 +285,21 @@
   }
   .explore-card:hover img {
     @apply scale-110;
+  }
+
+  /* Merkezi İstatistik Kutusu */
+  .stats-box {
+    @apply text-center bg-lime-primary/5 rounded-xl py-2 border border-lime-primary/10 transition-all hover:bg-lime-primary/10;
+  }
+
+  /* Merkezi AI Scout Kutusu */
+  .ai-scout-box {
+    @apply p-3 bg-black/40 rounded-xl border border-white/5 backdrop-blur-md;
+  }
+
+  /* Merkezi Logo Konteynırı */
+  .logo-container {
+    @apply w-16 h-16 backdrop-blur-xl bg-bg-card border border-border-card shadow-sm rounded-2xl flex items-center justify-center text-4xl transition-transform duration-300;
   }
 }
 

@@ -26,11 +26,24 @@ export const Teams: React.FC = () => {
 
 const TeamCard: React.FC<{ team: any; onClick: () => void }> = ({ team, onClick }) => {
   const { showToast } = useAppContext();
+  const [isRequested, setIsRequested] = useState(false);
+
+  const handleJoinClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (isRequested) {
+      setIsRequested(false);
+      showToast('Katılma isteği iptal edildi');
+    } else {
+      setIsRequested(true);
+      showToast('Katılma isteği gönderildi');
+    }
+  };
+
   return (
     <div className="central-card group cursor-pointer" onClick={onClick}>
       <div className="flex items-start justify-between mb-6 relative z-10">
         <div className="flex items-center gap-4">
-          <div className="w-16 h-16 glass rounded-2xl flex items-center justify-center text-4xl group-hover:scale-110 transition-transform">
+          <div className="logo-container group-hover:scale-110">
             {team.logo}
           </div>
           <div>
@@ -47,21 +60,21 @@ const TeamCard: React.FC<{ team: any; onClick: () => void }> = ({ team, onClick 
       </div>
 
       <div className="grid grid-cols-3 gap-4 mb-6">
-        <div className="text-center bg-lime-primary/5 rounded-xl py-2 border border-lime-primary/10">
+        <div className="stats-box">
           <div className="text-lg font-display text-lime-primary">{team.members}</div>
           <div className="text-[8px] text-text-primary/40 uppercase tracking-widest">Members</div>
         </div>
-        <div className="text-center bg-lime-primary/5 rounded-xl py-2 border border-lime-primary/10">
+        <div className="stats-box">
           <div className="text-lg font-display text-lime-primary">{team.wins}</div>
           <div className="text-[8px] text-text-primary/40 uppercase tracking-widest">Wins</div>
         </div>
-        <div className="text-center bg-lime-primary/5 rounded-xl py-2 border border-lime-primary/10">
+        <div className="stats-box">
           <div className="text-lg font-display text-lime-primary">{team.xp}</div>
           <div className="text-[8px] text-text-primary/40 uppercase tracking-widest">XP</div>
         </div>
       </div>
 
-      <div className="mb-6 p-3 bg-black/40 rounded-xl border border-white/5">
+      <div className="mb-6 ai-scout-box">
         <div className="flex items-center justify-between mb-2">
           <span className="text-[10px] font-black text-lime-primary uppercase tracking-tighter flex items-center gap-1">
             <Brain size={10} /> AI Scout Score
@@ -85,7 +98,14 @@ const TeamCard: React.FC<{ team: any; onClick: () => void }> = ({ team, onClick 
             +{team.members - 4}
           </div>
         </div>
-        <Button variant="outline" size="sm" className="h-8 text-[10px]" onClick={(e) => { e.stopPropagation(); showToast('Katılma isteği gönderildi'); }}>Join Team</Button>
+        <Button 
+          variant={isRequested ? "warning" : "outline"} 
+          size="sm" 
+          className="h-8 text-[10px] min-w-[100px]" 
+          onClick={handleJoinClick}
+        >
+          {isRequested ? 'İstek Beklemede' : 'Join Team'}
+        </Button>
       </div>
     </div>
   );

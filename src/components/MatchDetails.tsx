@@ -19,14 +19,14 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 bg-black/90 z-[100] flex items-end sm:items-center justify-center sm:p-4 backdrop-blur-md"
+      className="modal-overlay"
     >
         <motion.div
           initial={{ y: '100%' }}
           animate={{ y: 0 }}
           exit={{ y: '100%' }}
           transition={{ type: "spring", damping: 25, stiffness: 200 }}
-          className="bg-black/60 backdrop-blur-3xl border-t sm:border border-white/10 sm:rounded-[2.5rem] rounded-t-[2.5rem] w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh] shadow-2xl"
+          className="modal-content sm:rounded-[2.5rem] rounded-t-[2.5rem] max-w-2xl"
         >
           {/* Handle for mobile */}
           <div className="w-full flex justify-center pt-3 pb-1 sm:hidden">
@@ -132,7 +132,7 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
                   { label: 'Köşe Vuruşu', a: 4, b: 2, unit: '' },
                   { label: 'Fauller', a: 8, b: 11, unit: '' },
                 ].map((stat, idx) => (
-                  <div key={idx} className="bg-text-primary/5 rounded-2xl p-4 border border-text-primary/5">
+                  <div key={idx} className="central-card !p-4">
                     <div className="flex justify-between text-xs font-bold mb-3 uppercase tracking-wider text-text-primary/40">
                       <span className="text-text-primary">{stat.a}{stat.unit}</span>
                       <span>{stat.label}</span>
@@ -157,7 +157,7 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
 
             {/* Venue & Info */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="bg-text-primary/5 rounded-3xl p-5 border border-text-primary/5 flex items-center gap-4 group cursor-pointer hover:bg-text-primary/10 transition-all">
+              <div className="central-card !p-5 flex items-center gap-4 group cursor-pointer">
                 <div className="w-12 h-12 bg-lime-primary/10 rounded-2xl flex items-center justify-center text-lime-primary group-hover:scale-110 transition-all">
                   <MapPin size={24} />
                 </div>
@@ -168,7 +168,7 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
                 <ChevronRight size={16} className="text-text-primary/20" />
               </div>
               
-              <div className="bg-text-primary/5 rounded-3xl p-5 border border-text-primary/5 flex items-center gap-4">
+              <div className="central-card !p-5 flex items-center gap-4">
                 <div className="w-12 h-12 bg-blue-500/10 rounded-2xl flex items-center justify-center text-blue-500">
                   <Users size={24} />
                 </div>
@@ -180,7 +180,7 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
             </div>
 
             {/* Highlights Preview */}
-            <div className="relative rounded-[2rem] overflow-hidden group cursor-pointer">
+            <div className="relative rounded-[2rem] overflow-hidden group cursor-pointer border border-border-card">
               <img 
                 src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80" 
                 className="w-full h-40 object-cover group-hover:scale-110 transition-transform duration-700"
