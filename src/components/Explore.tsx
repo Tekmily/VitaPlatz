@@ -77,7 +77,20 @@ export const Explore: React.FC = () => {
       {/* Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 md:gap-4">
         {filteredImages.map((_, i) => {
-          const imgSrc = `https://picsum.photos/seed/${selectedTag ? selectedTag.replace('#', '') : 'sport'}${i}/800/800`;
+          const sportsImages = [
+            '1574629810360-7efbbe195018', // Football
+            '1504450758481-7338eba7524a', // Basketball
+            '1595435934249-5df7ed86e1c0', // Tennis
+            '1599058917212-d750089bc07e', // MMA
+            '1552674605-db6ffd4faceb', // Running
+            '1554068865-24ce3e1325fe', // Volleyball
+            '1530541930197-ff16ac968b0e', // Swimming
+            '1542291026-7eec264c27ff', // Shoes
+            '1546519638-68e109498ffc', // Basketball hoop
+            '1592656094267-764a45160876', // Volleyball
+            '1626224583764-f87db24ac4ea'  // Tennis court
+          ];
+          const imgSrc = `https://images.unsplash.com/photo-${sportsImages[i % sportsImages.length]}?auto=format&fit=crop&w=800&q=80`;
           return (
             <motion.div
               key={i}

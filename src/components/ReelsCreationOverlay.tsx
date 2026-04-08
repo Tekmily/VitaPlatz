@@ -50,7 +50,7 @@ export const ReelsCreationOverlay: React.FC = () => {
       {/* Camera Preview Simulation */}
       <div className="absolute inset-0 z-0">
         <img 
-          src="https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?auto=format&fit=crop&w=1200&q=80" 
+          src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=80" 
           className="w-full h-full object-cover opacity-60"
           alt="Reels Preview"
         />
@@ -142,7 +142,7 @@ export const ReelsCreationOverlay: React.FC = () => {
               <div className="flex gap-4">
                 <div className="w-24 h-32 bg-white/5 rounded-2xl border border-white/10 overflow-hidden relative">
                   <img 
-                    src="https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?auto=format&fit=crop&w=300&q=80" 
+                    src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=300&q=80" 
                     className="w-full h-full object-cover"
                     alt="Thumbnail"
                   />

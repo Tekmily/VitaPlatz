@@ -50,7 +50,7 @@ export const TeamProfile: React.FC<TeamProfileProps> = ({ team, onClose }) => {
         {/* Header Cover */}
         <div className="relative h-48 shrink-0">
           <img 
-            src={`https://images.unsplash.com/photo-1518605368461-1ee51181cd94?auto=format&fit=crop&w=1000&q=80`} 
+            src={`https://images.unsplash.com/photo-1526232761682-d26e03ac148e?auto=format&fit=crop&w=1000&q=80`} 
             alt="Cover" 
             className="w-full h-full object-cover"
           />

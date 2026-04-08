@@ -247,7 +247,7 @@ export const BottomNav: React.FC = () => {
 
 export const Topbar: React.FC = () => {
   const { currentUser, setActiveOverlay, showToast, setActiveTab, setIsMessageWindowOpen, isSidebarCollapsed, setIsSidebarCollapsed, setActiveMatchId, accentColor, chatList, notifications, activeOverlay, activeTab } = useAppContext();
-  const liveMatches = DEMO_MATCHS.filter(m => m.status === 'live');
+  const tickerMatches = DEMO_MATCHS; // Show all matches as requested
   
   return (
     <header className={cn(
@@ -309,11 +309,11 @@ export const Topbar: React.FC = () => {
         <div className="absolute left-0 top-0 bottom-0 w-24 bg-gradient-to-r from-lime-primary to-transparent z-10 pointer-events-none" />
         <motion.div 
           className="flex gap-8 whitespace-nowrap pl-24"
-          animate={{ x: [0, -1000] }}
-          transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
+          animate={{ x: [0, -2000] }}
+          transition={{ duration: 60, repeat: Infinity, ease: "linear" }}
           data-swipe-ignore="true"
         >
-          {liveMatches.map(m => (
+          {tickerMatches.map(m => (
             <div 
               key={m.id} 
               className="flex items-center gap-3 text-[10px] font-bold cursor-pointer hover:text-lime-primary transition-colors group"
@@ -322,15 +322,20 @@ export const Topbar: React.FC = () => {
                 setActiveMatchId(m.id);
               }}
             >
+              <span className="text-lime-primary/80 uppercase tracking-widest">[{m.sport}]</span>
               <span>{m.teamA.logo} {m.teamA.name}</span>
-              <span className="text-lime-primary group-hover:scale-110 transition-transform">{m.teamA.score} - {m.teamB.score}</span>
+              <span className={cn("transition-transform", m.status === 'live' ? "text-lime-primary group-hover:scale-110" : "text-text-sidebar/60")}>
+                {m.status === 'upcoming' ? 'VS' : `${m.teamA.score} - ${m.teamB.score}`}
+              </span>
               <span>{m.teamB.name} {m.teamB.logo}</span>
-              <span className="text-text-sidebar/40">{m.minute}'</span>
+              <span className={cn(m.status === 'live' ? "text-red-500 animate-pulse" : "text-text-sidebar/40")}>
+                {m.status === 'live' ? `${m.minute}'` : m.timestamp}
+              </span>
               <div className="w-1 h-1 rounded-full bg-text-sidebar/20 mx-2" />
             </div>
           ))}
           {/* Duplicate for loop */}
-          {liveMatches.map(m => (
+          {tickerMatches.map(m => (
             <div 
               key={`${m.id}-dup`} 
               className="flex items-center gap-3 text-[10px] font-bold cursor-pointer hover:text-lime-primary transition-colors group"
@@ -339,10 +344,15 @@ export const Topbar: React.FC = () => {
                 setActiveMatchId(m.id);
               }}
             >
+              <span className="text-lime-primary/80 uppercase tracking-widest">[{m.sport}]</span>
               <span>{m.teamA.logo} {m.teamA.name}</span>
-              <span className="text-lime-primary group-hover:scale-110 transition-transform">{m.teamA.score} - {m.teamB.score}</span>
+              <span className={cn("transition-transform", m.status === 'live' ? "text-lime-primary group-hover:scale-110" : "text-text-sidebar/60")}>
+                {m.status === 'upcoming' ? 'VS' : `${m.teamA.score} - ${m.teamB.score}`}
+              </span>
               <span>{m.teamB.name} {m.teamB.logo}</span>
-              <span className="text-text-sidebar/40">{m.minute}'</span>
+              <span className={cn(m.status === 'live' ? "text-red-500 animate-pulse" : "text-text-sidebar/40")}>
+                {m.status === 'live' ? `${m.minute}'` : m.timestamp}
+              </span>
               <div className="w-1 h-1 rounded-full bg-text-sidebar/20 mx-2" />
             </div>
           ))}

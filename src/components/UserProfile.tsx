@@ -117,7 +117,17 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
             <button 
               className="absolute inset-0 flex items-center justify-center bg-black/40 text-white font-black text-xs uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity"
               onClick={() => {
-                const newCover = `https://images.unsplash.com/photo-${Math.floor(Math.random() * 1000000000)}?auto=format&fit=crop&w=1200&q=80`;
+                const sportsImages = [
+                  '1574629810360-7efbbe195018', // Football
+                  '1504450758481-7338eba7524a', // Basketball
+                  '1595435934249-5df7ed86e1c0', // Tennis
+                  '1599058917212-d750089bc07e', // MMA
+                  '1552674605-db6ffd4faceb', // Running
+                  '1554068865-24ce3e1325fe', // Volleyball
+                  '1530541930197-ff16ac968b0e'  // Swimming
+                ];
+                const randomImage = sportsImages[Math.floor(Math.random() * sportsImages.length)];
+                const newCover = `https://images.unsplash.com/photo-${randomImage}?auto=format&fit=crop&w=1200&q=80`;
                 setEditData({...editData, cover: newCover});
                 showToast('Kapak fotoğrafı güncellendi!');
               }}
