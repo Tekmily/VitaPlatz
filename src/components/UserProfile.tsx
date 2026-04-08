@@ -59,6 +59,27 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
     }
   };
 
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const result = reader.result as string;
+        const type = e.target.getAttribute('data-type');
+        if (type === 'avatar') {
+          setEditData({...editData, avatar: result});
+          showToast('Profil fotoğrafı güncellendi!');
+        } else if (type === 'cover') {
+          setEditData({...editData, cover: result});
+          showToast('Kapak fotoğrafı güncellendi!');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const ToggleRow = ({ label, description, checked, onChange }: any) => (
     <div className="flex items-center justify-between">
       <div>
@@ -107,6 +128,13 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
       >
         {/* Header Cover */}
         <div className="relative h-48 shrink-0 group">
+          <input 
+            type="file" 
+            ref={fileInputRef} 
+            className="hidden" 
+            accept="image/*" 
+            onChange={handleFileChange} 
+          />
           <img 
             src={isEditing ? editData.cover : editData.cover} 
             className="w-full h-full object-cover" 
@@ -119,19 +147,8 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
             <button 
               className="absolute inset-0 flex items-center justify-center bg-black/40 text-white font-black text-xs uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity"
               onClick={() => {
-                const sportsImages = [
-                  '1574629810360-7efbbe195018', // Football
-                  '1504450758481-7338eba7524a', // Basketball
-                  '1595435934249-5df7ed86e1c0', // Tennis
-                  '1599058917212-d750089bc07e', // MMA
-                  '1552674605-db6ffd4faceb', // Running
-                  '1554068865-24ce3e1325fe', // Volleyball
-                  '1530541930197-ff16ac968b0e'  // Swimming
-                ];
-                const randomImage = sportsImages[Math.floor(Math.random() * sportsImages.length)];
-                const newCover = `https://images.unsplash.com/photo-${randomImage}?auto=format&fit=crop&w=1200&q=80`;
-                setEditData({...editData, cover: newCover});
-                showToast('Kapak fotoğrafı güncellendi!');
+                fileInputRef.current?.setAttribute('data-type', 'cover');
+                fileInputRef.current?.click();
               }}
             >
               Kapağı Değiştir
@@ -160,9 +177,8 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                 <button 
                   className="absolute inset-0 cut-corner bg-black/40 flex items-center justify-center text-[10px] font-black text-white uppercase tracking-tighter opacity-0 group-hover:opacity-100 transition-opacity"
                   onClick={() => {
-                    const newAvatar = `https://i.pravatar.cc/150?u=${Math.random()}`;
-                    setEditData({...editData, avatar: newAvatar});
-                    showToast('Profil fotoğrafı güncellendi!');
+                    fileInputRef.current?.setAttribute('data-type', 'avatar');
+                    fileInputRef.current?.click();
                   }}
                 >
                   Değiştir
@@ -171,13 +187,14 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
             </div>
             {isOwnProfile && !isEditing && (
               <Button 
-                variant="secondary"
+                variant="glass"
                 size="sm"
                 onClick={() => setIsEditing(true)}
-                className="mt-2 flex items-center gap-1.5 px-3 py-1.5 bg-text-primary/5 hover:bg-text-primary/10 rounded-lg transition-all group border-none"
+                className="mt-3 flex items-center gap-2 px-4 py-2 rounded-xl transition-all group border border-white/10 hover:border-white/20 shadow-lg"
+                style={{ color: accentColor }}
               >
-                <SettingsIcon size={12} className="text-text-primary/40 transition-colors" style={{ color: isEditing ? accentColor : undefined }} />
-                <span className="text-[10px] font-bold text-text-primary/60 whitespace-nowrap">Kullanıcı bilgilerini ve fotoğraflarını düzenle</span>
+                <SettingsIcon size={14} />
+                <span className="text-[10px] font-black uppercase tracking-widest whitespace-nowrap">Profili Düzenle</span>
               </Button>
             )}
           </div>
@@ -338,29 +355,29 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                       {editData.bio}
                     </p>
                   </div>
-
-                  {/* Follow/Following Info */}
-              <div className="flex gap-6 mt-6 text-[10px] font-black uppercase tracking-widest">
-                <Button 
-                  variant="ghost" 
-                  className="p-0 h-auto transition-colors border-none"
-                  style={{ color: followModalType === 'following' ? accentColor : undefined }}
-                  onClick={() => setFollowModalType('following')}
-                >
-                  <span className="text-text-primary text-base mr-1">{user.following.length}</span> <span className="text-text-primary/20">TAKİP</span>
-                </Button>
-                <Button 
-                  variant="ghost" 
-                  className="p-0 h-auto transition-colors border-none"
-                  style={{ color: followModalType === 'followers' ? accentColor : undefined }}
-                  onClick={() => setFollowModalType('followers')}
-                >
-                  <span className="text-text-primary text-base mr-1">{user.followers.length}</span> <span className="text-text-primary/20">TAKİPÇİ</span>
-                </Button>
-              </div>
                 </>
               )}
             </div>
+
+            {/* Follow/Following Info */}
+            {!isEditing && (
+              <div className="flex items-center gap-8 mb-8">
+                <div 
+                  className="flex flex-col items-center cursor-pointer group"
+                  onClick={() => setFollowModalType('followers')}
+                >
+                  <span className="text-2xl font-black transition-colors" style={{ color: followModalType === 'followers' ? accentColor : undefined }}>{user.followers.length}</span>
+                  <span className="text-[10px] text-text-primary/40 uppercase tracking-widest group-hover:text-text-primary transition-colors">Takipçi</span>
+                </div>
+                <div 
+                  className="flex flex-col items-center cursor-pointer group"
+                  onClick={() => setFollowModalType('following')}
+                >
+                  <span className="text-2xl font-black transition-colors" style={{ color: followModalType === 'following' ? accentColor : undefined }}>{user.following.length}</span>
+                  <span className="text-[10px] text-text-primary/40 uppercase tracking-widest group-hover:text-text-primary transition-colors">Takip</span>
+                </div>
+              </div>
+            )}
 
             {/* Tabs */}
             <div className="flex border-b border-text-primary/10 mb-4 overflow-x-auto no-scrollbar">
