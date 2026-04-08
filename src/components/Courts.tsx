@@ -37,11 +37,9 @@ const SetViewOnClick: React.FC<{ coords: [number, number] }> = ({ coords }) => {
 };
 
 export const Courts: React.FC = () => {
-  const { showToast, t, setActiveCourtId, settings, courtViewMode, setCourtViewMode } = useAppContext();
+  const { showToast, t, activeCourtId, setActiveCourtId, setCourtModalMode, settings, courtViewMode, setCourtViewMode } = useAppContext();
   const [mapType, setMapType] = useState<'vector' | 'satellite'>('vector');
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
-  const [selectedCourt, setSelectedCourt] = useState<Court | null>(null);
-  const [modalMode, setModalMode] = useState<'details' | 'booking'>('details');
   const [isCardsVisible, setIsCardsVisible] = useState(true);
 
   const isDark = settings.theme === 'dark' || (settings.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
@@ -68,7 +66,7 @@ export const Courts: React.FC = () => {
 
   return (
     <div className="h-full flex flex-col">
-      <div className="w-full py-4 px-4 md:px-8 space-y-6 shrink-0">
+      <div className="w-full py-4 px-4 md:px-8 space-y-6 shrink-0 sticky top-0 z-20 bg-bg-primary/80 backdrop-blur-md border-b border-text-primary/10">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-3xl tracking-wider uppercase">{t('courts')}</h2>
           <div className="flex gap-2">
@@ -109,12 +107,12 @@ export const Courts: React.FC = () => {
                   key={court.id} 
                   court={court} 
                   onBook={() => {
-                    setSelectedCourt(court);
-                    setModalMode('booking');
+                    setActiveCourtId(court.id);
+                    setCourtModalMode('booking');
                   }} 
                   onDetail={() => {
-                    setSelectedCourt(court);
-                    setModalMode('details');
+                    setActiveCourtId(court.id);
+                    setCourtModalMode('details');
                   }}
                 />
               ))}
@@ -153,8 +151,8 @@ export const Courts: React.FC = () => {
                       icon={customIcon}
                       eventHandlers={{
                         click: () => {
-                          setSelectedCourt(court);
-                          setModalMode('details');
+                          setActiveCourtId(court.id);
+                          setCourtModalMode('details');
                         }
                       }}
                     >
@@ -164,8 +162,8 @@ export const Courts: React.FC = () => {
                           <p className="text-[10px] text-gray-600">{court.location}</p>
                           <div className="flex flex-col gap-1 mt-2">
                             <Button size="xs" className="w-full h-6 text-[8px]" onClick={() => {
-                              setSelectedCourt(court);
-                              setModalMode('booking');
+                              setActiveCourtId(court.id);
+                              setCourtModalMode('booking');
                             }}>
                               {t('book_now')}
                             </Button>
@@ -214,19 +212,19 @@ export const Courts: React.FC = () => {
                           key={court.id} 
                           className={cn(
                             "min-w-[80px] transition-all duration-300 transform",
-                            selectedCourt?.id === court.id ? "scale-105 -translate-y-1" : "opacity-90 hover:opacity-100"
+                            activeCourtId === court.id ? "scale-105 -translate-y-1" : "opacity-90 hover:opacity-100"
                           )}
                           onClick={() => {
-                            setSelectedCourt(court);
-                            setModalMode('details');
+                            setActiveCourtId(court.id);
+                            setCourtModalMode('details');
                             setUserLocation([court.lat, court.lng]);
                           }}
                         >
                           <CourtCard 
                             court={court} 
                             onBook={() => {
-                              setSelectedCourt(court);
-                              setModalMode('booking');
+                              setActiveCourtId(court.id);
+                              setCourtModalMode('booking');
                             }} 
                             compact 
                           />
@@ -267,16 +265,6 @@ export const Courts: React.FC = () => {
           )}
         </AnimatePresence>
       </div>
-
-      <AnimatePresence>
-        {selectedCourt && (
-          <CourtDetailsModal 
-            court={selectedCourt} 
-            initialMode={modalMode}
-            onClose={() => setSelectedCourt(null)} 
-          />
-        )}
-      </AnimatePresence>
     </div>
   );
 };

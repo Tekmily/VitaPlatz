@@ -26,7 +26,7 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
           animate={{ y: 0 }}
           exit={{ y: '100%' }}
           transition={{ type: "spring", damping: 25, stiffness: 200 }}
-          className="modal-content sm:rounded-[2.5rem] rounded-t-[2.5rem] max-w-2xl"
+          className="modal-content max-w-2xl"
         >
           {/* Handle for mobile */}
           <div className="w-full flex justify-center pt-3 pb-1 sm:hidden">

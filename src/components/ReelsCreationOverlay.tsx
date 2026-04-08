@@ -45,7 +45,7 @@ export const ReelsCreationOverlay: React.FC = () => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 bg-black z-[80] flex flex-col overflow-hidden"
+      className="modal-overlay !bg-black"
     >
       {/* Camera Preview Simulation */}
       <div className="absolute inset-0 z-0">

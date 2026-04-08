@@ -31,14 +31,14 @@ export const GiftSheet: React.FC = () => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 bg-black/80 z-50 flex items-end sm:items-center justify-center sm:p-4 backdrop-blur-sm"
+      className="modal-overlay"
     >
       <motion.div
         initial={{ y: '100%' }}
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
         transition={{ type: "spring", damping: 25, stiffness: 200 }}
-        className="glass-modal cut-corner w-full max-w-md overflow-hidden flex flex-col max-h-[90vh]"
+        className="modal-content max-w-md sm:rounded-[2.5rem] rounded-t-[2.5rem]"
       >
         {/* Handle for mobile */}
         <div className="w-full flex justify-center pt-3 pb-1 sm:hidden">

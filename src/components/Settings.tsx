@@ -37,13 +37,13 @@ export const Settings: React.FC = () => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4 backdrop-blur-sm overflow-y-auto"
+      className="modal-overlay"
     >
       <motion.div
         initial={{ scale: 0.9, y: 20 }}
         animate={{ scale: 1, y: 0 }}
         exit={{ scale: 0.9, y: 20 }}
-        className="bg-bg-primary border border-text-primary/10 rounded-3xl w-full max-w-2xl overflow-hidden my-8"
+        className="modal-content max-w-2xl sm:rounded-[2.5rem] rounded-t-[2.5rem]"
       >
         <div className="p-6 border-b border-text-primary/10 flex items-center justify-between sticky top-0 bg-bg-primary/80 backdrop-blur-md z-10">
           <h2 className="text-2xl font-display tracking-wide">{t.settings}</h2>

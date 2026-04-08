@@ -14,7 +14,7 @@ export const Leaderboard: React.FC = () => {
   const rest = sortedUsers.slice(3);
 
   return (
-    <div className="max-w-4xl mx-auto py-8 px-4 space-y-12 pb-24">
+    <div className="w-full px-4 md:px-8 py-8 space-y-12 pb-24">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
           <h2 className="font-black text-4xl tracking-tighter uppercase italic">Sıralama</h2>
@@ -90,36 +90,31 @@ export const Leaderboard: React.FC = () => {
       </div>
 
       {/* List */}
-      <div className="space-y-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
         {rest.map((user, i) => (
           <motion.div 
             key={user.id}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.05 }}
-            className="flex items-center justify-between p-5 central-card !p-5 group hover:bg-text-primary/10 transition-all cursor-pointer relative overflow-hidden" 
+            className="flex flex-col items-center justify-center p-6 central-card group hover:bg-text-primary/10 transition-all cursor-pointer relative overflow-hidden text-center gap-4" 
             onClick={() => setActiveProfileUserId(user.id)}
           >
-            <div className="flex items-center gap-6">
-              <span className="text-sm font-black text-text-primary/20 w-6 italic">#{i + 4}</span>
-              <div className="relative">
-                <Avatar src={user.avatar} size="md" className="border-2 border-text-primary/5 group-hover:border-lime-primary transition-colors" />
-                {user.isLive && <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-bg-primary animate-pulse" />}
-              </div>
-              <div>
-                <div className="text-sm font-black group-hover:text-lime-primary transition-colors">{user.name}</div>
-                <div className="text-[10px] text-text-primary/40 font-bold uppercase tracking-widest mt-0.5">{user.branch} • {user.level}</div>
-              </div>
+            <div className="absolute top-3 left-3 text-sm font-black text-text-primary/20 italic">#{i + 4}</div>
+            
+            <div className="relative mt-2">
+              <Avatar src={user.avatar} size="lg" className="border-2 border-text-primary/5 group-hover:border-lime-primary transition-colors" />
+              {user.isLive && <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-red-500 rounded-full border-2 border-bg-primary animate-pulse" />}
             </div>
             
-            <div className="flex items-center gap-6">
-              <div className="stats-box !bg-transparent border-none min-w-[80px]">
-                <div className="text-xl font-black tracking-tighter text-lime-primary">{user.xp}</div>
-                <div className="text-[8px] text-text-primary/20 font-black uppercase tracking-widest">XP PUANI</div>
-              </div>
-              <div className="w-10 h-10 rounded-xl bg-text-primary/5 flex items-center justify-center text-text-primary/20 group-hover:text-lime-primary group-hover:bg-lime-primary/10 transition-all">
-                <ChevronRight size={20} />
-              </div>
+            <div>
+              <div className="text-base font-black group-hover:text-lime-primary transition-colors">{user.name}</div>
+              <div className="text-[10px] text-text-primary/40 font-bold uppercase tracking-widest mt-1">{user.branch} • {user.level}</div>
+            </div>
+            
+            <div className="stats-box !bg-transparent border-none w-full mt-2">
+              <div className="text-2xl font-black tracking-tighter text-lime-primary">{user.xp}</div>
+              <div className="text-[10px] text-text-primary/20 font-black uppercase tracking-widest">XP PUANI</div>
             </div>
           </motion.div>
         ))}

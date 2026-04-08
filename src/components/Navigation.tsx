@@ -43,7 +43,7 @@ export const Sidebar: React.FC = () => {
   return (
     <>
       <aside className={cn(
-        "hidden md:flex flex-col w-64 h-screen bg-bg-sidebar text-text-sidebar border-r border-text-sidebar/10 fixed left-0 top-0 z-40 transition-transform duration-300",
+        "hidden md:flex flex-col w-64 h-screen nav-glass text-text-sidebar border-r border-text-sidebar/10 fixed left-0 top-0 z-40 transition-transform duration-300",
         isSidebarCollapsed ? "-translate-x-full" : "translate-x-0"
       )}>
         <div className="flex items-center gap-3 p-6 shrink-0 bg-transparent m-4">

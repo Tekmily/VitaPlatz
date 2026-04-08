@@ -94,14 +94,14 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 bg-bg-primary/80 z-[60] flex items-end backdrop-blur-sm"
+      className="modal-overlay"
     >
       <motion.div
         initial={{ y: '100%' }}
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
         transition={{ type: "spring", damping: 25, stiffness: 200 }}
-        className="glass w-full h-full overflow-hidden flex flex-col shadow-2xl"
+        className="modal-content w-full h-full"
       >
         {/* Header Cover */}
         <div className="relative h-48 shrink-0 group">

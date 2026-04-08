@@ -58,7 +58,7 @@ export const Notifications: React.FC = () => {
         initial={{ opacity: 0, x: 300 }}
         animate={{ opacity: 1, x: 0 }}
         exit={{ opacity: 0, x: 300 }}
-        className="fixed inset-y-0 right-0 z-50 w-full md:w-96 glass-modal border-l border-text-primary/10 flex flex-col"
+        className="fixed inset-y-0 right-0 z-50 w-full md:w-96 bg-bg-card/60 backdrop-blur-3xl border-l border-border-card flex flex-col shadow-2xl"
       >
         <div className="p-4 border-b border-text-primary/10 flex items-center justify-between bg-text-primary/5">
           <h2 className="text-lg font-bold">Bildirimler</h2>

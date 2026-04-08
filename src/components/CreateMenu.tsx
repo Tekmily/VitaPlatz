@@ -64,100 +64,102 @@ export const CreateMenu: React.FC = () => {
         <X size={24} />
       </button>
 
-      <div className="w-full max-w-2xl">
-        <div className="text-center mb-12">
-          <motion.div
-            initial={{ y: -20, opacity: 0 }}
+      <div className="w-full max-w-2xl px-4">
+        <div className="modal-content p-8 sm:p-12">
+          <div className="text-center mb-12">
+            <motion.div
+              initial={{ y: -20, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              className="inline-block px-4 py-1.5 bg-lime-primary/10 border border-lime-primary/20 rounded-full mb-4"
+            >
+              <span className="text-xs font-black text-lime-primary uppercase tracking-widest">Oluşturma Merkezi</span>
+            </motion.div>
+            <motion.h2 
+              initial={{ y: -20, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: 0.1 }}
+              className="text-4xl sm:text-5xl font-display font-black tracking-tighter italic uppercase text-white"
+            >
+              Neler <span className="text-lime-primary">Paylaşmak</span> İstersin?
+            </motion.h2>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+            {/* Social Group */}
+            <div className="space-y-4">
+              <h4 className="text-[10px] font-black text-white/20 uppercase tracking-[0.3em] ml-4">Sosyal Paylaşım</h4>
+              <div className="grid grid-cols-1 gap-4">
+                {options.filter(o => ['post', 'story'].includes(o.id)).map((opt, idx) => (
+                  <motion.button
+                    key={opt.id}
+                    initial={{ x: -20, opacity: 0 }}
+                    animate={{ x: 0, opacity: 1 }}
+                    transition={{ delay: 0.2 + idx * 0.1 }}
+                    onClick={opt.action}
+                    className="group relative bg-white/5 hover:bg-white/10 border border-white/10 rounded-[2rem] p-6 text-left transition-all hover:scale-[1.02] active:scale-95 overflow-hidden flex items-center gap-6"
+                  >
+                    <div className={cn("w-16 h-16 rounded-2xl flex items-center justify-center text-white shrink-0 shadow-lg transition-transform group-hover:scale-110 group-hover:rotate-3", opt.color)}>
+                      <opt.icon size={32} />
+                    </div>
+                    
+                    <div className="relative z-10">
+                      <h3 className="text-xl font-black uppercase italic tracking-tight text-white mb-1">{opt.label}</h3>
+                      <p className="text-xs text-white/40 font-medium leading-relaxed">{opt.desc}</p>
+                    </div>
+                    <div className={cn("absolute -right-4 -bottom-4 w-32 h-32 opacity-0 group-hover:opacity-20 blur-3xl transition-opacity rounded-full", opt.color)} />
+                  </motion.button>
+                ))}
+              </div>
+            </div>
+
+            {/* Video & Live Group */}
+            <div className="space-y-4">
+              <h4 className="text-[10px] font-black text-white/20 uppercase tracking-[0.3em] ml-4">Video & Canlı</h4>
+              <div className="grid grid-cols-1 gap-4">
+                {options.filter(o => ['reels', 'live'].includes(o.id)).map((opt, idx) => (
+                  <motion.button
+                    key={opt.id}
+                    initial={{ x: 20, opacity: 0 }}
+                    animate={{ x: 0, opacity: 1 }}
+                    transition={{ delay: 0.4 + idx * 0.1 }}
+                    onClick={opt.action}
+                    className="group relative bg-white/5 hover:bg-white/10 border border-white/10 rounded-[2rem] p-6 text-left transition-all hover:scale-[1.02] active:scale-95 overflow-hidden flex items-center gap-6"
+                  >
+                    <div className={cn("w-16 h-16 rounded-2xl flex items-center justify-center text-white shrink-0 shadow-lg transition-transform group-hover:scale-110 group-hover:rotate-3", opt.color)}>
+                      <opt.icon size={32} />
+                    </div>
+                    
+                    <div className="relative z-10">
+                      <h3 className="text-xl font-black uppercase italic tracking-tight text-white mb-1">{opt.label}</h3>
+                      <p className="text-xs text-white/40 font-medium leading-relaxed">{opt.desc}</p>
+                    </div>
+                    <div className={cn("absolute -right-4 -bottom-4 w-32 h-32 opacity-0 group-hover:opacity-20 blur-3xl transition-opacity rounded-full", opt.color)} />
+                  </motion.button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <motion.div 
+            initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            className="inline-block px-4 py-1.5 bg-lime-primary/10 border border-lime-primary/20 rounded-full mb-4"
+            transition={{ delay: 0.5 }}
+            className="mt-12 grid grid-cols-3 gap-4"
           >
-            <span className="text-xs font-black text-lime-primary uppercase tracking-widest">Oluşturma Merkezi</span>
+            <div className="flex flex-col items-center gap-2 text-white/20">
+              <Zap size={20} />
+              <span className="text-[10px] font-bold uppercase tracking-widest">Hızlı</span>
+            </div>
+            <div className="flex flex-col items-center gap-2 text-white/20">
+              <Trophy size={20} />
+              <span className="text-[10px] font-bold uppercase tracking-widest">Profesyonel</span>
+            </div>
+            <div className="flex flex-col items-center gap-2 text-white/20">
+              <Users size={20} />
+              <span className="text-[10px] font-bold uppercase tracking-widest">Sosyal</span>
+            </div>
           </motion.div>
-          <motion.h2 
-            initial={{ y: -20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.1 }}
-            className="text-4xl sm:text-5xl font-display font-black tracking-tighter italic uppercase text-white"
-          >
-            Neler <span className="text-lime-primary">Paylaşmak</span> İstersin?
-          </motion.h2>
         </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
-          {/* Social Group */}
-          <div className="space-y-4">
-            <h4 className="text-[10px] font-black text-white/20 uppercase tracking-[0.3em] ml-4">Sosyal Paylaşım</h4>
-            <div className="grid grid-cols-1 gap-4">
-              {options.filter(o => ['post', 'story'].includes(o.id)).map((opt, idx) => (
-                <motion.button
-                  key={opt.id}
-                  initial={{ x: -20, opacity: 0 }}
-                  animate={{ x: 0, opacity: 1 }}
-                  transition={{ delay: 0.2 + idx * 0.1 }}
-                  onClick={opt.action}
-                  className="group relative bg-white/5 hover:bg-white/10 border border-white/10 rounded-[2rem] p-6 text-left transition-all hover:scale-[1.02] active:scale-95 overflow-hidden flex items-center gap-6"
-                >
-                  <div className={cn("w-16 h-16 rounded-2xl flex items-center justify-center text-white shrink-0 shadow-lg transition-transform group-hover:scale-110 group-hover:rotate-3", opt.color)}>
-                    <opt.icon size={32} />
-                  </div>
-                  
-                  <div className="relative z-10">
-                    <h3 className="text-xl font-black uppercase italic tracking-tight text-white mb-1">{opt.label}</h3>
-                    <p className="text-xs text-white/40 font-medium leading-relaxed">{opt.desc}</p>
-                  </div>
-                  <div className={cn("absolute -right-4 -bottom-4 w-32 h-32 opacity-0 group-hover:opacity-20 blur-3xl transition-opacity rounded-full", opt.color)} />
-                </motion.button>
-              ))}
-            </div>
-          </div>
-
-          {/* Video & Live Group */}
-          <div className="space-y-4">
-            <h4 className="text-[10px] font-black text-white/20 uppercase tracking-[0.3em] ml-4">Video & Canlı</h4>
-            <div className="grid grid-cols-1 gap-4">
-              {options.filter(o => ['reels', 'live'].includes(o.id)).map((opt, idx) => (
-                <motion.button
-                  key={opt.id}
-                  initial={{ x: 20, opacity: 0 }}
-                  animate={{ x: 0, opacity: 1 }}
-                  transition={{ delay: 0.4 + idx * 0.1 }}
-                  onClick={opt.action}
-                  className="group relative bg-white/5 hover:bg-white/10 border border-white/10 rounded-[2rem] p-6 text-left transition-all hover:scale-[1.02] active:scale-95 overflow-hidden flex items-center gap-6"
-                >
-                  <div className={cn("w-16 h-16 rounded-2xl flex items-center justify-center text-white shrink-0 shadow-lg transition-transform group-hover:scale-110 group-hover:rotate-3", opt.color)}>
-                    <opt.icon size={32} />
-                  </div>
-                  
-                  <div className="relative z-10">
-                    <h3 className="text-xl font-black uppercase italic tracking-tight text-white mb-1">{opt.label}</h3>
-                    <p className="text-xs text-white/40 font-medium leading-relaxed">{opt.desc}</p>
-                  </div>
-                  <div className={cn("absolute -right-4 -bottom-4 w-32 h-32 opacity-0 group-hover:opacity-20 blur-3xl transition-opacity rounded-full", opt.color)} />
-                </motion.button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <motion.div 
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.5 }}
-          className="mt-12 grid grid-cols-3 gap-4"
-        >
-          <div className="flex flex-col items-center gap-2 text-white/20">
-            <Zap size={20} />
-            <span className="text-[10px] font-bold uppercase tracking-widest">Hızlı</span>
-          </div>
-          <div className="flex flex-col items-center gap-2 text-white/20">
-            <Trophy size={20} />
-            <span className="text-[10px] font-bold uppercase tracking-widest">Profesyonel</span>
-          </div>
-          <div className="flex flex-col items-center gap-2 text-white/20">
-            <Users size={20} />
-            <span className="text-[10px] font-bold uppercase tracking-widest">Sosyal</span>
-          </div>
-        </motion.div>
       </div>
     </motion.div>
   );

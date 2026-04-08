@@ -19,13 +19,13 @@ export const NewPostOverlay: React.FC = () => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 bg-black/90 z-[60] flex items-center justify-center p-4 backdrop-blur-md"
+      className="modal-overlay"
     >
       <motion.div
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.9, opacity: 0 }}
-        className="glass-modal cut-corner w-full max-w-lg overflow-hidden"
+        className="modal-content max-w-lg"
       >
         <div className="p-4 border-b border-text-primary/10 flex items-center justify-between">
           <h2 className="text-lg font-bold">Create Post</h2>

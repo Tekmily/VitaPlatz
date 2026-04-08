@@ -27,7 +27,7 @@ export const MessageWindow: React.FC = () => {
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            className="w-80 h-96 bg-bg-primary/95 backdrop-blur-3xl border border-text-primary/10 shadow-2xl flex flex-col overflow-hidden pointer-events-auto [clip-path:polygon(10%_0,100%_0,100%_90%,90%_100%,0_100%,0_10%)]"
+            className="w-80 h-96 bg-bg-card/60 backdrop-blur-3xl border border-border-card shadow-2xl flex flex-col overflow-hidden pointer-events-auto rounded-[2rem]"
           >
             {selectedChat ? (
               <ChatDetail chat={selectedChat} onBack={() => setSelectedChat(null)} />

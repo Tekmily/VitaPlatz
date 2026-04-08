@@ -33,14 +33,14 @@ export const TeamProfile: React.FC<TeamProfileProps> = ({ team, onClose }) => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 bg-black/80 z-50 flex items-end sm:items-center justify-center sm:p-4 backdrop-blur-sm"
+      className="modal-overlay"
     >
       <motion.div
         initial={{ y: '100%' }}
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
         transition={{ type: "spring", damping: 25, stiffness: 200 }}
-        className="glass-modal cut-corner w-full max-w-2xl overflow-hidden flex flex-col h-[85vh] sm:h-[80vh]"
+        className="modal-content max-w-2xl h-[85vh] sm:h-[80vh]"
       >
         {/* Handle for mobile */}
         <div className="w-full flex justify-center pt-3 pb-1 sm:hidden absolute top-0 z-10">

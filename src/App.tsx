@@ -54,6 +54,7 @@ const AppContent: React.FC = () => {
     setActiveSheet, 
     activeCourtId,
     setActiveCourtId,
+    courtModalMode,
     activeTeamId,
     setActiveTeamId,
     activePostId,
@@ -118,7 +119,7 @@ const AppContent: React.FC = () => {
   }
 
   return (
-    <div className="flex min-h-screen bg-bg-primary text-text-primary selection:bg-lime-primary selection:text-black overflow-hidden w-full">
+    <div className="flex min-h-screen app-glass text-text-primary selection:bg-lime-primary selection:text-black overflow-hidden w-full">
       <Sidebar />
       
       <main className={cn(
@@ -177,12 +178,6 @@ const AppContent: React.FC = () => {
             initialTab={activeOverlay === 'settings' ? 'settings' : 'posts'}
           />
         )}
-        {activeCourt && (
-          <CourtDetailsModal 
-            court={activeCourt} 
-            onClose={() => setActiveCourtId(null)} 
-          />
-        )}
         {activeTeam && (
           <TeamProfile 
             team={activeTeam} 
@@ -193,6 +188,13 @@ const AppContent: React.FC = () => {
           <MatchDetails 
             match={DEMO_MATCHS.find(m => m.id === activeMatchId) || DEMO_MATCHS[0]} 
             onClose={() => setActiveMatchId(null)} 
+          />
+        )}
+        {activeCourt && (
+          <CourtDetailsModal 
+            court={activeCourt} 
+            initialMode={courtModalMode}
+            onClose={() => setActiveCourtId(null)} 
           />
         )}
       </AnimatePresence>

@@ -57,7 +57,7 @@ export const StoryCreate: React.FC = () => {
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.95 }}
-      className="fixed inset-0 z-[250] bg-bg-primary/95 backdrop-blur-2xl flex flex-col"
+      className="fixed inset-0 z-[250] bg-bg-primary/60 backdrop-blur-3xl flex flex-col"
     >
       {/* Header */}
       <div className="p-6 flex items-center justify-between z-50">
@@ -70,7 +70,7 @@ export const StoryCreate: React.FC = () => {
 
       <div className="flex-1 relative flex flex-col items-center justify-center p-6">
         {step === 'hub' && (
-          <div className="w-full max-w-md space-y-4">
+          <div className="w-full max-w-md space-y-4 bg-bg-card/60 backdrop-blur-3xl p-8 rounded-[2.5rem] border border-border-card shadow-2xl">
             {creativeOptions.map((opt, idx) => (
               <motion.button
                 key={opt.label}

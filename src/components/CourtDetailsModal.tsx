@@ -13,13 +13,14 @@ interface CourtDetailsModalProps {
 }
 
 const PositionButton: React.FC<{ pos: string; data: any; selected: boolean; onSelect: (pos: string) => void }> = ({ pos, data, selected, onSelect }) => {
+  const isAvailable = data ? data.available : true;
   return (
     <button
-      disabled={!data.available}
+      disabled={!isAvailable}
       onClick={() => onSelect(pos)}
       className={cn(
         "w-12 h-12 rounded-full flex items-center justify-center text-[10px] font-bold transition-all border-2 shadow-lg",
-        !data.available ? "bg-red-500/20 border-red-500/50 text-red-500 cursor-not-allowed" :
+        !isAvailable ? "bg-red-500/20 border-red-500/50 text-red-500 cursor-not-allowed" :
         selected ? "bg-lime-primary border-white text-black scale-110 z-10" : "bg-text-primary/10 border-text-primary/20 text-text-primary hover:bg-text-primary/20"
       )}
       title={pos}
@@ -68,7 +69,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
         transition={{ type: "spring", damping: 25, stiffness: 200 }}
-        className="modal-content sm:rounded-[2.5rem] rounded-t-[2.5rem] max-w-lg"
+        className="modal-content max-w-lg"
       >
         <div className="p-5 sm:p-6 border-b border-white/5 flex items-center justify-between">
           <h2 className="text-base font-black tracking-tight uppercase italic">
@@ -267,20 +268,23 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                         </div>
                       ) : (
                         <div className="grid grid-cols-2 gap-2">
-                          {Object.entries(court.positions).map(([pos, data]) => (
+                          {Object.entries(court.positions).map(([pos, data]: [string, any]) => {
+                            const isAvailable = data ? data.available : true;
+                            return (
                             <button
                               key={pos}
-                              disabled={!data.available}
+                              disabled={!isAvailable}
                               onClick={() => setSelectedPosition(pos)}
                               className={cn(
                                 "py-2 rounded-xl text-center transition-colors border",
-                                !data.available ? "opacity-50 cursor-not-allowed bg-text-primary/5 border-text-primary/5" :
+                                !isAvailable ? "opacity-50 cursor-not-allowed bg-text-primary/5 border-text-primary/5" :
                                 selectedPosition === pos ? "bg-lime-primary/20 border-lime-primary text-lime-primary" : "bg-text-primary/5 border-text-primary/10 text-text-primary/80 hover:bg-text-primary/10"
                               )}
                             >
-                              {pos} {!data.available && `(${t('full')})`}
+                              {pos} {!isAvailable && `(${t('full')})`}
                             </button>
-                          ))}
+                            );
+                          })}
                         </div>
                       )}
                     </div>

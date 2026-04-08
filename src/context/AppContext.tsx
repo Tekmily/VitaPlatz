@@ -27,6 +27,8 @@ interface AppContextType {
   setActiveSheet: (sheet: SheetType) => void;
   activeCourtId: string | null;
   setActiveCourtId: (id: string | null) => void;
+  courtModalMode: 'details' | 'booking';
+  setCourtModalMode: (mode: 'details' | 'booking') => void;
   activeTeamId: string | null;
   setActiveTeamId: (id: string | null) => void;
   activePostId: string | null;
@@ -93,6 +95,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [activeOverlay, setActiveOverlay] = useState<OverlayType>('none');
   const [activeSheet, setActiveSheet] = useState<SheetType>('none');
   const [activeCourtId, setActiveCourtId] = useState<string | null>(null);
+  const [courtModalMode, setCourtModalMode] = useState<'details' | 'booking'>('details');
   const [activeTeamId, setActiveTeamId] = useState<string | null>(null);
   const [activePostId, setActivePostId] = useState<string | null>(null);
   const [activeMatchId, setActiveMatchId] = useState<string | null>(null);
@@ -299,6 +302,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       activeOverlay, setActiveOverlay,
       activeSheet, setActiveSheet,
       activeCourtId, setActiveCourtId,
+      courtModalMode, setCourtModalMode,
       activeTeamId, setActiveTeamId,
       activePostId, setActivePostId,
       activeMatchId, setActiveMatchId,
