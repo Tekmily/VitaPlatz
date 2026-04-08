@@ -159,7 +159,7 @@ const ReelItem: React.FC<{ reel: any }> = ({ reel }) => {
           className="flex flex-col gap-4"
         >
           <div className="flex items-center gap-3 pointer-events-auto cursor-pointer group" onClick={() => showToast('Profile gidiliyor')}>
-            <Avatar src={reel.user.avatar} size="md" className="border-2 border-white/20 group-hover:border-lime-primary transition-all shadow-xl" />
+            <Avatar src={reel.user.avatar} size="md" className="transition-all shadow-xl" />
             <div className="flex flex-col">
               <div className="flex items-center gap-2">
                 <span className="font-black text-sm text-white drop-shadow-lg tracking-tight">@{reel.user.username}</span>

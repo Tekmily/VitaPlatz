@@ -74,17 +74,17 @@ export const Avatar: React.FC<{ src: string; size?: 'xs' | 'sm' | 'md' | 'lg' | 
   };
 
   return (
-    <div className={cn('relative inline-block shrink-0', sizes[size], className)}>
+    <div className={cn('relative inline-block shrink-0 bg-transparent border-none', sizes[size], className)}>
       {hasStory && (
         <div className={cn("absolute inset-0 -m-1 story-ring p-[2px]", cut ? "cut-corner" : "rounded-full")}>
-          <div className={cn("w-full h-full bg-bg-primary", cut ? "cut-corner" : "rounded-full")} />
+          <div className={cn("w-full h-full bg-transparent", cut ? "cut-corner" : "rounded-full")} />
         </div>
       )}
       <img 
         src={src} 
         alt="avatar" 
         className={cn(
-          'avatar-base',
+          'avatar-base bg-transparent border-none',
           cut ? 'cut-corner' : 'rounded-full'
         )}
         referrerPolicy="no-referrer"

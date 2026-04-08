@@ -146,7 +146,7 @@ export const Explore: React.FC = () => {
                 {/* Info Section */}
                 <div className="w-full md:w-80 p-8 flex flex-col bg-white/5 backdrop-blur-md border-l border-white/10">
                   <div className="flex items-center gap-3 mb-6">
-                    <Avatar src="https://i.pravatar.cc/150?u=explore" size="md" className="border-2 border-lime-primary" />
+                    <Avatar src="https://i.pravatar.cc/150?u=explore" size="md" />
                     <div>
                       <div className="text-sm font-bold text-white">Sport Enthusiast</div>
                       <div className="text-[10px] text-lime-primary font-bold uppercase tracking-widest">PRO ATHLETE</div>

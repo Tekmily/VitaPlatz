@@ -66,7 +66,7 @@ export const LiveStreamOverlay: React.FC = () => {
       {/* Header */}
       <div className="relative z-10 p-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Avatar src={currentUser.avatar} size="md" className="border-2 border-lime-primary" />
+          <Avatar src={currentUser.avatar} size="md" />
           <div>
             <h3 className="text-white font-bold text-sm">{currentUser.name}</h3>
             <div className="flex items-center gap-2">

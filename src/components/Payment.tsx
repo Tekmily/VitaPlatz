@@ -6,12 +6,19 @@ import { Button, Badge } from './ui/UI';
 import { formatCurrency, cn } from '@/lib/utils';
 
 export const Payment: React.FC = () => {
-  const { currentUser, showToast } = useAppContext();
+  const { currentUser, showToast, updateCurrentUser } = useAppContext();
   const [filter, setFilter] = useState<'all' | 'purchase' | 'refund'>('all');
   const [showTopUp, setShowTopUp] = useState(false);
+  const [showWithdraw, setShowWithdraw] = useState(false);
   const [topUpAmount, setTopUpAmount] = useState<number | null>(null);
+  const [withdrawAmount, setWithdrawAmount] = useState<number | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [cardDetails, setCardDetails] = useState({
+    number: '',
+    expiry: '',
+    cvv: ''
+  });
+  const [withdrawCardDetails, setWithdrawCardDetails] = useState({
     number: '',
     expiry: '',
     cvv: ''
@@ -47,13 +54,91 @@ export const Payment: React.FC = () => {
       showToast('Lütfen kart bilgilerini eksiksiz girin.');
       return;
     }
+
+    // Validate Expiry Date
+    const [month, year] = cardDetails.expiry.split('/');
+    const currentYear = new Date().getFullYear() % 100;
+    const currentMonth = new Date().getMonth() + 1;
+    
+    if (parseInt(month) < 1 || parseInt(month) > 12) {
+      showToast('Geçersiz ay girdiniz.');
+      return;
+    }
+    if (parseInt(year) < currentYear || (parseInt(year) === currentYear && parseInt(month) < currentMonth)) {
+      showToast('Kartınızın son kullanma tarihi geçmiş.');
+      return;
+    }
+
     setIsProcessing(true);
     setTimeout(() => {
       setIsProcessing(false);
       setShowTopUp(false);
+      
+      const newTransaction = {
+        id: Math.random().toString(36).substr(2, 9),
+        type: 'deposit' as const,
+        amount: topUpAmount,
+        description: 'Banka Kartı ile Yükleme',
+        timestamp: new Date().toISOString()
+      };
+
+      updateCurrentUser({
+        VtCoinBalance: currentUser.VtCoinBalance + topUpAmount,
+        transactions: [newTransaction, ...currentUser.transactions]
+      });
+
       setTopUpAmount(null);
       setCardDetails({ number: '', expiry: '', cvv: '' });
       showToast(`${topUpAmount} VtCoin hesabınıza yüklendi!`);
+    }, 2000);
+  };
+
+  const handleWithdraw = () => {
+    if (!withdrawAmount || withdrawCardDetails.number.length < 19 || withdrawCardDetails.expiry.length < 5 || withdrawCardDetails.cvv.length < 3) {
+      showToast('Lütfen kart bilgilerini eksiksiz girin.');
+      return;
+    }
+
+    if (withdrawAmount > currentUser.VtCoinBalance) {
+      showToast('Yetersiz bakiye.');
+      return;
+    }
+
+    // Validate Expiry Date
+    const [month, year] = withdrawCardDetails.expiry.split('/');
+    const currentYear = new Date().getFullYear() % 100;
+    const currentMonth = new Date().getMonth() + 1;
+    
+    if (parseInt(month) < 1 || parseInt(month) > 12) {
+      showToast('Geçersiz ay girdiniz.');
+      return;
+    }
+    if (parseInt(year) < currentYear || (parseInt(year) === currentYear && parseInt(month) < currentMonth)) {
+      showToast('Kartınızın son kullanma tarihi geçmiş.');
+      return;
+    }
+
+    setIsProcessing(true);
+    setTimeout(() => {
+      setIsProcessing(false);
+      setShowWithdraw(false);
+      
+      const newTransaction = {
+        id: Math.random().toString(36).substr(2, 9),
+        type: 'withdrawal' as const,
+        amount: -withdrawAmount,
+        description: 'Banka Kartına Çekim',
+        timestamp: new Date().toISOString()
+      };
+
+      updateCurrentUser({
+        VtCoinBalance: currentUser.VtCoinBalance - withdrawAmount,
+        transactions: [newTransaction, ...currentUser.transactions]
+      });
+
+      setWithdrawAmount(null);
+      setWithdrawCardDetails({ number: '', expiry: '', cvv: '' });
+      showToast(`${withdrawAmount} VtCoin banka hesabınıza aktarıldı!`);
     }, 2000);
   };
 
@@ -98,7 +183,7 @@ export const Payment: React.FC = () => {
               >
                 <ArrowUpRight size={24} /> YÜKLE
               </Button>
-              <Button variant="secondary" className="h-16 px-8 rounded-2xl gap-3 text-lg font-black bg-text-primary/5 border-text-primary/10 hover:bg-text-primary/10 hover:scale-105 active:scale-95 transition-all" onClick={() => showToast('Para çekme ekranı yakında!')}>
+              <Button variant="secondary" className="h-16 px-8 rounded-2xl gap-3 text-lg font-black bg-text-primary/5 border-text-primary/10 hover:bg-text-primary/10 hover:scale-105 active:scale-95 transition-all" onClick={() => setShowWithdraw(true)}>
                 <ArrowDownLeft size={24} /> ÇEK
               </Button>
             </div>
@@ -146,6 +231,16 @@ export const Payment: React.FC = () => {
                   animate={{ opacity: 1, y: 0 }}
                   className="space-y-6 pt-4 border-t border-text-primary/5"
                 >
+                  <div className="flex justify-end">
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      className="text-[10px] font-black uppercase tracking-widest text-lime-primary hover:bg-lime-primary/10"
+                      onClick={() => setCardDetails({ number: '4532 1122 3344 5566', expiry: '12/28', cvv: '123' })}
+                    >
+                      Kayıtlı Kartı Kullan
+                    </Button>
+                  </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest">Kart Numarası</label>
@@ -195,6 +290,114 @@ export const Payment: React.FC = () => {
                       </>
                     ) : (
                       <>ÖDEME YAP ({topUpAmount} VtC)</>
+                    )}
+                  </Button>
+                </motion.div>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Withdraw Form */}
+      <AnimatePresence>
+        {showWithdraw && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            className="overflow-hidden"
+          >
+            <div className="central-card !p-8 bg-text-primary/5 border-lime-primary/20 space-y-8">
+              <div className="flex items-center justify-between">
+                <h3 className="text-xl font-black uppercase tracking-tighter">Para Çek</h3>
+                <button onClick={() => setShowWithdraw(false)} className="text-text-primary/40 hover:text-text-primary"><X size={24} /></button>
+              </div>
+
+              <div className="space-y-4">
+                <p className="text-xs font-bold text-text-primary/40 uppercase tracking-widest">Çekilecek Miktarı Seçin</p>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {[100, 250, 500, 1000].map(amount => (
+                    <Button
+                      key={amount}
+                      onClick={() => setWithdrawAmount(amount)}
+                      variant={withdrawAmount === amount ? 'primary' : 'secondary'}
+                      className={cn(
+                        "py-4 rounded-xl font-black transition-all border h-auto",
+                        withdrawAmount === amount ? "border-lime-primary shadow-lg shadow-lime-primary/20" : "bg-text-primary/5 text-text-primary border-text-primary/10 hover:bg-text-primary/10"
+                      )}
+                    >
+                      {amount} VtC
+                    </Button>
+                  ))}
+                </div>
+              </div>
+
+              {withdrawAmount && (
+                <motion.div 
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="space-y-6 pt-4 border-t border-text-primary/5"
+                >
+                  <div className="flex justify-end">
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      className="text-[10px] font-black uppercase tracking-widest text-lime-primary hover:bg-lime-primary/10"
+                      onClick={() => setWithdrawCardDetails({ number: '4532 1122 3344 5566', expiry: '12/28', cvv: '123' })}
+                    >
+                      Kayıtlı Kartı Kullan
+                    </Button>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest">Kart Numarası</label>
+                      <input 
+                        type="text" 
+                        placeholder="**** **** **** ****" 
+                        maxLength={19}
+                        value={withdrawCardDetails.number}
+                        onChange={(e) => setWithdrawCardDetails({ ...withdrawCardDetails, number: formatCardNumber(e.target.value) })}
+                        className="w-full h-12 bg-text-primary/5 border border-text-primary/10 rounded-xl px-4 text-sm focus:border-lime-primary outline-none transition-colors font-mono tracking-widest" 
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest">SKT</label>
+                        <input 
+                          type="text" 
+                          placeholder="MM/YY" 
+                          maxLength={5}
+                          value={withdrawCardDetails.expiry}
+                          onChange={(e) => setWithdrawCardDetails({ ...withdrawCardDetails, expiry: formatExpiry(e.target.value) })}
+                          className="w-full h-12 bg-text-primary/5 border border-text-primary/10 rounded-xl px-4 text-sm focus:border-lime-primary outline-none transition-colors font-mono tracking-widest" 
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest">CVV</label>
+                        <input 
+                          type="text" 
+                          placeholder="***" 
+                          maxLength={3}
+                          value={withdrawCardDetails.cvv}
+                          onChange={(e) => setWithdrawCardDetails({ ...withdrawCardDetails, cvv: e.target.value.replace(/[^0-9]/g, '') })}
+                          className="w-full h-12 bg-text-primary/5 border border-text-primary/10 rounded-xl px-4 text-sm focus:border-lime-primary outline-none transition-colors font-mono tracking-widest" 
+                        />
+                      </div>
+                    </div>
+                  </div>
+                  <Button 
+                    className="w-full h-14 rounded-xl font-black text-lg gap-3" 
+                    onClick={handleWithdraw}
+                    disabled={isProcessing}
+                  >
+                    {isProcessing ? (
+                      <>
+                        <RefreshCcw size={20} className="animate-spin" />
+                        BANKA İLE İLETİŞİM KURULUYOR...
+                      </>
+                    ) : (
+                      <>PARA ÇEK ({withdrawAmount} VtC)</>
                     )}
                   </Button>
                 </motion.div>

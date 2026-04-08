@@ -92,7 +92,7 @@ const TeamCard: React.FC<{ team: any; onClick: () => void }> = ({ team, onClick 
       <div className="flex items-center justify-between">
         <div className="flex -space-x-2">
           {[...Array(4)].map((_, i) => (
-            <Avatar key={i} src={`https://i.pravatar.cc/100?u=team${team.id}${i}`} size="sm" className="border-2 border-black" />
+            <Avatar key={i} src={`https://i.pravatar.cc/100?u=team${team.id}${i}`} size="sm" />
           ))}
           <div className="w-8 h-8 rounded-full glass border-2 border-black flex items-center justify-center text-[10px] font-bold">
             +{team.members - 4}

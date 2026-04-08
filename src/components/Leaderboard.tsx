@@ -50,12 +50,12 @@ export const Leaderboard: React.FC = () => {
         <div className="flex flex-col items-center gap-4 cursor-pointer group" onClick={() => setActiveProfileUserId(top3[1].id)}>
           <div className="relative">
             <div className="absolute inset-0 bg-gray-400/20 blur-2xl rounded-full group-hover:bg-gray-400/40 transition-all" />
-            <Avatar src={top3[1].avatar} size="lg" className="border-4 border-gray-400/30 relative z-10" />
+            <Avatar src={top3[1].avatar} size="lg" className="relative z-10" />
             <div className="absolute -top-8 left-1/2 -translate-x-1/2 text-3xl drop-shadow-lg">🥈</div>
           </div>
-          <div className="w-24 h-32 central-card flex flex-col items-center justify-center group-hover:bg-text-primary/10 transition-all">
+          <div className="w-32 h-36 central-card flex flex-col items-center justify-center group-hover:bg-text-primary/10 transition-all px-2">
             <span className="span-accent text-text-primary/40 mb-1">2. SIRA</span>
-            <span className="text-sm font-black truncate max-w-[80px]">{top3[1].name}</span>
+            <span className="text-sm font-black truncate w-full text-center">{top3[1].name}</span>
             <span className="text-[10px] text-lime-primary font-bold mt-2">{top3[1].xp} XP</span>
           </div>
         </div>
@@ -64,12 +64,12 @@ export const Leaderboard: React.FC = () => {
         <div className="flex flex-col items-center gap-4 cursor-pointer group scale-110 -translate-y-4" onClick={() => setActiveProfileUserId(top3[0].id)}>
           <div className="relative">
             <div className="absolute inset-0 bg-lime-primary/20 blur-3xl rounded-full group-hover:bg-lime-primary/40 transition-all" />
-            <Avatar src={top3[0].avatar} size="xl" className="border-4 border-lime-primary relative z-10 shadow-[0_0_30px_rgba(163,230,53,0.3)]" />
+            <Avatar src={top3[0].avatar} size="xl" className="relative z-10 shadow-[0_0_30px_rgba(163,230,53,0.3)]" />
             <div className="absolute -top-10 left-1/2 -translate-x-1/2 text-5xl drop-shadow-2xl animate-bounce-slow">👑</div>
           </div>
-          <div className="w-32 h-44 central-card bg-lime-primary/10 flex flex-col items-center justify-center group-hover:bg-lime-primary/20 transition-all">
+          <div className="w-40 h-48 central-card bg-lime-primary/10 flex flex-col items-center justify-center group-hover:bg-lime-primary/20 transition-all px-2">
             <span className="span-accent text-lime-primary mb-1">ŞAMPİYON</span>
-            <span className="text-lg font-black mt-1 truncate max-w-[100px]">{top3[0].name}</span>
+            <span className="text-lg font-black mt-1 truncate w-full text-center">{top3[0].name}</span>
             <span className="text-xs font-black text-text-primary mt-2">{top3[0].xp} XP</span>
           </div>
         </div>
@@ -78,12 +78,12 @@ export const Leaderboard: React.FC = () => {
         <div className="flex flex-col items-center gap-4 cursor-pointer group" onClick={() => setActiveProfileUserId(top3[2].id)}>
           <div className="relative">
             <div className="absolute inset-0 bg-amber-700/20 blur-2xl rounded-full group-hover:bg-amber-700/40 transition-all" />
-            <Avatar src={top3[2].avatar} size="lg" className="border-4 border-amber-700/30 relative z-10" />
+            <Avatar src={top3[2].avatar} size="lg" className="relative z-10" />
             <div className="absolute -top-8 left-1/2 -translate-x-1/2 text-3xl drop-shadow-lg">🥉</div>
           </div>
-          <div className="w-24 h-28 central-card flex flex-col items-center justify-center group-hover:bg-text-primary/10 transition-all">
+          <div className="w-32 h-32 central-card flex flex-col items-center justify-center group-hover:bg-text-primary/10 transition-all px-2">
             <span className="span-accent text-text-primary/40 mb-1">3. SIRA</span>
-            <span className="text-sm font-black mt-1 truncate max-w-[80px]">{top3[2].name}</span>
+            <span className="text-sm font-black mt-1 truncate w-full text-center">{top3[2].name}</span>
             <span className="text-[10px] text-lime-primary font-bold mt-2">{top3[2].xp} XP</span>
           </div>
         </div>
@@ -103,7 +103,7 @@ export const Leaderboard: React.FC = () => {
             <div className="absolute top-3 left-3 text-sm font-black text-text-primary/20 italic">#{i + 4}</div>
             
             <div className="relative mt-2">
-              <Avatar src={user.avatar} size="lg" className="border-2 border-text-primary/5 group-hover:border-lime-primary transition-colors" />
+              <Avatar src={user.avatar} size="lg" className="transition-colors" />
               {user.isLive && <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-red-500 rounded-full border-2 border-bg-primary animate-pulse" />}
             </div>
             

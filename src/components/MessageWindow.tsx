@@ -79,7 +79,7 @@ export const MessageWindow: React.FC = () => {
                             {chat.avatar}
                           </div>
                         ) : (
-                          <Avatar src={chat.avatar} size="md" className="border border-transparent group-hover:border-lime-primary transition-all" />
+                          <Avatar src={chat.avatar} size="md" className="transition-all" />
                         )}
                         {chat.unread > 0 && (
                           <div className="absolute -top-1 -right-1 w-4 h-4 bg-lime-primary text-black text-[9px] font-black rounded-full flex items-center justify-center border-2 border-bg-primary">
@@ -122,7 +122,7 @@ const ChatDetail: React.FC<{ chat: any; onBack: () => void }> = ({ chat, onBack 
               {chat.avatar}
             </div>
           ) : (
-            <Avatar src={chat.avatar} size="sm" className="border-2 border-lime-primary" />
+            <Avatar src={chat.avatar} size="sm" />
           )}
           <div>
             <div className="text-xs font-bold">{chat.name}</div>
