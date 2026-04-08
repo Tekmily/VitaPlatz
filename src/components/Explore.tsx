@@ -6,7 +6,9 @@ import { Avatar, Badge, Button } from './ui/UI';
 import { cn } from '@/lib/utils';
 import { useAppContext } from '@/context/AppContext';
 
-const TRENDING_HASHTAGS = ['#football', '#basketball', '#training', '#elite', '#workout', '#mma', '#tennis', '#fitness'];
+import { SPORTS_DATA } from '@/constants';
+
+const TRENDING_HASHTAGS = SPORTS_DATA.slice(0, 12).map(s => `#${s.id.toLowerCase().replace(/\s+/g, '')}`);
 
 export const Explore: React.FC = () => {
   const { showToast, t } = useAppContext();
@@ -76,27 +78,14 @@ export const Explore: React.FC = () => {
 
       {/* Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 md:gap-4">
-        {filteredImages.map((_, i) => {
-          const sportsImages = [
-            '1574629810360-7efbbe195018', // Football
-            '1504450758481-7338eba7524a', // Basketball
-            '1595435934249-5df7ed86e1c0', // Tennis
-            '1599058917212-d750089bc07e', // MMA
-            '1552674605-db6ffd4faceb', // Running
-            '1554068865-24ce3e1325fe', // Volleyball
-            '1530541930197-ff16ac968b0e', // Swimming
-            '1542291026-7eec264c27ff', // Shoes
-            '1546519638-68e109498ffc', // Basketball hoop
-            '1592656094267-764a45160876', // Volleyball
-            '1626224583764-f87db24ac4ea'  // Tennis court
-          ];
-          const imgSrc = `https://images.unsplash.com/photo-${sportsImages[i % sportsImages.length]}?auto=format&fit=crop&w=800&q=80`;
+        {SPORTS_DATA.map((sport, i) => {
+          const imgSrc = sport.image;
           return (
             <motion.div
-              key={i}
+              key={sport.id}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.05 }}
+              transition={{ delay: i * 0.02 }}
               className={cn(
                 'explore-card aspect-square group',
                 i % 7 === 0 ? 'sm:col-span-2 sm:row-span-2' : ''
@@ -105,15 +94,21 @@ export const Explore: React.FC = () => {
             >
               <img 
                 src={imgSrc} 
-                alt="explore" 
+                alt={sport.name} 
                 referrerPolicy="no-referrer"
+                className="w-full h-full object-cover"
               />
-              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-4">
-                <div className="flex items-center gap-1 text-sm font-bold text-white">
-                  <Heart size={18} fill="white" /> {Math.floor(Math.random() * 1000)}
+              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2">
+                <div className="text-xs font-black uppercase tracking-[0.2em] text-lime-primary drop-shadow-lg">
+                  {sport.name}
                 </div>
-                <div className="flex items-center gap-1 text-sm font-bold text-white">
-                  <MessageCircle size={18} fill="white" /> {Math.floor(Math.random() * 100)}
+                <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-1 text-xs font-bold text-white">
+                    <Heart size={14} fill="white" /> {Math.floor(Math.random() * 1000)}
+                  </div>
+                  <div className="flex items-center gap-1 text-xs font-bold text-white">
+                    <MessageCircle size={14} fill="white" /> {Math.floor(Math.random() * 100)}
+                  </div>
                 </div>
               </div>
             </motion.div>

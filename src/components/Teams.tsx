@@ -3,10 +3,17 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Users, Trophy, Star, Shield, ChevronRight, Brain } from 'lucide-react';
 import { Button, Avatar } from './ui/UI';
 import { SportBranch, DEMO_TEAMS } from '@/types';
+import { SPORTS_DATA } from '@/constants';
 import { useAppContext } from '@/context/AppContext';
+import { cn } from '@/lib/utils';
 
 export const Teams: React.FC = () => {
   const { showToast, setActiveTeamId } = useAppContext();
+  const [selectedSport, setSelectedSport] = useState<SportBranch | 'All'>('All');
+
+  const filteredTeams = selectedSport === 'All' 
+    ? DEMO_TEAMS 
+    : DEMO_TEAMS.filter(t => t.branch === selectedSport);
 
   return (
     <div className="w-full py-4 space-y-6">
@@ -15,8 +22,31 @@ export const Teams: React.FC = () => {
         <Button variant="primary" size="sm" onClick={() => showToast('Takım oluşturma yakında!')}>Create Team</Button>
       </div>
 
+      {/* Sport Filter */}
+      <div className="flex gap-2 overflow-x-auto no-scrollbar px-4 md:px-8 pb-2" data-swipe-ignore="true">
+        <Button 
+          variant={selectedSport === 'All' ? 'primary' : 'secondary'}
+          size="xs"
+          onClick={() => setSelectedSport('All')}
+          className="shrink-0 px-4"
+        >
+          Tümü
+        </Button>
+        {SPORTS_DATA.filter(s => DEMO_TEAMS.some(t => t.branch === s.id)).map(sport => (
+          <Button 
+            key={sport.id}
+            variant={selectedSport === sport.id ? 'primary' : 'secondary'}
+            size="xs"
+            onClick={() => setSelectedSport(sport.id as any)}
+            className="shrink-0 px-4"
+          >
+            {sport.name}
+          </Button>
+        ))}
+      </div>
+
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 px-4 md:px-8">
-        {DEMO_TEAMS.map(team => (
+        {filteredTeams.map(team => (
           <TeamCard key={team.id} team={team} onClick={() => setActiveTeamId(team.id)} />
         ))}
       </div>

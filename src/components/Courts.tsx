@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { MapPin, Star, Calendar, Clock, ChevronRight, Map as MapIcon, List, Navigation, Globe, ExternalLink, ChevronDown, ChevronUp } from 'lucide-react';
-import { DEMO_COURTS, Court } from '@/types';
+import { DEMO_COURTS, Court, SportBranch } from '@/types';
+import { SPORTS_DATA } from '@/constants';
 import { Button } from './ui/UI';
 import { formatCurrency, cn } from '@/lib/utils';
 import { CourtDetailsModal } from './CourtDetailsModal';
@@ -41,6 +42,11 @@ export const Courts: React.FC = () => {
   const [mapType, setMapType] = useState<'vector' | 'satellite'>('vector');
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [isCardsVisible, setIsCardsVisible] = useState(true);
+  const [selectedSport, setSelectedSport] = useState<SportBranch | 'All'>('All');
+
+  const filteredCourts = selectedSport === 'All' 
+    ? DEMO_COURTS 
+    : DEMO_COURTS.filter(c => c.sport === selectedSport);
 
   const isDark = settings.theme === 'dark' || (settings.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
 
@@ -90,6 +96,29 @@ export const Courts: React.FC = () => {
             </Button>
           </div>
         </div>
+
+        {/* Sport Filter */}
+        <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2" data-swipe-ignore="true">
+          <Button 
+            variant={selectedSport === 'All' ? 'primary' : 'secondary'}
+            size="xs"
+            onClick={() => setSelectedSport('All')}
+            className="shrink-0 px-4"
+          >
+            Tümü
+          </Button>
+          {SPORTS_DATA.filter(s => DEMO_COURTS.some(c => c.sport === s.id)).map(sport => (
+            <Button 
+              key={sport.id}
+              variant={selectedSport === sport.id ? 'primary' : 'secondary'}
+              size="xs"
+              onClick={() => setSelectedSport(sport.id as any)}
+              className="shrink-0 px-4"
+            >
+              {sport.name}
+            </Button>
+          ))}
+        </div>
       </div>
 
       <div className="flex-1 relative overflow-hidden">
@@ -102,7 +131,7 @@ export const Courts: React.FC = () => {
               exit={{ opacity: 0, y: -20 }}
               className="absolute inset-0 overflow-y-auto no-scrollbar px-4 md:px-8 pb-24 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 auto-rows-max"
             >
-              {DEMO_COURTS.map(court => (
+              {filteredCourts.map(court => (
                 <CourtCard 
                   key={court.id} 
                   court={court} 
@@ -144,7 +173,7 @@ export const Courts: React.FC = () => {
                     </Popup>
                   </Marker>
 
-                  {DEMO_COURTS.map(court => (
+                  {filteredCourts.map(court => (
                     <Marker 
                       key={court.id} 
                       position={[court.lat, court.lng]} 
@@ -207,7 +236,7 @@ export const Courts: React.FC = () => {
                       exit={{ y: 100, opacity: 0 }}
                       className="w-full overflow-x-auto no-scrollbar flex gap-2 pb-2 pointer-events-auto"
                     >
-                      {DEMO_COURTS.map(court => (
+                      {filteredCourts.map(court => (
                         <div 
                           key={court.id} 
                           className={cn(

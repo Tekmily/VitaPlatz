@@ -53,8 +53,14 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
 
         <div className="flex-1 overflow-y-auto no-scrollbar">
           {/* Hero Scoreboard */}
-          <div className="relative p-6 sm:p-8">
-            <div className="absolute inset-0 bg-gradient-to-br from-lime-primary/10 via-transparent to-blue-500/10 opacity-50" />
+          <div className="relative p-6 sm:p-8 overflow-hidden rounded-3xl mx-4 mt-4">
+            <img 
+              src={match.image || 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80'} 
+              className="absolute inset-0 w-full h-full object-cover opacity-40 blur-[1px]"
+              alt="match background"
+              referrerPolicy="no-referrer"
+            />
+            <div className="absolute inset-0 bg-gradient-to-br from-black/60 via-transparent to-black/60" />
             
             <div className="relative flex items-center justify-between gap-4">
               {/* Team A */}

@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { Radio, Calendar, CheckCircle2, ChevronRight, Activity } from 'lucide-react';
-import { DEMO_MATCHS } from '@/types';
+import { DEMO_MATCHS, SportBranch } from '@/types';
+import { SPORTS_DATA } from '@/constants';
 import { Button } from './ui/UI';
 import { cn } from '@/lib/utils';
 import { MatchDetails } from './MatchDetails';
@@ -12,10 +13,15 @@ import { useAppContext } from '@/context/AppContext';
 export const Matches: React.FC = () => {
   const { activeMatchId, setActiveMatchId } = useAppContext();
   const [filter, setFilter] = useState<'all' | 'live' | 'upcoming' | 'finished'>('all');
+  const [selectedSport, setSelectedSport] = useState<SportBranch | 'All'>('All');
   
   const selectedMatch = activeMatchId ? DEMO_MATCHS.find(m => m.id === activeMatchId) : null;
 
-  const filteredMatches = DEMO_MATCHS.filter(m => filter === 'all' || m.status === filter);
+  const filteredMatches = DEMO_MATCHS.filter(m => {
+    const statusMatch = filter === 'all' || m.status === filter;
+    const sportMatch = selectedSport === 'All' || m.sport === selectedSport;
+    return statusMatch && sportMatch;
+  });
 
   return (
     <div className="w-full py-4 px-4 space-y-8 relative">
@@ -47,6 +53,29 @@ export const Matches: React.FC = () => {
         </div>
       </div>
 
+      {/* Sport Filter */}
+      <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2" data-swipe-ignore="true">
+        <Button 
+          variant={selectedSport === 'All' ? 'primary' : 'secondary'}
+          size="xs"
+          onClick={() => setSelectedSport('All')}
+          className="shrink-0 px-4"
+        >
+          Tümü
+        </Button>
+        {SPORTS_DATA.filter(s => DEMO_MATCHS.some(m => m.sport === s.id)).map(sport => (
+          <Button 
+            key={sport.id}
+            variant={selectedSport === sport.id ? 'primary' : 'secondary'}
+            size="xs"
+            onClick={() => setSelectedSport(sport.id as any)}
+            className="shrink-0 px-4"
+          >
+            {sport.name}
+          </Button>
+        ))}
+      </div>
+
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
         {filteredMatches.map(match => (
           <MatchCard key={match.id} match={match} onClick={() => setActiveMatchId(match.id)} />
@@ -74,8 +103,17 @@ const StatCard: React.FC<{ label: string; value: string; icon: any; color: strin
 );
 
 const MatchCard: React.FC<{ match: any; onClick: () => void }> = ({ match, onClick }) => (
-  <div className="central-card !p-0 overflow-hidden hover:bg-text-primary/5 transition-colors cursor-pointer group" onClick={onClick}>
-    <div className="relative h-32 overflow-hidden">
+  <div className="central-card !p-0 overflow-hidden hover:bg-text-primary/5 transition-colors cursor-pointer group relative" onClick={onClick}>
+    <div className="absolute inset-0 z-0">
+      <img 
+        src={match.image || 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80'} 
+        className="w-full h-full object-cover opacity-10 blur-[2px] group-hover:scale-110 transition-transform duration-700"
+        alt="background"
+        referrerPolicy="no-referrer"
+      />
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-bg-primary/40 to-bg-primary" />
+    </div>
+    <div className="relative z-10 h-32 overflow-hidden">
       <img 
         src={match.image || 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80'} 
         className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
