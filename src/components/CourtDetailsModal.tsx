@@ -402,7 +402,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                             </div>
                             <div className="flex gap-0.5">
                               {[...Array(5)].map((_, i) => (
-                                <Star key={i} size={10} className={cn(i < review.rating ? "fill-yellow-400 text-yellow-400" : "text-white/10")} />
+                                <Star key={`${review.id}-${i}`} size={10} className={cn(i < review.rating ? "fill-yellow-400 text-yellow-400" : "text-white/10")} />
                               ))}
                             </div>
                           </div>
