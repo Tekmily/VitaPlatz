@@ -1,0 +1,802 @@
+import React, { useRef, useEffect } from 'react';
+import { motion, useMotionValue, useTransform, useSpring } from 'motion/react';
+import { X, MapPin, Calendar, Trophy, Star, Shield, Activity, Settings as SettingsIcon, LogOut, Moon, Sun, Bell, Lock, PlayCircle, Brain, History, CreditCard, UserPlus, UserCheck, Copy, Trash2, PauseCircle } from 'lucide-react';
+import { useAppContext } from '@/context/AppContext';
+import { Avatar, Button, Input, Textarea, Select, Toggle } from '../ui/UI';
+import { cn } from '@/lib/utils';
+import { DEMO_POSTS, DEMO_COURTS, LanguageCode, LANGUAGES, Transaction, DEMO_USERS } from '@/types';
+import { AIScoutContent } from '../AIScout/AIScout';
+import { PlatzAdmin } from '../PlatzAdmin/PlatzAdmin';
+import { THEME_COLORS } from '@/constants';
+
+interface UserProfileProps {
+  user: any;
+  onClose: () => void;
+  initialTab?: 'posts' | 'saved' | 'admin' | 'settings' | 'history' | 'ai-scout' | 'bookings';
+}
+
+export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onClose, initialTab = 'posts' }) => {
+  const { showToast, currentUser, followUser, unfollowUser, t, logout, settings, updateSetting, language, setLanguage, accentColor, setAccentColor, setActiveOverlay, setActiveTab: setGlobalTab, updateCurrentUser, isSidebarCollapsed, activeProfileTab, setActiveProfileTab, bookings, cancelBooking } = useAppContext();
+  const [user, setUser] = React.useState(initialUser);
+  const [activeTab, setActiveTab] = React.useState<'posts' | 'saved' | 'admin' | 'settings' | 'history' | 'ai-scout' | 'bookings'>(initialTab);
+  const [isEditing, setIsEditing] = React.useState(false);
+  const [editData, setEditData] = React.useState({
+    name: user.name,
+    username: user.username,
+    bio: user.bio,
+    location: user.location,
+    motto: user.motto || 'Hayallerinin peşinden git! ⚽',
+    avatar: user.avatar,
+    cover: user.cover || 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=80'
+  });
+  const [followModalType, setFollowModalType] = React.useState<'followers' | 'following' | null>(null);
+
+  const isFollowing = currentUser.following.includes(user.id);
+  const isOwnProfile = currentUser.id === user.id;
+  const isManagementVisible = isOwnProfile && (user.role === 'admin' || user.role === 'owner');
+
+  useEffect(() => {
+    if (activeProfileTab) {
+      setActiveTab(activeProfileTab as any);
+    }
+  }, [activeProfileTab]);
+
+  const handleSave = () => {
+    const updatedUser = { ...user, ...editData };
+    setUser(updatedUser);
+    if (isOwnProfile) {
+      updateCurrentUser(editData);
+    }
+    setIsEditing(false);
+    showToast('Profil güncellendi!');
+  };
+
+  const handleFollow = () => {
+    if (isFollowing) {
+      unfollowUser(user.id);
+    } else {
+      followUser(user.id);
+    }
+  };
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const result = reader.result as string;
+        const type = e.target.getAttribute('data-type');
+        if (type === 'avatar') {
+          setEditData({...editData, avatar: result});
+          showToast('Profil fotoğrafı güncellendi!');
+        } else if (type === 'cover') {
+          setEditData({...editData, cover: result});
+          showToast('Kapak fotoğrafı güncellendi!');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const ToggleRow = ({ label, description, checked, onChange }: any) => (
+    <div className="flex items-center justify-between">
+      <div>
+        <div className="font-medium">{label}</div>
+        {description && <div className="text-xs text-text-primary/40 mt-1">{description}</div>}
+      </div>
+      <Toggle checked={checked} onChange={() => { onChange(); showToast('Ayar güncellendi'); }} />
+    </div>
+  );
+
+  const Section = ({ title, icon: Icon, children }: any) => (
+    <div className="mb-8">
+      <h3 className="text-lg font-bold mb-4 flex items-center gap-2 text-text-primary/80">
+        <Icon size={20} style={{ color: accentColor }} />
+        {title}
+      </h3>
+      <div className="space-y-4 bg-text-primary/5 cut-corner p-4">
+        {children}
+      </div>
+    </div>
+  );
+
+  const SettingRow = ({ label, description, control }: any) => (
+    <div className="flex items-center justify-between">
+      <div>
+        <div className="font-medium">{label}</div>
+        {description && <div className="text-xs text-text-primary/40 mt-1">{description}</div>}
+      </div>
+      {control}
+    </div>
+  );
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="modal-overlay"
+    >
+      <motion.div
+        initial={{ y: '100%' }}
+        animate={{ y: 0 }}
+        exit={{ y: '100%' }}
+        transition={{ type: "spring", damping: 25, stiffness: 200 }}
+        className="modal-content w-full h-full"
+      >
+        {/* Header Cover */}
+        <div className="relative h-48 shrink-0 group">
+          <input 
+            type="file" 
+            ref={fileInputRef} 
+            className="hidden" 
+            accept="image/*" 
+            onChange={handleFileChange} 
+          />
+          <img 
+            src={isEditing ? editData.cover : editData.cover} 
+            className="w-full h-full object-cover" 
+            alt="cover"
+            referrerPolicy="no-referrer"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+          
+          {isEditing && (
+            <button 
+              className="absolute inset-0 flex items-center justify-center bg-black/40 text-white font-black text-xs uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity"
+              onClick={() => {
+                fileInputRef.current?.setAttribute('data-type', 'cover');
+                fileInputRef.current?.click();
+              }}
+            >
+              Kapağı Değiştir
+            </button>
+          )}
+
+          <Button 
+            variant="glass"
+            size="icon"
+            onClick={onClose}
+            className="absolute top-4 left-4 w-8 h-8 z-10"
+          >
+            <X size={16} />
+          </Button>
+
+          {/* Avatar Overlay */}
+          <div className="absolute -bottom-16 left-8 z-20">
+            <div className="relative group">
+              <Avatar 
+                src={isEditing ? editData.avatar : editData.avatar} 
+                size="xl" 
+                cut={true}
+                className="w-32 h-32 border-none shadow-2xl" 
+              />
+              {isEditing && (
+                <button 
+                  className="absolute inset-0 cut-corner bg-black/40 flex items-center justify-center text-[10px] font-black text-white uppercase tracking-tighter opacity-0 group-hover:opacity-100 transition-opacity"
+                  onClick={() => {
+                    fileInputRef.current?.setAttribute('data-type', 'avatar');
+                    fileInputRef.current?.click();
+                  }}
+                >
+                  Değiştir
+                </button>
+              )}
+            </div>
+            {isOwnProfile && !isEditing && (
+              <Button 
+                variant="glass"
+                size="sm"
+                onClick={() => setIsEditing(true)}
+                className="mt-3 flex items-center gap-2 px-4 py-2 rounded-xl transition-all group border border-white/10 hover:border-white/20 shadow-lg"
+                style={{ color: accentColor }}
+              >
+                <SettingsIcon size={14} />
+                <span className="text-[10px] font-black uppercase tracking-widest whitespace-nowrap">Profili Düzenle</span>
+              </Button>
+            )}
+          </div>
+
+          {/* Motto & Short Data in Cover */}
+          <div className="absolute top-4 right-4 text-right max-w-[150px] sm:max-w-[200px] z-20">
+            {isEditing ? (
+              <textarea
+                value={editData.motto}
+                onChange={e => setEditData({...editData, motto: e.target.value})}
+                className="bg-black/60 border border-white/20 rounded-xl p-2 text-[10px] text-white font-bold italic w-full resize-none outline-none backdrop-blur-md transition-colors"
+                style={{ outlineColor: accentColor }}
+                rows={2}
+              />
+            ) : (
+              <div className="bg-black/40 backdrop-blur-md rounded-xl p-2 shadow-2xl">
+                <p className="text-[10px] text-white font-bold italic leading-tight">
+                  "{editData.motto}"
+                </p>
+              </div>
+            )}
+            <div className="mt-2 flex flex-col items-end gap-1">
+              <span 
+                className="text-[8px] font-black uppercase tracking-widest bg-black/60 backdrop-blur-md px-2 py-1 rounded-lg border shadow-lg"
+                style={{ color: accentColor, borderColor: `${accentColor}4d` }}
+              >
+                PRO ATHLETE
+              </span>
+              <span className="text-[8px] font-black text-white/80 uppercase tracking-widest bg-black/60 backdrop-blur-md px-2 py-1 rounded-lg shadow-lg">
+                {user.level} • {user.branch}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex-1 overflow-y-auto no-scrollbar pb-safe">
+          <div className="px-6 pt-6">
+            {/* User Info - Adjusted margin */}
+            <div className="flex justify-between items-start mb-4">
+              <div className="w-32" /> {/* Spacer for avatar */}
+              <div className="flex flex-col items-start gap-4">
+                <div className="flex gap-2">
+                  {!isOwnProfile && (
+                    <>
+                      <Button 
+                        variant="glass" 
+                        className="px-6 py-4 font-black uppercase tracking-widest shadow-lg" 
+                        style={{ boxShadow: `0 10px 15px -3px ${accentColor}33` }}
+                        onClick={() => showToast('Mesajlaşma yakında!')}
+                      >
+                        Mesaj
+                      </Button>
+                      <Button 
+                        variant="glass"
+                        className={cn(
+                          "w-12 h-12 p-0 flex items-center justify-center font-black uppercase tracking-widest shadow-lg", 
+                          isFollowing ? "text-red-500 border-red-500/30" : ""
+                        )} 
+                        style={!isFollowing ? { color: accentColor, borderColor: `${accentColor}4d`, boxShadow: `0 10px 15px -3px ${accentColor}33` } : {}}
+                        onClick={handleFollow}
+                      >
+                        {isFollowing ? <UserCheck size={20} /> : <UserPlus size={20} />}
+                      </Button>
+                      <Button 
+                        variant="glass"
+                        className="w-12 h-12 p-0 flex items-center justify-center font-black uppercase tracking-widest shadow-lg" 
+                        style={{ color: accentColor, borderColor: `${accentColor}4d`, boxShadow: `0 10px 15px -3px ${accentColor}33` }}
+                        onClick={() => setActiveTab('ai-scout')}
+                      >
+                        <Brain size={20} />
+                      </Button>
+                    </>
+                  )}
+                  {isOwnProfile && isEditing && (
+                    <div className="flex gap-2">
+                      <Button variant="glass" className="px-6 py-4" onClick={() => setIsEditing(false)}>İptal</Button>
+                      <Button variant="glass" className="px-6 py-4" onClick={handleSave}>Kaydet</Button>
+                    </div>
+                  )}
+                </div>
+
+                {!isEditing && (
+                  <div className="text-left w-full">
+                    <div className="flex items-center justify-start gap-2">
+                      <h2 className="text-3xl font-black tracking-tighter italic uppercase leading-none">
+                        {editData.name}
+                      </h2>
+                      {user.isVerified && (
+                        <div className="w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center text-[10px] text-white shadow-lg shadow-blue-500/20">
+                          ✓
+                        </div>
+                      )}
+                    </div>
+                    <div className="font-black text-sm mt-1" style={{ color: accentColor }}>@{editData.username}</div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="mb-6">
+              {isEditing ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-4">
+                    <div className="space-y-1">
+                      <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-2">Ad Soyad</label>
+                      <Input 
+                        value={editData.name}
+                        onChange={e => setEditData({...editData, name: e.target.value})}
+                        placeholder="Ad Soyad"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-2">Kullanıcı Adı</label>
+                      <Input 
+                        value={editData.username}
+                        onChange={e => setEditData({...editData, username: e.target.value})}
+                        placeholder="Kullanıcı Adı"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-2">Konum</label>
+                      <Input 
+                        value={editData.location}
+                        onChange={e => setEditData({...editData, location: e.target.value})}
+                        placeholder="Konum"
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-2">Biyografi</label>
+                    <Textarea 
+                      value={editData.bio}
+                      onChange={e => setEditData({...editData, bio: e.target.value})}
+                      className="h-[188px]"
+                      placeholder="Biyografi"
+                    />
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-text-primary/40 font-bold uppercase tracking-widest mt-4">
+                    <span className="flex items-center gap-1.5 bg-text-primary/5 px-2 py-1 rounded-lg"><MapPin size={12} style={{ color: accentColor }} /> {editData.location}</span>
+                    <span className="flex items-center gap-1.5 bg-text-primary/5 px-2 py-1 rounded-lg"><Calendar size={12} style={{ color: accentColor }} /> Joined 2023</span>
+                    {isOwnProfile && (
+                      <button 
+                        onClick={() => { onClose(); setGlobalTab(8); }}
+                        className="flex items-center gap-1.5 px-2 py-1 rounded-lg font-black transition-all"
+                        style={{ backgroundColor: `${accentColor}1a`, color: accentColor }}
+                      >
+                        <CreditCard size={12} /> {user.VtCoinBalance} VtCoin
+                      </button>
+                    )}
+                  </div>
+                  
+                  <div className="relative mt-6">
+                    <div className="absolute -left-4 top-0 bottom-0 w-1 rounded-full" style={{ backgroundColor: `${accentColor}33` }} />
+                    <p className="text-sm text-text-primary/60 leading-relaxed max-w-2xl italic pl-2">
+                      {editData.bio}
+                    </p>
+                  </div>
+                </>
+              )}
+            </div>
+
+            {/* Follow/Following Info */}
+            {!isEditing && (
+              <div className="flex items-center gap-8 mb-8">
+                <div 
+                  className="flex flex-col items-center cursor-pointer group"
+                  onClick={() => setFollowModalType('followers')}
+                >
+                  <span className="text-2xl font-black transition-colors" style={{ color: followModalType === 'followers' ? accentColor : undefined }}>{user.followers.length}</span>
+                  <span className="text-[10px] text-text-primary/40 uppercase tracking-widest group-hover:text-text-primary transition-colors">Takipçi</span>
+                </div>
+                <div 
+                  className="flex flex-col items-center cursor-pointer group"
+                  onClick={() => setFollowModalType('following')}
+                >
+                  <span className="text-2xl font-black transition-colors" style={{ color: followModalType === 'following' ? accentColor : undefined }}>{user.following.length}</span>
+                  <span className="text-[10px] text-text-primary/40 uppercase tracking-widest group-hover:text-text-primary transition-colors">Takip</span>
+                </div>
+              </div>
+            )}
+
+            {/* Tabs */}
+            <div className="flex border-b border-text-primary/10 mb-4 overflow-x-auto no-scrollbar">
+              <button 
+                className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'posts' ? "border-current" : "border-transparent text-text-primary/40")}
+                style={activeTab === 'posts' ? { color: accentColor, borderColor: accentColor } : {}}
+                onClick={() => { setActiveTab('posts'); setActiveProfileTab('posts'); }}
+              >
+                {t('posts')}
+              </button>
+              {isOwnProfile && (
+                <button 
+                  className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'bookings' ? "border-current" : "border-transparent text-text-primary/40")}
+                  style={activeTab === 'bookings' ? { color: accentColor, borderColor: accentColor } : {}}
+                  onClick={() => { setActiveTab('bookings'); setActiveProfileTab('bookings'); }}
+                >
+                  Rezervasyonlarım
+                </button>
+              )}
+              <button 
+                className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'saved' ? "border-current" : "border-transparent text-text-primary/40")}
+                style={activeTab === 'saved' ? { color: accentColor, borderColor: accentColor } : {}}
+                onClick={() => { setActiveTab('saved'); setActiveProfileTab('saved'); }}
+              >
+                {t('saved')}
+              </button>
+              <button 
+                className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'ai-scout' ? "border-current" : "border-transparent text-text-primary/40")}
+                style={activeTab === 'ai-scout' ? { color: accentColor, borderColor: accentColor } : {}}
+                onClick={() => { setActiveTab('ai-scout'); setActiveProfileTab('ai-scout'); }}
+              >
+                AI Scout
+              </button>
+              {isOwnProfile && (
+                <>
+                  <button 
+                    className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'history' ? "border-current" : "border-transparent text-text-primary/40")}
+                    style={activeTab === 'history' ? { color: accentColor, borderColor: accentColor } : {}}
+                    onClick={() => { setActiveTab('history'); setActiveProfileTab('history'); }}
+                  >
+                    Hesap Geçmişi
+                  </button>
+                  {isManagementVisible && (
+                    <button 
+                      className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'admin' ? "border-current" : "border-transparent text-text-primary/40")}
+                      style={activeTab === 'admin' ? { color: accentColor, borderColor: accentColor } : {}}
+                      onClick={() => { setActiveTab('admin'); setActiveProfileTab('admin'); }}
+                    >
+                      Saha Sahibi Paneli
+                    </button>
+                  )}
+                  <button 
+                    className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'settings' ? "border-current" : "border-transparent text-text-primary/40")}
+                    style={activeTab === 'settings' ? { color: accentColor, borderColor: accentColor } : {}}
+                    onClick={() => { setActiveTab('settings'); setActiveProfileTab('settings'); }}
+                  >
+                    {t('settings')}
+                  </button>
+                </>
+              )}
+            </div>
+
+            {/* Content */}
+            {activeTab === 'settings' ? (
+              <div className="space-y-6 pb-20">
+                <Section title="Görünüm & Dil" icon={Moon}>
+                  <div className="mb-4">
+                    <div className="font-medium mb-3">Tema</div>
+                    <div className="grid grid-cols-3 gap-2">
+                      {(['system', 'light', 'dark'] as const).map(t => (
+                        <button
+                          key={t}
+                          onClick={() => updateSetting('theme', t)}
+                          className={cn(
+                            "py-2 cut-corner text-xs font-bold border transition-all",
+                            settings.theme === t ? "" : "bg-text-primary/5 border-text-primary/10 text-text-primary/40 hover:bg-text-primary/10"
+                          )}
+                          style={settings.theme === t ? { backgroundColor: `${accentColor}33`, borderColor: accentColor, color: accentColor } : {}}
+                        >
+                          {t.charAt(0).toUpperCase() + t.slice(1)}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <ToggleRow 
+                    label="Animasyonlar" 
+                    checked={settings.animations} 
+                    onChange={() => updateSetting('animations', !settings.animations)} 
+                  />
+                  <div className="pt-4 mt-4 border-t border-text-primary/10">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="font-medium">Tema Rengi</div>
+                      <div className="text-[10px] font-black uppercase tracking-widest text-text-primary/40">10 Seçenek</div>
+                    </div>
+                    <div className="grid grid-cols-5 gap-3">
+                      {THEME_COLORS.map(color => (
+                        <button
+                          key={color.color}
+                          onClick={() => { setAccentColor(color.color); showToast('Tema rengi güncellendi'); }}
+                          className={cn(
+                            "w-full aspect-square rounded-xl border-2 transition-all flex items-center justify-center relative group",
+                            accentColor === color.color ? "border-white scale-110 shadow-lg" : "border-transparent hover:scale-105 hover:border-white/20"
+                          )}
+                          style={{ backgroundColor: color.color }}
+                        >
+                          {accentColor === color.color && (
+                            <div className="w-1.5 h-1.5 bg-white rounded-full" />
+                          )}
+                          <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 text-[8px] font-black uppercase tracking-tighter opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap text-text-primary/60 z-10">
+                            {color.name}
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="pt-4 mt-4 border-t border-text-primary/10">
+                    <div className="font-medium mb-3">Dil</div>
+                    <Select 
+                      value={language}
+                      onChange={(e) => { setLanguage(e.target.value as LanguageCode); showToast('Dil güncellendi'); }}
+                    >
+                      <option value="TR">Türkçe</option>
+                      <option value="EN">English</option>
+                      <option value="DE">Deutsch</option>
+                      <option value="ES">Español</option>
+                      <option value="FR">Français</option>
+                      <option value="RU">Русский</option>
+                      <option value="AR">العربية</option>
+                      <option value="ZH">中文</option>
+                    </Select>
+                  </div>
+                </Section>
+
+                <Section title="Bildirimler" icon={Bell}>
+                  <ToggleRow label="Push Bildirimleri" checked={settings.pushNotifications} onChange={() => updateSetting('pushNotifications', !settings.pushNotifications)} />
+                  <ToggleRow label="Mesaj Bildirimleri" checked={settings.dmNotifications} onChange={() => updateSetting('dmNotifications', !settings.dmNotifications)} />
+                  <ToggleRow label="Canlı Yayın Bildirimleri" checked={settings.liveNotifications} onChange={() => updateSetting('liveNotifications', !settings.liveNotifications)} />
+                </Section>
+
+                <Section title="Gizlilik" icon={Lock}>
+                  <ToggleRow label="Gizli Hesap" description="Sadece takipçilerin gönderilerini görebilir" checked={settings.privateAccount} onChange={() => updateSetting('privateAccount', !settings.privateAccount)} />
+                  <ToggleRow label="Çevrimiçi Durumu" checked={settings.onlineStatus} onChange={() => updateSetting('onlineStatus', !settings.onlineStatus)} />
+                </Section>
+
+                <Section title="Hesap" icon={SettingsIcon}>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="font-medium">Hesap Geçmişi</div>
+                      <div className="text-xs text-text-primary/40 mt-1">Tüm işlemlerinizi ve hareketlerinizi görüntüleyin</div>
+                    </div>
+                    <Button 
+                      variant="secondary" 
+                      size="sm" 
+                      className="rounded-lg"
+                      onClick={() => setActiveTab('history')}
+                    >
+                      Görüntüle
+                    </Button>
+                  </div>
+                  <div className="h-px bg-text-primary/10 my-4" />
+                  <Button 
+                    variant="primary" 
+                    className="w-full bg-red-500 hover:bg-red-600 text-text-primary gap-2"
+                    onClick={logout}
+                  >
+                    <LogOut size={18} /> {t('logout') || 'Oturumu Kapat'}
+                  </Button>
+                </Section>
+              </div>
+            ) : activeTab === 'bookings' ? (
+              <div className="space-y-4 pb-20">
+                <h3 className="text-lg font-bold flex items-center gap-2">
+                  <Calendar size={20} style={{ color: accentColor }} />
+                  Aktif Rezervasyonlarım
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {bookings.filter(b => b.userId === currentUser.id).sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).map(booking => {
+                    const court = DEMO_COURTS.find(c => c.id === booking.courtId);
+                    return (
+                      <div key={booking.id} className="glass p-5 rounded-3xl border border-white/5 space-y-4 relative overflow-hidden group">
+                        {booking.status === 'cancelled' && (
+                          <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px] z-10 flex items-center justify-center">
+                            <span className="text-red-500 font-black uppercase tracking-widest text-xl rotate-12 border-4 border-red-500 px-4 py-2 rounded-xl">İPTAL EDİLDİ</span>
+                          </div>
+                        )}
+                        <div className="flex justify-between items-start">
+                          <div className="flex gap-3">
+                            <img src={court?.image} alt={court?.name} className="w-16 h-16 rounded-xl object-cover border border-white/10" />
+                            <div>
+                              <h4 className="font-bold text-base">{court?.name}</h4>
+                              <div className="text-[10px] text-text-primary/40 uppercase font-black">{court?.sport}</div>
+                              <div className="flex items-center gap-1 text-[10px] text-text-primary/60 mt-1">
+                                <MapPin size={10} /> {court?.location}
+                              </div>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <div className="text-xs font-black" style={{ color: accentColor }}>{booking.price} VtC</div>
+                            <div className="text-[10px] text-text-primary/40">{new Date(booking.createdAt).toLocaleDateString()}</div>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2">
+                          <div className="bg-white/5 p-2 rounded-xl border border-white/5">
+                            <div className="text-[8px] text-text-primary/40 uppercase font-black">Tarih & Saat</div>
+                            <div className="text-xs font-bold">{booking.date} • {booking.time}</div>
+                          </div>
+                          <div className="bg-white/5 p-2 rounded-xl border border-white/5">
+                            <div className="text-[8px] text-text-primary/40 uppercase font-black">Pozisyon</div>
+                            <div className="text-xs font-bold">{booking.position}</div>
+                          </div>
+                        </div>
+
+                        <div className="bg-text-primary/5 rounded-xl p-3 border border-text-primary/10 flex items-center justify-between group/code">
+                          <div>
+                            <div className="text-[8px] text-text-primary/40 uppercase font-black">Rezervasyon Kodu</div>
+                            <div className="text-sm font-mono font-bold tracking-widest" style={{ color: accentColor }}>{booking.bookingCode}</div>
+                          </div>
+                          <button 
+                            onClick={() => {
+                              navigator.clipboard.writeText(booking.bookingCode);
+                              showToast('Kod kopyalandı!');
+                            }}
+                            className="w-8 h-8 bg-white/5 hover:bg-white/10 rounded-lg flex items-center justify-center transition-all"
+                          >
+                            <Copy size={14} />
+                          </button>
+                        </div>
+
+                        {booking.status === 'confirmed' && (
+                          <div className="flex gap-2 pt-2">
+                            <Button 
+                              variant="secondary" 
+                              size="sm" 
+                              className="flex-1 text-[10px] gap-1.5 h-10 border-none bg-white/5 hover:bg-white/10"
+                              onClick={() => showToast('Rezervasyon askıya alındı. (Demo)')}
+                            >
+                              <PauseCircle size={14} /> ASKIYA AL
+                            </Button>
+                            <Button 
+                              variant="secondary" 
+                              size="sm" 
+                              className="flex-1 text-[10px] gap-1.5 h-10 border-none bg-red-500/10 hover:bg-red-500/20 text-red-500"
+                              onClick={() => cancelBooking(booking.id)}
+                            >
+                              <Trash2 size={14} /> İPTAL ET
+                            </Button>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                  {bookings.filter(b => b.userId === currentUser.id).length === 0 && (
+                    <div className="col-span-full text-center py-20 bg-white/5 rounded-3xl border border-dashed border-white/10">
+                      <Calendar size={48} className="mx-auto text-text-primary/10 mb-4" />
+                      <p className="text-text-primary/40 italic font-medium">Henüz bir rezervasyonunuz bulunmuyor.</p>
+                      <Button 
+                        variant="outline" 
+                        className="mt-4"
+                        style={{ borderColor: `${accentColor}4d`, color: accentColor }}
+                        onClick={() => { onClose(); setGlobalTab(1); }}
+                      >
+                        SAHALARI KEŞFET
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : activeTab === 'history' ? (
+              <div className="space-y-4 pb-20">
+                <h3 className="text-lg font-bold flex items-center gap-2">
+                  <History size={20} style={{ color: accentColor }} />
+                  İşlem Geçmişi
+                </h3>
+                <div className="space-y-2">
+                  {user.transactions?.map((tx: Transaction) => (
+                    <div key={tx.id} className="glass p-4 rounded-2xl flex items-center justify-between border border-text-primary/5">
+                      <div className="flex items-center gap-3">
+                        <div className={cn(
+                          "w-10 h-10 rounded-full flex items-center justify-center",
+                          tx.type === 'deposit' ? "" : "bg-red-500/10 text-red-500"
+                        )}
+                        style={tx.type === 'deposit' ? { backgroundColor: `${accentColor}1a`, color: accentColor } : {}}>
+                          {tx.type === 'deposit' ? <CreditCard size={18} /> : <History size={18} />}
+                        </div>
+                        <div>
+                          <div className="font-bold text-sm">{tx.description}</div>
+                          <div className="text-[10px] text-text-primary/40">{new Date(tx.timestamp).toLocaleDateString()}</div>
+                        </div>
+                      </div>
+                      <div className={cn("font-bold", tx.amount > 0 ? "" : "text-red-500")} style={tx.amount > 0 ? { color: accentColor } : {}}>
+                        {tx.amount > 0 ? '+' : ''}{tx.amount} VtC
+                      </div>
+                    </div>
+                  ))}
+                  {(!user.transactions || user.transactions.length === 0) && (
+                    <div className="text-center py-12 text-text-primary/20 italic">Henüz işlem bulunmuyor.</div>
+                  )}
+                </div>
+              </div>
+            ) : activeTab === 'ai-scout' ? (
+              <div className="pb-20">
+                <div className="glass p-6 rounded-3xl">
+                  <AIScoutContent />
+                </div>
+              </div>
+            ) : activeTab === 'admin' ? (
+              <div className="pb-20">
+                <PlatzAdmin type="court" data={user} />
+              </div>
+            ) : (
+              <div className="grid grid-cols-4 sm:grid-cols-5 gap-1">
+                {(activeTab === 'posts' ? DEMO_POSTS.filter(p => p.userId === user.id) : DEMO_POSTS.filter(p => user.savedPosts.includes(p.id))).map(post => (
+                  <div 
+                    key={post.id} 
+                    className="aspect-square bg-text-primary/5 flex items-center justify-center text-text-primary/20 relative overflow-hidden transition-transform duration-300 active:scale-[1.5] active:z-50 active:shadow-2xl active:rounded-lg cursor-pointer origin-center"
+                  >
+                    {post.media ? <img src={post.media} className="w-full h-full object-cover" /> : <span className="text-[8px] p-1 text-center">{post.content.substring(0, 20)}</span>}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </motion.div>
+
+      {/* Follow Modal */}
+      {followModalType && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm"
+          onClick={() => setFollowModalType(null)}
+        >
+          <motion.div
+            initial={{ y: '100%' }}
+            animate={{ y: 0 }}
+            exit={{ y: '100%' }}
+            transition={{ type: "spring", damping: 25, stiffness: 200 }}
+            onClick={e => e.stopPropagation()}
+            className="w-full sm:max-w-md bg-bg-primary border-t sm:border border-text-primary/10 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[80vh]"
+          >
+            <div className="p-4 border-b border-text-primary/10 flex items-center justify-between sticky top-0 bg-bg-primary/80 backdrop-blur-md z-10">
+              <h2 className="text-lg font-black uppercase tracking-widest text-text-primary">
+                {followModalType === 'followers' ? 'Takipçiler' : 'Takip Edilenler'}
+              </h2>
+              <Button 
+                variant="ghost" 
+                size="icon"
+                onClick={() => setFollowModalType(null)}
+                className="w-8 h-8 rounded-full bg-text-primary/5 hover:bg-text-primary/10"
+              >
+                <X size={16} />
+              </Button>
+            </div>
+            <div className="p-4 overflow-y-auto no-scrollbar flex-1 space-y-4">
+              {(followModalType === 'followers' ? user.followers : user.following).map((id: string) => {
+                const followUser = DEMO_USERS.find(u => u.id === id);
+                if (!followUser) {
+                  // Fallback for demo data
+                  return (
+                    <div key={id} className="flex items-center justify-between p-3 rounded-2xl bg-text-primary/5 border border-text-primary/5">
+                      <div className="flex items-center gap-3">
+                        <Avatar src={`https://i.pravatar.cc/150?u=${id}`} size="md" />
+                        <div>
+                          <div className="font-bold text-sm text-text-primary">User {id}</div>
+                          <div className="text-[10px] text-text-primary/40">@user_{id}</div>
+                        </div>
+                      </div>
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        className="text-[10px] font-bold px-4 py-1.5 transition-colors hover:text-black"
+                        style={{ borderColor: `${accentColor}4d`, color: accentColor }}
+                        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = accentColor}
+                        onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                      >
+                        Takip Et
+                      </Button>
+                    </div>
+                  );
+                }
+                return (
+                  <div key={id} className="flex items-center justify-between p-3 rounded-2xl bg-text-primary/5 border border-text-primary/5">
+                    <div className="flex items-center gap-3">
+                      <Avatar src={followUser.avatar} size="md" />
+                      <div>
+                        <div className="font-bold text-sm text-text-primary">{followUser.name}</div>
+                        <div className="text-[10px] text-text-primary/40">@{followUser.username}</div>
+                      </div>
+                    </div>
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className={cn(
+                        "text-[10px] font-bold px-4 py-1.5 transition-colors",
+                        currentUser.following.includes(followUser.id) 
+                          ? "border-text-primary/20 text-text-primary/60 hover:bg-red-500/10 hover:text-red-500 hover:border-red-500/30" 
+                          : "hover:text-black"
+                      )}
+                      style={!currentUser.following.includes(followUser.id) ? { borderColor: `${accentColor}4d`, color: accentColor } : {}}
+                      onMouseEnter={(e) => { if (!currentUser.following.includes(followUser.id)) e.currentTarget.style.backgroundColor = accentColor; }}
+                      onMouseLeave={(e) => { if (!currentUser.following.includes(followUser.id)) e.currentTarget.style.backgroundColor = 'transparent'; }}
+                    >
+                      {currentUser.following.includes(followUser.id) ? 'Takip Ediliyor' : 'Takip Et'}
+                    </Button>
+                  </div>
+                );
+              })}
+              {(followModalType === 'followers' ? user.followers : user.following).length === 0 && (
+                <div className="text-center py-8 text-text-primary/40 italic text-sm">
+                  Henüz kimse yok.
+                </div>
+              )}
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </motion.div>
+  );
+};

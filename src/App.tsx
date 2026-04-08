@@ -1,42 +1,42 @@
 import React, { useEffect } from 'react';
 import { AppProvider, useAppContext } from './context/AppContext';
-import { Sidebar, Topbar, BottomNav } from './components/Navigation';
-import { SidebarToggleButton } from './components/SidebarToggleButton';
-import { Feed } from './components/feed/Feed';
-import { Explore } from './components/Explore';
-import { Reels } from './components/Reels';
-import { Live } from './components/Live';
-import { Matches } from './components/Matches';
-import { Courts } from './components/Courts';
-import { Teams } from './components/Teams';
-import { Leaderboard } from './components/Leaderboard';
-import { Payment } from './components/Payment';
-import { Auth } from './components/Auth';
-import { AIScout } from './components/AIScout';
-import { Settings } from './components/Settings';
-import { Notifications } from './components/Notifications';
-import { UserProfile } from './components/UserProfile';
-import { NewPostOverlay } from './components/NewPostOverlay';
-import { MatchDetails } from './components/MatchDetails';
+import { Sidebar, Topbar, BottomNav } from './components/Navigation/Navigation';
+import { SidebarToggleButton } from './components/SidebarToggleButton/SidebarToggleButton';
+import { Feed } from './components/Feed/Feed';
+import { Explore } from './components/Explore/Explore';
+import { Reels } from './components/Reels/Reels';
+import { Live } from './components/Live/Live';
+import { Matches } from './components/Matches/Matches';
+import { Courts } from './components/Courts/Courts';
+import { Teams } from './components/Teams/Teams';
+import { Leaderboard } from './components/Leaderboard/Leaderboard';
+import { Payment } from './components/Payment/Payment';
+import { Auth } from './components/Auth/Auth';
+import { AIScout } from './components/AIScout/AIScout';
+import { Settings } from './components/Settings/Settings';
+import { Notifications } from './components/Notifications/Notifications';
+import { UserProfile } from './components/UserProfile/UserProfile';
+import { NewPostOverlay } from './components/NewPostOverlay/NewPostOverlay';
+import { MatchDetails } from './components/MatchDetails/MatchDetails';
 import { DEMO_USERS, DEMO_COURTS, DEMO_TEAMS, DEMO_MATCHS } from './types';
-import { CommentsSheet } from './components/CommentsSheet';
-import { ShareSheet } from './components/ShareSheet';
-import { GiftSheet } from './components/GiftSheet';
-import { Toast } from './components/Toast';
-import { MessageWindow } from './components/MessageWindow';
-import { CourtDetailsModal } from './components/CourtDetailsModal';
-import { TeamProfile } from './components/TeamProfile';
-import { InsufficientBalanceModal } from './components/InsufficientBalanceModal';
-import { AdminRefunds } from './components/admin/AdminRefunds';
-import { AdminTransfer } from './components/admin/AdminTransfer';
-import { AdminPayments } from './components/admin/AdminPayments';
-import { AdminExpenses } from './components/admin/AdminExpenses';
-import { AdminAds } from './components/admin/AdminAds';
-import { AdminReviews } from './components/admin/AdminReviews';
-import { StoryCreate } from './components/StoryCreate';
-import { CreateMenu } from './components/CreateMenu';
-import { LiveStreamOverlay } from './components/LiveStreamOverlay';
-import { ReelsCreationOverlay } from './components/ReelsCreationOverlay';
+import { CommentsSheet } from './components/CommentsSheet/CommentsSheet';
+import { ShareSheet } from './components/ShareSheet/ShareSheet';
+import { GiftSheet } from './components/GiftSheet/GiftSheet';
+import { Toast } from './components/Toast/Toast';
+import { MessageWindow } from './components/MessageWindow/MessageWindow';
+import { CourtDetailsModal } from './components/CourtDetailsModal/CourtDetailsModal';
+import { TeamProfile } from './components/TeamProfile/TeamProfile';
+import { InsufficientBalanceModal } from './components/InsufficientBalanceModal/InsufficientBalanceModal';
+import { PlatzAdminRefunds } from './components/PlatzAdmin/PlatzAdminRefunds';
+import { PlatzAdminTransfer } from './components/PlatzAdmin/PlatzAdminTransfer';
+import { PlatzAdminPayments } from './components/PlatzAdmin/PlatzAdminPayments';
+import { PlatzAdminExpenses } from './components/PlatzAdmin/PlatzAdminExpenses';
+import { PlatzAdminAds } from './components/PlatzAdmin/PlatzAdminAds';
+import { PlatzAdminReviews } from './components/PlatzAdmin/PlatzAdminReviews';
+import { StoryCreate } from './components/StoryCreate/StoryCreate';
+import { CreateMenu } from './components/CreateMenu/CreateMenu';
+import { LiveStreamOverlay } from './components/LiveStreamOverlay/LiveStreamOverlay';
+import { ReelsCreationOverlay } from './components/ReelsCreationOverlay/ReelsCreationOverlay';
 import { useSwipe } from './hooks/useSwipe';
 import { motion, AnimatePresence } from 'motion/react';
 import { Menu, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -163,11 +163,11 @@ const AppContent: React.FC = () => {
         {activeOverlay === 'create-menu' && <CreateMenu />}
         {activeOverlay === 'live-stream' && <LiveStreamOverlay />}
         {activeOverlay === 'reels-create' && <ReelsCreationOverlay />}
-        {activeOverlay === 'admin-refunds' && isAdmin && <AdminRefunds />}
-        {activeOverlay === 'admin-transfer' && isAdmin && <AdminTransfer />}
-        {activeOverlay === 'admin-expenses' && isAdmin && <AdminExpenses />}
-        {activeOverlay === 'admin-ads' && isAdmin && <AdminAds />}
-        {activeOverlay === 'admin-reviews' && isAdmin && <AdminReviews />}
+        {activeOverlay === 'admin-refunds' && isAdmin && <PlatzAdminRefunds />}
+        {activeOverlay === 'admin-transfer' && isAdmin && <PlatzAdminTransfer />}
+        {activeOverlay === 'admin-expenses' && isAdmin && <PlatzAdminExpenses />}
+        {activeOverlay === 'admin-ads' && isAdmin && <PlatzAdminAds />}
+        {activeOverlay === 'admin-reviews' && isAdmin && <PlatzAdminReviews />}
         {profileUser && (
           <UserProfile 
             user={profileUser} 

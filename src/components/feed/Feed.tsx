@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Heart, MessageCircle, Share2, Bookmark, MoreHorizontal, PlusSquare, Gift, UserPlus, UserCheck } from 'lucide-react';
 import { Post, DEMO_USERS, DEMO_POSTS } from '@/types';
 import { Avatar, Button } from '../ui/UI';
-import { StoryViewer } from '../StoryViewer';
+import { StoryViewer } from '../StoryViewer/StoryViewer';
 import { cn } from '@/lib/utils';
 import { useAppContext } from '@/context/AppContext';
 
