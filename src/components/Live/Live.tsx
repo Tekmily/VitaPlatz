@@ -37,8 +37,15 @@ const MOCK_MESSAGES = [
 ];
 
 export const Live: React.FC = () => {
+  const { setActiveOverlay } = useAppContext();
   return (
     <div className="h-[calc(100vh-64px)] md:h-screen w-full overflow-y-scroll snap-y snap-mandatory no-scrollbar bg-bg-primary relative" data-swipe-ignore="true">
+      <button 
+        onClick={() => setActiveOverlay('reels-create')}
+        className="fixed top-20 right-4 z-30 btn-primary badge-base !px-4 !py-2 !text-xs shadow-lg"
+      >
+        Reel Oluştur
+      </button>
       {LIVE_DATA.map((live) => (
         <LiveItem key={live.id} live={live} />
       ))}

@@ -24,11 +24,11 @@
 
 @layer base {
   :root {
-    --bg-primary: #F7F5F0; /* Lighter, elegant beige */
-    --text-primary: #2C2A28; /* Deep warm gray/brown */
+    --bg-primary: #F7F5F0;
+    --text-primary: #2C2A28;
     
-    --bg-sidebar: #E1D9C5; /* Darker beige for menus in light theme */
-    --text-sidebar: #2C2A28; /* Dark text for sidebar in light theme */
+    --bg-sidebar: #E1D9C5;
+    --text-sidebar: #2C2A28;
     
     --bg-card: rgba(255, 255, 255, 0.7);
     --border-card: rgba(44, 42, 40, 0.08);
@@ -36,13 +36,10 @@
     --glass-bg: rgba(255, 255, 255, 0.5);
     --glass-border: rgba(44, 42, 40, 0.05);
 
-    /* --- MERKEZİ TASARIM SİSTEMİ (CENTRALIZED DESIGN SYSTEM) --- */
-    /* Şekil ve Kenar (Shape & Borders) */
     --cut-size: 20px;
     --cut-size-sm: 10px;
     --border-radius-default: 16px;
     
-    /* Buton Renkleri (Button Colors) */
     --btn-primary-bg: var(--color-lime-primary);
     --btn-primary-text: #000000;
     --btn-primary-hover: var(--color-lime-dark);
@@ -56,7 +53,7 @@
     --btn-outline-hover-bg: var(--color-lime-primary);
     --btn-outline-hover-text: #000000;
 
-    --btn-warning-bg: #fbbf24; /* Amber/Yellow */
+    --btn-warning-bg: #fbbf24;
     --btn-warning-text: #000000;
     --btn-warning-hover: #f59e0b;
   }
@@ -74,7 +71,6 @@
     --glass-bg: rgba(21, 20, 19, 0.5);
     --glass-border: rgba(255, 255, 255, 0.05);
 
-    /* Buton Renkleri (Karanlık Mod) */
     --btn-secondary-bg: rgba(234, 232, 227, 0.05);
     --btn-secondary-hover: rgba(234, 232, 227, 0.15);
   }
@@ -96,11 +92,11 @@
 }
 
 @layer utilities {
-  .app-main-container {
-    @apply flex min-h-screen app-glass text-text-primary selection:bg-lime-primary selection:text-black overflow-hidden w-full;
-  }
   .app-glass {
     @apply bg-bg-primary/60 backdrop-blur-3xl;
+  }
+  .app-main-container {
+    @apply flex min-h-screen bg-bg-primary/60 backdrop-blur-3xl text-text-primary selection:bg-lime-primary selection:text-black overflow-hidden w-full;
   }
   .glass {
     @apply backdrop-blur-xl bg-bg-card border border-border-card shadow-sm;
@@ -148,18 +144,6 @@
   .theme-color-btn {
     @apply w-[30px] h-[30px] cut-corner border-2 transition-all;
   }
-}
-
-@utility cut-corner {
-  clip-path: polygon(var(--cut-size) 0, 100% 0, 100% calc(100% - var(--cut-size)), calc(100% - var(--cut-size)) 100%, 0 100%, 0 var(--cut-size));
-  border-radius: 0;
-}
-@utility cut-corner-sm {
-  clip-path: polygon(var(--cut-size-sm) 0, 100% 0, 100% calc(100% - var(--cut-size-sm)), calc(100% - var(--cut-size-sm)) 100%, 0 100%, 0 var(--cut-size-sm));
-  border-radius: 0;
-}
-
-@layer utilities {
   .rounded-default {
     border-radius: var(--border-radius-default);
   }
@@ -184,8 +168,16 @@
   }
 }
 
+@utility cut-corner {
+  clip-path: polygon(var(--cut-size) 0, 100% 0, 100% calc(100% - var(--cut-size)), calc(100% - var(--cut-size)) 100%, 0 100%, 0 var(--cut-size));
+  border-radius: 0;
+}
+@utility cut-corner-sm {
+  clip-path: polygon(var(--cut-size-sm) 0, 100% 0, 100% calc(100% - var(--cut-size-sm)), calc(100% - var(--cut-size-sm)) 100%, 0 100%, 0 var(--cut-size-sm));
+  border-radius: 0;
+}
+
 @layer components {
-  /* Merkezi Buton Stilleri */
   .btn-base {
     @apply inline-flex items-center justify-center transition-all active:scale-95 disabled:opacity-50 disabled:pointer-events-none cursor-pointer font-black uppercase tracking-widest border-2 border-transparent;
   }
@@ -228,7 +220,6 @@
     background-color: var(--btn-warning-hover);
   }
 
-  /* Merkezi Input Stilleri */
   .input-base {
     @apply w-full bg-text-primary/5 px-4 py-3 text-text-primary outline-none focus:border-lime-primary transition-all cut-corner;
   }
@@ -239,7 +230,6 @@
     @apply w-full bg-text-primary/5 border border-text-primary/10 cut-corner p-3 text-text-primary outline-none appearance-none cursor-pointer focus:border-lime-primary transition-all;
   }
 
-  /* Merkezi Toggle Stilleri */
   .toggle-base {
     @apply w-12 h-6 rounded-full transition-all duration-300 relative cursor-pointer border border-text-primary/5;
   }
@@ -247,7 +237,6 @@
     @apply w-5 h-5 bg-white rounded-full absolute top-0.5 transition-all duration-300 shadow-sm;
   }
 
-  /* Merkezi Badge Stilleri */
   .badge-base {
     @apply inline-flex items-center px-3 py-1 cut-corner-sm text-[10px] font-black uppercase tracking-widest;
   }
@@ -267,12 +256,10 @@
     @apply bg-black text-white hover:bg-gray-800 transition-colors cursor-pointer;
   }
 
-  /* Merkezi Avatar Stilleri */
   .avatar-base {
     @apply w-full h-full object-cover relative z-10;
   }
 
-  /* Merkezi Navigasyon Stilleri */
   .nav-button {
     @apply w-full flex items-center gap-4 px-4 py-3 transition-all cut-corner cursor-pointer;
   }
@@ -283,7 +270,6 @@
     @apply text-text-sidebar/60 hover:text-text-sidebar hover:bg-text-sidebar/5;
   }
 
-  /* Merkezi Kart Tasarımı (Central Card Design) */
   .central-card {
     @apply bg-text-primary/5 cut-corner p-4 border border-text-primary/5 transition-all duration-300;
   }
@@ -291,7 +277,6 @@
     @apply bg-text-primary/10 border-lime-primary/30 shadow-lg shadow-lime-primary/5;
   }
 
-  /* Explore Card Design - Matching Sidebar Button */
   .explore-card {
     @apply relative overflow-hidden transition-all duration-300 cut-corner cursor-pointer border border-transparent;
   }
@@ -305,17 +290,14 @@
     @apply scale-110;
   }
 
-  /* Merkezi İstatistik Kutusu */
   .stats-box {
     @apply text-center bg-lime-primary/5 rounded-xl py-2 border border-lime-primary/10 transition-all hover:bg-lime-primary/10;
   }
 
-  /* Merkezi AI Scout Kutusu */
   .ai-scout-box {
     @apply p-3 bg-black/40 rounded-xl border border-white/5 backdrop-blur-md;
   }
 
-  /* Merkezi Logo Konteynırı */
   .logo-container {
     @apply w-16 h-16 backdrop-blur-xl bg-bg-card border border-border-card shadow-sm rounded-2xl flex items-center justify-center text-4xl transition-transform duration-300;
   }
