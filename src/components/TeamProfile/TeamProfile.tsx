@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { X, Shield, Users, Trophy, Star, MapPin, Calendar } from 'lucide-react';
+import { X, Shield, Users, Trophy, Star, MapPin, Calendar, MessageSquare, Heart } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Avatar, Button } from '../ui/UI';
 import { cn } from '@/lib/utils';
@@ -160,6 +160,45 @@ export const TeamProfile: React.FC<TeamProfileProps> = ({ team, onClose }) => {
                         </div>
                       </div>
                     ))}
+                  </div>
+                </div>
+
+                {/* Team Comments */}
+                <div className="mt-8">
+                  <h3 className="font-bold mb-4 flex items-center gap-2"><MessageSquare size={18} className="text-lime-primary" /> Team Wall</h3>
+                  <div className="space-y-4 max-h-[400px] overflow-y-auto no-scrollbar pr-2">
+                    {[1, 2].map(i => (
+                      <div key={i} className="logo-style-item space-y-3">
+                        <div className="flex justify-between items-start">
+                          <div className="flex items-center gap-3">
+                            <Avatar src={`https://i.pravatar.cc/150?u=teamuser${i}`} size="sm" />
+                            <div>
+                              <div className="text-xs font-bold">Üye {i}</div>
+                              <div className="text-[10px] text-text-primary/40">{i}g önce</div>
+                            </div>
+                          </div>
+                          <button className="text-text-primary/20 hover:text-red-500 transition-colors">
+                            <Heart size={14} />
+                          </button>
+                        </div>
+                        <p className="text-xs text-text-primary/80 leading-relaxed italic">
+                          {i === 1 ? "Haftalık antrenman programı belli oldu mu? Katılmak istiyorum." : 
+                           "Son maçtaki performansımız harikaydı, tüm takımı tebrik ederim! 🏆"}
+                        </p>
+                        <div className="flex items-center gap-4 pt-2 border-t border-text-primary/5">
+                          <button className="text-[10px] font-bold text-text-primary/40 hover:text-lime-primary transition-colors">Beğen</button>
+                          <button className="text-[10px] font-bold text-text-primary/40 hover:text-lime-primary transition-colors">Yanıtla</button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="relative mt-4">
+                    <input 
+                      type="text" 
+                      placeholder="Takım duvarına bir şeyler yaz..."
+                      className="w-full bg-text-primary/5 border border-text-primary/10 rounded-2xl px-4 py-3 text-sm focus:border-lime-primary outline-none transition-all"
+                    />
+                    <button className="absolute right-3 top-1/2 -translate-y-1/2 text-lime-primary font-bold text-xs uppercase tracking-widest">Paylaş</button>
                   </div>
                 </div>
               </>

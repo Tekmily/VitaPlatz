@@ -5,7 +5,7 @@ import { useAppContext } from '@/context/AppContext';
 import { Button, Input } from '@/components/ui/UI';
 import { cn } from '@/lib/utils';
 import { DEMO_USERS } from '@/types';
-import { encryptData } from '@/services/encryptionService';
+import { processSecurePayment } from '@/services/paymentService';
 
 const BACKGROUND_IMAGES = [
   'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1920&q=80', // Football
@@ -125,25 +125,15 @@ export const Auth: React.FC = () => {
 
     setIsEncrypting(true);
     try {
-      const cardData = {
-        cardholderName: cardName,
-        cardNumber: cardNumber.replace(/\s/g, ''),
-        expiry: cardExpiry,
-        cvv: cardCvv,
-        timestamp: new Date().toISOString()
-      };
-
-      // 1. Encrypt data on client side
-      const encryptedData = await encryptData(cardData);
-
-      // 2. Send to backend
-      const response = await fetch('/api/process-payment', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ encryptedData, type: 'registration' })
+      const result = await processSecurePayment({
+        type: 'registration',
+        cardDetails: {
+          cardholderName: cardName,
+          cardNumber: cardNumber.replace(/\s/g, ''),
+          expiry: cardExpiry,
+          cvv: cardCvv
+        }
       });
-
-      const result = await response.json();
 
       if (result.success) {
         setPaymentSuccess(true);

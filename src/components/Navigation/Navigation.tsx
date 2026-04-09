@@ -27,7 +27,6 @@ export const Sidebar: React.FC = () => {
     { icon: Users, label: t.teams, id: 6 },
     { icon: BarChart3, label: t.leaderboard, id: 7 },
     { icon: CreditCard, label: t.payment, id: 8 },
-    { icon: Zap, label: 'Kripto', id: 9 },
   ];
 
   const filteredMenuItems = isAdmin 

@@ -130,9 +130,9 @@ const LiveItem: React.FC<{ live: any }> = ({ live }) => {
       </div>
 
       {/* Chat Area */}
-      <div className="absolute bottom-24 left-4 right-20 max-h-64 overflow-y-auto no-scrollbar flex flex-col gap-2 z-20">
+      <div className="absolute bottom-24 left-4 right-20 max-h-[40vh] overflow-y-auto no-scrollbar flex flex-col gap-2 z-20 mask-fade-top">
         <AnimatePresence initial={false}>
-          {messages.slice(-7).map((msg) => (
+          {messages.map((msg) => (
             <motion.div
               key={msg.id}
               initial={{ opacity: 0, x: -20 }}

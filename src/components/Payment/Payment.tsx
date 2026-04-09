@@ -4,7 +4,7 @@ import { Wallet, CreditCard, ArrowUpRight, ArrowDownLeft, Zap, Trophy, Diamond, 
 import { useAppContext } from '@/context/AppContext';
 import { Button, Badge } from '../ui/UI';
 import { formatCurrency, cn } from '@/lib/utils';
-import { encryptData } from '@/services/encryptionService';
+import { processSecurePayment } from '@/services/paymentService';
 
 export const Payment: React.FC = () => {
   const { currentUser, showToast, updateCurrentUser, setActiveTab } = useAppContext();
@@ -73,25 +73,16 @@ export const Payment: React.FC = () => {
     setIsProcessing(true);
     
     try {
-      const cardData = {
-        cardholderName: currentUser.name || 'VITA PLATZ USER',
-        cardNumber: cardDetails.number.replace(/\s/g, ''),
-        expiry: cardDetails.expiry,
-        cvv: cardDetails.cvv,
-        timestamp: new Date().toISOString()
-      };
-
-      // 1. Encrypt data on client side
-      const encryptedData = await encryptData(cardData);
-
-      // 2. Send to backend
-      const response = await fetch('/api/process-payment', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ encryptedData, type: 'top-up', amount: topUpAmount })
+      const result = await processSecurePayment({
+        type: 'top-up',
+        amount: topUpAmount,
+        cardDetails: {
+          cardholderName: currentUser.name || 'VITA PLATZ USER',
+          cardNumber: cardDetails.number.replace(/\s/g, ''),
+          expiry: cardDetails.expiry,
+          cvv: cardDetails.cvv
+        }
       });
-
-      const result = await response.json();
 
       if (result.success) {
         setShowTopUp(false);
@@ -150,25 +141,16 @@ export const Payment: React.FC = () => {
     setIsProcessing(true);
     
     try {
-      const cardData = {
-        cardholderName: currentUser.name || 'VITA PLATZ USER',
-        cardNumber: withdrawCardDetails.number.replace(/\s/g, ''),
-        expiry: withdrawCardDetails.expiry,
-        cvv: withdrawCardDetails.cvv,
-        timestamp: new Date().toISOString()
-      };
-
-      // 1. Encrypt data on client side
-      const encryptedData = await encryptData(cardData);
-
-      // 2. Send to backend
-      const response = await fetch('/api/process-payment', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ encryptedData, type: 'withdrawal', amount: withdrawAmount })
+      const result = await processSecurePayment({
+        type: 'withdrawal',
+        amount: withdrawAmount,
+        cardDetails: {
+          cardholderName: currentUser.name || 'VITA PLATZ USER',
+          cardNumber: withdrawCardDetails.number.replace(/\s/g, ''),
+          expiry: withdrawCardDetails.expiry,
+          cvv: withdrawCardDetails.cvv
+        }
       });
-
-      const result = await response.json();
 
       if (result.success) {
         setShowWithdraw(false);
@@ -234,13 +216,6 @@ export const Payment: React.FC = () => {
             </div>
 
             <div className="flex flex-col sm:flex-row gap-4 w-full md:w-auto">
-              <Button 
-                variant="secondary"
-                className="h-16 px-8 rounded-2xl gap-3 text-lg font-black bg-lime-primary/10 border-lime-primary/20 text-lime-primary hover:bg-lime-primary/20 transition-all"
-                onClick={() => setActiveTab(9)}
-              >
-                <Zap size={24} /> KRİPTO
-              </Button>
               <Button 
                 className="h-16 px-8 rounded-2xl gap-3 text-lg font-black shadow-xl shadow-lime-primary/20 hover:scale-105 active:scale-95 transition-all" 
                 onClick={() => setShowTopUp(true)}

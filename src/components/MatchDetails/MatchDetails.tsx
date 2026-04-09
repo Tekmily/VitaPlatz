@@ -1,10 +1,10 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { X, Clock, MapPin, Users, Activity, Trophy, Share2, Bell, Star, ChevronRight, PlayCircle } from 'lucide-react';
+import { X, Clock, MapPin, Users, Activity, Trophy, Share2, Bell, Star, ChevronRight, PlayCircle, MessageSquare, Heart } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Match } from '@/types';
 import { cn } from '@/lib/utils';
-import { Button } from '../ui/UI';
+import { Button, Avatar } from '../ui/UI';
 
 interface MatchDetailsProps {
   match: Match;
@@ -198,6 +198,54 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
                   <PlayCircle size={32} fill="currentColor" />
                 </div>
                 <span className="font-black text-sm uppercase tracking-[0.2em]">Özeti İzle</span>
+              </div>
+            </div>
+
+            {/* Comments Section */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="font-bold text-lg flex items-center gap-2">
+                  <MessageSquare size={18} className="text-lime-primary" />
+                  Yorumlar
+                </h3>
+                <span className="text-xs font-bold text-text-primary/40">12 Yorum</span>
+              </div>
+              
+              <div className="space-y-4 max-h-[400px] overflow-y-auto no-scrollbar pr-2">
+                {[1, 2, 3].map(i => (
+                  <div key={i} className="logo-style-item space-y-3">
+                    <div className="flex justify-between items-start">
+                      <div className="flex items-center gap-3">
+                        <Avatar src={`https://i.pravatar.cc/150?u=matchuser${i}`} size="sm" />
+                        <div>
+                          <div className="text-xs font-bold">Taraftar {i}</div>
+                          <div className="text-[10px] text-text-primary/40">{i}s önce</div>
+                        </div>
+                      </div>
+                      <button className="text-text-primary/20 hover:text-red-500 transition-colors">
+                        <Heart size={14} />
+                      </button>
+                    </div>
+                    <p className="text-xs text-text-primary/80 leading-relaxed">
+                      {i === 1 ? "Müthiş bir maç oluyor! İkinci yarıda tempo daha da artacaktır." : 
+                       i === 2 ? "Hakem kararları biraz tartışmalı ama oyun kalitesi yüksek." : 
+                       "NeonPitch Arena atmosferi her zamanki gibi harika! 🏟️🔥"}
+                    </p>
+                    <div className="flex items-center gap-4 pt-2 border-t border-text-primary/5">
+                      <button className="text-[10px] font-bold text-text-primary/40 hover:text-lime-primary transition-colors">Beğen</button>
+                      <button className="text-[10px] font-bold text-text-primary/40 hover:text-lime-primary transition-colors">Yanıtla</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="relative mt-4">
+                <input 
+                  type="text" 
+                  placeholder="Maç hakkında yorum yap..."
+                  className="w-full bg-text-primary/5 border border-text-primary/10 rounded-2xl px-4 py-3 text-sm focus:border-lime-primary outline-none transition-all"
+                />
+                <button className="absolute right-3 top-1/2 -translate-y-1/2 text-lime-primary font-bold text-xs uppercase tracking-widest">Gönder</button>
               </div>
             </div>
           </div>

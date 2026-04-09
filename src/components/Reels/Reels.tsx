@@ -1,6 +1,6 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Heart, MessageCircle, Share2, Bookmark, Music, ChevronLeft, MoreVertical, PlusSquare, UserPlus, UserCheck } from 'lucide-react';
+import { Heart, MessageCircle, Share2, Bookmark, Music, ChevronLeft, MoreVertical, PlusSquare, UserPlus, UserCheck, X } from 'lucide-react';
 import { DEMO_USERS } from '@/types';
 import { Avatar, Button, Badge } from '../ui/UI';
 import { cn } from '@/lib/utils';
@@ -49,6 +49,8 @@ const ReelItem: React.FC<{ reel: any }> = ({ reel }) => {
   const [showHeart, setShowHeart] = useState(false);
   const [liked, setLiked] = useState(false);
   const [bookmarked, setBookmarked] = useState(false);
+  const [isCommentsExpanded, setIsCommentsExpanded] = useState(false);
+  const [isSharesExpanded, setIsSharesExpanded] = useState(false);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -78,6 +80,11 @@ const ReelItem: React.FC<{ reel: any }> = ({ reel }) => {
   }, []);
 
   const handleVideoClick = () => {
+    if (isCommentsExpanded || isSharesExpanded) {
+      setIsCommentsExpanded(false);
+      setIsSharesExpanded(false);
+      return;
+    }
     if (isPlaying) {
       videoRef.current?.pause();
       setIsPlaying(false);
@@ -135,10 +142,27 @@ const ReelItem: React.FC<{ reel: any }> = ({ reel }) => {
         </div>
 
         <div className="flex flex-col items-center gap-1">
-          <Button variant="glass" size="icon" className="text-white hover:scale-110 transition-transform rounded-full" onClick={() => setActiveSheet('comments')}>
+          <Button 
+            variant="glass" 
+            size="icon" 
+            className={cn("hover:scale-110 transition-transform rounded-full", isCommentsExpanded ? "text-lime-primary" : "text-white")} 
+            onClick={() => setIsCommentsExpanded(!isCommentsExpanded)}
+          >
             <MessageCircle size={24} />
           </Button>
           <span className="text-[10px] font-bold text-white drop-shadow-md">{reel.comments}</span>
+        </div>
+
+        <div className="flex flex-col items-center gap-1">
+          <Button 
+            variant="glass" 
+            size="icon" 
+            className={cn("hover:scale-110 transition-transform rounded-full", isSharesExpanded ? "text-lime-primary" : "text-white")} 
+            onClick={() => setIsSharesExpanded(!isSharesExpanded)}
+          >
+            <PlusSquare size={24} />
+          </Button>
+          <span className="text-[10px] font-bold text-white drop-shadow-md">12</span>
         </div>
 
         <Button variant="glass" size="icon" className="text-white hover:scale-110 transition-transform rounded-full" onClick={() => setActiveSheet('share')}>
@@ -167,6 +191,83 @@ const ReelItem: React.FC<{ reel: any }> = ({ reel }) => {
           </div>
         </div>
       </div>
+
+      {/* Expandable Comments Panel */}
+      <AnimatePresence>
+        {isCommentsExpanded && (
+          <motion.div 
+            initial={{ y: '100%' }}
+            animate={{ y: 0 }}
+            exit={{ y: '100%' }}
+            className="absolute bottom-0 left-0 right-0 bg-black/90 backdrop-blur-xl border-t border-white/10 z-30 rounded-t-[2.5rem]"
+          >
+            <div className="p-6 space-y-4 max-h-[60vh] overflow-y-auto no-scrollbar pb-safe">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-black text-sm uppercase tracking-widest text-lime-primary">Yorumlar</h3>
+                <button onClick={() => setIsCommentsExpanded(false)} className="text-white/40 hover:text-white"><X size={20} /></button>
+              </div>
+              {[1, 2, 3, 4, 5].map(i => (
+                <div key={i} className="flex gap-3">
+                  <Avatar src={`https://i.pravatar.cc/150?u=${i + 20}`} size="sm" />
+                  <div className="flex-1 space-y-1">
+                    <div className="bg-white/5 p-3 rounded-2xl border border-white/5">
+                      <div className="flex justify-between items-center mb-1">
+                        <span className="text-[10px] font-bold text-lime-primary">Sporcu {i}</span>
+                        <span className="text-[8px] text-white/20">{i}s önce</span>
+                      </div>
+                      <p className="text-xs text-white/80 leading-tight">Bu hareket çok zor, nasıl yaptın? 🤯🔥</p>
+                    </div>
+                    <div className="flex items-center gap-4 px-2">
+                      <button className="text-[9px] font-bold text-white/40 hover:text-red-500 flex items-center gap-1 transition-colors">
+                        <Heart size={10} /> Beğen
+                      </button>
+                      <button className="text-[9px] font-bold text-white/40 hover:text-lime-primary transition-colors">
+                        Yanıtla
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+              <button 
+                className="w-full py-3 text-[10px] text-lime-primary font-black uppercase tracking-widest hover:bg-lime-primary/10 rounded-2xl border border-lime-primary/20 transition-all"
+                onClick={() => setActiveSheet('comments')}
+              >
+                Tüm yorumları gör
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Expandable Shares Panel */}
+      <AnimatePresence>
+        {isSharesExpanded && (
+          <motion.div 
+            initial={{ y: '100%' }}
+            animate={{ y: 0 }}
+            exit={{ y: '100%' }}
+            className="absolute bottom-0 left-0 right-0 bg-black/90 backdrop-blur-xl border-t border-white/10 z-30 rounded-t-[2.5rem]"
+          >
+            <div className="p-6 space-y-4 max-h-[40vh] overflow-y-auto no-scrollbar pb-safe">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-black text-sm uppercase tracking-widest text-lime-primary">Hikayesine Ekleyenler</h3>
+                <button onClick={() => setIsSharesExpanded(false)} className="text-white/40 hover:text-white"><X size={20} /></button>
+              </div>
+              <div className="grid grid-cols-1 gap-3">
+                {[1, 2, 3].map(i => (
+                  <div key={i} className="flex items-center justify-between bg-white/5 p-3 rounded-2xl border border-white/5 group">
+                    <div className="flex items-center gap-3">
+                      <Avatar src={`https://i.pravatar.cc/150?u=${i + 30}`} size="sm" />
+                      <span className="text-xs font-bold text-white">Kullanıcı {i}</span>
+                    </div>
+                    <Button variant="glass" size="xs" className="opacity-0 group-hover:opacity-100 h-7 text-[8px] font-black uppercase tracking-widest">Profile Git</Button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Bottom Info */}
       <div className="absolute bottom-10 left-6 right-16 z-20 pointer-events-none">

@@ -74,7 +74,8 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
   const { setActiveSheet, showToast, currentUser, followUser, unfollowUser, savePost, setActiveProfileUserId, setIsMessageWindowOpen } = useAppContext();
   const user = DEMO_USERS.find(u => u.id === post.userId) || DEMO_USERS[0];
   const [liked, setLiked] = React.useState(false);
-  const [isExpanded, setIsExpanded] = React.useState(false);
+  const [isCommentsExpanded, setIsCommentsExpanded] = React.useState(false);
+  const [isSharesExpanded, setIsSharesExpanded] = React.useState(false);
   const [showStoryShare, setShowStoryShare] = React.useState(false);
 
   const isFollowing = currentUser.following.includes(user.id);
@@ -152,28 +153,38 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
 
       {/* Expandable Comments */}
       <AnimatePresence>
-        {isExpanded && (
+        {isCommentsExpanded && (
           <motion.div 
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             className="overflow-hidden bg-text-primary/5 border-y border-text-primary/5"
           >
-            <div className="p-4 space-y-3">
-              {[1, 2].map(i => (
-                <div key={i} className="flex gap-2">
-                  <Avatar src={`https://i.pravatar.cc/150?u=${i}`} size="sm" />
-                  <div className="flex-1 bg-text-primary/5 p-2 rounded-xl">
-                    <div className="flex justify-between items-center mb-1">
-                      <span className="text-[10px] font-bold">User {i}</span>
-                      <span className="text-[8px] text-text-primary/20">2m ago</span>
+            <div className="p-4 space-y-4 max-h-[300px] overflow-y-auto no-scrollbar">
+              {[1, 2, 3, 4].map(i => (
+                <div key={i} className="flex gap-3">
+                  <Avatar src={`https://i.pravatar.cc/150?u=${i + 10}`} size="sm" />
+                  <div className="flex-1 space-y-1">
+                    <div className="bg-text-primary/5 p-3 rounded-2xl">
+                      <div className="flex justify-between items-center mb-1">
+                        <span className="text-[10px] font-bold">Sporcu {i}</span>
+                        <span className="text-[8px] text-text-primary/20">{i}s önce</span>
+                      </div>
+                      <p className="text-[11px] text-text-primary/80 leading-tight">Harika bir içerik olmuş! Bu motivasyonla devam. 🚀</p>
                     </div>
-                    <p className="text-[10px] text-text-primary/80">Harika bir içerik olmuş! 👏</p>
+                    <div className="flex items-center gap-4 px-2">
+                      <button className="text-[9px] font-bold text-text-primary/40 hover:text-lime-primary flex items-center gap-1">
+                        <Heart size={10} /> Beğen
+                      </button>
+                      <button className="text-[9px] font-bold text-text-primary/40 hover:text-lime-primary">
+                        Yanıtla
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))}
               <button 
-                className="text-[10px] text-lime-primary font-bold hover:underline"
+                className="w-full py-2 text-[10px] text-lime-primary font-bold hover:underline bg-lime-primary/5 rounded-xl"
                 onClick={() => setActiveSheet('comments')}
               >
                 Tüm yorumları gör...
@@ -183,30 +194,94 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
         )}
       </AnimatePresence>
 
+      {/* Expandable Story Shares */}
+      <AnimatePresence>
+        {isSharesExpanded && post.storyShares && (
+          <motion.div 
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            className="overflow-hidden bg-lime-primary/5 border-y border-lime-primary/10"
+          >
+            <div className="p-4 space-y-3 max-h-[200px] overflow-y-auto no-scrollbar">
+              <div className="flex items-center gap-2 mb-2">
+                <PlusSquare size={12} className="text-lime-primary" />
+                <span className="text-[10px] font-black uppercase tracking-widest text-lime-primary">Hikayesine Ekleyenler</span>
+              </div>
+              {post.storyShares.users.map(u => (
+                <div key={u.id} className="flex items-center justify-between group">
+                  <div className="flex items-center gap-2">
+                    <Avatar src={u.avatar} size="xs" />
+                    <span className="text-[10px] font-bold">{u.name}</span>
+                  </div>
+                  <Button variant="ghost" size="xs" className="opacity-0 group-hover:opacity-100 h-6 text-[8px] font-bold uppercase tracking-widest">Profile Git</Button>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <div className="p-4 flex items-center justify-between border-t border-text-primary/5">
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-4">
+          <Button 
+            variant="ghost" 
+            size="sm"
+            onClick={() => setLiked(!liked)}
+            className={cn('flex items-center gap-1.5 transition-colors h-auto p-2 cut-corner bg-black/5 hover:bg-black/10', liked ? 'text-red-500' : 'text-text-primary/60 hover:text-text-primary')}
+          >
+            <Heart size={20} fill={liked ? 'currentColor' : 'none'} />
+            <span className="text-xs font-bold">{post.likes + (liked ? 1 : 0)}</span>
+          </Button>
+
+          <Button 
+            variant="ghost" 
+            size="sm"
+            onClick={() => setIsCommentsExpanded(!isCommentsExpanded)}
+            className={cn('flex items-center gap-1.5 transition-colors h-auto p-2 cut-corner bg-black/5 hover:bg-black/10', isCommentsExpanded ? 'text-lime-primary' : 'text-text-primary/60 hover:text-text-primary')}
+          >
+            <MessageCircle size={20} />
+            <span className="text-xs font-bold">{post.comments}</span>
+          </Button>
+
           <button 
-            className="logo-style-button px-4 py-2 text-[10px]" 
+            className="logo-style-button px-4 py-2 text-[10px] flex items-center gap-2" 
             onClick={() => setShowStoryShare(true)}
           >
-            <MessageCircle size={16} />
-            <span>Hikaye</span>
+            <PlusSquare size={16} />
+            <span>Hikayeye Ekle</span>
           </button>
+
+          {post.storyShares && (
+            <button 
+              onClick={() => setIsSharesExpanded(!isSharesExpanded)}
+              className="flex items-center gap-1 group"
+            >
+              <div className="flex -space-x-2">
+                {post.storyShares.users.slice(0, 3).map(u => (
+                  <Avatar key={u.id} src={u.avatar} size="xs" className="border-2 border-bg-card" />
+                ))}
+              </div>
+              <span className="text-[10px] font-bold text-text-primary/40 group-hover:text-lime-primary transition-colors">
+                +{post.storyShares.count} paylaşım
+              </span>
+            </button>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2">
           <Button variant="ghost" size="icon" className="text-text-primary/60 hover:text-text-primary transition-colors h-auto p-2 cut-corner bg-black/5 hover:bg-black/10" onClick={() => setActiveSheet('share')}>
             <Share2 size={20} />
           </Button>
-          <Button variant="ghost" size="icon" className="text-text-primary/60 hover:text-text-primary transition-colors h-auto p-2 cut-corner bg-black/5 hover:bg-black/10" onClick={() => setActiveSheet('gift')}>
-            <Gift size={20} />
+          <Button 
+            variant="ghost"
+            size="icon"
+            className={cn('transition-colors h-auto p-2 cut-corner bg-black/5 hover:bg-black/10', isSaved ? 'text-lime-primary' : 'text-text-primary/60 hover:text-text-primary')} 
+            onClick={handleBookmark}
+          >
+            <Bookmark size={20} fill={isSaved ? 'currentColor' : 'none'} />
           </Button>
         </div>
-        <Button 
-          variant="ghost"
-          size="icon"
-          className={cn('transition-colors h-auto p-2 cut-corner bg-black/5 hover:bg-black/10', isSaved ? 'text-lime-primary' : 'text-text-primary/60 hover:text-text-primary')} 
-          onClick={handleBookmark}
-        >
-          <Bookmark size={20} fill={isSaved ? 'currentColor' : 'none'} />
-        </Button>
       </div>
     </div>
   );

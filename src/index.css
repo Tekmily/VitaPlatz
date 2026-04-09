@@ -169,6 +169,9 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
+  .mask-fade-top {
+    mask-image: linear-gradient(to bottom, transparent, black 15%);
+  }
 }
 
 @utility cut-corner {

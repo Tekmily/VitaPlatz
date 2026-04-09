@@ -11,14 +11,6 @@ export type SportBranch =
 export type SkillLevel = 'Beginner' | 'Intermediate' | 'Advanced' | 'Professional' | 'Elite';
 export type Rank = 'BRONZE' | 'SILVER' | 'GOLD I' | 'GOLD II' | 'PLATINUM I' | 'PLATINUM II' | 'DIAMOND' | 'MASTER';
 
-export interface CryptoWallet {
-  address: string;
-  assets: {
-    symbol: string;
-    balance: number;
-  }[];
-}
-
 export interface User {
   id: string;
   name: string;
@@ -37,7 +29,6 @@ export interface User {
   isLive?: boolean;
   hasStory?: boolean;
   VtCoinBalance: number; // Renamed from walletBalance
-  cryptoWallet?: CryptoWallet; // Added
   transactions: Transaction[]; // Added
   savedPosts: string[]; // Added
   role: 'user' | 'admin' | 'owner';
@@ -87,6 +78,7 @@ export interface Post {
   likes: number;
   comments: number;
   timestamp: string;
+  storyShares?: { count: number; users: { id: string; name: string; avatar: string }[] };
   pollOptions?: { text: string; votes: number }[];
   eventDetails?: { date: string; location: string; attendees: number };
 }
@@ -192,14 +184,6 @@ export const DEMO_USERS: User[] = [
     isVerified: true,
     hasStory: true,
     VtCoinBalance: 8500,
-    cryptoWallet: {
-      address: '0x71C7656EC7ab88b098defB751B7401B5f6d8976F',
-      assets: [
-        { symbol: 'BTC', balance: 0.045 },
-        { symbol: 'ETH', balance: 1.2 },
-        { symbol: 'SOL', balance: 15.5 }
-      ]
-    },
     transactions: [
       { id: 'tx1', type: 'booking', amount: -150, description: 'Kort 1 Rezervasyonu', timestamp: new Date(Date.now() - 86400000).toISOString() },
       { id: 'tx2', type: 'deposit', amount: 5000, description: 'Bakiye Yükleme', timestamp: new Date(Date.now() - 172800000).toISOString() },
@@ -1169,8 +1153,8 @@ export const DEMO_USERS: User[] = [
 ];
 
 export const DEMO_POSTS: Post[] = [
-  { id: 'p1', userId: '1', type: 'post', content: 'Great training session today! Feeling stronger than ever. #football #training', media: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80', likes: 45, comments: 12, timestamp: '2h ago' },
-  { id: 'p2', userId: '2', type: 'poll', content: 'Who is the GOAT of basketball?', pollOptions: [{ text: 'Michael Jordan', votes: 120 }, { text: 'LeBron James', votes: 95 }, { text: 'Kobe Bryant', votes: 80 }], likes: 230, comments: 45, timestamp: '5h ago' },
+  { id: 'p1', userId: '1', type: 'post', content: 'Great training session today! Feeling stronger than ever. #football #training', media: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80', likes: 45, comments: 12, timestamp: '2h ago', storyShares: { count: 5, users: [{ id: '2', name: 'Ali Öztürk', avatar: 'https://i.pravatar.cc/150?u=ali' }, { id: '3', name: 'Sude Kaya', avatar: 'https://i.pravatar.cc/150?u=sude' }] } },
+  { id: 'p2', userId: '2', type: 'poll', content: 'Who is the GOAT of basketball?', pollOptions: [{ text: 'Michael Jordan', votes: 120 }, { text: 'LeBron James', votes: 95 }, { text: 'Kobe Bryant', votes: 80 }], likes: 230, comments: 45, timestamp: '5h ago', storyShares: { count: 12, users: [{ id: '1', name: 'Yusuf TEKMIL', avatar: 'https://i.pravatar.cc/150?u=yusuf' }] } },
   { id: 'p3', userId: '6', type: 'reel', content: 'Knockout training! 🥊', media: 'https://assets.mixkit.co/videos/preview/mixkit-boxer-training-with-a-punching-bag-in-a-gym-31224-large.mp4', likes: 1200, comments: 89, timestamp: '1d ago' },
   { id: 'p4', userId: '3', type: 'post', content: 'Tennis match was intense today! 🎾', media: 'https://images.unsplash.com/photo-1595435064212-c4818826d730?auto=format&fit=crop&w=800&q=80', likes: 30, comments: 5, timestamp: '1d ago' },
   { id: 'p5', userId: '4', type: 'post', content: 'Swimming laps to clear my head. 🏊‍♂️', likes: 55, comments: 8, timestamp: '2d ago' },
