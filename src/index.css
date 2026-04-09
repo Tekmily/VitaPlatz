@@ -96,6 +96,9 @@
 }
 
 @layer utilities {
+  .app-main-container {
+    @apply flex min-h-screen app-glass text-text-primary selection:bg-lime-primary selection:text-black overflow-hidden w-full;
+  }
   .app-glass {
     @apply bg-bg-primary/60 backdrop-blur-3xl;
   }

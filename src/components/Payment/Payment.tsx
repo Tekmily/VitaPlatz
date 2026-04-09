@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Wallet, CreditCard, ArrowUpRight, ArrowDownLeft, Zap, Trophy, Diamond, History, Clock, Search, Filter, RefreshCcw, CheckCircle2, AlertCircle, X } from 'lucide-react';
+import { Wallet, CreditCard, ArrowUpRight, ArrowDownLeft, Zap, Trophy, Diamond, History, Clock, Search, Filter, RefreshCcw, CheckCircle2, AlertCircle, X, Lock } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Button, Badge } from '../ui/UI';
 import { formatCurrency, cn } from '@/lib/utils';
+import { encryptData } from '@/services/encryptionService';
 
 export const Payment: React.FC = () => {
   const { currentUser, showToast, updateCurrentUser } = useAppContext();
@@ -49,7 +50,7 @@ export const Payment: React.FC = () => {
     return v;
   };
 
-  const handleTopUp = () => {
+  const handleTopUp = async () => {
     if (!topUpAmount || cardDetails.number.length < 19 || cardDetails.expiry.length < 5 || cardDetails.cvv.length < 3) {
       showToast('Lütfen kart bilgilerini eksiksiz girin.');
       return;
@@ -70,30 +71,58 @@ export const Payment: React.FC = () => {
     }
 
     setIsProcessing(true);
-    setTimeout(() => {
-      setIsProcessing(false);
-      setShowTopUp(false);
-      
-      const newTransaction = {
-        id: Math.random().toString(36).substr(2, 9),
-        type: 'deposit' as const,
-        amount: topUpAmount,
-        description: 'Banka Kartı ile Yükleme',
+    
+    try {
+      const cardData = {
+        cardholderName: currentUser.name || 'VITA PLATZ USER',
+        cardNumber: cardDetails.number.replace(/\s/g, ''),
+        expiry: cardDetails.expiry,
+        cvv: cardDetails.cvv,
         timestamp: new Date().toISOString()
       };
 
-      updateCurrentUser({
-        VtCoinBalance: currentUser.VtCoinBalance + topUpAmount,
-        transactions: [newTransaction, ...currentUser.transactions]
+      // 1. Encrypt data on client side
+      const encryptedData = await encryptData(cardData);
+
+      // 2. Send to backend
+      const response = await fetch('/api/process-payment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ encryptedData, type: 'top-up', amount: topUpAmount })
       });
 
-      setTopUpAmount(null);
-      setCardDetails({ number: '', expiry: '', cvv: '' });
-      showToast(`${topUpAmount} VtCoin hesabınıza yüklendi!`);
-    }, 2000);
+      const result = await response.json();
+
+      if (result.success) {
+        setShowTopUp(false);
+        
+        const newTransaction = {
+          id: Math.random().toString(36).substr(2, 9),
+          type: 'deposit' as const,
+          amount: topUpAmount,
+          description: 'Banka Kartı ile Yükleme',
+          timestamp: new Date().toISOString()
+        };
+
+        updateCurrentUser({
+          VtCoinBalance: currentUser.VtCoinBalance + topUpAmount,
+          transactions: [newTransaction, ...currentUser.transactions]
+        });
+
+        setTopUpAmount(null);
+        setCardDetails({ number: '', expiry: '', cvv: '' });
+        showToast(`${topUpAmount} VtCoin hesabınıza güvenli bir şekilde yüklendi!`);
+      } else {
+        showToast(result.error || 'İşlem başarısız oldu.');
+      }
+    } catch (error) {
+      showToast('Güvenli iletişim hatası. Lütfen tekrar deneyin.');
+    } finally {
+      setIsProcessing(false);
+    }
   };
 
-  const handleWithdraw = () => {
+  const handleWithdraw = async () => {
     if (!withdrawAmount || withdrawCardDetails.number.length < 19 || withdrawCardDetails.expiry.length < 5 || withdrawCardDetails.cvv.length < 3) {
       showToast('Lütfen kart bilgilerini eksiksiz girin.');
       return;
@@ -119,27 +148,55 @@ export const Payment: React.FC = () => {
     }
 
     setIsProcessing(true);
-    setTimeout(() => {
-      setIsProcessing(false);
-      setShowWithdraw(false);
-      
-      const newTransaction = {
-        id: Math.random().toString(36).substr(2, 9),
-        type: 'withdrawal' as const,
-        amount: -withdrawAmount,
-        description: 'Banka Kartına Çekim',
+    
+    try {
+      const cardData = {
+        cardholderName: currentUser.name || 'VITA PLATZ USER',
+        cardNumber: withdrawCardDetails.number.replace(/\s/g, ''),
+        expiry: withdrawCardDetails.expiry,
+        cvv: withdrawCardDetails.cvv,
         timestamp: new Date().toISOString()
       };
 
-      updateCurrentUser({
-        VtCoinBalance: currentUser.VtCoinBalance - withdrawAmount,
-        transactions: [newTransaction, ...currentUser.transactions]
+      // 1. Encrypt data on client side
+      const encryptedData = await encryptData(cardData);
+
+      // 2. Send to backend
+      const response = await fetch('/api/process-payment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ encryptedData, type: 'withdrawal', amount: withdrawAmount })
       });
 
-      setWithdrawAmount(null);
-      setWithdrawCardDetails({ number: '', expiry: '', cvv: '' });
-      showToast(`${withdrawAmount} VtCoin banka hesabınıza aktarıldı!`);
-    }, 2000);
+      const result = await response.json();
+
+      if (result.success) {
+        setShowWithdraw(false);
+        
+        const newTransaction = {
+          id: Math.random().toString(36).substr(2, 9),
+          type: 'withdrawal' as const,
+          amount: -withdrawAmount,
+          description: 'Banka Kartına Çekim',
+          timestamp: new Date().toISOString()
+        };
+
+        updateCurrentUser({
+          VtCoinBalance: currentUser.VtCoinBalance - withdrawAmount,
+          transactions: [newTransaction, ...currentUser.transactions]
+        });
+
+        setWithdrawAmount(null);
+        setWithdrawCardDetails({ number: '', expiry: '', cvv: '' });
+        showToast(`${withdrawAmount} VtCoin banka hesabınıza güvenli bir şekilde aktarıldı!`);
+      } else {
+        showToast(result.error || 'İşlem başarısız oldu.');
+      }
+    } catch (error) {
+      showToast('Güvenli iletişim hatası. Lütfen tekrar deneyin.');
+    } finally {
+      setIsProcessing(false);
+    }
   };
 
   const allTransactions = [
@@ -278,6 +335,14 @@ export const Payment: React.FC = () => {
                       </div>
                     </div>
                   </div>
+                  
+                  <div className="flex items-center gap-2 p-3 bg-lime-primary/10 rounded-xl border border-lime-primary/20">
+                    <Lock size={16} className="text-lime-primary shrink-0" />
+                    <p className="text-[9px] text-lime-primary leading-tight">
+                      Bilgileriniz 2048-bit RSA asimetrik şifreleme ile uçtan uca korunmaktadır.
+                    </p>
+                  </div>
+
                   <Button 
                     className="w-full h-14 rounded-xl font-black text-lg gap-3" 
                     onClick={handleTopUp}
@@ -386,6 +451,14 @@ export const Payment: React.FC = () => {
                       </div>
                     </div>
                   </div>
+
+                  <div className="flex items-center gap-2 p-3 bg-lime-primary/10 rounded-xl border border-lime-primary/20">
+                    <Lock size={16} className="text-lime-primary shrink-0" />
+                    <p className="text-[9px] text-lime-primary leading-tight">
+                      Bilgileriniz 2048-bit RSA asimetrik şifreleme ile uçtan uca korunmaktadır.
+                    </p>
+                  </div>
+
                   <Button 
                     className="w-full h-14 rounded-xl font-black text-lg gap-3" 
                     onClick={handleWithdraw}

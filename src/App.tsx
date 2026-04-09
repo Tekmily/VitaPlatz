@@ -119,7 +119,7 @@ const AppContent: React.FC = () => {
   }
 
   return (
-    <div className="flex min-h-screen app-glass text-text-primary selection:bg-lime-primary selection:text-black overflow-hidden w-full">
+    <div className="app-main-container">
       <Sidebar />
       
       <main className={cn(
