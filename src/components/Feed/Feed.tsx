@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Heart, MessageCircle, Share2, Bookmark, MoreHorizontal, PlusSquare, Gift, UserPlus, UserCheck } from 'lucide-react';
 import { Post, DEMO_USERS, DEMO_POSTS } from '@/types';
+import { SPORT_ROLES } from '@/constants/roles';
 import { Avatar, Button } from '../ui/UI';
 import { StoryViewer } from '../StoryViewer/StoryViewer';
 import { StoryShareOverlay } from '../StoryShareOverlay/StoryShareOverlay';
@@ -84,6 +85,7 @@ export const Feed: React.FC = () => {
 const PostCard: React.FC<{ post: Post }> = ({ post }) => {
   const { setActiveSheet, showToast, currentUser, followUser, unfollowUser, savePost, setActiveProfileUserId, setIsMessageWindowOpen, setPendingStoryMedia, setActiveOverlay } = useAppContext();
   const user = DEMO_USERS.find(u => u.id === post.userId) || DEMO_USERS[0];
+  const roleInfo = SPORT_ROLES[user.branch]?.find(r => r.name === user.sportRole);
   const [liked, setLiked] = React.useState(false);
   const [isCommentsExpanded, setIsCommentsExpanded] = React.useState(false);
   const [isSharesExpanded, setIsSharesExpanded] = React.useState(false);
@@ -139,6 +141,11 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
           <div>
             <div className="flex items-center gap-1">
               <span className="text-sm font-bold">{user.name}</span>
+              {roleInfo && (
+                <span className="text-[10px] font-bold text-lime-primary ml-1 bg-lime-primary/10 px-1.5 py-0.5 rounded-full">
+                  {roleInfo.emoji} {user.sportRole}
+                </span>
+              )}
               {user.isVerified && <div className="w-3 h-3 bg-blue-500 rounded-full flex items-center justify-center text-[8px]">✓</div>}
               {user.id !== currentUser.id && (
                 <Button 

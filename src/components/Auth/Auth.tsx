@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ChevronRight, ArrowLeft, Eye, EyeOff, Info, AlertCircle, CheckCircle2, Palette, Sparkles, Camera, Image as ImageIcon, CreditCard, Lock, ShieldCheck } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
-import { Button, Input } from '@/components/ui/UI';
+import { Button, Input, Select } from '@/components/ui/UI';
 import { cn } from '@/lib/utils';
 import { DEMO_USERS } from '@/types';
 import { processSecurePayment } from '@/services/paymentService';
@@ -22,7 +22,7 @@ import { SPORT_ROLES } from '@/constants/roles';
 export const Auth: React.FC = () => {
   const { setIsAuthenticated, setCurrentUser, setAccentColor, accentColor } = useAppContext();
   const [showSplash, setShowSplash] = useState(true);
-  const [step, setStep] = useState<'login' | 'register-1' | 'register-2' | 'register-2.5' | 'register-3' | 'register-payment' | 'register-4' | 'forgot-password'>('login');
+  const [step, setStep] = useState<'login' | 'register-1' | 'register-2' | 'register-2.5' | 'register-2.7' | 'register-3' | 'register-payment' | 'register-4' | 'forgot-password'>('login');
   const [bgIndex, setBgIndex] = useState(0);
   const [rememberMe, setRememberMe] = useState(false);
   const [forgotEmail, setForgotEmail] = useState('');
@@ -38,6 +38,7 @@ export const Auth: React.FC = () => {
   const [showPassInfo, setShowPassInfo] = useState(false);
   const [branch, setBranch] = useState('');
   const [role, setRole] = useState('');
+  const [dynamicFieldValue, setDynamicFieldValue] = useState('');
   const [level, setLevel] = useState('');
   const [avatar, setAvatar] = useState('');
   const [cover, setCover] = useState('');
@@ -209,7 +210,8 @@ export const Auth: React.FC = () => {
       transactions: [],
       savedPosts: [],
       role: 'user',
-      sportRole: role
+      sportRole: role,
+      extraDetails: dynamicFieldValue ? { [SPORT_ROLES[branch as keyof typeof SPORT_ROLES]?.find(r => r.name === role)?.dynamicFields?.label || 'Detay']: dynamicFieldValue } : {}
     });
     setIsAuthenticated(true);
   };
@@ -848,8 +850,65 @@ export const Auth: React.FC = () => {
                 ))}
               </div>
               <Button 
-                onClick={() => setStep('register-3')} 
+                onClick={() => {
+                  const selectedRole = SPORT_ROLES[branch as keyof typeof SPORT_ROLES]?.find(r => r.name === role);
+                  if (selectedRole?.dynamicFields) {
+                    setStep('register-2.7');
+                  } else {
+                    setStep('register-3');
+                  }
+                }}
                 disabled={!role}
+                className="w-full py-4 text-lg mt-6 shadow-xl"
+                style={{ backgroundColor: accentColor, boxShadow: `0 10px 30px ${accentColor}44` }}
+              >
+                Devam Et
+              </Button>
+            </motion.div>
+          )}
+
+          {step === 'register-2.7' && (
+            <motion.div
+              key="reg2.7"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              className="space-y-6 central-card bg-black/40 backdrop-blur-xl border-white/10 shadow-2xl"
+            >
+              <div className="flex items-center gap-4 mb-8">
+                <button onClick={() => setStep('register-2.5')} className="w-8 h-8 text-black cut-corner flex items-center justify-center hover:scale-105 transition-transform" style={{ backgroundColor: accentColor }}>
+                  <ArrowLeft size={16} />
+                </button>
+                <div className="flex-1">
+                  <div className="h-1 bg-white/10 rounded-full overflow-hidden">
+                    <div className="h-full" style={{ backgroundColor: accentColor, width: '75%' }} />
+                  </div>
+                </div>
+                <span className="text-xs font-bold text-white/40">3.5/4</span>
+              </div>
+
+              <div className="mb-6">
+                <h2 className="text-2xl font-bold mb-1 text-white">{SPORT_ROLES[branch as keyof typeof SPORT_ROLES]?.find(r => r.name === role)?.dynamicFields?.label} Seçin</h2>
+                <p className="text-white/60 text-xs">Lütfen bir seçenek belirleyin</p>
+              </div>
+
+              <div className="space-y-4">
+                <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-2">
+                  {SPORT_ROLES[branch as keyof typeof SPORT_ROLES]?.find(r => r.name === role)?.dynamicFields?.label}
+                </label>
+                <Select
+                  value={dynamicFieldValue}
+                  onChange={(e) => setDynamicFieldValue(e.target.value)}
+                >
+                  <option value="">Seçiniz...</option>
+                  {SPORT_ROLES[branch as keyof typeof SPORT_ROLES]?.find(r => r.name === role)?.dynamicFields?.options.map((opt) => (
+                    <option key={opt} value={opt}>{opt}</option>
+                  ))}
+                </Select>
+              </div>
+              <Button 
+                onClick={() => setStep('register-3')} 
+                disabled={!dynamicFieldValue}
                 className="w-full py-4 text-lg mt-6 shadow-xl"
                 style={{ backgroundColor: accentColor, boxShadow: `0 10px 30px ${accentColor}44` }}
               >
