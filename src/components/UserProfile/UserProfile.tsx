@@ -16,7 +16,7 @@ interface UserProfileProps {
 }
 
 export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onClose, initialTab = 'posts' }) => {
-  const { showToast, currentUser, followUser, unfollowUser, t, logout, settings, updateSetting, language, setLanguage, accentColor, setAccentColor, setActiveOverlay, setActiveTab: setGlobalTab, updateCurrentUser, isSidebarCollapsed, activeProfileTab, setActiveProfileTab, bookings, cancelBooking } = useAppContext();
+  const { showToast, currentUser, followUser, unfollowUser, t, logout, settings, updateSetting, language, setLanguage, accentColor, setAccentColor, setActiveOverlay, setActiveTab: setGlobalTab, updateCurrentUser, isSidebarCollapsed, activeProfileTab, setActiveProfileTab, bookings, cancelBooking, setActivePostId } = useAppContext();
   const [user, setUser] = React.useState(initialUser);
   const [activeTab, setActiveTab] = React.useState<'posts' | 'saved' | 'admin' | 'settings' | 'history' | 'ai-scout' | 'bookings'>(initialTab);
   const [isEditing, setIsEditing] = React.useState(false);
@@ -702,6 +702,11 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                   <div 
                     key={post.id} 
                     className="aspect-square bg-text-primary/5 flex items-center justify-center text-text-primary/20 relative overflow-hidden transition-transform duration-300 hover:scale-105 active:scale-[1.5] active:z-50 active:shadow-2xl cut-corner cursor-pointer origin-center"
+                    onClick={() => {
+                      setActivePostId(post.id);
+                      setGlobalTab(0);
+                      onClose();
+                    }}
                   >
                     {post.media ? <img src={post.media} className="w-full h-full object-cover" /> : <span className="text-[8px] p-1 text-center">{post.content.substring(0, 20)}</span>}
                   </div>

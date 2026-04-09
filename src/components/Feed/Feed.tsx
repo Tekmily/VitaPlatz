@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Heart, MessageCircle, Share2, Bookmark, MoreHorizontal, PlusSquare, Gift, UserPlus, UserCheck } from 'lucide-react';
 import { Post, DEMO_USERS, DEMO_POSTS } from '@/types';
@@ -9,9 +9,18 @@ import { cn } from '@/lib/utils';
 import { useAppContext } from '@/context/AppContext';
 
 export const Feed: React.FC = () => {
-  const { showToast, setActiveTab, setActiveOverlay } = useAppContext();
+  const { showToast, setActiveTab, setActiveOverlay, activePostId } = useAppContext();
   const [selectedStoryUser, setSelectedStoryUser] = React.useState<any | null>(null);
   const stories = DEMO_USERS.filter(u => u.hasStory || u.isLive);
+
+  useEffect(() => {
+    if (activePostId) {
+      const element = document.getElementById(`post-${activePostId}`);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+  }, [activePostId]);
 
   return (
     <div 
@@ -63,7 +72,9 @@ export const Feed: React.FC = () => {
       {/* Posts */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 px-4 logo-style-item !bg-transparent !border-none">
         {DEMO_POSTS.map(post => (
-          <PostCard key={post.id} post={post} />
+          <div key={post.id} id={`post-${post.id}`}>
+            <PostCard post={post} />
+          </div>
         ))}
       </div>
     </div>
@@ -71,7 +82,7 @@ export const Feed: React.FC = () => {
 };
 
 const PostCard: React.FC<{ post: Post }> = ({ post }) => {
-  const { setActiveSheet, showToast, currentUser, followUser, unfollowUser, savePost, setActiveProfileUserId, setIsMessageWindowOpen } = useAppContext();
+  const { setActiveSheet, showToast, currentUser, followUser, unfollowUser, savePost, setActiveProfileUserId, setIsMessageWindowOpen, setPendingStoryMedia, setActiveOverlay } = useAppContext();
   const user = DEMO_USERS.find(u => u.id === post.userId) || DEMO_USERS[0];
   const [liked, setLiked] = React.useState(false);
   const [isCommentsExpanded, setIsCommentsExpanded] = React.useState(false);
@@ -95,6 +106,26 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
 
   const handleUserClick = () => {
     setActiveProfileUserId(user.id);
+  };
+
+  const handleShareToStory = () => {
+    if (!post.media) {
+      showToast('Bu gönderide paylaşılacak medya bulunamadı.');
+      return;
+    }
+
+    // Simulate "suitability" check (e.g., aspect ratio)
+    // For demo: if it's a reel or has a specific property, it's suitable
+    const isSuitable = post.type === 'reel' || Math.random() > 0.5;
+
+    if (isSuitable) {
+      showToast('Hikayeniz otomatik olarak paylaşıldı! 🚀');
+      // In a real app, we would add this to the user's stories list
+    } else {
+      setPendingStoryMedia(post.media);
+      setActiveOverlay('story-create');
+      showToast('Format uygun değil, lütfen düzenleyin.');
+    }
   };
 
   return (
@@ -228,7 +259,7 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
             variant="ghost" 
             size="sm"
             onClick={() => setLiked(!liked)}
-            className={cn('flex items-center gap-1.5 transition-colors h-auto p-2 cut-corner bg-black/5 hover:bg-black/10', liked ? 'text-red-500' : 'text-text-primary/60 hover:text-text-primary')}
+            className={cn('post-action-btn', liked ? 'text-red-500' : '')}
           >
             <Heart size={20} fill={liked ? 'currentColor' : 'none'} />
             <span className="text-xs font-bold">{post.likes + (liked ? 1 : 0)}</span>
@@ -238,19 +269,29 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
             variant="ghost" 
             size="sm"
             onClick={() => setIsCommentsExpanded(!isCommentsExpanded)}
-            className={cn('flex items-center gap-1.5 transition-colors h-auto p-2 cut-corner bg-black/5 hover:bg-black/10', isCommentsExpanded ? 'text-lime-primary' : 'text-text-primary/60 hover:text-text-primary')}
+            className={cn('post-action-btn', isCommentsExpanded ? 'text-lime-primary' : '')}
           >
             <MessageCircle size={20} />
             <span className="text-xs font-bold">{post.comments}</span>
           </Button>
 
-          <button 
-            className="logo-style-button px-4 py-2 text-[10px] flex items-center gap-2" 
-            onClick={() => setShowStoryShare(true)}
+          <Button 
+            variant="ghost" 
+            size="sm"
+            onClick={handleShareToStory}
+            className="post-action-btn"
           >
-            <PlusSquare size={16} />
-            <span>Hikayeye Ekle</span>
-          </button>
+            <PlusSquare size={20} />
+          </Button>
+
+          <Button 
+            variant="ghost" 
+            size="sm"
+            onClick={() => setActiveSheet('gift')}
+            className="post-action-btn"
+          >
+            <Gift size={20} />
+          </Button>
 
           {post.storyShares && (
             <button 

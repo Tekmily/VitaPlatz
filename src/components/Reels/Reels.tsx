@@ -42,7 +42,7 @@ export const Reels: React.FC = () => {
 };
 
 const ReelItem: React.FC<{ reel: any }> = ({ reel }) => {
-  const { setActiveSheet, showToast, setActiveTab, currentUser } = useAppContext();
+  const { setActiveSheet, showToast, setActiveTab, currentUser, setPendingStoryMedia, setActiveOverlay } = useAppContext();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
@@ -107,6 +107,18 @@ const ReelItem: React.FC<{ reel: any }> = ({ reel }) => {
     setTimeout(() => setShowHeart(false), 800);
   };
 
+  const handleShareToStory = () => {
+    // Reels are already in vertical format, so they are "suitable"
+    const isSuitable = true;
+
+    if (isSuitable) {
+      showToast('Reels hikayenizde paylaşıldı! 🚀');
+    } else {
+      setPendingStoryMedia(reel.video);
+      setActiveOverlay('story-create');
+    }
+  };
+
   return (
     <div className="relative h-full w-full snap-start flex items-center justify-center bg-bg-primary overflow-hidden">
       <video
@@ -157,12 +169,11 @@ const ReelItem: React.FC<{ reel: any }> = ({ reel }) => {
           <Button 
             variant="glass" 
             size="icon" 
-            className={cn("hover:scale-110 transition-transform rounded-full", isSharesExpanded ? "text-lime-primary" : "text-white")} 
-            onClick={() => setIsSharesExpanded(!isSharesExpanded)}
+            className="hover:scale-110 transition-transform rounded-full text-white" 
+            onClick={handleShareToStory}
           >
             <PlusSquare size={24} />
           </Button>
-          <span className="text-[10px] font-bold text-white drop-shadow-md">12</span>
         </div>
 
         <Button variant="glass" size="icon" className="text-white hover:scale-110 transition-transform rounded-full" onClick={() => setActiveSheet('share')}>

@@ -6,10 +6,19 @@ import { useAppContext } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
 
 export const StoryCreate: React.FC = () => {
-  const { setActiveOverlay, showToast, setActiveTab } = useAppContext();
+  const { setActiveOverlay, showToast, setActiveTab, pendingStoryMedia, setPendingStoryMedia } = useAppContext();
   const [step, setStep] = useState<'hub' | 'select' | 'edit' | 'preview'>('hub');
   const [selectedMedia, setSelectedMedia] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  React.useEffect(() => {
+    if (pendingStoryMedia) {
+      setSelectedMedia(pendingStoryMedia);
+      setStep('edit');
+      // Clear it so it doesn't trigger again if we come back
+      setPendingStoryMedia(null);
+    }
+  }, [pendingStoryMedia]);
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

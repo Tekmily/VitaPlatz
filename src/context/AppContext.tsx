@@ -74,6 +74,8 @@ interface AppContextType {
   notifications: any[];
   setNotifications: React.Dispatch<React.SetStateAction<any[]>>;
   markNotificationAsRead: (id: number) => void;
+  pendingStoryMedia: string | null;
+  setPendingStoryMedia: (media: string | null) => void;
 }
 
 const DEFAULT_SETTINGS: SettingsState = {
@@ -122,6 +124,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     { id: 3, type: 'follow', user: 'Ali Vefa', text: 'seni takip etmeye başladı.', time: '3s', read: true },
     { id: 4, type: 'match', user: 'VitaPlatz', text: 'Yaklaşan maçın 1 saat sonra başlıyor.', time: '5s', read: true },
   ]);
+
+  const [pendingStoryMedia, setPendingStoryMedia] = useState<string | null>(null);
 
   const markNotificationAsRead = (id: number) => {
     setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
@@ -363,7 +367,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       activeProfileTab, setActiveProfileTab,
       courtViewMode, setCourtViewMode,
       chatList, setChatList,
-      notifications, setNotifications, markNotificationAsRead
+      notifications, setNotifications, markNotificationAsRead,
+      pendingStoryMedia, setPendingStoryMedia
     }}>
       {children}
     </AppContext.Provider>

@@ -261,7 +261,7 @@ export const Topbar: React.FC = () => {
           <div className="w-8 h-8 bg-lime-primary cut-corner flex items-center justify-center font-display text-lg text-black">
             V
           </div>
-          <div className="flex flex-col">
+          <div className="flex items-center gap-1">
             <span className="font-display text-lg tracking-wider" style={{ color: accentColor }}>VITA</span>
             <span className="font-display text-lg tracking-wider text-text-sidebar">PLATZ</span>
           </div>
