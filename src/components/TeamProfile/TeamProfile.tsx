@@ -97,19 +97,19 @@ export const TeamProfile: React.FC<TeamProfileProps> = ({ team, onClose }) => {
 
             {/* Stats Grid */}
             <div className="grid grid-cols-4 gap-4 mb-8">
-              <div className="bg-text-primary/5 rounded-2xl p-4 text-center border border-text-primary/10">
+              <div className="logo-style-item text-center">
                 <div className="text-2xl font-display text-lime-primary">{team.members}</div>
                 <div className="text-[10px] text-text-primary/40 uppercase tracking-widest mt-1">Members</div>
               </div>
-              <div className="bg-text-primary/5 rounded-2xl p-4 text-center border border-text-primary/10">
+              <div className="logo-style-item text-center">
                 <div className="text-2xl font-display">{team.wins}</div>
                 <div className="text-[10px] text-text-primary/40 uppercase tracking-widest mt-1">Wins</div>
               </div>
-              <div className="bg-text-primary/5 rounded-2xl p-4 text-center border border-text-primary/10">
+              <div className="logo-style-item text-center">
                 <div className="text-2xl font-display">{team.points}</div>
                 <div className="text-[10px] text-text-primary/40 uppercase tracking-widest mt-1">Points</div>
               </div>
-              <div className="bg-text-primary/5 rounded-2xl p-4 text-center border border-text-primary/10">
+              <div className="logo-style-item text-center">
                 <div className="text-2xl font-display text-cyan-400">#{Math.floor(Math.random() * 10) + 1}</div>
                 <div className="text-[10px] text-text-primary/40 uppercase tracking-widest mt-1">Rank</div>
               </div>
@@ -123,7 +123,7 @@ export const TeamProfile: React.FC<TeamProfileProps> = ({ team, onClose }) => {
                   <h3 className="font-bold mb-4 flex items-center gap-2"><Users size={18} /> Team Roster</h3>
                   <div className="space-y-3">
                     {[...Array(5)].map((_, i) => (
-                      <div key={i} className="flex items-center justify-between bg-text-primary/5 p-3 rounded-xl border border-text-primary/5 cursor-pointer hover:bg-text-primary/10 transition-colors" onClick={() => showToast('Oyuncu profili yakında!')}>
+                      <div key={i} className="flex items-center justify-between logo-style-item cursor-pointer hover:bg-text-primary/10 transition-colors" onClick={() => showToast('Oyuncu profili yakında!')}>
                         <div className="flex items-center gap-3">
                           <Avatar src={`https://i.pravatar.cc/150?u=player${team.id}${i}`} size="sm" />
                           <div>
@@ -145,7 +145,7 @@ export const TeamProfile: React.FC<TeamProfileProps> = ({ team, onClose }) => {
                   <h3 className="font-bold mb-4 flex items-center gap-2"><Trophy size={18} /> Recent Matches</h3>
                   <div className="space-y-3">
                     {[...Array(3)].map((_, i) => (
-                      <div key={i} className="flex items-center justify-between bg-text-primary/5 p-4 rounded-xl border border-text-primary/5 cursor-pointer hover:bg-text-primary/10 transition-colors" onClick={() => showToast('Maç detayları yakında!')}>
+                      <div key={i} className="flex items-center justify-between logo-style-item cursor-pointer hover:bg-text-primary/10 transition-colors" onClick={() => showToast('Maç detayları yakında!')}>
                         <div className="flex items-center gap-4">
                           <div className="text-2xl">{team.logo}</div>
                           <div className="text-xl font-display tracking-tighter">

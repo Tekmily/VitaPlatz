@@ -33,7 +33,8 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
 
   const isFollowing = currentUser.following.includes(user.id);
   const isOwnProfile = currentUser.id === user.id;
-  const isManagementVisible = isOwnProfile && (user.role === 'admin' || user.role === 'owner');
+  const displayUser = isOwnProfile ? currentUser : user;
+  const isManagementVisible = isOwnProfile && (displayUser.role === 'admin' || displayUser.role === 'owner');
 
   useEffect(() => {
     if (activeProfileTab) {
@@ -81,7 +82,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
   };
 
   const ToggleRow = ({ label, description, checked, onChange }: any) => (
-    <div className="flex items-center justify-between">
+    <div className="flex items-center justify-between logo-style-item">
       <div>
         <div className="font-medium">{label}</div>
         {description && <div className="text-xs text-text-primary/40 mt-1">{description}</div>}
@@ -472,13 +473,13 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                       <div className="font-medium">Tema Rengi</div>
                       <div className="text-[10px] font-black uppercase tracking-widest text-text-primary/40">10 Seçenek</div>
                     </div>
-                    <div className="grid grid-cols-5 gap-3">
+                    <div className="flex gap-3 flex-wrap">
                       {THEME_COLORS.map(color => (
                         <button
                           key={color.color}
                           onClick={() => { setAccentColor(color.color); showToast('Tema rengi güncellendi'); }}
                           className={cn(
-                            "w-full aspect-square rounded-xl border-2 transition-all flex items-center justify-center relative group",
+                            "theme-color-btn relative group flex items-center justify-center",
                             accentColor === color.color ? "border-white scale-110 shadow-lg" : "border-transparent hover:scale-105 hover:border-white/20"
                           )}
                           style={{ backgroundColor: color.color }}
@@ -499,14 +500,14 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                       value={language}
                       onChange={(e) => { setLanguage(e.target.value as LanguageCode); showToast('Dil güncellendi'); }}
                     >
-                      <option value="TR">Türkçe</option>
-                      <option value="EN">English</option>
-                      <option value="DE">Deutsch</option>
-                      <option value="ES">Español</option>
-                      <option value="FR">Français</option>
-                      <option value="RU">Русский</option>
-                      <option value="AR">العربية</option>
-                      <option value="ZH">中文</option>
+                      <option value="TR">🇹🇷 TR</option>
+                      <option value="EN">🇬🇧 EN</option>
+                      <option value="DE">🇩🇪 DE</option>
+                      <option value="ES">🇪🇸 ES</option>
+                      <option value="FR">🇫🇷 FR</option>
+                      <option value="RU">🇷🇺 RU</option>
+                      <option value="AR">🇸🇦 AR</option>
+                      <option value="ZH">🇨🇳 ZH</option>
                     </Select>
                   </div>
                 </Section>
@@ -523,7 +524,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                 </Section>
 
                 <Section title="Hesap" icon={SettingsIcon}>
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between logo-style-item">
                     <div>
                       <div className="font-medium">Hesap Geçmişi</div>
                       <div className="text-xs text-text-primary/40 mt-1">Tüm işlemlerinizi ve hareketlerinizi görüntüleyin</div>
@@ -531,7 +532,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                     <Button 
                       variant="secondary" 
                       size="sm" 
-                      className="rounded-lg"
+                      className="cut-corner-sm"
                       onClick={() => setActiveTab('history')}
                     >
                       Görüntüle
@@ -540,7 +541,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                   <div className="h-px bg-text-primary/10 my-4" />
                   <Button 
                     variant="primary" 
-                    className="w-full bg-red-500 hover:bg-red-600 text-text-primary gap-2"
+                    className="w-full bg-red-500 hover:bg-red-600 text-text-primary gap-2 cut-corner"
                     onClick={logout}
                   >
                     <LogOut size={18} /> {t('logout') || 'Oturumu Kapat'}
@@ -557,7 +558,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                   {bookings.filter(b => b.userId === currentUser.id).sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).map(booking => {
                     const court = DEMO_COURTS.find(c => c.id === booking.courtId);
                     return (
-                      <div key={booking.id} className="glass p-5 rounded-3xl border border-white/5 space-y-4 relative overflow-hidden group">
+                      <div key={booking.id} className="logo-style-card space-y-4 relative overflow-hidden group">
                         {booking.status === 'cancelled' && (
                           <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px] z-10 flex items-center justify-center">
                             <span className="text-red-500 font-black uppercase tracking-widest text-xl rotate-12 border-4 border-red-500 px-4 py-2 rounded-xl">İPTAL EDİLDİ</span>
@@ -653,8 +654,8 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                   İşlem Geçmişi
                 </h3>
                 <div className="space-y-2">
-                  {user.transactions?.map((tx: Transaction) => (
-                    <div key={tx.id} className="glass p-4 rounded-2xl flex items-center justify-between border border-text-primary/5">
+                  {displayUser.transactions?.map((tx: Transaction) => (
+                    <div key={tx.id} className="logo-style-card flex items-center justify-between">
                       <div className="flex items-center gap-3">
                         <div className={cn(
                           "w-10 h-10 rounded-full flex items-center justify-center",
@@ -673,27 +674,27 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                       </div>
                     </div>
                   ))}
-                  {(!user.transactions || user.transactions.length === 0) && (
+                  {(!displayUser.transactions || displayUser.transactions.length === 0) && (
                     <div className="text-center py-12 text-text-primary/20 italic">Henüz işlem bulunmuyor.</div>
                   )}
                 </div>
               </div>
             ) : activeTab === 'ai-scout' ? (
               <div className="pb-20">
-                <div className="glass p-6 rounded-3xl">
+                <div className="logo-style-card">
                   <AIScoutContent />
                 </div>
               </div>
             ) : activeTab === 'admin' ? (
               <div className="pb-20">
-                <PlatzAdmin type="court" data={user} />
+                <PlatzAdmin type="court" data={displayUser} />
               </div>
             ) : (
               <div className="grid grid-cols-4 sm:grid-cols-5 gap-1">
-                {(activeTab === 'posts' ? DEMO_POSTS.filter(p => p.userId === user.id) : DEMO_POSTS.filter(p => user.savedPosts.includes(p.id))).map(post => (
+                {(activeTab === 'posts' ? DEMO_POSTS.filter(p => p.userId === displayUser.id) : DEMO_POSTS.filter(p => displayUser.savedPosts.includes(p.id))).map(post => (
                   <div 
                     key={post.id} 
-                    className="aspect-square bg-text-primary/5 flex items-center justify-center text-text-primary/20 relative overflow-hidden transition-transform duration-300 active:scale-[1.5] active:z-50 active:shadow-2xl active:rounded-lg cursor-pointer origin-center"
+                    className="aspect-square bg-text-primary/5 flex items-center justify-center text-text-primary/20 relative overflow-hidden transition-transform duration-300 hover:scale-105 active:scale-[1.5] active:z-50 active:shadow-2xl cut-corner cursor-pointer origin-center"
                   >
                     {post.media ? <img src={post.media} className="w-full h-full object-cover" /> : <span className="text-[8px] p-1 text-center">{post.content.substring(0, 20)}</span>}
                   </div>

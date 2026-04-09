@@ -196,8 +196,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const savePost = (postId: string) => {
-    setCurrentUser(prev => ({ ...prev, savedPosts: [...prev.savedPosts, postId] }));
-    showToast('Gönderi kaydedildi');
+    const isSaved = currentUser.savedPosts.includes(postId);
+    if (isSaved) {
+      setCurrentUser(prev => ({ ...prev, savedPosts: prev.savedPosts.filter(id => id !== postId) }));
+      showToast('Gönderi kaydedilenlerden çıkarıldı');
+    } else {
+      setCurrentUser(prev => ({ ...prev, savedPosts: [...prev.savedPosts, postId] }));
+      showToast('Gönderi kaydedildi');
+    }
   };
   
   const logout = () => {

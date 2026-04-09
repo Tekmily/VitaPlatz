@@ -130,6 +130,15 @@
   .glass-light {
     @apply backdrop-blur-xl bg-white/80 border border-black/5;
   }
+  .logo-style-card {
+    @apply bg-text-primary/5 cut-corner p-4 border border-text-primary/5;
+  }
+  .logo-style-item {
+    @apply bg-text-primary/5 cut-corner-sm p-3 border border-text-primary/5;
+  }
+  .theme-color-btn {
+    @apply w-[30px] h-[30px] cut-corner border-2 transition-all;
+  }
 }
 
 @utility cut-corner {

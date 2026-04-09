@@ -16,14 +16,14 @@ export const Settings: React.FC = () => {
         <Icon size={20} className="text-lime-primary" />
         {title}
       </h3>
-      <div className="space-y-4 bg-text-primary/5 cut-corner p-4 border border-text-primary/5">
+      <div className="space-y-4 logo-style-card">
         {children}
       </div>
     </div>
   );
 
   const ToggleRow = ({ label, description, checked, onChange }: any) => (
-    <div className="flex items-center justify-between">
+    <div className="flex items-center justify-between logo-style-item">
       <div>
         <div className="font-medium">{label}</div>
         {description && <div className="text-xs text-text-primary/40 mt-1">{description}</div>}
@@ -75,7 +75,7 @@ export const Settings: React.FC = () => {
                     key={color}
                     onClick={() => { setAccentColor(color); showToast('Tema rengi güncellendi'); }}
                     className={cn(
-                      "w-8 h-8 rounded-full border-2 transition-all",
+                      "theme-color-btn",
                       accentColor === color ? "border-white scale-110" : "border-transparent hover:scale-105"
                     )}
                     style={{ backgroundColor: color }}
@@ -89,14 +89,14 @@ export const Settings: React.FC = () => {
                 value={language}
                 onChange={(e) => { setLanguage(e.target.value as LanguageCode); showToast('Dil güncellendi'); }}
               >
-                <option value="TR">Türkçe</option>
-                <option value="EN">English</option>
-                <option value="DE">Deutsch</option>
-                <option value="ES">Español</option>
-                <option value="FR">Français</option>
-                <option value="RU">Русский</option>
-                <option value="AR">العربية</option>
-                <option value="ZH">中文</option>
+                <option value="TR">🇹🇷 TR</option>
+                <option value="EN">🇬🇧 EN</option>
+                <option value="DE">🇩🇪 DE</option>
+                <option value="ES">🇪🇸 ES</option>
+                <option value="FR">🇫🇷 FR</option>
+                <option value="RU">🇷🇺 RU</option>
+                <option value="AR">🇸🇦 AR</option>
+                <option value="ZH">🇨🇳 ZH</option>
               </Select>
             </div>
           </Section>
@@ -114,7 +114,7 @@ export const Settings: React.FC = () => {
           </Section>
 
           <Section title="Hesap" icon={Accessibility}>
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between logo-style-item">
               <div>
                 <div className="font-medium">Hesap Geçmişi</div>
                 <div className="text-xs text-text-primary/40 mt-1">Tüm işlemlerinizi ve hareketlerinizi görüntüleyin</div>

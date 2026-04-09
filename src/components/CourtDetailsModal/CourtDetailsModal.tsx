@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Calendar, Clock, MapPin, CreditCard, CheckCircle2, User, Star, Heart, Share2, MessageSquare, Map, Navigation, ThumbsUp, Send, Info, Copy } from 'lucide-react';
+import { X, Calendar, Clock, MapPin, CreditCard, CheckCircle2, User, Star, Heart, Share2, MessageSquare, Map, Navigation, ThumbsUp, Send, Info, Copy, Image as ImageIcon } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Court } from '@/types';
 import { cn } from '@/lib/utils';
 import { Button, Input } from '../ui/UI';
+import { fetchImages } from '@/services/imageApi';
 
 interface Review {
   id: string;
@@ -71,7 +72,7 @@ const PositionButton: React.FC<{
 export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onClose, initialMode = 'details' }) => {
   const { bookCourt, currentUser, t, bookings, showToast } = useAppContext();
   const [mode, setMode] = useState<'details' | 'booking'>(initialMode);
-  const [activeTab, setActiveTab] = useState<'overview' | 'reviews'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'reviews' | 'gallery'>('overview');
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [selectedDate, setSelectedDate] = useState<string>('');
   const [selectedTime, setSelectedTime] = useState<string>('');
@@ -80,6 +81,18 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
   const [reviews, setReviews] = useState<Review[]>(MOCK_REVIEWS);
   const [newComment, setNewComment] = useState('');
   const [newRating, setNewRating] = useState(5);
+  const [galleryImages, setGalleryImages] = useState<string[]>([]);
+  const [isLoadingGallery, setIsLoadingGallery] = useState(false);
+
+  useEffect(() => {
+    if (activeTab === 'gallery' && galleryImages.length === 0) {
+      setIsLoadingGallery(true);
+      fetchImages(`${court.sport} stadium court`, 6).then(images => {
+        setGalleryImages(images);
+        setIsLoadingGallery(false);
+      });
+    }
+  }, [activeTab, court.sport]);
 
   const handleAddReview = (e: React.FormEvent) => {
     e.preventDefault();
@@ -244,6 +257,15 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                 >
                   Değerlendirmeler ({reviews.length})
                 </button>
+                <button 
+                  onClick={() => setActiveTab('gallery')}
+                  className={cn(
+                    "flex-1 py-3 text-xs font-black uppercase tracking-widest transition-all border-b-2",
+                    activeTab === 'gallery' ? "border-lime-primary text-lime-primary" : "border-transparent text-text-primary/40"
+                  )}
+                >
+                  Galeri
+                </button>
               </div>
 
               <AnimatePresence mode="wait">
@@ -263,11 +285,11 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">
-                      <div className="bg-white/5 p-4 rounded-2xl border border-white/5">
+                      <div className="logo-style-item">
                         <div className="text-[10px] text-text-primary/40 uppercase font-black mb-1">Kapasite</div>
                         <div className="text-lg font-bold">{court.maxPlayers} Kişi</div>
                       </div>
-                      <div className="bg-white/5 p-4 rounded-2xl border border-white/5">
+                      <div className="logo-style-item">
                         <div className="text-[10px] text-text-primary/40 uppercase font-black mb-1">Doluluk</div>
                         <div className="text-lg font-bold text-lime-primary">%{court.occupancy}</div>
                       </div>
@@ -311,6 +333,37 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                         HEMEN KİRALA
                       </Button>
                     </div>
+                  </motion.div>
+                ) : activeTab === 'gallery' ? (
+                  <motion.div 
+                    key="gallery"
+                    initial={{ opacity: 0, x: 10 }} 
+                    animate={{ opacity: 1, x: 0 }} 
+                    exit={{ opacity: 0, x: -10 }}
+                    className="space-y-4"
+                  >
+                    {isLoadingGallery ? (
+                      <div className="flex flex-col items-center justify-center py-12 text-text-primary/40">
+                        <div className="w-8 h-8 border-2 border-lime-primary border-t-transparent rounded-full animate-spin mb-4" />
+                        <span className="text-xs font-bold uppercase tracking-widest">Fotoğraflar Yükleniyor...</span>
+                      </div>
+                    ) : galleryImages.length > 0 ? (
+                      <div className="grid grid-cols-2 gap-2">
+                        {galleryImages.map((img, idx) => (
+                          <div key={idx} className="aspect-square rounded-xl overflow-hidden border border-white/10 group relative">
+                            <img src={img} alt={`Gallery ${idx}`} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" referrerPolicy="no-referrer" />
+                            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                              <ImageIcon size={24} className="text-white" />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="text-center py-12 text-text-primary/40">
+                        <ImageIcon size={32} className="mx-auto mb-2 opacity-50" />
+                        <p className="text-sm">Bu saha için fotoğraf bulunamadı.</p>
+                      </div>
+                    )}
                   </motion.div>
                 ) : (
                   <motion.div 
@@ -391,7 +444,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                     {/* Review List */}
                     <div className="space-y-4">
                       {reviews.map(review => (
-                        <div key={review.id} className="bg-white/5 p-4 rounded-2xl border border-white/5 space-y-3">
+                        <div key={review.id} className="logo-style-item space-y-3">
                           <div className="flex justify-between items-start">
                             <div className="flex items-center gap-3">
                               <img src={review.userAvatar} alt={review.userName} className="w-8 h-8 rounded-full border border-white/10" />
@@ -720,7 +773,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                             ))}
                           </div>
                         ) : (
-                          <div className="p-6 bg-white/5 border border-white/10 rounded-2xl">
+                          <div className="p-6 logo-style-item">
                             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                               {Object.keys(court.positions).map(pos => (
                                 <div key={pos} className="flex flex-col items-center gap-2">
@@ -757,7 +810,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
 
               {step === 2 && (
                 <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="space-y-6">
-                  <div className="bg-text-primary/5 rounded-2xl p-4 border border-text-primary/10">
+                  <div className="logo-style-item">
                     <h4 className="font-bold mb-4">{t('summary')}</h4>
                     <div className="space-y-2 text-sm">
                       <div className="flex justify-between"><span className="text-text-primary/60">{t('court')}</span><span>{court.name}</span></div>
@@ -798,7 +851,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                   <h3 className="text-2xl font-bold">{t('booking_confirmed')}</h3>
                   <p className="text-text-primary/60">{court.name} {t('booking_success_msg')} {selectedPosition ? `${selectedPosition} ` : ''} {selectedDate} {t('at')} {selectedTime}.</p>
                   
-                  <div className="w-full bg-text-primary/5 rounded-2xl p-4 mt-4 border border-text-primary/10 relative group">
+                  <div className="w-full logo-style-item mt-4 relative group">
                     <div className="text-xs text-text-primary/40 mb-1">{t('booking_code')}</div>
                     <div className="text-xl font-mono font-bold tracking-widest text-lime-primary">
                       {bookings[bookings.length - 1]?.bookingCode || 'PZ-XXXXXX'}
