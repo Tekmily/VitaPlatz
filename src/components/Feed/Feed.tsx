@@ -161,7 +161,7 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
           variant="ghost" 
           size="icon" 
           className="text-text-primary/40 hover:text-text-primary" 
-          onClick={() => showToast('Seçenekler')}
+          onClick={() => showToast('Menü')}
         >
           <MoreHorizontal size={20} />
         </Button>
@@ -254,12 +254,12 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
       </AnimatePresence>
 
       <div className="p-4 flex items-center justify-between border-t border-text-primary/5">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 md:gap-4">
           <Button 
             variant="ghost" 
             size="sm"
             onClick={() => setLiked(!liked)}
-            className={cn('post-action-btn', liked ? 'text-red-500' : '')}
+            className={cn('card-action-btn', liked ? 'text-red-500' : '')}
           >
             <Heart size={20} fill={liked ? 'currentColor' : 'none'} />
             <span className="text-xs font-bold">{post.likes + (liked ? 1 : 0)}</span>
@@ -269,7 +269,7 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
             variant="ghost" 
             size="sm"
             onClick={() => setIsCommentsExpanded(!isCommentsExpanded)}
-            className={cn('post-action-btn', isCommentsExpanded ? 'text-lime-primary' : '')}
+            className={cn('card-action-btn', isCommentsExpanded ? 'text-lime-primary' : '')}
           >
             <MessageCircle size={20} />
             <span className="text-xs font-bold">{post.comments}</span>
@@ -279,7 +279,7 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
             variant="ghost" 
             size="sm"
             onClick={handleShareToStory}
-            className="post-action-btn"
+            className="card-action-btn"
           >
             <PlusSquare size={20} />
           </Button>
@@ -288,9 +288,10 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
             variant="ghost" 
             size="sm"
             onClick={() => setActiveSheet('gift')}
-            className="post-action-btn"
+            className="card-action-btn"
           >
             <Gift size={20} />
+            <span className="text-xs font-bold">{post.gifts}</span>
           </Button>
 
           {post.storyShares && (
@@ -311,13 +312,13 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
         </div>
 
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" className="text-text-primary/60 hover:text-text-primary transition-colors h-auto p-2 cut-corner bg-black/5 hover:bg-black/10" onClick={() => setActiveSheet('share')}>
+          <Button variant="ghost" size="icon" className="card-icon-btn" onClick={() => setActiveSheet('share')}>
             <Share2 size={20} />
           </Button>
           <Button 
             variant="ghost"
             size="icon"
-            className={cn('transition-colors h-auto p-2 cut-corner bg-black/5 hover:bg-black/10', isSaved ? 'text-lime-primary' : 'text-text-primary/60 hover:text-text-primary')} 
+            className={cn('card-icon-btn', isSaved ? 'text-lime-primary' : '')} 
             onClick={handleBookmark}
           >
             <Bookmark size={20} fill={isSaved ? 'currentColor' : 'none'} />

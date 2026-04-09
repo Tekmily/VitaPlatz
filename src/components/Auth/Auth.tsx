@@ -17,11 +17,12 @@ const BACKGROUND_IMAGES = [
 ];
 
 import { SPORTS_DATA, THEME_COLORS } from '@/constants';
+import { SPORT_ROLES } from '@/constants/roles';
 
 export const Auth: React.FC = () => {
   const { setIsAuthenticated, setCurrentUser, setAccentColor, accentColor } = useAppContext();
   const [showSplash, setShowSplash] = useState(true);
-  const [step, setStep] = useState<'login' | 'register-1' | 'register-2' | 'register-3' | 'register-payment' | 'register-4' | 'forgot-password'>('login');
+  const [step, setStep] = useState<'login' | 'register-1' | 'register-2' | 'register-2.5' | 'register-3' | 'register-payment' | 'register-4' | 'forgot-password'>('login');
   const [bgIndex, setBgIndex] = useState(0);
   const [rememberMe, setRememberMe] = useState(false);
   const [forgotEmail, setForgotEmail] = useState('');
@@ -36,6 +37,7 @@ export const Auth: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showPassInfo, setShowPassInfo] = useState(false);
   const [branch, setBranch] = useState('');
+  const [role, setRole] = useState('');
   const [level, setLevel] = useState('');
   const [avatar, setAvatar] = useState('');
   const [cover, setCover] = useState('');
@@ -189,6 +191,26 @@ export const Auth: React.FC = () => {
   };
 
   const completeRegistration = () => {
+    setCurrentUser({
+      id: 'new-user',
+      name,
+      username,
+      avatar: avatar || 'https://i.pravatar.cc/150?u=new',
+      location,
+      branch: branch as any,
+      level: level as any,
+      xp: 0,
+      rank: 'BRONZE',
+      streak: 0,
+      followers: [],
+      following: [],
+      bio,
+      VtCoinBalance: 0,
+      transactions: [],
+      savedPosts: [],
+      role: 'user',
+      sportRole: role
+    });
     setIsAuthenticated(true);
   };
 
@@ -772,8 +794,62 @@ export const Auth: React.FC = () => {
                 </div>
               </div>
               <Button 
-                onClick={() => setStep('register-3')} 
+                onClick={() => setStep('register-2.5')} 
                 disabled={!branch}
+                className="w-full py-4 text-lg mt-6 shadow-xl"
+                style={{ backgroundColor: accentColor, boxShadow: `0 10px 30px ${accentColor}44` }}
+              >
+                Devam Et
+              </Button>
+            </motion.div>
+          )}
+
+          {step === 'register-2.5' && (
+            <motion.div
+              key="reg2.5"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              className="space-y-6 central-card bg-black/40 backdrop-blur-xl border-white/10 shadow-2xl"
+            >
+              <div className="flex items-center gap-4 mb-8">
+                <button onClick={() => setStep('register-2')} className="w-8 h-8 text-black cut-corner flex items-center justify-center hover:scale-105 transition-transform" style={{ backgroundColor: accentColor }}>
+                  <ArrowLeft size={16} />
+                </button>
+                <div className="flex-1">
+                  <div className="h-1 bg-white/10 rounded-full overflow-hidden">
+                    <div className="h-full" style={{ backgroundColor: accentColor, width: '62.5%' }} />
+                  </div>
+                </div>
+                <span className="text-xs font-bold text-white/40">3/4</span>
+              </div>
+
+              <div className="mb-6">
+                <h2 className="text-2xl font-bold mb-1 text-white">Rolünüzü Seçin</h2>
+                <p className="text-white/60 text-xs">Spor dalındaki rolünüzü belirleyin</p>
+              </div>
+
+              <div className="space-y-4 max-h-[400px] overflow-y-auto no-scrollbar pr-1">
+                {SPORT_ROLES[branch as keyof typeof SPORT_ROLES]?.map((r) => (
+                  <div
+                    key={r.name}
+                    onClick={() => setRole(r.name)}
+                    className={cn(
+                      'flex items-center gap-4 p-4 rounded-xl border transition-all duration-300 cursor-pointer',
+                      role === r.name ? 'bg-white/10 border-lime-primary' : 'bg-white/5 border-white/5 hover:bg-white/10'
+                    )}
+                  >
+                    <span className="text-2xl">{r.emoji}</span>
+                    <span className="text-sm font-bold text-white">{r.name}</span>
+                    {role === r.name && (
+                      <CheckCircle2 size={16} className="ml-auto text-lime-primary" />
+                    )}
+                  </div>
+                ))}
+              </div>
+              <Button 
+                onClick={() => setStep('register-3')} 
+                disabled={!role}
                 className="w-full py-4 text-lg mt-6 shadow-xl"
                 style={{ backgroundColor: accentColor, boxShadow: `0 10px 30px ${accentColor}44` }}
               >
@@ -1054,7 +1130,7 @@ export const Auth: React.FC = () => {
                       </div>
                     )}
                     <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                      <span className="text-xs font-bold text-white">Görsel Seç</span>
+                      <span className="text-xs font-bold text-white">Görsel Belirle</span>
                     </div>
                   </div>
 

@@ -131,7 +131,7 @@ const TeamCard: React.FC<{ team: any; onClick: () => void }> = ({ team, onClick 
         <Button 
           variant={isRequested ? "warning" : "outline"} 
           size="sm" 
-          className="h-8 text-[10px] min-w-[100px]" 
+          className={cn("h-8 text-[10px] min-w-[100px]", isRequested ? "" : "card-action-btn")} 
           onClick={handleJoinClick}
         >
           {isRequested ? 'İstek Beklemede' : 'Join Team'}

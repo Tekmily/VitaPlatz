@@ -246,7 +246,7 @@ export const Payment: React.FC = () => {
               </div>
 
               <div className="space-y-4">
-                <p className="text-xs font-bold text-text-primary/40 uppercase tracking-widest">Yüklenecek Miktarı Seçin</p>
+                <p className="text-xs font-bold text-text-primary/40 uppercase tracking-widest">Yüklenecek Miktarı Belirleyin</p>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {[100, 250, 500, 1000].map(amount => (
                     <Button
@@ -362,7 +362,7 @@ export const Payment: React.FC = () => {
               </div>
 
               <div className="space-y-4">
-                <p className="text-xs font-bold text-text-primary/40 uppercase tracking-widest">Çekilecek Miktarı Seçin</p>
+                <p className="text-xs font-bold text-text-primary/40 uppercase tracking-widest">Çekilecek Miktarı Belirleyin</p>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {[100, 250, 500, 1000].map(amount => (
                     <Button

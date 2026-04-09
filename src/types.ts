@@ -32,6 +32,8 @@ export interface User {
   transactions: Transaction[]; // Added
   savedPosts: string[]; // Added
   role: 'user' | 'admin' | 'owner';
+  sportRole?: string;
+  extraDetails?: Record<string, any>;
 }
 
 export interface Transaction {
@@ -77,6 +79,7 @@ export interface Post {
   media?: string;
   likes: number;
   comments: number;
+  gifts: number;
   timestamp: string;
   storyShares?: { count: number; users: { id: string; name: string; avatar: string }[] };
   pollOptions?: { text: string; votes: number }[];
@@ -1153,31 +1156,31 @@ export const DEMO_USERS: User[] = [
 ];
 
 export const DEMO_POSTS: Post[] = [
-  { id: 'p1', userId: '1', type: 'post', content: 'Great training session today! Feeling stronger than ever. #football #training', media: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80', likes: 45, comments: 12, timestamp: '2h ago', storyShares: { count: 5, users: [{ id: '2', name: 'Ali Öztürk', avatar: 'https://i.pravatar.cc/150?u=ali' }, { id: '3', name: 'Sude Kaya', avatar: 'https://i.pravatar.cc/150?u=sude' }] } },
-  { id: 'p2', userId: '2', type: 'poll', content: 'Who is the GOAT of basketball?', pollOptions: [{ text: 'Michael Jordan', votes: 120 }, { text: 'LeBron James', votes: 95 }, { text: 'Kobe Bryant', votes: 80 }], likes: 230, comments: 45, timestamp: '5h ago', storyShares: { count: 12, users: [{ id: '1', name: 'Yusuf TEKMIL', avatar: 'https://i.pravatar.cc/150?u=yusuf' }] } },
-  { id: 'p3', userId: '6', type: 'reel', content: 'Knockout training! 🥊', media: 'https://assets.mixkit.co/videos/preview/mixkit-boxer-training-with-a-punching-bag-in-a-gym-31224-large.mp4', likes: 1200, comments: 89, timestamp: '1d ago' },
-  { id: 'p4', userId: '3', type: 'post', content: 'Tennis match was intense today! 🎾', media: 'https://images.unsplash.com/photo-1595435064212-c4818826d730?auto=format&fit=crop&w=800&q=80', likes: 30, comments: 5, timestamp: '1d ago' },
-  { id: 'p5', userId: '4', type: 'post', content: 'Swimming laps to clear my head. 🏊‍♂️', likes: 55, comments: 8, timestamp: '2d ago' },
-  { id: 'p6', userId: '5', type: 'post', content: 'Volleyball practice is tough but fun!', likes: 20, comments: 2, timestamp: '2d ago' },
-  { id: 'p7', userId: '7', type: 'post', content: 'Morning run in the park. 🏃‍♀️', media: 'https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=800&q=80', likes: 75, comments: 10, timestamp: '3d ago' },
-  { id: 'p8', userId: '8', type: 'post', content: 'Tactical analysis session. ⚽', likes: 90, comments: 15, timestamp: '3d ago' },
-  { id: 'p9', userId: '1', type: 'post', content: 'New gear day! 👟', media: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80', likes: 150, comments: 25, timestamp: '4d ago' },
-  { id: 'p10', userId: '2', type: 'post', content: 'Basketball court vibes. 🏀', media: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=800&q=80', likes: 200, comments: 30, timestamp: '4d ago' },
-  { id: 'p11', userId: '6', type: 'post', content: 'Recovery is key. 🧘‍♂️', likes: 110, comments: 12, timestamp: '5d ago' },
-  { id: 'p12', userId: '3', type: 'post', content: 'Tournament preparation. 🎾', likes: 40, comments: 6, timestamp: '5d ago' },
-  { id: 'p13', userId: '4', type: 'post', content: 'Water resistance training. 🏊‍♂️', likes: 65, comments: 9, timestamp: '6d ago' },
-  { id: 'p14', userId: '5', type: 'post', content: 'Team bonding! 🏐', media: 'https://images.unsplash.com/photo-1592656094267-764a45160876?auto=format&fit=crop&w=800&q=80', likes: 35, comments: 4, timestamp: '6d ago' },
-  { id: 'p15', userId: '7', type: 'post', content: 'Marathon training update. 🏃‍♀️', likes: 85, comments: 11, timestamp: '7d ago' },
-  { id: 'p16', userId: '8', type: 'post', content: 'Football strategy meeting. ⚽', likes: 95, comments: 18, timestamp: '7d ago' },
-  { id: 'p17', userId: '1', type: 'post', content: 'Hard work pays off. 🏆', likes: 300, comments: 50, timestamp: '1w ago' },
-  { id: 'p18', userId: '2', type: 'post', content: 'Dunk contest practice. 🏀', media: 'https://images.unsplash.com/photo-1504450758481-7338eba7524a?auto=format&fit=crop&w=800&q=80', likes: 400, comments: 60, timestamp: '1w ago' },
-  { id: 'p19', userId: '6', type: 'post', content: 'Sparring session. 🥊', likes: 250, comments: 35, timestamp: '1w ago' },
-  { id: 'p20', userId: '3', type: 'post', content: 'Tennis court sunset. 🎾', media: 'https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=800&q=80', likes: 120, comments: 20, timestamp: '1w ago' },
-  { id: 'p21', userId: '1', type: 'post', content: 'Padel is the new addiction! 🎾 #padel #sport', media: 'https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=800&q=80', likes: 88, comments: 14, timestamp: '1h ago' },
-  { id: 'p22', userId: '2', type: 'post', content: 'Cricket nets today. 🏏 #cricket #nets', media: 'https://images.unsplash.com/photo-1531415074968-036ba1b575da?auto=format&fit=crop&w=800&q=80', likes: 112, comments: 19, timestamp: '3h ago' },
-  { id: 'p23', userId: '4', type: 'post', content: 'Morning laps at the pool. 🏊‍♂️ #swimming #fitness', media: 'https://images.unsplash.com/photo-1530541930197-ff16ac968b0e?auto=format&fit=crop&w=800&q=80', likes: 67, comments: 8, timestamp: '4h ago' },
-  { id: 'p24', userId: '6', type: 'post', content: 'MMA sparring was tough! 🥊 #mma #training', media: 'https://images.unsplash.com/photo-1599058917212-d750089bc07e?auto=format&fit=crop&w=800&q=80', likes: 340, comments: 42, timestamp: '5h ago' },
-  { id: 'p25', userId: '7', type: 'post', content: 'New PB on the 10k! 🏃‍♀️ #running #pb', media: 'https://images.unsplash.com/photo-1552674605-db6ffd4faceb?auto=format&fit=crop&w=800&q=80', likes: 156, comments: 22, timestamp: '6h ago' },
+  { id: 'p1', userId: '1', type: 'post', content: 'Great training session today! Feeling stronger than ever. #football #training', media: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80', likes: 45, comments: 12, gifts: 5, timestamp: '2h ago', storyShares: { count: 5, users: [{ id: '2', name: 'Ali Öztürk', avatar: 'https://i.pravatar.cc/150?u=ali' }, { id: '3', name: 'Sude Kaya', avatar: 'https://i.pravatar.cc/150?u=sude' }] } },
+  { id: 'p2', userId: '2', type: 'poll', content: 'Who is the GOAT of basketball?', pollOptions: [{ text: 'Michael Jordan', votes: 120 }, { text: 'LeBron James', votes: 95 }, { text: 'Kobe Bryant', votes: 80 }], likes: 230, comments: 45, gifts: 12, timestamp: '5h ago', storyShares: { count: 12, users: [{ id: '1', name: 'Yusuf TEKMIL', avatar: 'https://i.pravatar.cc/150?u=yusuf' }] } },
+  { id: 'p3', userId: '6', type: 'reel', content: 'Knockout training! 🥊', media: 'https://assets.mixkit.co/videos/preview/mixkit-boxer-training-with-a-punching-bag-in-a-gym-31224-large.mp4', likes: 1200, comments: 89, gifts: 45, timestamp: '1d ago' },
+  { id: 'p4', userId: '3', type: 'post', content: 'Tennis match was intense today! 🎾', media: 'https://images.unsplash.com/photo-1595435064212-c4818826d730?auto=format&fit=crop&w=800&q=80', likes: 30, comments: 5, gifts: 2, timestamp: '1d ago' },
+  { id: 'p5', userId: '4', type: 'post', content: 'Swimming laps to clear my head. 🏊‍♂️', likes: 55, comments: 8, gifts: 3, timestamp: '2d ago' },
+  { id: 'p6', userId: '5', type: 'post', content: 'Volleyball practice is tough but fun!', likes: 20, comments: 2, gifts: 1, timestamp: '2d ago' },
+  { id: 'p7', userId: '7', type: 'post', content: 'Morning run in the park. 🏃‍♀️', media: 'https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=800&q=80', likes: 75, comments: 10, gifts: 4, timestamp: '3d ago' },
+  { id: 'p8', userId: '8', type: 'post', content: 'Tactical analysis session. ⚽', likes: 90, comments: 15, gifts: 6, timestamp: '3d ago' },
+  { id: 'p9', userId: '1', type: 'post', content: 'New gear day! 👟', media: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80', likes: 150, comments: 25, gifts: 10, timestamp: '4d ago' },
+  { id: 'p10', userId: '2', type: 'post', content: 'Basketball court vibes. 🏀', media: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=800&q=80', likes: 200, comments: 30, gifts: 15, timestamp: '4d ago' },
+  { id: 'p11', userId: '6', type: 'post', content: 'Recovery is key. 🧘‍♂️', likes: 110, comments: 12, gifts: 8, timestamp: '5d ago' },
+  { id: 'p12', userId: '3', type: 'post', content: 'Tournament preparation. 🎾', likes: 40, comments: 6, gifts: 3, timestamp: '5d ago' },
+  { id: 'p13', userId: '4', type: 'post', content: 'Water resistance training. 🏊‍♂️', likes: 65, comments: 9, gifts: 5, timestamp: '6d ago' },
+  { id: 'p14', userId: '5', type: 'post', content: 'Team bonding! 🏐', media: 'https://images.unsplash.com/photo-1592656094267-764a45160876?auto=format&fit=crop&w=800&q=80', likes: 35, comments: 4, gifts: 2, timestamp: '6d ago' },
+  { id: 'p15', userId: '7', type: 'post', content: 'Marathon training update. 🏃‍♀️', likes: 85, comments: 11, gifts: 4, timestamp: '7d ago' },
+  { id: 'p16', userId: '8', type: 'post', content: 'Football strategy meeting. ⚽', likes: 95, comments: 18, gifts: 7, timestamp: '7d ago' },
+  { id: 'p17', userId: '1', type: 'post', content: 'Hard work pays off. 🏆', likes: 300, comments: 50, gifts: 25, timestamp: '1w ago' },
+  { id: 'p18', userId: '2', type: 'post', content: 'Dunk contest practice. 🏀', media: 'https://images.unsplash.com/photo-1504450758481-7338eba7524a?auto=format&fit=crop&w=800&q=80', likes: 400, comments: 60, gifts: 35, timestamp: '1w ago' },
+  { id: 'p19', userId: '6', type: 'post', content: 'Sparring session. 🥊', likes: 250, comments: 35, gifts: 20, timestamp: '1w ago' },
+  { id: 'p20', userId: '3', type: 'post', content: 'Tennis court sunset. 🎾', media: 'https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=800&q=80', likes: 120, comments: 20, gifts: 10, timestamp: '1w ago' },
+  { id: 'p21', userId: '1', type: 'post', content: 'Padel is the new addiction! 🎾 #padel #sport', media: 'https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=800&q=80', likes: 88, comments: 14, gifts: 6, timestamp: '1h ago' },
+  { id: 'p22', userId: '2', type: 'post', content: 'Cricket nets today. 🏏 #cricket #nets', media: 'https://images.unsplash.com/photo-1531415074968-036ba1b575da?auto=format&fit=crop&w=800&q=80', likes: 112, comments: 19, gifts: 9, timestamp: '3h ago' },
+  { id: 'p23', userId: '4', type: 'post', content: 'Morning laps at the pool. 🏊‍♂️ #swimming #fitness', media: 'https://images.unsplash.com/photo-1530541930197-ff16ac968b0e?auto=format&fit=crop&w=800&q=80', likes: 67, comments: 8, gifts: 4, timestamp: '4h ago' },
+  { id: 'p24', userId: '6', type: 'post', content: 'MMA sparring was tough! 🥊 #mma #training', media: 'https://images.unsplash.com/photo-1599058917212-d750089bc07e?auto=format&fit=crop&w=800&q=80', likes: 340, comments: 42, gifts: 28, timestamp: '5h ago' },
+  { id: 'p25', userId: '7', type: 'post', content: 'New PB on the 10k! 🏃‍♀️ #running #pb', media: 'https://images.unsplash.com/photo-1552674605-db6ffd4faceb?auto=format&fit=crop&w=800&q=80', likes: 156, comments: 22, gifts: 12, timestamp: '6h ago' },
 ];
 
 export const DEMO_MATCHS: Match[] = [

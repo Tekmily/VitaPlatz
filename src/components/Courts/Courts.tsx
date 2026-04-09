@@ -344,17 +344,16 @@ const CourtCard: React.FC<{ court: any; onBook: () => void; onDetail?: () => voi
         <div className={cn("flex gap-1", compact ? "mt-1" : "mt-4")}>
           <Button 
             variant="primary" 
-            className="flex-1 !bg-lime-primary !text-black hover:!bg-lime-primary/90"
+            className={cn("flex-1", compact ? "h-6 text-[8px] px-2" : "card-action-btn-primary")}
             size={compact ? "xs" : "sm"} 
             onClick={(e) => { e.stopPropagation(); onBook(); }} 
-            style={compact ? { fontSize: '8px', padding: '2px 4px', height: '20px' } : {}}
           >
             {compact ? 'KİRALA' : 'KİRALAMA'}
           </Button>
           <Button 
             variant="secondary" 
             size="icon" 
-            className={cn("shrink-0", compact ? "w-5 h-5" : "")}
+            className={cn("shrink-0", compact ? "w-6 h-6" : "card-icon-btn")}
             onClick={(e) => {
               e.stopPropagation();
               if (compact) {

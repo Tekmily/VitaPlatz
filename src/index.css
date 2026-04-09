@@ -147,6 +147,15 @@
   .post-action-btn {
     @apply flex items-center gap-1.5 transition-colors h-auto p-2 cut-corner bg-text-primary/5 hover:bg-text-primary/10 text-text-primary/60 hover:text-text-primary;
   }
+  .card-action-btn {
+    @apply flex items-center gap-1 transition-all h-9 px-2.5 md:h-10 md:px-4 md:gap-1.5 cut-corner bg-text-primary/5 hover:bg-text-primary/10 text-text-primary/60 hover:text-text-primary active:scale-95 font-bold text-[10px] md:text-xs;
+  }
+  .card-action-btn-primary {
+    @apply flex items-center gap-1 transition-all h-9 px-2.5 md:h-10 md:px-4 md:gap-1.5 cut-corner bg-lime-primary text-black hover:bg-lime-dark active:scale-95 font-bold text-[10px] md:text-xs;
+  }
+  .card-icon-btn {
+    @apply flex items-center justify-center transition-all h-9 w-9 md:h-10 md:w-10 cut-corner bg-text-primary/5 hover:bg-text-primary/10 text-text-primary/60 hover:text-text-primary active:scale-95;
+  }
   .theme-color-btn {
     @apply w-[30px] h-[30px] cut-corner border-2 transition-all;
   }
@@ -339,4 +348,12 @@
 }
 .animate-fade {
   animation: fade 3s ease-in-out infinite;
+}
+
+div#root:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(1) {
+  @apply bg-text-primary/5 cut-corner p-6 border border-text-primary/10 backdrop-blur-md transition-all duration-300;
+}
+
+div#root:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) {
+  @apply bg-text-primary/5 cut-corner-sm p-4 border border-text-primary/5 transition-all duration-300;
 }

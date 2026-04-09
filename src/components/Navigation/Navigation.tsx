@@ -257,13 +257,13 @@ export const Topbar: React.FC = () => {
     )}>
       <div className="h-12 flex items-center justify-between px-2 md:px-4">
         {/* Mobile Logo */}
-        <div className="md:hidden flex items-center gap-2">
-          <div className="w-8 h-8 bg-lime-primary cut-corner flex items-center justify-center font-display text-lg text-black">
+        <div className="md:hidden flex items-center gap-1.5">
+          <div className="w-9 h-9 bg-lime-primary cut-corner flex items-center justify-center font-display text-xl text-black shadow-[0_0_15px_rgba(163,230,53,0.3)]">
             V
           </div>
-          <div className="flex items-center gap-1">
-            <span className="font-display text-lg tracking-wider" style={{ color: accentColor }}>VITA</span>
-            <span className="font-display text-lg tracking-wider text-text-sidebar">PLATZ</span>
+          <div className="flex items-baseline gap-0.5">
+            <span className="font-display text-xl tracking-tighter" style={{ color: accentColor }}>VITA</span>
+            <span className="font-display text-xl tracking-tighter text-text-sidebar opacity-80">PLATZ</span>
           </div>
         </div>
 

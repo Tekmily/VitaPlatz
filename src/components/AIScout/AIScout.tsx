@@ -32,7 +32,7 @@ export const AIScoutContent: React.FC = () => {
       {/* Filters */}
       <div className="flex flex-wrap gap-4 p-4 logo-style-card mb-4">
         <div className="flex-1 min-w-[200px]">
-          <label className="text-[10px] uppercase font-black text-text-primary/40 mb-1.5 block">Branş Seçin</label>
+          <label className="text-[10px] uppercase font-black text-text-primary/40 mb-1.5 block">Branş Belirleyin</label>
           <select 
             value={selectedSport}
             onChange={(e) => {

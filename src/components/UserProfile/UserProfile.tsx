@@ -8,6 +8,7 @@ import { DEMO_POSTS, DEMO_COURTS, LanguageCode, LANGUAGES, Transaction, DEMO_USE
 import { AIScoutContent } from '../AIScout/AIScout';
 import { PlatzAdmin } from '../PlatzAdmin/PlatzAdmin';
 import { THEME_COLORS } from '@/constants';
+import { SPORT_ROLES } from '@/constants/roles';
 
 interface UserProfileProps {
   user: any;
@@ -20,6 +21,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
   const [user, setUser] = React.useState(initialUser);
   const [activeTab, setActiveTab] = React.useState<'posts' | 'saved' | 'admin' | 'settings' | 'history' | 'ai-scout' | 'bookings'>(initialTab);
   const [isEditing, setIsEditing] = React.useState(false);
+  const [sportSearch, setSportSearch] = React.useState('');
   const [editData, setEditData] = React.useState({
     name: user.name,
     username: user.username,
@@ -27,7 +29,10 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
     location: user.location,
     motto: user.motto || 'Hayallerinin peşinden git! ⚽',
     avatar: user.avatar,
-    cover: user.cover || 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=80'
+    cover: user.cover || 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=80',
+    extraDetails: user.extraDetails,
+    sportRole: user.sportRole,
+    branch: user.branch
   });
   const [followModalType, setFollowModalType] = React.useState<'followers' | 'following' | null>(null);
   const [cancellingBookingId, setCancellingBookingId] = React.useState<string | null>(null);
@@ -232,7 +237,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                 PRO ATHLETE
               </span>
               <span className="text-[8px] font-black text-white/80 uppercase tracking-widest bg-black/60 backdrop-blur-md px-2 py-1 rounded-lg shadow-lg">
-                {user.level} • {user.branch}
+                {user.level} • {user.branch} {user.sportRole && SPORT_ROLES[user.branch as keyof typeof SPORT_ROLES]?.find(r => r.name === user.sportRole)?.emoji}
               </span>
             </div>
           </div>
@@ -336,9 +341,48 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                     <Textarea 
                       value={editData.bio}
                       onChange={e => setEditData({...editData, bio: e.target.value})}
-                      className="h-[188px]"
+                      className="h-[100px]"
                       placeholder="Biyografi"
                     />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-2">Ek Detaylar (JSON)</label>
+                    <Textarea 
+                      value={JSON.stringify(editData.extraDetails || {}, null, 2)}
+                      onChange={e => {
+                        try {
+                          setEditData({...editData, extraDetails: JSON.parse(e.target.value)});
+                        } catch (err) {
+                          // Ignore invalid JSON while typing
+                        }
+                      }}
+                      className="h-[100px] font-mono text-[10px]"
+                      placeholder='{"Deneyim": "5 Yıl", "Sertifika": "UEFA B"}'
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-2">Rol</label>
+                    <Input 
+                      value={sportSearch}
+                      onChange={e => setSportSearch(e.target.value)}
+                      placeholder="Rol ara..."
+                      className="mb-2"
+                    />
+                    <div className="max-h-[150px] overflow-y-auto no-scrollbar border border-text-primary/10 rounded-xl p-2 space-y-1">
+                      {SPORT_ROLES[editData.branch as keyof typeof SPORT_ROLES]?.filter(r => r.name.toLowerCase().includes(sportSearch.toLowerCase())).map(r => (
+                        <div 
+                          key={r.name}
+                          onClick={() => setEditData({...editData, sportRole: r.name})}
+                          className={cn(
+                            'flex items-center gap-2 p-2 rounded-lg cursor-pointer text-xs',
+                            editData.sportRole === r.name ? 'bg-lime-primary/20 text-lime-primary' : 'hover:bg-text-primary/5'
+                          )}
+                        >
+                          <span>{r.emoji}</span>
+                          <span>{r.name}</span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
               ) : (
@@ -362,6 +406,23 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                     <p className="text-sm text-text-primary/60 leading-relaxed max-w-2xl italic pl-2">
                       {editData.bio}
                     </p>
+                    {/* Role Specific Details */}
+                    {user.sportRole && (
+                      <div className="mt-4 pl-2 space-y-2">
+                        <div className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest">
+                          {user.sportRole} Detayları
+                        </div>
+                        {user.extraDetails ? (
+                          Object.entries(user.extraDetails).map(([key, value]) => (
+                            <div key={key} className="text-xs text-text-primary/80">
+                              <span className="font-bold">{key}:</span> {String(value)}
+                            </div>
+                          ))
+                        ) : (
+                          <div className="text-xs text-text-primary/40 italic">Henüz detay eklenmedi.</div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </>
               )}
@@ -478,7 +539,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                   <div className="pt-4 mt-4 border-t border-text-primary/10">
                     <div className="flex items-center justify-between mb-3">
                       <div className="font-medium">Tema Rengi</div>
-                      <div className="text-[10px] font-black uppercase tracking-widest text-text-primary/40">10 Seçenek</div>
+                      <div className="text-[10px] font-black uppercase tracking-widest text-text-primary/40">10 Renk</div>
                     </div>
                     <div className="flex gap-3 flex-wrap">
                       {THEME_COLORS.map(color => (
@@ -705,7 +766,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                     onClick={() => {
                       setActivePostId(post.id);
                       setGlobalTab(0);
-                      onClose();
+                      onClose?.();
                     }}
                   >
                     {post.media ? <img src={post.media} className="w-full h-full object-cover" /> : <span className="text-[8px] p-1 text-center">{post.content.substring(0, 20)}</span>}
