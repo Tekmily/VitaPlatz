@@ -131,10 +131,16 @@
     @apply backdrop-blur-xl bg-white/80 border border-black/5;
   }
   .logo-style-card {
-    @apply bg-text-primary/5 cut-corner p-4 border border-text-primary/5;
+    @apply bg-text-primary/5 cut-corner p-6 border border-text-primary/10 backdrop-blur-md transition-all duration-300;
+  }
+  .logo-style-card:hover {
+    @apply bg-text-primary/10 border-lime-primary/40 shadow-2xl shadow-lime-primary/10;
   }
   .logo-style-item {
-    @apply bg-text-primary/5 cut-corner-sm p-3 border border-text-primary/5;
+    @apply bg-text-primary/5 cut-corner-sm p-4 border border-text-primary/5 transition-all duration-300;
+  }
+  .logo-style-item:hover {
+    @apply bg-text-primary/10 border-lime-primary/20;
   }
   .theme-color-btn {
     @apply w-[30px] h-[30px] cut-corner border-2 transition-all;
@@ -276,17 +282,10 @@
 
   /* Merkezi Kart Tasarımı (Central Card Design) */
   .central-card {
-    @apply backdrop-blur-xl bg-bg-card border border-border-card shadow-none transition-all duration-500 relative overflow-hidden cut-corner p-6;
-  }
-  .central-card::before {
-    content: '';
-    @apply absolute top-0 right-0 w-32 h-32 bg-lime-primary/5 blur-[60px] -mr-16 -mt-16 rounded-full transition-opacity duration-500 opacity-0;
+    @apply bg-text-primary/5 cut-corner p-4 border border-text-primary/5 transition-all duration-300;
   }
   .central-card:hover {
-    @apply scale-[1.02] shadow-2xl shadow-lime-primary/10 border-lime-primary/30;
-  }
-  .central-card:hover::before {
-    @apply opacity-100;
+    @apply bg-text-primary/10 border-lime-primary/30 shadow-lg shadow-lime-primary/5;
   }
 
   /* Explore Card Design - Matching Sidebar Button */

@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { X, Brain, Activity, Target, Zap, Shield, Download } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
-import { Button, Input } from '../ui/UI';
+import { Button, Input, Badge } from '../ui/UI';
 
 const radarData = [
   { subject: 'Pace', A: 85, fullMark: 100 },
@@ -24,8 +24,52 @@ const performanceData = [
 
 export const AIScoutContent: React.FC = () => {
   const { accentColor, showToast } = useAppContext();
+  const [selectedSport, setSelectedSport] = React.useState<string>('Football');
+  const [selectedLevel, setSelectedLevel] = React.useState<string>('Elite');
+
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+    <div className="space-y-8">
+      {/* Filters */}
+      <div className="flex flex-wrap gap-4 p-4 logo-style-card mb-4">
+        <div className="flex-1 min-w-[200px]">
+          <label className="text-[10px] uppercase font-black text-text-primary/40 mb-1.5 block">Branş Seçin</label>
+          <select 
+            value={selectedSport}
+            onChange={(e) => {
+              setSelectedSport(e.target.value);
+              showToast(`${e.target.value} analizi yükleniyor...`);
+            }}
+            className="w-full bg-text-primary/5 border border-text-primary/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-lime-primary/50 transition-colors"
+          >
+            <option value="Football">Futbol</option>
+            <option value="Basketball">Basketbol</option>
+            <option value="Tennis">Tenis</option>
+            <option value="MMA">MMA</option>
+            <option value="Running">Koşu</option>
+            <option value="Swimming">Yüzme</option>
+            <option value="Volleyball">Voleybol</option>
+          </select>
+        </div>
+        <div className="flex-1 min-w-[200px]">
+          <label className="text-[10px] uppercase font-black text-text-primary/40 mb-1.5 block">Yetenek Seviyesi</label>
+          <select 
+            value={selectedLevel}
+            onChange={(e) => {
+              setSelectedLevel(e.target.value);
+              showToast(`${e.target.value} seviye analizi güncelleniyor...`);
+            }}
+            className="w-full bg-text-primary/5 border border-text-primary/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-lime-primary/50 transition-colors"
+          >
+            <option value="Beginner">Başlangıç</option>
+            <option value="Intermediate">Orta</option>
+            <option value="Advanced">İleri</option>
+            <option value="Professional">Profesyonel</option>
+            <option value="Elite">Elit</option>
+          </select>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
       {/* Left Column - Radar & Stats */}
       <div className="space-y-8">
         <div>
@@ -102,14 +146,18 @@ export const AIScoutContent: React.FC = () => {
             AI Analysis Report
           </h3>
           <div className="central-card !p-5 space-y-4 text-sm leading-relaxed text-text-primary/80">
+            <div className="flex items-center gap-2 mb-2">
+              <Badge variant="outline" className="text-[10px] uppercase">{selectedSport}</Badge>
+              <Badge variant="outline" className="text-[10px] uppercase">{selectedLevel}</Badge>
+            </div>
             <p>
-              <strong className="text-text-primary">Strengths:</strong> Exceptional dribbling in tight spaces. High acceleration allows for quick breakaways. Vision and passing accuracy are above average for this tier.
+              <strong className="text-text-primary">Güçlü Yönler:</strong> Dar alanlarda {selectedSport === 'Football' ? 'top sürme' : selectedSport === 'Basketball' ? 'top kontrolü' : 'hareket kabiliyeti'} mükemmel. Yüksek ivmelenme hızlı kopuşlara olanak tanıyor. {selectedLevel} seviyesi için vizyon ve pas isabeti ortalamanın üzerinde.
             </p>
             <p>
-              <strong className="text-text-primary">Weaknesses:</strong> Defensive positioning needs improvement. Tends to lose stamina rapidly in the final 15 minutes of high-intensity matches.
+              <strong className="text-text-primary">Zayıf Yönler:</strong> Savunma pozisyonu geliştirilmeli. Yüksek yoğunluklu maçların son 15 dakikasında dayanıklılık hızla düşme eğiliminde.
             </p>
             <p>
-              <strong className="text-text-primary">Recommendation:</strong> Focus on endurance training and tactical defensive drills. Potential to reach Elite tier within 3 months with consistent training.
+              <strong className="text-text-primary">Öneri:</strong> Dayanıklılık antrenmanlarına ve taktiksel savunma çalışmalarına odaklanın. Düzenli antrenmanla 3 ay içinde bir üst kademeye ulaşma potansiyeli var.
             </p>
           </div>
         </div>
@@ -136,7 +184,8 @@ export const AIScoutContent: React.FC = () => {
         </div>
       </div>
     </div>
-  );
+  </div>
+);
 };
 
 export const AIScout: React.FC = () => {

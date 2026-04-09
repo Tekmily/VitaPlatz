@@ -30,6 +30,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
     cover: user.cover || 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=80'
   });
   const [followModalType, setFollowModalType] = React.useState<'followers' | 'following' | null>(null);
+  const [cancellingBookingId, setCancellingBookingId] = React.useState<string | null>(null);
 
   const isFollowing = currentUser.following.includes(user.id);
   const isOwnProfile = currentUser.id === user.id;
@@ -54,9 +55,15 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
 
   const handleFollow = () => {
     if (isFollowing) {
-      unfollowUser(user.id);
+      unfollowUser(displayUser.id);
+      if (!isOwnProfile) {
+        setUser(prev => ({ ...prev, followers: prev.followers.filter(id => id !== currentUser.id) }));
+      }
     } else {
-      followUser(user.id);
+      followUser(displayUser.id);
+      if (!isOwnProfile) {
+        setUser(prev => ({ ...prev, followers: [...prev.followers, currentUser.id] }));
+      }
     }
   };
 
@@ -367,14 +374,14 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                   className="flex flex-col items-center cursor-pointer group"
                   onClick={() => setFollowModalType('followers')}
                 >
-                  <span className="text-2xl font-black transition-colors" style={{ color: followModalType === 'followers' ? accentColor : undefined }}>{user.followers.length}</span>
+                  <span className="text-2xl font-black transition-colors" style={{ color: followModalType === 'followers' ? accentColor : undefined }}>{displayUser.followers.length}</span>
                   <span className="text-[10px] text-text-primary/40 uppercase tracking-widest group-hover:text-text-primary transition-colors">Takipçi</span>
                 </div>
                 <div 
                   className="flex flex-col items-center cursor-pointer group"
                   onClick={() => setFollowModalType('following')}
                 >
-                  <span className="text-2xl font-black transition-colors" style={{ color: followModalType === 'following' ? accentColor : undefined }}>{user.following.length}</span>
+                  <span className="text-2xl font-black transition-colors" style={{ color: followModalType === 'following' ? accentColor : undefined }}>{displayUser.following.length}</span>
                   <span className="text-[10px] text-text-primary/40 uppercase tracking-widest group-hover:text-text-primary transition-colors">Takip</span>
                 </div>
               </div>
@@ -582,17 +589,17 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                         </div>
 
                         <div className="grid grid-cols-2 gap-2">
-                          <div className="bg-white/5 p-2 rounded-xl border border-white/5">
+                          <div className="logo-style-item !p-2">
                             <div className="text-[8px] text-text-primary/40 uppercase font-black">Tarih & Saat</div>
                             <div className="text-xs font-bold">{booking.date} • {booking.time}</div>
                           </div>
-                          <div className="bg-white/5 p-2 rounded-xl border border-white/5">
+                          <div className="logo-style-item !p-2">
                             <div className="text-[8px] text-text-primary/40 uppercase font-black">Pozisyon</div>
                             <div className="text-xs font-bold">{booking.position}</div>
                           </div>
                         </div>
 
-                        <div className="bg-text-primary/5 rounded-xl p-3 border border-text-primary/10 flex items-center justify-between group/code">
+                        <div className="logo-style-item !p-3 flex items-center justify-between group/code">
                           <div>
                             <div className="text-[8px] text-text-primary/40 uppercase font-black">Rezervasyon Kodu</div>
                             <div className="text-sm font-mono font-bold tracking-widest" style={{ color: accentColor }}>{booking.bookingCode}</div>
@@ -622,7 +629,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                               variant="secondary" 
                               size="sm" 
                               className="flex-1 text-[10px] gap-1.5 h-10 border-none bg-red-500/10 hover:bg-red-500/20 text-red-500"
-                              onClick={() => cancelBooking(booking.id)}
+                              onClick={() => setCancellingBookingId(booking.id)}
                             >
                               <Trash2 size={14} /> İPTAL ET
                             </Button>
@@ -632,14 +639,14 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                     );
                   })}
                   {bookings.filter(b => b.userId === currentUser.id).length === 0 && (
-                    <div className="col-span-full text-center py-20 bg-white/5 rounded-3xl border border-dashed border-white/10">
+                    <div className="col-span-full text-center py-20 logo-style-card">
                       <Calendar size={48} className="mx-auto text-text-primary/10 mb-4" />
                       <p className="text-text-primary/40 italic font-medium">Henüz bir rezervasyonunuz bulunmuyor.</p>
                       <Button 
                         variant="outline" 
                         className="mt-4"
                         style={{ borderColor: `${accentColor}4d`, color: accentColor }}
-                        onClick={() => { onClose(); setGlobalTab(1); }}
+                        onClick={() => { onClose(); setGlobalTab(5); }}
                       >
                         SAHALARI KEŞFET
                       </Button>
@@ -736,7 +743,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
               </Button>
             </div>
             <div className="p-4 overflow-y-auto no-scrollbar flex-1 space-y-4">
-              {(followModalType === 'followers' ? user.followers : user.following).map((id: string) => {
+              {(followModalType === 'followers' ? displayUser.followers : displayUser.following).map((id: string) => {
                 const followUser = DEMO_USERS.find(u => u.id === id);
                 if (!followUser) {
                   // Fallback for demo data
@@ -794,6 +801,52 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                   Henüz kimse yok.
                 </div>
               )}
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+
+      {/* Cancel Booking Confirmation Modal */}
+      {cancellingBookingId && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+          onClick={() => setCancellingBookingId(null)}
+        >
+          <motion.div
+            initial={{ scale: 0.9, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0.9, opacity: 0 }}
+            onClick={e => e.stopPropagation()}
+            className="w-full max-w-sm bg-bg-primary border border-text-primary/10 rounded-3xl shadow-2xl overflow-hidden p-6 text-center"
+          >
+            <div className="w-16 h-16 bg-red-500/10 text-red-500 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Trash2 size={32} />
+            </div>
+            <h3 className="text-xl font-black uppercase tracking-tight mb-2">Rezervasyonu İptal Et?</h3>
+            <p className="text-sm text-text-primary/60 mb-6">
+              Bu işlemi onayladığınızda rezervasyonunuz iptal edilecek ve VtCoin iadeniz hesabınıza tanımlanacaktır. Emin misiniz?
+            </p>
+            <div className="flex gap-3">
+              <Button 
+                variant="secondary" 
+                className="flex-1"
+                onClick={() => setCancellingBookingId(null)}
+              >
+                Vazgeç
+              </Button>
+              <Button 
+                variant="primary" 
+                className="flex-1 bg-red-500 hover:bg-red-600 text-white border-none"
+                onClick={() => {
+                  cancelBooking(cancellingBookingId);
+                  setCancellingBookingId(null);
+                }}
+              >
+                Evet, İptal Et
+              </Button>
             </div>
           </motion.div>
         </motion.div>

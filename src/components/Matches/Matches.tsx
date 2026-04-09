@@ -95,7 +95,7 @@ export const Matches: React.FC = () => {
 };
 
 const StatCard: React.FC<{ label: string; value: string; icon: any; color: string }> = ({ label, value, icon: Icon, color }) => (
-  <div className="central-card p-4 flex flex-col items-center justify-center text-center">
+  <div className="logo-style-card flex flex-col items-center justify-center text-center">
     <Icon size={20} className={cn('mb-2', color)} />
     <div className="text-xl font-display">{value}</div>
     <div className="text-[10px] text-text-primary/40 uppercase tracking-widest">{label}</div>
@@ -103,7 +103,7 @@ const StatCard: React.FC<{ label: string; value: string; icon: any; color: strin
 );
 
 const MatchCard: React.FC<{ match: any; onClick: () => void }> = ({ match, onClick }) => (
-  <div className="central-card !p-0 overflow-hidden hover:bg-text-primary/5 transition-colors cursor-pointer group relative" onClick={onClick}>
+  <div className="logo-style-card !p-0 overflow-hidden hover:bg-text-primary/5 transition-colors cursor-pointer group relative" onClick={onClick}>
     <div className="absolute inset-0 z-0">
       <img 
         src={match.image || 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80'} 

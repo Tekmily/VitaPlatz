@@ -10,6 +10,23 @@ const REELS_DATA = [
   { id: 'r1', video: 'https://assets.mixkit.co/videos/preview/mixkit-football-player-training-on-the-field-31221-large.mp4', user: DEMO_USERS[0], likes: '12.4K', comments: '450', caption: 'Training never stops! ⚽🔥' },
   { id: 'r2', video: 'https://assets.mixkit.co/videos/preview/mixkit-basketball-player-dribbling-the-ball-31222-large.mp4', user: DEMO_USERS[1], likes: '8.2K', comments: '230', caption: 'Handles on point. 🏀✨' },
   { id: 'r3', video: 'https://assets.mixkit.co/videos/preview/mixkit-boxer-training-with-a-punching-bag-in-a-gym-31224-large.mp4', user: DEMO_USERS[5], likes: '45.1K', comments: '1.2K', caption: 'Elite power. 🥊💪' },
+  { id: 'r4', video: 'https://assets.mixkit.co/videos/preview/mixkit-young-man-playing-basketball-in-an-outdoor-court-31223-large.mp4', user: DEMO_USERS[2], likes: '5.6K', comments: '120', caption: 'Sunset buckets. 🌅🏀' },
+  { id: 'r5', video: 'https://assets.mixkit.co/videos/preview/mixkit-man-training-with-a-skipping-rope-in-a-gym-31225-large.mp4', user: DEMO_USERS[3], likes: '3.4K', comments: '85', caption: 'Speed work. ⚡️' },
+  { id: 'r6', video: 'https://assets.mixkit.co/videos/preview/mixkit-football-player-kicking-the-ball-in-the-field-31226-large.mp4', user: DEMO_USERS[4], likes: '15.2K', comments: '340', caption: 'Top bins only! 🎯⚽️' },
+  { id: 'r7', video: 'https://assets.mixkit.co/videos/preview/mixkit-basketball-player-making-a-slam-dunk-31227-large.mp4', user: DEMO_USERS[6], likes: '22.1K', comments: '560', caption: 'Flight mode. ✈️🏀' },
+  { id: 'r8', video: 'https://assets.mixkit.co/videos/preview/mixkit-boxer-hitting-the-punching-bag-31228-large.mp4', user: DEMO_USERS[7], likes: '7.8K', comments: '190', caption: 'Morning grind. 🥊🔥' },
+  { id: 'r9', video: 'https://assets.mixkit.co/videos/preview/mixkit-football-player-dribbling-the-ball-31229-large.mp4', user: DEMO_USERS[8], likes: '11.4K', comments: '280', caption: 'Magic feet. ✨⚽️' },
+  { id: 'r10', video: 'https://assets.mixkit.co/videos/preview/mixkit-basketball-player-shooting-a-hoop-31230-large.mp4', user: DEMO_USERS[9], likes: '9.3K', comments: '210', caption: 'Nothing but net. 🏀👌' },
+  { id: 'r11', video: 'https://assets.mixkit.co/videos/preview/mixkit-football-player-practicing-with-the-ball-31231-large.mp4', user: DEMO_USERS[10], likes: '6.7K', comments: '150', caption: 'Skills session. ⚽️💫' },
+  { id: 'r12', video: 'https://assets.mixkit.co/videos/preview/mixkit-basketball-player-dribbling-the-ball-31232-large.mp4', user: DEMO_USERS[11], likes: '13.2K', comments: '320', caption: 'Ankle breaker. 🏀💀' },
+  { id: 'r13', video: 'https://assets.mixkit.co/videos/preview/mixkit-football-player-running-with-the-ball-31233-large.mp4', user: DEMO_USERS[12], likes: '8.9K', comments: '240', caption: 'Full speed ahead. ⚽️🏃‍♂️' },
+  { id: 'r14', video: 'https://assets.mixkit.co/videos/preview/mixkit-basketball-player-jumping-to-make-a-hoop-31234-large.mp4', user: DEMO_USERS[13], likes: '10.5K', comments: '270', caption: 'Air time. 🏀💨' },
+  { id: 'r15', video: 'https://assets.mixkit.co/videos/preview/mixkit-football-player-making-a-goal-31235-large.mp4', user: DEMO_USERS[14], likes: '18.4K', comments: '420', caption: 'Match winner! ⚽️🏆' },
+  { id: 'r16', video: 'https://assets.mixkit.co/videos/preview/mixkit-basketball-player-practicing-dribbling-31236-large.mp4', user: DEMO_USERS[15], likes: '7.2K', comments: '180', caption: 'Work in silence. 🏀🤫' },
+  { id: 'r17', video: 'https://assets.mixkit.co/videos/preview/mixkit-football-player-training-with-cones-31237-large.mp4', user: DEMO_USERS[16], likes: '5.1K', comments: '130', caption: 'Agility is key. ⚽️⚡️' },
+  { id: 'r18', video: 'https://assets.mixkit.co/videos/preview/mixkit-basketball-player-shooting-from-distance-31238-large.mp4', user: DEMO_USERS[17], likes: '14.6K', comments: '350', caption: 'Range for days. 🏀🏹' },
+  { id: 'r19', video: 'https://assets.mixkit.co/videos/preview/mixkit-football-player-doing-juggling-tricks-31239-large.mp4', user: DEMO_USERS[18], likes: '25.3K', comments: '680', caption: 'Juggling masterclass. ⚽️🪄' },
+  { id: 'r20', video: 'https://assets.mixkit.co/videos/preview/mixkit-basketball-player-making-a-layup-31240-large.mp4', user: DEMO_USERS[19], likes: '11.8K', comments: '290', caption: 'Smooth finish. 🏀✨' },
 ];
 
 export const Reels: React.FC = () => {
