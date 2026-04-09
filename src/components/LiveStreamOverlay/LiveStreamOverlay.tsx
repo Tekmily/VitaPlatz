@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Radio, Users, MessageSquare, Heart, Share2, Settings, Mic, Camera, Zap, Trophy, ShieldCheck } from 'lucide-react';
+import { X, Radio, Users, MessageSquare, Heart, Share2, Settings, Mic, Camera, Zap, Trophy, ShieldCheck, Music, Sparkles } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Button, Avatar } from '../ui/UI';
 import { cn } from '@/lib/utils';
@@ -11,6 +11,10 @@ export const LiveStreamOverlay: React.FC = () => {
   const [isLive, setIsLive] = useState(false);
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('Futbol');
+  const [selectedMusic, setSelectedMusic] = useState('Pop Hits 2026');
+  const [selectedEffect, setSelectedEffect] = useState('Doğal');
+  const [showMusicMenu, setShowMusicMenu] = useState(false);
+  const [showEffectMenu, setShowEffectMenu] = useState(false);
   const [viewers, setViewers] = useState(0);
   const [messages, setMessages] = useState<{ id: string; user: string; text: string }[]>([]);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -140,19 +144,31 @@ export const LiveStreamOverlay: React.FC = () => {
               </div>
 
               <div className="grid grid-cols-2 gap-3 pt-4">
-                <div className="bg-white/5 p-3 rounded-2xl border border-white/5 flex items-center gap-3">
-                  <div className="w-8 h-8 bg-blue-500/10 rounded-lg flex items-center justify-center text-blue-500">
-                    <Mic size={16} />
+                <button onClick={() => setShowMusicMenu(!showMusicMenu)} className="bg-white/5 p-3 rounded-2xl border border-white/5 flex items-center gap-3 hover:bg-white/10 transition-all">
+                  <div className={cn("w-8 h-8 rounded-lg flex items-center justify-center", showMusicMenu ? "bg-pink-500/20 text-pink-500" : "bg-pink-500/10 text-pink-500")}>
+                    <Music size={16} />
                   </div>
-                  <span className="text-[10px] font-bold text-white/60">Mikrofon Açık</span>
-                </div>
-                <div className="bg-white/5 p-3 rounded-2xl border border-white/5 flex items-center gap-3">
-                  <div className="w-8 h-8 bg-purple-500/10 rounded-lg flex items-center justify-center text-purple-500">
-                    <Camera size={16} />
+                  <span className="text-[10px] font-bold text-white/60">{selectedMusic}</span>
+                </button>
+                <button onClick={() => setShowEffectMenu(!showEffectMenu)} className="bg-white/5 p-3 rounded-2xl border border-white/5 flex items-center gap-3 hover:bg-white/10 transition-all">
+                  <div className={cn("w-8 h-8 rounded-lg flex items-center justify-center", showEffectMenu ? "bg-lime-primary/20 text-lime-primary" : "bg-lime-primary/10 text-lime-primary")}>
+                    <Sparkles size={16} />
                   </div>
-                  <span className="text-[10px] font-bold text-white/60">HD Kamera</span>
-                </div>
+                  <span className="text-[10px] font-bold text-white/60">{selectedEffect}</span>
+                </button>
               </div>
+              
+              {/* Music/Effect Menus */}
+              {(showMusicMenu || showEffectMenu) && (
+                <div className="w-full bg-black/80 backdrop-blur-xl rounded-2xl border border-white/10 p-2 space-y-1">
+                  {showMusicMenu && ['Pop Hits 2026', 'Lo-Fi Beats', 'Workout Mix'].map(m => (
+                    <button key={m} onClick={() => { setSelectedMusic(m); setShowMusicMenu(false); }} className="w-full text-left px-3 py-2 text-xs text-white hover:bg-white/10 rounded-lg">{m}</button>
+                  ))}
+                  {showEffectMenu && ['Doğal', 'Vintage', 'Cyberpunk'].map(e => (
+                    <button key={e} onClick={() => { setSelectedEffect(e); setShowEffectMenu(false); }} className="w-full text-left px-3 py-2 text-xs text-white hover:bg-white/10 rounded-lg">{e}</button>
+                  ))}
+                </div>
+              )}
             </div>
 
             <Button 

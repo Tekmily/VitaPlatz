@@ -4,6 +4,7 @@ import { Heart, MessageCircle, Share2, Bookmark, MoreHorizontal, PlusSquare, Gif
 import { Post, DEMO_USERS, DEMO_POSTS } from '@/types';
 import { Avatar, Button } from '../ui/UI';
 import { StoryViewer } from '../StoryViewer/StoryViewer';
+import { StoryShareOverlay } from '../StoryShareOverlay/StoryShareOverlay';
 import { cn } from '@/lib/utils';
 import { useAppContext } from '@/context/AppContext';
 
@@ -29,7 +30,7 @@ export const Feed: React.FC = () => {
       }}
     >
       {/* Stories */}
-      <div className="sticky top-0 z-30 bg-bg-primary/95 backdrop-blur-md py-3 border-b border-text-primary/5">
+      <div className="sticky top-0 z-30 bg-bg-primary/95 backdrop-blur-md py-3 border-b border-text-primary/5 logo-style-card !p-3 !rounded-none">
         <div className="flex gap-4 overflow-x-auto no-scrollbar px-4 touch-action-pan-y" style={{ touchAction: 'pan-y' }} data-swipe-ignore="true">
           <div className="flex flex-col items-center gap-1 shrink-0 cursor-pointer" onClick={() => setActiveOverlay('create-menu')}>
             <div className="relative">
@@ -60,7 +61,7 @@ export const Feed: React.FC = () => {
       </AnimatePresence>
 
       {/* Posts */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 px-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 px-4 logo-style-item !bg-transparent !border-none">
         {DEMO_POSTS.map(post => (
           <PostCard key={post.id} post={post} />
         ))}
@@ -74,6 +75,7 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
   const user = DEMO_USERS.find(u => u.id === post.userId) || DEMO_USERS[0];
   const [liked, setLiked] = React.useState(false);
   const [isExpanded, setIsExpanded] = React.useState(false);
+  const [showStoryShare, setShowStoryShare] = React.useState(false);
 
   const isFollowing = currentUser.following.includes(user.id);
   const isSaved = currentUser.savedPosts.includes(post.id);
@@ -95,7 +97,10 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
   };
 
   return (
-    <div className="central-card !p-0 bg-text-primary/5">
+    <div className="logo-style-card !p-0 overflow-hidden">
+      <AnimatePresence>
+        {showStoryShare && <StoryShareOverlay onClose={() => setShowStoryShare(false)} />}
+      </AnimatePresence>
       <div className="p-4 flex items-center justify-between">
         <div className="flex items-center gap-3 cursor-pointer" onClick={handleUserClick}>
           <Avatar src={user.avatar} size="md" />
@@ -135,7 +140,7 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
       </div>
 
       {post.media && post.type === 'post' && (
-        <div className="relative aspect-square md:aspect-video overflow-hidden">
+        <div className="relative aspect-square md:aspect-video overflow-hidden logo-style-item !p-0 !border-none">
           <img 
             src={post.media} 
             alt="post media" 
@@ -189,15 +194,13 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
             <Heart size={20} fill={liked ? 'currentColor' : 'none'} />
             <span className="text-xs font-bold">{post.likes + (liked ? 1 : 0)}</span>
           </Button>
-          <Button 
-            variant="ghost"
-            size="sm"
-            className={cn('flex items-center gap-1.5 transition-colors h-auto p-2 cut-corner bg-black/5 hover:bg-black/10', isExpanded ? 'text-lime-primary' : 'text-text-primary/60 hover:text-text-primary')} 
-            onClick={() => setIsExpanded(!isExpanded)}
+          <button 
+            className="logo-style-button px-4 py-2 text-[10px]" 
+            onClick={() => setShowStoryShare(true)}
           >
-            <MessageCircle size={20} />
-            <span className="text-xs font-bold">{post.comments}</span>
-          </Button>
+            <MessageCircle size={16} />
+            <span>Hikaye</span>
+          </button>
           <Button variant="ghost" size="icon" className="text-text-primary/60 hover:text-text-primary transition-colors h-auto p-2 cut-corner bg-black/5 hover:bg-black/10" onClick={() => setActiveSheet('share')}>
             <Share2 size={20} />
           </Button>

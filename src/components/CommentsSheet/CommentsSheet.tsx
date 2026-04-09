@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { X, Send } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Avatar } from '../ui/UI';
+import { cn } from '@/lib/utils';
 
 export const CommentsSheet: React.FC = () => {
   const { setActiveSheet, currentUser, t } = useAppContext();
@@ -14,11 +15,39 @@ export const CommentsSheet: React.FC = () => {
   ]);
 
   const [expandedComments, setExpandedComments] = useState<number[]>([]);
+  const [likedComments, setLikedComments] = useState<number[]>([]);
+  const [likedReplies, setLikedReplies] = useState<number[]>([]);
+  const [replyingTo, setReplyingTo] = useState<number | null>(null);
+  const [replyInput, setReplyInput] = useState('');
 
   const toggleExpand = (id: number) => {
     setExpandedComments(prev => 
       prev.includes(id) ? prev.filter(cId => cId !== id) : [...prev, id]
     );
+  };
+
+  const handleLikeComment = (id: number) => {
+    setLikedComments(prev => 
+      prev.includes(id) ? prev.filter(cId => cId !== id) : [...prev, id]
+    );
+    setComments(prev => prev.map(c => c.id === id ? { ...c, likes: likedComments.includes(id) ? c.likes - 1 : c.likes + 1 } : c));
+  };
+
+  const handleLikeReply = (replyId: number) => {
+    setLikedReplies(prev => 
+      prev.includes(replyId) ? prev.filter(rId => rId !== replyId) : [...prev, replyId]
+    );
+  };
+
+  const handleReplySubmit = (e: React.FormEvent, commentId: number) => {
+    e.preventDefault();
+    if (!replyInput.trim()) return;
+    setComments(prev => prev.map(c => c.id === commentId ? { 
+      ...c, 
+      replies: [...c.replies, { id: Date.now(), user: currentUser.username, text: replyInput, time: 'Just now' }] 
+    } : c));
+    setReplyInput('');
+    setReplyingTo(null);
   };
 
   const handleSend = (e: React.FormEvent) => {
@@ -69,8 +98,8 @@ export const CommentsSheet: React.FC = () => {
                   </div>
                   <p className="text-sm text-text-primary/80 mt-1">{comment.text}</p>
                   <div className="flex gap-4 mt-2 text-xs text-text-primary/40 font-bold">
-                    <button className="hover:text-text-primary transition-colors">{t('reply')}</button>
-                    <button className="hover:text-red-500 transition-colors">{comment.likes} {t('likes')}</button>
+                    <button onClick={() => setReplyingTo(comment.id)} className="hover:text-text-primary transition-colors">{t('reply')}</button>
+                    <button onClick={() => handleLikeComment(comment.id)} className={cn("hover:text-red-500 transition-colors", likedComments.includes(comment.id) && "text-red-500")}>{comment.likes} {t('likes')}</button>
                     {comment.replies.length > 0 && (
                       <button onClick={() => toggleExpand(comment.id)} className="hover:text-lime-primary transition-colors flex items-center gap-1">
                         <div className="w-4 h-[1px] bg-text-primary/20" />
@@ -78,6 +107,18 @@ export const CommentsSheet: React.FC = () => {
                       </button>
                     )}
                   </div>
+                  {replyingTo === comment.id && (
+                    <form onSubmit={(e) => handleReplySubmit(e, comment.id)} className="mt-2 flex gap-2">
+                      <input
+                        type="text"
+                        value={replyInput}
+                        onChange={e => setReplyInput(e.target.value)}
+                        placeholder={`${t('reply_to')} ${comment.user}...`}
+                        className="flex-1 bg-text-primary/5 border border-text-primary/10 rounded-full px-3 py-1 text-xs text-text-primary outline-none focus:border-lime-primary"
+                      />
+                      <button type="submit" className="text-lime-primary text-xs font-bold">{t('send')}</button>
+                    </form>
+                  )}
                 </div>
               </div>
 
@@ -99,8 +140,8 @@ export const CommentsSheet: React.FC = () => {
                           </div>
                           <p className="text-xs text-text-primary/80">{reply.text}</p>
                           <div className="flex gap-3 mt-1 text-[10px] text-text-primary/40 font-bold">
-                            <button className="hover:text-text-primary">{t('reply')}</button>
-                            <button className="hover:text-red-500">{t('like')}</button>
+                            <button onClick={() => setReplyingTo(comment.id)} className="hover:text-text-primary">{t('reply')}</button>
+                            <button onClick={() => handleLikeReply(reply.id)} className={cn("hover:text-red-500", likedReplies.includes(reply.id) && "text-red-500")}>{t('like')}</button>
                           </div>
                         </div>
                       </div>

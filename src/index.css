@@ -141,6 +141,9 @@
   .logo-style-item:hover {
     @apply bg-text-primary/10 border-lime-primary/20;
   }
+  .logo-style-button {
+    @apply bg-lime-primary text-black cut-corner font-black uppercase tracking-widest transition-all hover:bg-lime-dark active:scale-95 flex items-center justify-center gap-2;
+  }
   .theme-color-btn {
     @apply w-[30px] h-[30px] cut-corner border-2 transition-all;
   }
