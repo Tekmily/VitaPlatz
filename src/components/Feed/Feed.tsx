@@ -32,7 +32,7 @@ export const Feed: React.FC = () => {
       {/* Stories */}
       <div className="sticky top-0 z-30 bg-bg-primary/95 backdrop-blur-md py-3 border-b border-text-primary/5 logo-style-card !p-3 !rounded-none">
         <div className="flex gap-4 overflow-x-auto no-scrollbar px-4 touch-action-pan-y" style={{ touchAction: 'pan-y' }} data-swipe-ignore="true">
-          <div className="flex flex-col items-center gap-1 shrink-0 cursor-pointer" onClick={() => setActiveOverlay('create-menu')}>
+          <div className="flex flex-col items-center gap-1 shrink-0 cursor-pointer" onClick={() => setActiveOverlay('story-create')}>
             <div className="relative">
               <Avatar src={DEMO_USERS[0].avatar} size="lg" cut={true} />
               <div className="absolute bottom-0 right-0 bg-lime-primary rounded-full p-0.5 border-2 border-black">
@@ -185,15 +185,6 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
 
       <div className="p-4 flex items-center justify-between border-t border-text-primary/5">
         <div className="flex items-center gap-6">
-          <Button 
-            variant="ghost" 
-            size="sm"
-            onClick={() => setLiked(!liked)}
-            className={cn('flex items-center gap-1.5 transition-colors h-auto p-2 cut-corner bg-black/5 hover:bg-black/10', liked ? 'text-red-500' : 'text-text-primary/60 hover:text-text-primary')}
-          >
-            <Heart size={20} fill={liked ? 'currentColor' : 'none'} />
-            <span className="text-xs font-bold">{post.likes + (liked ? 1 : 0)}</span>
-          </Button>
           <button 
             className="logo-style-button px-4 py-2 text-[10px]" 
             onClick={() => setShowStoryShare(true)}

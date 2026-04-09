@@ -7,7 +7,7 @@ import { formatCurrency, cn } from '@/lib/utils';
 import { encryptData } from '@/services/encryptionService';
 
 export const Payment: React.FC = () => {
-  const { currentUser, showToast, updateCurrentUser } = useAppContext();
+  const { currentUser, showToast, updateCurrentUser, setActiveTab } = useAppContext();
   const [filter, setFilter] = useState<'all' | 'purchase' | 'refund'>('all');
   const [showTopUp, setShowTopUp] = useState(false);
   const [showWithdraw, setShowWithdraw] = useState(false);
@@ -234,6 +234,13 @@ export const Payment: React.FC = () => {
             </div>
 
             <div className="flex flex-col sm:flex-row gap-4 w-full md:w-auto">
+              <Button 
+                variant="secondary"
+                className="h-16 px-8 rounded-2xl gap-3 text-lg font-black bg-lime-primary/10 border-lime-primary/20 text-lime-primary hover:bg-lime-primary/20 transition-all"
+                onClick={() => setActiveTab(9)}
+              >
+                <Zap size={24} /> KRİPTO
+              </Button>
               <Button 
                 className="h-16 px-8 rounded-2xl gap-3 text-lg font-black shadow-xl shadow-lime-primary/20 hover:scale-105 active:scale-95 transition-all" 
                 onClick={() => setShowTopUp(true)}

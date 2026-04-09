@@ -61,31 +61,33 @@ export const ReelsCreationOverlay: React.FC = () => {
         </div>
 
         {/* Header */}
-        <div className="relative z-10 p-4 flex items-center justify-between">
-          <div className="flex items-center gap-2 px-3 py-1.5 bg-black/40 backdrop-blur-md rounded-full border border-white/10">
-            <PlaySquare size={14} className="text-pink-500" />
-            <span className="text-[10px] font-black text-white uppercase tracking-widest">Reels Oluştur</span>
+        <div className="relative z-10 p-6 flex items-center justify-between">
+          <div className="space-y-1">
+            <span className="text-[10px] font-black text-pink-500 uppercase tracking-[0.2em]">Yaratıcı Mod</span>
+            <h2 className="text-4xl font-display font-black text-white italic uppercase tracking-tighter leading-none">
+              Reels <span className="text-pink-500">Oluştur</span>
+            </h2>
           </div>
           <button 
             onClick={() => setActiveOverlay('none')}
-            className="w-10 h-10 bg-black/40 backdrop-blur-md hover:bg-black/60 rounded-full flex items-center justify-center text-white transition-colors"
+            className="w-12 h-12 bg-white/5 hover:bg-white/10 rounded-full flex items-center justify-center text-white transition-all hover:rotate-90"
           >
-            <X size={20} />
+            <X size={24} />
           </button>
         </div>
 
         {/* Recording Progress */}
-        <div className="relative z-10 px-6 pt-2">
-          <div className="h-1.5 w-full bg-white/10 rounded-full overflow-hidden border border-white/5">
+        <div className="relative z-10 px-8 pt-2">
+          <div className="h-2 w-full bg-white/10 rounded-full overflow-hidden border border-white/5">
             <motion.div 
-              className="h-full bg-pink-500 shadow-[0_0_10px_rgba(236,72,153,0.8)]"
+              className="h-full bg-pink-500 shadow-[0_0_20px_rgba(236,72,153,0.6)]"
               initial={{ width: 0 }}
               animate={{ width: `${(duration / 60) * 100}%` }}
             />
           </div>
           <div className="flex justify-between mt-2">
-            <span className="text-[10px] font-bold text-white/60">00:{duration.toString().padStart(2, '0')}</span>
-            <span className="text-[10px] font-bold text-white/60">01:00</span>
+            <span className="text-[10px] font-black text-white/40 uppercase tracking-widest">00:{duration.toString().padStart(2, '0')}</span>
+            <span className="text-[10px] font-black text-white/40 uppercase tracking-widest">01:00</span>
           </div>
         </div>
 
@@ -143,62 +145,52 @@ export const ReelsCreationOverlay: React.FC = () => {
             </div>
           ) : (
             <motion.div 
-              initial={{ y: 20, opacity: 0 }}
+              initial={{ y: 100, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               className="w-full max-w-md p-6 space-y-6"
             >
-              <div className="central-card !bg-black/60 !border-white/10 space-y-6 shadow-2xl">
-                <div className="flex gap-4">
-                  <div className="w-24 h-32 bg-white/5 rounded-2xl border border-white/10 overflow-hidden relative">
+              <div className="logo-style-card !bg-white/5 !border-white/10 space-y-6 shadow-2xl">
+                <div className="flex gap-6">
+                  <div className="w-32 h-48 bg-white/5 rounded-2xl border border-white/10 overflow-hidden relative group cursor-pointer">
                     <img 
                       src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=300&q=80" 
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover transition-transform group-hover:scale-110"
                       alt="Thumbnail"
                     />
-                    <div className="absolute inset-0 flex items-center justify-center bg-black/20">
-                      <Play size={20} className="text-white" fill="currentColor" />
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <Play size={32} className="text-white" fill="currentColor" />
                     </div>
                   </div>
-                  <textarea 
-                    placeholder="Harika bir açıklama yaz..."
-                    className="textarea-base !bg-transparent !border-none !text-white placeholder:text-white/20 pt-2"
-                    value={caption}
-                    onChange={e => setCaption(e.target.value)}
-                  />
+                  <div className="flex-1 space-y-4">
+                    <span className="text-[10px] font-black text-white/20 uppercase tracking-[0.2em]">Açıklama</span>
+                    <textarea 
+                      placeholder="Harika bir açıklama yaz..."
+                      className="w-full bg-transparent border-none outline-none text-white placeholder:text-white/20 text-sm resize-none h-32"
+                      value={caption}
+                      onChange={e => setCaption(e.target.value)}
+                    />
+                  </div>
                 </div>
 
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between p-4 bg-white/5 rounded-2xl border border-white/5">
-                    <div className="flex items-center gap-3">
-                      <Music size={18} className="text-pink-500" />
-                      <span className="text-xs font-bold text-white/80">Müzik</span>
-                    </div>
-                    <span className="text-[10px] font-bold text-white/60 uppercase tracking-widest">{selectedMusic}</span>
-                  </div>
-                  <div className="flex items-center justify-between p-4 bg-white/5 rounded-2xl border border-white/5">
-                    <div className="flex items-center gap-3">
-                      <Sparkles size={18} className="text-lime-primary" />
-                      <span className="text-xs font-bold text-white/80">Efekt</span>
-                    </div>
-                    <span className="text-[10px] font-bold text-white/60 uppercase tracking-widest">{selectedEffect}</span>
-                  </div>
+                  <ToolIndicator icon={<Music size={18} />} label="Müzik" value={selectedMusic} color="text-pink-500" />
+                  <ToolIndicator icon={<Sparkles size={18} />} label="Efekt" value={selectedEffect} color="text-lime-primary" />
                 </div>
               </div>
 
-              <div className="flex gap-3">
-                <Button 
-                  variant="secondary" 
-                  className="flex-1 py-4 rounded-2xl font-black uppercase tracking-widest border border-white/10"
+              <div className="flex gap-4">
+                <button 
                   onClick={() => setIsFinished(false)}
+                  className="flex-1 py-5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl text-white font-black uppercase tracking-widest transition-all active:scale-95"
                 >
                   Yeniden Çek
-                </Button>
-                <Button 
-                  className="flex-1 py-4 rounded-2xl font-black uppercase tracking-widest bg-pink-500 hover:bg-pink-600 shadow-[0_10px_30px_rgba(236,72,153,0.3)]"
+                </button>
+                <button 
                   onClick={handleShare}
+                  className="flex-2 py-5 bg-pink-500 text-black font-black uppercase italic tracking-tighter text-xl rounded-2xl shadow-[0_20px_40px_rgba(236,72,153,0.2)] hover:bg-pink-600 transition-all active:scale-95 flex items-center justify-center gap-3"
                 >
-                  PAYLAŞ
-                </Button>
+                  PAYLAŞ <Share2 size={20} />
+                </button>
               </div>
             </motion.div>
           )}
@@ -207,3 +199,13 @@ export const ReelsCreationOverlay: React.FC = () => {
     </motion.div>
   );
 };
+
+const ToolIndicator: React.FC<{ icon: React.ReactNode; label: string; value: string; color: string }> = ({ icon, label, value, color }) => (
+  <div className="flex items-center justify-between p-4 bg-white/5 rounded-2xl border border-white/5 group hover:bg-white/10 transition-colors">
+    <div className="flex items-center gap-3">
+      <div className={cn("transition-transform group-hover:scale-110", color)}>{icon}</div>
+      <span className="text-xs font-bold text-white/80 uppercase tracking-wider">{label}</span>
+    </div>
+    <span className="text-[10px] font-black text-white/40 uppercase tracking-widest">{value}</span>
+  </div>
+);

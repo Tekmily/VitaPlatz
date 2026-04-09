@@ -11,6 +11,14 @@ export type SportBranch =
 export type SkillLevel = 'Beginner' | 'Intermediate' | 'Advanced' | 'Professional' | 'Elite';
 export type Rank = 'BRONZE' | 'SILVER' | 'GOLD I' | 'GOLD II' | 'PLATINUM I' | 'PLATINUM II' | 'DIAMOND' | 'MASTER';
 
+export interface CryptoWallet {
+  address: string;
+  assets: {
+    symbol: string;
+    balance: number;
+  }[];
+}
+
 export interface User {
   id: string;
   name: string;
@@ -29,6 +37,7 @@ export interface User {
   isLive?: boolean;
   hasStory?: boolean;
   VtCoinBalance: number; // Renamed from walletBalance
+  cryptoWallet?: CryptoWallet; // Added
   transactions: Transaction[]; // Added
   savedPosts: string[]; // Added
   role: 'user' | 'admin' | 'owner';
@@ -183,6 +192,14 @@ export const DEMO_USERS: User[] = [
     isVerified: true,
     hasStory: true,
     VtCoinBalance: 8500,
+    cryptoWallet: {
+      address: '0x71C7656EC7ab88b098defB751B7401B5f6d8976F',
+      assets: [
+        { symbol: 'BTC', balance: 0.045 },
+        { symbol: 'ETH', balance: 1.2 },
+        { symbol: 'SOL', balance: 15.5 }
+      ]
+    },
     transactions: [
       { id: 'tx1', type: 'booking', amount: -150, description: 'Kort 1 Rezervasyonu', timestamp: new Date(Date.now() - 86400000).toISOString() },
       { id: 'tx2', type: 'deposit', amount: 5000, description: 'Bakiye Yükleme', timestamp: new Date(Date.now() - 172800000).toISOString() },

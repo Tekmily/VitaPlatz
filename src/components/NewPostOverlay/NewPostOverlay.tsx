@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
-import { motion } from 'motion/react';
-import { X, Image, Video, BarChart2, MapPin, Send } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
+import { X, Image, Video, BarChart2, MapPin, Send, Music, Sparkles, Type, Camera, Mic } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Button, Avatar } from '../ui/UI';
+import { cn } from '@/lib/utils';
 
 export const NewPostOverlay: React.FC = () => {
   const { setActiveOverlay, showToast, currentUser, t } = useAppContext();
   const [content, setContent] = useState('');
+  const [selectedMusic, setSelectedMusic] = useState<string | null>(null);
+  const [selectedEffect, setSelectedEffect] = useState<string | null>(null);
 
   const handlePost = () => {
     if (!content.trim()) return;
@@ -19,62 +22,139 @@ export const NewPostOverlay: React.FC = () => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="modal-overlay"
+      className="modal-overlay !bg-black/90 backdrop-blur-2xl"
     >
       <motion.div
-        initial={{ scale: 0.9, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        exit={{ scale: 0.9, opacity: 0 }}
-        className="modal-content max-w-lg"
+        initial={{ y: 100, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        exit={{ y: 100, opacity: 0 }}
+        className="modal-content max-w-2xl !bg-transparent !border-none shadow-none"
       >
-        <div className="p-4 border-b border-text-primary/10 flex items-center justify-between">
-          <h2 className="text-lg font-bold">Create Post</h2>
-          <button 
-            onClick={() => setActiveOverlay('none')}
-            className="w-8 h-8 bg-text-primary/5 hover:bg-text-primary/10 rounded-full flex items-center justify-center transition-colors"
-          >
-            <X size={18} />
-          </button>
-        </div>
-
-        <div className="p-6 space-y-4">
-          <div className="flex gap-4">
-            <Avatar src={currentUser.avatar} size="md" />
-            <textarea
-              autoFocus
-              placeholder="What's happening in your sport world?"
-              className="flex-1 bg-transparent border-none outline-none resize-none text-lg text-text-primary placeholder:text-text-primary/20 h-32"
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-            />
-          </div>
-
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2">
-            <Button variant="secondary" size="sm" className="gap-2 shrink-0">
-              <Image size={16} /> Photo
-            </Button>
-            <Button variant="secondary" size="sm" className="gap-2 shrink-0">
-              <Video size={16} /> Video
-            </Button>
-            <Button variant="secondary" size="sm" className="gap-2 shrink-0">
-              <BarChart2 size={16} /> Poll
-            </Button>
-            <Button variant="secondary" size="sm" className="gap-2 shrink-0">
-              <MapPin size={16} /> Location
-            </Button>
-          </div>
-
-          <div className="pt-4 border-t border-text-primary/10 flex justify-end">
-            <Button 
-              className="px-8 gap-2" 
-              disabled={!content.trim()}
-              onClick={handlePost}
+        <div className="relative p-6 md:p-10 space-y-8">
+          {/* Header */}
+          <div className="flex items-center justify-between">
+            <div className="space-y-1">
+              <span className="text-[10px] font-black text-lime-primary uppercase tracking-[0.2em]">Yaratıcı Mod</span>
+              <h2 className="text-5xl font-display font-black text-white italic uppercase tracking-tighter leading-none">
+                Yeni <span className="text-lime-primary">Paylaşım</span>
+              </h2>
+            </div>
+            <button 
+              onClick={() => setActiveOverlay('none')}
+              className="w-14 h-14 bg-white/5 hover:bg-white/10 rounded-full flex items-center justify-center text-white transition-all hover:rotate-90"
             >
-              Post <Send size={16} />
-            </Button>
+              <X size={28} />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
+            {/* Left Column: Input Area */}
+            <div className="md:col-span-7 space-y-6">
+              <div className="logo-style-card !bg-white/5 !border-white/10 min-h-[300px] flex flex-col">
+                <div className="flex items-center gap-4 mb-6">
+                  <Avatar src={currentUser.avatar} size="md" />
+                  <div className="flex flex-col">
+                    <span className="text-sm font-bold text-white">{currentUser.name}</span>
+                    <span className="text-[10px] text-white/40 uppercase tracking-widest">@{currentUser.username}</span>
+                  </div>
+                </div>
+
+                <textarea
+                  autoFocus
+                  placeholder="Neler oluyor? Spor dünyanı paylaş..."
+                  className="flex-1 bg-transparent border-none outline-none resize-none text-xl text-white placeholder:text-white/20"
+                  value={content}
+                  onChange={(e) => setContent(e.target.value)}
+                />
+
+                {selectedMusic && (
+                  <div className="mt-4 p-3 bg-lime-primary/10 border border-lime-primary/20 rounded-xl flex items-center gap-3 animate-fade">
+                    <Music size={16} className="text-lime-primary" />
+                    <span className="text-xs font-bold text-lime-primary uppercase tracking-wider">{selectedMusic}</span>
+                    <button onClick={() => setSelectedMusic(null)} className="ml-auto text-lime-primary/40 hover:text-lime-primary">
+                      <X size={14} />
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Quick Actions */}
+              <div className="flex items-center gap-3 overflow-x-auto no-scrollbar pb-2">
+                <ActionButton icon={<Image size={18} />} label="Fotoğraf" />
+                <ActionButton icon={<Video size={18} />} label="Video" />
+                <ActionButton icon={<Camera size={18} />} label="Kamera" />
+                <ActionButton icon={<Mic size={18} />} label="Ses" />
+                <ActionButton icon={<MapPin size={18} />} label="Konum" />
+              </div>
+            </div>
+
+            {/* Right Column: Creative Tools */}
+            <div className="md:col-span-5 space-y-6">
+              <div className="space-y-4">
+                <span className="text-[10px] font-black text-white/40 uppercase tracking-[0.2em]">Araçlar</span>
+                
+                <div className="grid grid-cols-1 gap-3">
+                  <ToolButton 
+                    icon={<Music size={20} />} 
+                    label="Müzik Ekle" 
+                    active={!!selectedMusic}
+                    onClick={() => setSelectedMusic('Champion Sound - 2026')}
+                  />
+                  <ToolButton 
+                    icon={<Sparkles size={20} />} 
+                    label="Efektler" 
+                    active={!!selectedEffect}
+                    onClick={() => setSelectedEffect('Vibrant Stadium')}
+                  />
+                  <ToolButton 
+                    icon={<Type size={20} />} 
+                    label="Altyazı / Metin" 
+                  />
+                  <ToolButton 
+                    icon={<BarChart2 size={20} />} 
+                    label="Anket Oluştur" 
+                  />
+                </div>
+              </div>
+
+              <div className="pt-6 border-t border-white/10">
+                <button 
+                  disabled={!content.trim()}
+                  onClick={handlePost}
+                  className="w-full py-6 bg-lime-primary text-black font-black text-2xl uppercase italic tracking-tighter rounded-2xl flex items-center justify-center gap-3 hover:bg-lime-dark transition-all hover:scale-[1.02] active:scale-95 shadow-[0_20px_40px_rgba(196,240,0,0.2)] disabled:opacity-50 disabled:scale-100 disabled:shadow-none group"
+                >
+                  Paylaş <Send size={24} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </motion.div>
     </motion.div>
   );
 };
+
+const ActionButton: React.FC<{ icon: React.ReactNode; label: string }> = ({ icon, label }) => (
+  <button className="flex items-center gap-2 px-4 py-3 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl text-white transition-all shrink-0 group">
+    <div className="text-white/60 group-hover:text-lime-primary transition-colors">{icon}</div>
+    <span className="text-xs font-bold uppercase tracking-wider">{label}</span>
+  </button>
+);
+
+const ToolButton: React.FC<{ icon: React.ReactNode; label: string; active?: boolean; onClick?: () => void }> = ({ icon, label, active, onClick }) => (
+  <button 
+    onClick={onClick}
+    className={cn(
+      "w-full p-4 rounded-2xl border flex items-center gap-4 transition-all group",
+      active 
+        ? "bg-lime-primary border-lime-primary text-black" 
+        : "bg-white/5 border-white/10 text-white hover:bg-white/10"
+    )}
+  >
+    <div className={cn("transition-transform group-hover:scale-110", active ? "text-black" : "text-lime-primary")}>
+      {icon}
+    </div>
+    <span className="font-bold uppercase tracking-tighter">{label}</span>
+    {active && <div className="ml-auto w-2 h-2 bg-black rounded-full animate-pulse" />}
+  </button>
+);

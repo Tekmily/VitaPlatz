@@ -103,38 +103,43 @@ export const LiveStreamOverlay: React.FC = () => {
           <motion.div 
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            className="w-full max-w-md space-y-6"
+            className="w-full max-w-md space-y-8"
           >
-            <div className="text-center space-y-2">
-              <div className="w-20 h-20 bg-red-500/20 rounded-full flex items-center justify-center text-red-500 mx-auto mb-4 border border-red-500/30">
-                <Radio size={40} className="animate-pulse" />
+            <div className="text-center space-y-4">
+              <div className="w-24 h-24 bg-red-500/10 rounded-full flex items-center justify-center text-red-500 mx-auto mb-6 border border-red-500/20 shadow-[0_0_40px_rgba(239,68,68,0.2)]">
+                <Radio size={48} className="animate-pulse" />
               </div>
-              <h2 className="text-3xl font-display font-black text-white tracking-tighter italic uppercase">Canlı Yayın <span className="text-red-500">Başlat</span></h2>
-              <p className="text-white/40 text-sm">Takipçilerinle anlık etkileşime geç ve yeteneklerini sergile.</p>
+              <div className="space-y-1">
+                <span className="text-[10px] font-black text-red-500 uppercase tracking-[0.2em]">Yaratıcı Mod</span>
+                <h2 className="text-5xl font-display font-black text-white italic uppercase tracking-tighter leading-none">
+                  Canlı <span className="text-red-500">Yayın</span>
+                </h2>
+              </div>
+              <p className="text-white/40 text-sm font-medium">Takipçilerinle anlık etkileşime geç ve yeteneklerini sergile.</p>
             </div>
 
-            <div className="space-y-4 bg-white/5 p-6 rounded-[2rem] border border-white/10 backdrop-blur-xl">
+            <div className="logo-style-card !bg-white/5 !border-white/10 space-y-6">
               <div className="space-y-2">
-                <label className="text-[10px] font-black text-white/40 uppercase tracking-widest ml-2">Yayın Başlığı</label>
+                <label className="text-[10px] font-black text-white/40 uppercase tracking-[0.3em] ml-2">Yayın Başlığı</label>
                 <input 
                   type="text" 
                   placeholder="Örn: Antrenman Günlüğü #1"
-                  className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-white outline-none focus:border-red-500 transition-colors"
+                  className="w-full bg-white/5 border border-white/10 rounded-2xl p-5 text-white outline-none focus:border-red-500 transition-all font-bold placeholder:text-white/10"
                   value={title}
                   onChange={e => setTitle(e.target.value)}
                 />
               </div>
 
-              <div className="space-y-2">
-                <label className="text-[10px] font-black text-white/40 uppercase tracking-widest ml-2">Kategori</label>
+              <div className="space-y-3">
+                <label className="text-[10px] font-black text-white/40 uppercase tracking-[0.3em] ml-2">Kategori</label>
                 <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2">
                   {['Futbol', 'Basketbol', 'Tenis', 'Fitness', 'Sohbet'].map(cat => (
                     <button
                       key={cat}
                       onClick={() => setCategory(cat)}
                       className={cn(
-                        "px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all border",
-                        category === cat ? "bg-red-500 border-red-500 text-white" : "bg-white/5 border-white/10 text-white/40 hover:bg-white/10"
+                        "px-5 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all border",
+                        category === cat ? "bg-red-500 border-red-500 text-white shadow-lg" : "bg-white/5 border-white/10 text-white/40 hover:bg-white/10"
                       )}
                     >
                       {cat}
@@ -143,41 +148,40 @@ export const LiveStreamOverlay: React.FC = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 pt-4">
-                <button onClick={() => setShowMusicMenu(!showMusicMenu)} className="bg-white/5 p-3 rounded-2xl border border-white/5 flex items-center gap-3 hover:bg-white/10 transition-all">
-                  <div className={cn("w-8 h-8 rounded-lg flex items-center justify-center", showMusicMenu ? "bg-pink-500/20 text-pink-500" : "bg-pink-500/10 text-pink-500")}>
-                    <Music size={16} />
-                  </div>
-                  <span className="text-[10px] font-bold text-white/60">{selectedMusic}</span>
-                </button>
-                <button onClick={() => setShowEffectMenu(!showEffectMenu)} className="bg-white/5 p-3 rounded-2xl border border-white/5 flex items-center gap-3 hover:bg-white/10 transition-all">
-                  <div className={cn("w-8 h-8 rounded-lg flex items-center justify-center", showEffectMenu ? "bg-lime-primary/20 text-lime-primary" : "bg-lime-primary/10 text-lime-primary")}>
-                    <Sparkles size={16} />
-                  </div>
-                  <span className="text-[10px] font-bold text-white/60">{selectedEffect}</span>
-                </button>
+              <div className="grid grid-cols-2 gap-4 pt-2">
+                <ToolSelect icon={<Music size={18} />} label="Müzik" value={selectedMusic} color="text-pink-500" onClick={() => setShowMusicMenu(!showMusicMenu)} />
+                <ToolSelect icon={<Sparkles size={18} />} label="Efekt" value={selectedEffect} color="text-lime-primary" onClick={() => setShowEffectMenu(!showEffectMenu)} />
               </div>
               
               {/* Music/Effect Menus */}
-              {(showMusicMenu || showEffectMenu) && (
-                <div className="w-full bg-black/80 backdrop-blur-xl rounded-2xl border border-white/10 p-2 space-y-1">
-                  {showMusicMenu && ['Pop Hits 2026', 'Lo-Fi Beats', 'Workout Mix'].map(m => (
-                    <button key={m} onClick={() => { setSelectedMusic(m); setShowMusicMenu(false); }} className="w-full text-left px-3 py-2 text-xs text-white hover:bg-white/10 rounded-lg">{m}</button>
-                  ))}
-                  {showEffectMenu && ['Doğal', 'Vintage', 'Cyberpunk'].map(e => (
-                    <button key={e} onClick={() => { setSelectedEffect(e); setShowEffectMenu(false); }} className="w-full text-left px-3 py-2 text-xs text-white hover:bg-white/10 rounded-lg">{e}</button>
-                  ))}
-                </div>
-              )}
+              <AnimatePresence>
+                {(showMusicMenu || showEffectMenu) && (
+                  <motion.div 
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    className="overflow-hidden"
+                  >
+                    <div className="bg-black/40 rounded-2xl border border-white/10 p-2 space-y-1">
+                      {showMusicMenu && ['Pop Hits 2026', 'Lo-Fi Beats', 'Workout Mix'].map(m => (
+                        <button key={m} onClick={() => { setSelectedMusic(m); setShowMusicMenu(false); }} className="w-full text-left px-4 py-3 text-[10px] font-black uppercase tracking-widest text-white hover:bg-white/10 rounded-xl transition-colors">{m}</button>
+                      ))}
+                      {showEffectMenu && ['Doğal', 'Vintage', 'Cyberpunk'].map(e => (
+                        <button key={e} onClick={() => { setSelectedEffect(e); setShowEffectMenu(false); }} className="w-full text-left px-4 py-3 text-[10px] font-black uppercase tracking-widest text-white hover:bg-white/10 rounded-xl transition-colors">{e}</button>
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
-            <Button 
-              className="w-full py-5 text-lg font-black uppercase tracking-widest rounded-2xl bg-red-500 hover:bg-red-600 shadow-[0_10px_30px_rgba(239,68,68,0.3)]"
+            <button 
+              className="w-full py-6 text-2xl font-display font-black uppercase italic tracking-tighter rounded-2xl bg-red-500 text-black hover:bg-red-600 shadow-[0_20px_40px_rgba(239,68,68,0.2)] transition-all active:scale-95 disabled:opacity-50"
               onClick={startLive}
               disabled={isStarting}
             >
               {isStarting ? 'Hazırlanıyor...' : 'YAYINA BAŞLA'}
-            </Button>
+            </button>
           </motion.div>
         ) : (
           <div className="w-full h-full flex flex-col">
@@ -245,3 +249,18 @@ export const LiveStreamOverlay: React.FC = () => {
     </motion.div>
   );
 };
+
+const ToolSelect: React.FC<{ icon: React.ReactNode; label: string; value: string; color: string; onClick: () => void }> = ({ icon, label, value, color, onClick }) => (
+  <button 
+    onClick={onClick}
+    className="flex-1 bg-white/5 p-4 rounded-2xl border border-white/5 flex flex-col gap-2 hover:bg-white/10 transition-all group text-left"
+  >
+    <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110", "bg-white/5", color)}>
+      {icon}
+    </div>
+    <div className="flex flex-col">
+      <span className="text-[8px] font-black text-white/20 uppercase tracking-[0.2em]">{label}</span>
+      <span className="text-[10px] font-black text-white uppercase tracking-widest truncate">{value}</span>
+    </div>
+  </button>
+);

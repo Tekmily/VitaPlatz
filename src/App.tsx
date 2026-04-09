@@ -16,6 +16,7 @@ import { AIScout } from './components/AIScout/AIScout';
 import { Settings } from './components/Settings/Settings';
 import { Notifications } from './components/Notifications/Notifications';
 import { UserProfile } from './components/UserProfile/UserProfile';
+import { CryptoDashboard } from './components/Crypto/CryptoDashboard';
 import { NewPostOverlay } from './components/NewPostOverlay/NewPostOverlay';
 import { MatchDetails } from './components/MatchDetails/MatchDetails';
 import { DEMO_USERS, DEMO_COURTS, DEMO_TEAMS, DEMO_MATCHS } from './types';
@@ -148,6 +149,7 @@ const AppContent: React.FC = () => {
             <div className="min-w-full h-full overflow-y-auto no-scrollbar"><Teams /></div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar"><Leaderboard /></div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar"><Payment /></div>
+            <div className="min-w-full h-full overflow-y-auto no-scrollbar"><CryptoDashboard /></div>
           </motion.div>
         </div>
       </main>

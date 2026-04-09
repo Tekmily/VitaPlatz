@@ -4,7 +4,8 @@ import {
   Home, Search, PlaySquare, Radio, Trophy, 
   MapPin, Users, BarChart3, CreditCard, 
   MessageSquare, Bell, PlusSquare, Menu, Brain, Settings as SettingsIcon, MoreHorizontal,
-  RefreshCcw, ArrowRightLeft, Calculator, Megaphone, PieChart, Smile, ShieldCheck, LogOut, User
+  RefreshCcw, ArrowRightLeft, Calculator, Megaphone, PieChart, Smile, ShieldCheck, LogOut, User,
+  Zap
 } from 'lucide-react';
 import { useAppContext, OverlayType } from '@/context/AppContext';
 import { LANGUAGES, DEMO_MATCHS } from '@/types';
@@ -26,6 +27,7 @@ export const Sidebar: React.FC = () => {
     { icon: Users, label: t.teams, id: 6 },
     { icon: BarChart3, label: t.leaderboard, id: 7 },
     { icon: CreditCard, label: t.payment, id: 8 },
+    { icon: Zap, label: 'Kripto', id: 9 },
   ];
 
   const filteredMenuItems = isAdmin 
