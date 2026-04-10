@@ -35,6 +35,8 @@ interface AppContextType {
   setActivePostId: (id: string | null) => void;
   activeMatchId: string | null;
   setActiveMatchId: (id: string | null) => void;
+  activeBookingId: string | null;
+  setActiveBookingId: (id: string | null) => void;
   
   // Gamification
   addXp: (amount: number) => void;
@@ -52,10 +54,11 @@ interface AppContextType {
   setIsMessageWindowOpen: (isOpen: boolean) => void;
   bookings: Booking[];
   messages: any[];
-  sendMessage: (text: string, sender?: string, receiverId?: string) => void;
+  sendMessage: (text: string, sender?: string, receiverId?: string, action?: any) => void;
   bookCourt: (booking: Booking) => void;
   bookMultiplePositions: (bookings: Booking[]) => void;
   cancelBooking: (bookingId: string) => void;
+  updateBooking: (bookingId: string, data: Partial<Booking>) => void;
   deductVtCoin: (amount: number, description: string, type: 'withdrawal' | 'booking') => boolean;
   reportTransaction: (transactionId: string) => void;
   t: (key: string) => string;
@@ -105,6 +108,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [activeTeamId, setActiveTeamId] = useState<string | null>(null);
   const [activePostId, setActivePostId] = useState<string | null>(null);
   const [activeMatchId, setActiveMatchId] = useState<string | null>(null);
+  const [activeBookingId, setActiveBookingId] = useState<string | null>(null);
   const [activeProfileUserId, setActiveProfileUserId] = useState<string | null>(null);
   const [isMessageWindowOpen, setIsMessageWindowOpen] = useState(false);
   const [bookings, setBookings] = useState<Booking[]>([]);
@@ -134,12 +138,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
   };
 
-  const sendMessage = (text: string, sender: string = 'System', receiverId?: string) => {
+  const sendMessage = (text: string, sender: string = 'System', receiverId?: string, action?: any) => {
     const newMessage = {
       id: Math.random().toString(36).substr(2, 9),
       text,
       sender,
       receiverId,
+      action,
       timestamp: new Date().toISOString(),
       isRead: false
     };
@@ -315,7 +320,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           const court = DEMO_COURTS.find(c => c.id === booking.courtId);
           if (friend && court) {
             const msg = `Senin için ${court.name}/${court.location} sahasına bugün saat ${booking.time} arası ${booking.position} pozisyonunu kiraladım bilgin olsun sahada görüşmek üzere.`;
-            sendMessage(msg, currentUser.name, friend.id);
+            sendMessage(msg, currentUser.name, friend.id, { 
+              type: 'change-position', 
+              bookingId: booking.id, 
+              courtId: court.id,
+              oldPosition: booking.position,
+              oldPrice: booking.price
+            });
             
             // Also add a notification for the friend
             setNotifications(prev => [{
@@ -362,6 +373,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
+  const updateBooking = (bookingId: string, data: Partial<Booking>) => {
+    setBookings(prev => prev.map(b => b.id === bookingId ? { ...b, ...data } : b));
+    showToast('Rezervasyon güncellendi.');
+  };
+
   const reportTransaction = (transactionId: string) => {
     showToast(t('transaction_reported'));
     // In a real app, this would send a notification to the admin/owner
@@ -396,11 +412,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       activeTeamId, setActiveTeamId,
       activePostId, setActivePostId,
       activeMatchId, setActiveMatchId,
+      activeBookingId, setActiveBookingId,
       activeProfileUserId, setActiveProfileUserId,
       isMessageWindowOpen, setIsMessageWindowOpen,
       bookings, bookCourt, bookMultiplePositions, cancelBooking,
       messages, sendMessage,
       deductVtCoin, reportTransaction,
+      updateBooking,
       t,
       addXp,
       followUser,

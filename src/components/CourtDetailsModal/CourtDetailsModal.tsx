@@ -84,9 +84,10 @@ const PositionButton: React.FC<{
 const PositionPopover: React.FC<{
   pos: string;
   onClose: () => void;
-  onSelect: (userId: string) => void;
+  onSelect: (userId: string | null) => void;
   currentUser: any;
-}> = ({ pos, onClose, onSelect, currentUser }) => {
+  currentSelection?: string;
+}> = ({ pos, onClose, onSelect, currentUser, currentSelection }) => {
   const [search, setSearch] = useState('');
   const [tab, setTab] = useState<'me' | 'groups' | 'friends'>('me');
   
@@ -97,71 +98,81 @@ const PositionPopover: React.FC<{
     <motion.div 
       initial={{ opacity: 0, scale: 0.9, y: 10 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
-      className="absolute z-50 bottom-full mb-2 left-1/2 -translate-x-1/2 w-64 bg-bg-secondary border border-white/10 rounded-2xl shadow-2xl overflow-hidden"
+      className="absolute z-[60] bottom-full mb-4 left-1/2 -translate-x-1/2 w-72 bg-black/30 backdrop-blur-3xl border border-white/10 shadow-2xl overflow-hidden logo-style-card !p-0"
     >
-      <div className="p-3 border-b border-white/5 flex items-center justify-between bg-white/5">
-        <span className="text-[10px] font-black uppercase tracking-widest text-lime-primary">{pos} Seçimi</span>
-        <button onClick={onClose} className="text-text-primary/40 hover:text-white"><X size={14} /></button>
+      <div className="p-4 border-b border-white/10 flex items-center justify-between bg-white/5">
+        <span className="text-xs font-black uppercase tracking-widest text-lime-primary">{pos} {currentSelection ? 'DÜZENLE' : 'SEÇİMİ'}</span>
+        <button onClick={onClose} className="text-white/40 hover:text-white transition-colors"><X size={16} /></button>
       </div>
       
-      <div className="flex border-b border-white/5">
-        <button onClick={() => setTab('me')} className={cn("flex-1 py-2 text-[9px] font-bold uppercase tracking-tighter transition-colors", tab === 'me' ? "text-lime-primary bg-lime-primary/5" : "text-text-primary/40 hover:bg-white/5")}>Kendim</button>
-        <button onClick={() => setTab('groups')} className={cn("flex-1 py-2 text-[9px] font-bold uppercase tracking-tighter transition-colors", tab === 'groups' ? "text-lime-primary bg-lime-primary/5" : "text-text-primary/40 hover:bg-white/5")}>Gruplar</button>
-        <button onClick={() => setTab('friends')} className={cn("flex-1 py-2 text-[9px] font-bold uppercase tracking-tighter transition-colors", tab === 'friends' ? "text-lime-primary bg-lime-primary/5" : "text-text-primary/40 hover:bg-white/5")}>Arkadaşlar</button>
+      <div className="flex border-b border-white/10 bg-white/5">
+        <button onClick={() => setTab('me')} className={cn("flex-1 py-3 text-[10px] font-black uppercase tracking-widest transition-all", tab === 'me' ? "text-lime-primary bg-lime-primary/10" : "text-white/40 hover:bg-white/5")}>Kendim</button>
+        <button onClick={() => setTab('groups')} className={cn("flex-1 py-3 text-[10px] font-black uppercase tracking-widest transition-all", tab === 'groups' ? "text-lime-primary bg-lime-primary/10" : "text-white/40 hover:bg-white/5")}>Gruplar</button>
+        <button onClick={() => setTab('friends')} className={cn("flex-1 py-3 text-[10px] font-black uppercase tracking-widest transition-all", tab === 'friends' ? "text-lime-primary bg-lime-primary/10" : "text-white/40 hover:bg-white/5")}>Arkadaşlar</button>
       </div>
 
-      <div className="p-2 space-y-2">
+      <div className="p-3 space-y-3">
+        {currentSelection && (
+          <Button 
+            variant="secondary" 
+            className="w-full py-2 bg-red-500/20 text-red-500 border-red-500/30 hover:bg-red-500/30 text-[10px] h-10"
+            onClick={() => onSelect(null)}
+          >
+            SEÇİMİ İPTAL ET
+          </Button>
+        )}
+
         {tab === 'me' && (
           <button 
             onClick={() => onSelect(currentUser.id)}
-            className="w-full flex items-center gap-3 p-2 rounded-xl hover:bg-white/5 transition-colors text-left"
+            className="w-full flex items-center gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/5 transition-all text-left group"
           >
-            <img src={currentUser.avatar} className="w-8 h-8 rounded-full" />
+            <img src={currentUser.avatar} className="w-10 h-10 rounded-full border-2 border-lime-primary/20 group-hover:border-lime-primary/50 transition-all" />
             <div>
-              <div className="text-xs font-bold">Kendim İçin Seç</div>
-              <div className="text-[9px] text-text-primary/40">Pozisyonu sen dolduracaksın</div>
+              <div className="text-xs font-black text-white">Kendim İçin Seç</div>
+              <div className="text-[9px] text-white/40 uppercase font-bold">Pozisyonu sen dolduracaksın</div>
             </div>
           </button>
         )}
 
         {(tab === 'groups' || tab === 'friends') && (
-          <div className="relative mb-2">
-            <Search size={12} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-primary/40" />
+          <div className="relative">
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/20" />
             <input 
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Ara..."
-              className="w-full bg-white/5 border border-white/10 rounded-lg py-1.5 pl-8 pr-3 text-[10px] outline-none focus:border-lime-primary transition-all"
+              placeholder="Arkadaş veya grup ara..."
+              className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 pl-10 pr-4 text-xs text-white outline-none focus:border-lime-primary/50 transition-all placeholder:text-white/10"
             />
           </div>
         )}
 
-        <div className="max-h-40 overflow-y-auto no-scrollbar space-y-1">
+        <div className="max-h-48 overflow-y-auto no-scrollbar space-y-1 pr-1">
           {tab === 'friends' && friends.map(friend => (
             <button 
               key={friend.id}
               onClick={() => onSelect(friend.id)}
-              className="w-full flex items-center gap-3 p-2 rounded-xl hover:bg-white/5 transition-colors text-left"
+              className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-white/10 transition-all text-left border border-transparent hover:border-white/5 group"
             >
-              <img src={friend.avatar} className="w-6 h-6 rounded-full" />
+              <img src={friend.avatar} className="w-8 h-8 rounded-full border border-white/10 group-hover:border-lime-primary/30 transition-all" />
               <div>
-                <div className="text-[10px] font-bold">{friend.name}</div>
-                <div className="text-[8px] text-text-primary/40">@{friend.username}</div>
+                <div className="text-[11px] font-bold text-white">{friend.name}</div>
+                <div className="text-[9px] text-white/40 font-medium">@{friend.username}</div>
               </div>
             </button>
           ))}
           
           {tab === 'groups' && mateGroups.map(group => (
-            <div key={group.id} className="space-y-1">
-              <div className="text-[8px] font-black text-text-primary/20 uppercase px-2 mt-2">{group.name}</div>
+            <div key={group.id} className="space-y-1 pt-2 first:pt-0">
+              <div className="text-[9px] font-black text-lime-primary/40 uppercase px-2 mb-1 tracking-widest">{group.name}</div>
               {DEMO_USERS.filter(u => group.userIds.includes(u.id)).map(member => (
                 <button 
                   key={member.id}
                   onClick={() => onSelect(member.id)}
-                  className="w-full flex items-center gap-3 p-2 rounded-xl hover:bg-white/5 transition-colors text-left"
+                  className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-white/10 transition-all text-left border border-transparent hover:border-white/5 group"
                 >
-                  <img src={member.avatar} className="w-5 h-5 rounded-full" />
-                  <div className="text-[10px] font-bold">{member.name}</div>
+                  <img src={member.avatar} className="w-6 h-6 rounded-full border border-white/10 group-hover:border-lime-primary/30 transition-all" />
+                  <div className="text-[10px] font-bold text-white/80">{member.name}</div>
                 </button>
               ))}
             </div>
@@ -173,14 +184,40 @@ const PositionPopover: React.FC<{
 };
 
 export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onClose, initialMode = 'details' }) => {
-  const { bookCourt, bookMultiplePositions, currentUser, t, bookings, showToast } = useAppContext();
+  const { 
+    bookCourt, 
+    bookMultiplePositions, 
+    currentUser, 
+    t, 
+    bookings, 
+    showToast,
+    activeBookingId,
+    setActiveBookingId,
+    updateBooking,
+    deductVtCoin
+  } = useAppContext();
+
   const [mode, setMode] = useState<'details' | 'booking' | 'invite'>(initialMode);
   const [activeTab, setActiveTab] = useState<'overview' | 'reviews' | 'gallery'>('overview');
   const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [selectedDate, setSelectedDate] = useState<string>('');
-  const [selectedTime, setSelectedTime] = useState<string>('');
+  const [selectedDate, setSelectedDate] = useState<string>('Today');
+  const [selectedTime, setSelectedTime] = useState<string>('10:00-11:00');
   const [selectedPositions, setSelectedPositions] = useState<{ pos: string; userId: string; price: number }[]>([]);
   const [popoverPos, setPopoverPos] = useState<string | null>(null);
+  
+  // Handle Change Position mode
+  useEffect(() => {
+    if (activeBookingId) {
+      const booking = bookings.find(b => b.id === activeBookingId);
+      if (booking) {
+        setSelectedDate(booking.date);
+        setSelectedTime(booking.time);
+        setSelectedPositions([{ pos: booking.position, userId: booking.userId, price: booking.price }]);
+        setMode('booking');
+        setStep(2);
+      }
+    }
+  }, [activeBookingId, bookings]);
   const [isFavorite, setIsFavorite] = useState(false);
   const [reviews, setReviews] = useState<Review[]>(MOCK_REVIEWS);
   const [newComment, setNewComment] = useState('');
@@ -242,17 +279,9 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
 
   const dates = ['Today', 'Tomorrow', 'Wed, 12', 'Thu, 13', 'Fri, 14', 'Sat, 15', 'Sun, 16'];
   const slotDuration = court.slotDuration || 60;
-  const times = Array.from({ length: Math.floor((24 * 60) / slotDuration) }, (_, i) => {
-    const totalMinutes = i * slotDuration;
-    const startHours = Math.floor(totalMinutes / 60);
-    const startMinutes = totalMinutes % 60;
-    const endTotalMinutes = totalMinutes + slotDuration;
-    const endHours = Math.floor(endTotalMinutes / 60);
-    const endMinutes = endTotalMinutes % 60;
-    
-    const startStr = `${startHours.toString().padStart(2, '0')}:${startMinutes.toString().padStart(2, '0')}`;
-    const endStr = `${endHours.toString().padStart(2, '0')}:${endMinutes.toString().padStart(2, '0')}`;
-    
+  const times = Array.from({ length: 24 }, (_, i) => {
+    const startStr = `${i.toString().padStart(2, '0')}:00`;
+    const endStr = `${((i + 1) % 24).toString().padStart(2, '0')}:00`;
     return `${startStr}-${endStr}`;
   });
 
@@ -269,21 +298,46 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
   const handleConfirm = () => {
     if (!selectedDate || !selectedTime || selectedPositions.length === 0) return;
     
-    const newBookings: Booking[] = selectedPositions.map(p => ({
-      id: Math.random().toString(36).substr(2, 9),
-      courtId: court.id,
-      userId: p.userId,
-      bookedByUserId: currentUser.id,
-      date: selectedDate,
-      time: selectedTime,
-      position: p.pos,
-      status: 'confirmed',
-      price: p.price,
-      bookingCode: `PZ-${Math.floor(100000 + Math.random() * 900000)}`,
-      createdAt: new Date().toISOString()
-    }));
+    if (activeBookingId) {
+      // Change Position Mode
+      const oldBooking = bookings.find(b => b.id === activeBookingId);
+      if (oldBooking) {
+        const newPos = selectedPositions[0];
+        const priceDiff = newPos.price - oldBooking.price;
+        
+        if (priceDiff > 0) {
+          const success = deductVtCoin(priceDiff, `Pozisyon değişikliği farkı: ${oldBooking.position} -> ${newPos.pos}`, 'booking');
+          if (!success) return;
+        } else if (priceDiff < 0) {
+          showToast(`Fiyat farkı (${Math.abs(priceDiff)} VtC) iade edildi.`);
+        }
+
+        updateBooking(activeBookingId, {
+          position: newPos.pos,
+          price: newPos.price,
+          time: selectedTime,
+          date: selectedDate
+        });
+        setActiveBookingId(null);
+      }
+    } else {
+      const newBookings: Booking[] = selectedPositions.map(p => ({
+        id: Math.random().toString(36).substr(2, 9),
+        courtId: court.id,
+        userId: p.userId,
+        bookedByUserId: currentUser.id,
+        date: selectedDate,
+        time: selectedTime,
+        position: p.pos,
+        status: 'confirmed',
+        price: p.price,
+        bookingCode: `PZ-${Math.floor(100000 + Math.random() * 900000)}`,
+        createdAt: new Date().toISOString()
+      }));
+      
+      bookMultiplePositions(newBookings);
+    }
     
-    bookMultiplePositions(newBookings);
     setStep(3);
   };
 
@@ -306,7 +360,23 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
               pos={pos} 
               onClose={() => setPopoverPos(null)} 
               currentUser={currentUser}
+              currentSelection={selected?.userId}
               onSelect={(userId) => {
+                if (userId === null) {
+                  setSelectedPositions(prev => prev.filter(p => p.pos !== pos));
+                  setPopoverPos(null);
+                  return;
+                }
+
+                // Enforce single self-selection
+                if (userId === currentUser.id) {
+                  const alreadySelectedSelf = selectedPositions.some(p => p.userId === currentUser.id && p.pos !== pos);
+                  if (alreadySelectedSelf) {
+                    showToast('Kendiniz için sadece bir pozisyon seçebilirsiniz.');
+                    return;
+                  }
+                }
+
                 const price = court.pricePerPosition || (court.price / court.maxPlayers);
                 setSelectedPositions(prev => {
                   const filtered = prev.filter(p => p.pos !== pos);

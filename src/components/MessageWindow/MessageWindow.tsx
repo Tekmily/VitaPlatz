@@ -107,8 +107,15 @@ export const MessageWindow: React.FC = () => {
 };
 
 const ChatDetail: React.FC<{ chat: any; onBack: () => void }> = ({ chat, onBack }) => {
-  const { showToast } = useAppContext();
+  const { showToast, messages, currentUser, setActiveCourtId, setCourtModalMode, setActiveBookingId, setIsMessageWindowOpen } = useAppContext();
   const [msg, setMsg] = useState('');
+
+  // Filter messages for this chat
+  const chatMessages = messages.filter(m => 
+    (m.sender === chat.name && m.receiverId === currentUser.id) || 
+    (m.sender === currentUser.name && m.receiverId === chat.id) ||
+    (chat.type === 'group' && m.receiverId === chat.id)
+  ).reverse();
 
   return (
     <div className="flex flex-col h-full bg-bg-primary">
@@ -144,20 +151,45 @@ const ChatDetail: React.FC<{ chat: any; onBack: () => void }> = ({ chat, onBack 
 
       <div className="flex-1 p-4 overflow-y-auto space-y-4 no-scrollbar bg-gradient-to-b from-transparent to-text-primary/5">
         <div className="flex flex-col items-center py-2">
-          <Badge variant="outline" className="text-[9px] uppercase tracking-[0.2em] font-black border-text-primary/10 bg-text-primary/5">BUGÜN</Badge>
+          <Badge variant="outline" className="text-[9px] uppercase tracking-[0.2em] font-black border-text-primary/10 bg-text-primary/5">MESAJLAR</Badge>
         </div>
         
-        <div className="flex justify-start">
-          <div className="bg-text-primary/5 backdrop-blur-xl border border-text-primary/10 p-3 rounded-xl rounded-tl-none max-w-[85%] text-xs leading-relaxed shadow-sm">
-            {chat.lastMsg}
+        {chatMessages.length === 0 ? (
+          <div className="flex flex-col items-center justify-center h-full text-text-primary/20 space-y-2 opacity-50">
+            <MessageCircle size={32} />
+            <span className="text-[10px] font-black uppercase tracking-widest">Henüz mesaj yok</span>
           </div>
-        </div>
-        
-        <div className="flex justify-end">
-          <div className="bg-lime-primary text-black p-3 rounded-xl rounded-tr-none max-w-[85%] text-xs font-bold shadow-sm">
-            Harika, orada görüşürüz! Saat kaçta buluşuyoruz? ⚽
-          </div>
-        </div>
+        ) : (
+          chatMessages.map((m, i) => {
+            const isMe = m.sender === currentUser.name;
+            return (
+              <div key={m.id} className={cn("flex", isMe ? "justify-end" : "justify-start")}>
+                <div className={cn(
+                  "p-3 rounded-2xl max-w-[85%] text-xs shadow-sm flex flex-col gap-2",
+                  isMe ? "bg-lime-primary text-black rounded-tr-none font-bold" : "bg-text-primary/5 backdrop-blur-xl border border-text-primary/10 rounded-tl-none leading-relaxed"
+                )}>
+                  <span>{m.text}</span>
+                  {m.action?.type === 'change-position' && (
+                    <Button 
+                      className="w-full bg-white text-black hover:bg-white/90 text-[9px] h-8 font-black tracking-widest mt-1"
+                      onClick={() => {
+                        setActiveCourtId(m.action.courtId);
+                        setActiveBookingId(m.action.bookingId);
+                        setCourtModalMode('booking');
+                        setIsMessageWindowOpen(false);
+                      }}
+                    >
+                      POZİSYONU DEĞİŞTİR
+                    </Button>
+                  )}
+                  <span className={cn("text-[8px] self-end opacity-40", isMe ? "text-black" : "text-text-primary")}>
+                    {new Date(m.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  </span>
+                </div>
+              </div>
+            );
+          })
+        )}
       </div>
 
       <div className="p-3 border-t border-text-primary/5 bg-text-primary/5 backdrop-blur-3xl">
