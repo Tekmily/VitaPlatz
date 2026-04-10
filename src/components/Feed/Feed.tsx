@@ -207,7 +207,7 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
           />
           
           {/* View Count Overlay */}
-          <div className="absolute top-3 right-3 bg-black/60 backdrop-blur-md px-2 py-1 rounded-xl flex items-center gap-1.5 border border-white/10 z-10">
+          <div className="absolute top-3 right-3 logo-style-overlay px-2 py-1 z-10 gap-1.5">
             <Activity size={12} style={{ color: accentColor }} />
             <span className="text-[10px] font-black text-white">{post.views || 0}</span>
           </div>

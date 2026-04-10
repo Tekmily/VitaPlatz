@@ -275,6 +275,9 @@
     @apply w-full h-full object-cover relative z-10;
   }
 
+  .logo-style-overlay {
+    @apply bg-black/60 backdrop-blur-md cut-corner-sm border border-white/10 flex items-center justify-center shadow-xl;
+  }
   .nav-button {
     @apply w-full flex items-center gap-4 px-4 py-3 transition-all cut-corner cursor-pointer;
   }

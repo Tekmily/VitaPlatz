@@ -126,13 +126,6 @@ export const Sidebar: React.FC = () => {
               {currentUser.VtCoinBalance} VtCoin
             </button>
           </div>
-          <button 
-            onClick={(e) => { e.stopPropagation(); logout(); }}
-            className="p-2 cut-corner bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white transition-all"
-            title="Çıkış Yap"
-          >
-            <LogOut size={16} />
-          </button>
         </div>
       </div>
     </aside>
@@ -248,7 +241,7 @@ export const BottomNav: React.FC = () => {
 };
 
 export const Topbar: React.FC = () => {
-  const { currentUser, setActiveOverlay, showToast, setActiveTab, setIsMessageWindowOpen, isSidebarCollapsed, setIsSidebarCollapsed, setActiveMatchId, accentColor, chatList, notifications, activeOverlay, activeTab } = useAppContext();
+  const { currentUser, setActiveOverlay, showToast, setActiveTab, setIsMessageWindowOpen, isSidebarCollapsed, setIsSidebarCollapsed, setActiveMatchId, accentColor, chatList, notifications, activeOverlay, activeTab, logout } = useAppContext();
   const tickerMatches = DEMO_MATCHS; // Show all matches as requested
   
   return (
@@ -269,6 +262,15 @@ export const Topbar: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-4 ml-auto">
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            className="w-[50px] h-[50px] cut-corner flex items-center justify-center p-0 bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition-all shadow-lg" 
+            onClick={() => logout()}
+            title="Çıkış Yap"
+          >
+            <LogOut size={24} />
+          </Button>
           <Button 
             variant="ghost" 
             size="icon" 

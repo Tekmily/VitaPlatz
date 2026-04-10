@@ -238,6 +238,52 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                   </Button>
                 </div>
               )}
+
+              {/* Action Buttons (Moved from fixed position) */}
+              {!isOwnProfile && (
+                <div className="flex items-center gap-2">
+                  <Button 
+                    variant="primary" 
+                    className="w-[30px] h-[30px] p-0 flex items-center justify-center shadow-lg logo-style-button !rounded-full" 
+                    style={{ backgroundColor: accentColor, boxShadow: `0 4px 10px ${accentColor}44` }}
+                    onClick={() => showToast('Mesajlaşma yakında!')}
+                    title="Mesaj"
+                  >
+                    <Send size={14} />
+                  </Button>
+                  <Button 
+                    variant={isFollowing ? "secondary" : "primary"}
+                    className={cn(
+                      "w-[30px] h-[30px] p-0 flex items-center justify-center shadow-lg logo-style-button !rounded-full", 
+                      isFollowing ? "bg-red-500/20 text-red-500 border-red-500/30" : ""
+                    )} 
+                    style={!isFollowing ? { backgroundColor: accentColor, boxShadow: `0 4px 10px ${accentColor}44` } : {}}
+                    onClick={handleFollow}
+                    title={isFollowing ? "Takibi Bırak" : "Takip Et"}
+                  >
+                    {isFollowing ? <UserCheck size={14} /> : <UserPlus size={14} />}
+                  </Button>
+                  <Button 
+                    variant="primary"
+                    className="w-[30px] h-[30px] p-0 flex items-center justify-center shadow-lg logo-style-button !rounded-full" 
+                    style={{ backgroundColor: accentColor, boxShadow: `0 4px 10px ${accentColor}44` }}
+                    onClick={() => setActiveTab('ai-scout')}
+                    title="AI Scout"
+                  >
+                    <Brain size={14} />
+                  </Button>
+                  {user.lookingForMates && user.lookingForMates.some(l => l.isEnabled) && (
+                    <Button 
+                      variant="primary"
+                      className="w-[30px] h-[30px] p-0 flex items-center justify-center shadow-lg bg-lime-primary text-black logo-style-button !rounded-full" 
+                      onClick={() => showToast('Davet gönderildi!')}
+                      title="Davet Et"
+                    >
+                      <Handshake size={14} />
+                    </Button>
+                  )}
+                </div>
+              )}
             </div>
 
             <div className="text-right max-w-[150px] sm:max-w-[200px]">
@@ -250,7 +296,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                   rows={2}
                 />
               ) : (
-                <div className="bg-black/40 backdrop-blur-md rounded-xl p-2 shadow-2xl">
+                <div className="logo-style-overlay p-2 shadow-2xl">
                   <p className="text-[10px] text-white font-bold italic leading-tight">
                     "{editData.motto}"
                   </p>
@@ -323,53 +369,6 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                       <div className="flex items-center gap-1 text-[10px] text-text-primary/40 mt-1 uppercase font-bold tracking-widest">
                         <MapPin size={10} /> {editData.location}
                       </div>
-                    </>
-                  )}
-                </div>
-
-                <div className="fixed right-6 top-[40%] z-50 flex flex-col gap-3">
-                  {!isOwnProfile && (
-                    <>
-                      <Button 
-                        variant="primary" 
-                        className="w-[30px] h-[30px] p-0 flex items-center justify-center shadow-lg logo-style-button !rounded-full" 
-                        style={{ backgroundColor: accentColor, boxShadow: `0 4px 10px ${accentColor}44` }}
-                        onClick={() => showToast('Mesajlaşma yakında!')}
-                        title="Mesaj"
-                      >
-                        <Send size={14} />
-                      </Button>
-                      <Button 
-                        variant={isFollowing ? "secondary" : "primary"}
-                        className={cn(
-                          "w-[30px] h-[30px] p-0 flex items-center justify-center shadow-lg logo-style-button !rounded-full", 
-                          isFollowing ? "bg-red-500/20 text-red-500 border-red-500/30" : ""
-                        )} 
-                        style={!isFollowing ? { backgroundColor: accentColor, boxShadow: `0 4px 10px ${accentColor}44` } : {}}
-                        onClick={handleFollow}
-                        title={isFollowing ? "Takibi Bırak" : "Takip Et"}
-                      >
-                        {isFollowing ? <UserCheck size={14} /> : <UserPlus size={14} />}
-                      </Button>
-                      <Button 
-                        variant="primary"
-                        className="w-[30px] h-[30px] p-0 flex items-center justify-center shadow-lg logo-style-button !rounded-full" 
-                        style={{ backgroundColor: accentColor, boxShadow: `0 4px 10px ${accentColor}44` }}
-                        onClick={() => setActiveTab('ai-scout')}
-                        title="AI Scout"
-                      >
-                        <Brain size={14} />
-                      </Button>
-                      {user.lookingForMates && user.lookingForMates.some(l => l.isEnabled) && (
-                        <Button 
-                          variant="primary"
-                          className="w-[30px] h-[30px] p-0 flex items-center justify-center shadow-lg bg-lime-primary text-black logo-style-button !rounded-full" 
-                          onClick={() => showToast('Davet gönderildi!')}
-                          title="Davet Et"
-                        >
-                          <Handshake size={14} />
-                        </Button>
-                      )}
                     </>
                   )}
                 </div>
@@ -896,7 +895,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                     {post.media ? <img src={post.media} className="w-full h-full object-cover" /> : <span className="text-[8px] p-1 text-center">{post.content.substring(0, 20)}</span>}
                     
                     {/* View Count Overlay */}
-                    <div className="absolute top-1 right-1 bg-black/60 backdrop-blur-md px-1.5 py-0.5 rounded-lg flex items-center gap-1 border border-white/10">
+                    <div className="absolute top-1 right-1 logo-style-overlay px-1.5 py-0.5 gap-1">
                       <Activity size={8} style={{ color: accentColor }} />
                       <span className="text-[8px] font-black text-white">{post.views || 0}</span>
                     </div>
