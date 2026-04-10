@@ -204,32 +204,69 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
           </div>
 
           {/* Motto & Short Data in Cover */}
-          <div className="absolute top-4 right-4 text-right max-w-[150px] sm:max-w-[200px] z-20">
-            {isEditing ? (
-              <textarea
-                value={editData.motto}
-                onChange={e => setEditData({...editData, motto: e.target.value})}
-                className="bg-black/60 border border-white/20 rounded-xl p-2 text-[10px] text-white font-bold italic w-full resize-none outline-none backdrop-blur-md transition-colors"
-                style={{ outlineColor: accentColor }}
-                rows={2}
-              />
-            ) : (
-              <div className="bg-black/40 backdrop-blur-md rounded-xl p-2 shadow-2xl">
-                <p className="text-[10px] text-white font-bold italic leading-tight">
-                  "{editData.motto}"
-                </p>
+          <div className="absolute top-4 right-4 flex flex-col items-end gap-3 z-30">
+            <div className="flex items-center gap-2">
+              {isOwnProfile && !isEditing && (
+                <Button 
+                  variant="primary"
+                  className="w-[30px] h-[30px] p-0 flex items-center justify-center shadow-lg logo-style-button !rounded-full" 
+                  style={{ backgroundColor: accentColor, boxShadow: `0 4px 10px ${accentColor}44` }}
+                  onClick={() => setIsEditing(true)}
+                  title="Profili Düzenle"
+                >
+                  <Edit2 size={14} />
+                </Button>
+              )}
+              {isOwnProfile && isEditing && (
+                <div className="flex gap-2">
+                  <Button 
+                    variant="secondary" 
+                    className="w-[30px] h-[30px] p-0 flex items-center justify-center !rounded-full bg-black/40 backdrop-blur-md border-white/10" 
+                    onClick={() => setIsEditing(false)}
+                    title="İptal"
+                  >
+                    <X size={14} />
+                  </Button>
+                  <Button 
+                    variant="primary" 
+                    className="w-[30px] h-[30px] p-0 flex items-center justify-center !rounded-full" 
+                    style={{ backgroundColor: accentColor }} 
+                    onClick={handleSave}
+                    title="Kaydet"
+                  >
+                    <Check size={14} />
+                  </Button>
+                </div>
+              )}
+            </div>
+
+            <div className="text-right max-w-[150px] sm:max-w-[200px]">
+              {isEditing ? (
+                <textarea
+                  value={editData.motto}
+                  onChange={e => setEditData({...editData, motto: e.target.value})}
+                  className="bg-black/60 border border-white/20 rounded-xl p-2 text-[10px] text-white font-bold italic w-full resize-none outline-none backdrop-blur-md transition-colors"
+                  style={{ outlineColor: accentColor }}
+                  rows={2}
+                />
+              ) : (
+                <div className="bg-black/40 backdrop-blur-md rounded-xl p-2 shadow-2xl">
+                  <p className="text-[10px] text-white font-bold italic leading-tight">
+                    "{editData.motto}"
+                  </p>
+                </div>
+              )}
+              <div className="mt-2 flex flex-col items-end gap-1">
+                <span 
+                  className="text-[8px] font-black uppercase tracking-widest bg-black/60 backdrop-blur-md px-2 py-1 rounded-lg border shadow-lg"
+                  style={{ color: accentColor, borderColor: `${accentColor}4d` }}
+                >
+                  PRO ATHLETE
+                </span>
+                <span className="text-[8px] font-black text-white/80 uppercase tracking-widest bg-black/60 backdrop-blur-md px-2 py-1 rounded-lg shadow-lg">
+                  {user.level} • {user.branch} {user.sportRole && SPORT_ROLES[user.branch as keyof typeof SPORT_ROLES]?.find(r => r.name === user.sportRole)?.emoji}
+                </span>
               </div>
-            )}
-            <div className="mt-2 flex flex-col items-end gap-1">
-              <span 
-                className="text-[8px] font-black uppercase tracking-widest bg-black/60 backdrop-blur-md px-2 py-1 rounded-lg border shadow-lg"
-                style={{ color: accentColor, borderColor: `${accentColor}4d` }}
-              >
-                PRO ATHLETE
-              </span>
-              <span className="text-[8px] font-black text-white/80 uppercase tracking-widest bg-black/60 backdrop-blur-md px-2 py-1 rounded-lg shadow-lg">
-                {user.level} • {user.branch} {user.sportRole && SPORT_ROLES[user.branch as keyof typeof SPORT_ROLES]?.find(r => r.name === user.sportRole)?.emoji}
-              </span>
             </div>
           </div>
         </div>
@@ -238,22 +275,57 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
           <div className="px-6 pt-6">
             {/* User Info - Adjusted margin */}
             <div className="flex flex-col sm:flex-row justify-between items-start mb-4 gap-6">
-              <div className="flex flex-col items-start gap-4 flex-1">
-                {!isEditing && (
-                  <div className="text-left w-full">
-                    <div className="flex items-center justify-start gap-2">
-                      <h2 className="text-3xl font-black tracking-tighter italic uppercase leading-none">
-                        {editData.name}
-                      </h2>
-                      {user.isVerified && (
-                        <div className="w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center text-[10px] text-white shadow-lg shadow-blue-500/20">
-                          ✓
+              <div className="flex flex-col items-start gap-4 flex-1 w-full">
+                <div className="text-left w-full">
+                  {isEditing ? (
+                    <div className="space-y-3 max-w-md">
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-1">Ad Soyad</label>
+                        <Input 
+                          value={editData.name}
+                          onChange={e => setEditData({...editData, name: e.target.value})}
+                          className="text-xl font-black italic uppercase h-10"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-1">Kullanıcı Adı</label>
+                        <div className="relative">
+                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-black text-text-primary/40">@</span>
+                          <Input 
+                            value={editData.username}
+                            onChange={e => setEditData({...editData, username: e.target.value})}
+                            className="pl-7 text-sm font-black h-9"
+                          />
                         </div>
-                      )}
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-1">Konum</label>
+                        <Input 
+                          value={editData.location}
+                          onChange={e => setEditData({...editData, location: e.target.value})}
+                          className="text-xs h-8"
+                        />
+                      </div>
                     </div>
-                    <div className="font-black text-sm mt-1" style={{ color: accentColor }}>@{editData.username}</div>
-                  </div>
-                )}
+                  ) : (
+                    <>
+                      <div className="flex items-center justify-start gap-2">
+                        <h2 className="text-3xl font-black tracking-tighter italic uppercase leading-none">
+                          {editData.name}
+                        </h2>
+                        {user.isVerified && (
+                          <div className="w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center text-[10px] text-white shadow-lg shadow-blue-500/20">
+                            ✓
+                          </div>
+                        )}
+                      </div>
+                      <div className="font-black text-sm mt-1" style={{ color: accentColor }}>@{editData.username}</div>
+                      <div className="flex items-center gap-1 text-[10px] text-text-primary/40 mt-1 uppercase font-bold tracking-widest">
+                        <MapPin size={10} /> {editData.location}
+                      </div>
+                    </>
+                  )}
+                </div>
 
                 <div className="fixed right-6 top-[40%] z-50 flex flex-col gap-3">
                   {!isOwnProfile && (
@@ -300,158 +372,98 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                       )}
                     </>
                   )}
-                  {isOwnProfile && !isEditing && (
-                    <Button 
-                      variant="primary"
-                      className="w-[30px] h-[30px] p-0 flex items-center justify-center shadow-lg logo-style-button !rounded-full" 
-                      style={{ backgroundColor: accentColor, boxShadow: `0 4px 10px ${accentColor}44` }}
-                      onClick={() => setIsEditing(true)}
-                      title="Profili Düzenle"
-                    >
-                      <Edit2 size={14} />
-                    </Button>
-                  )}
-                  {isOwnProfile && isEditing && (
-                    <div className="flex flex-col gap-2">
-                      <Button 
-                        variant="secondary" 
-                        className="w-[30px] h-[30px] p-0 flex items-center justify-center !rounded-full" 
-                        onClick={() => setIsEditing(false)}
-                        title="İptal"
-                      >
-                        <X size={14} />
-                      </Button>
-                      <Button 
-                        variant="primary" 
-                        className="w-[30px] h-[30px] p-0 flex items-center justify-center !rounded-full" 
-                        style={{ backgroundColor: accentColor }} 
-                        onClick={handleSave}
-                        title="Kaydet"
-                      >
-                        <Check size={14} />
-                      </Button>
-                    </div>
-                  )}
                 </div>
               </div>
             </div>
 
             <div className="mb-6">
               {isEditing ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-4">
-                    <div className="space-y-1">
-                      <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-2">Ad Soyad</label>
-                      <Input 
-                        value={editData.name}
-                        onChange={e => setEditData({...editData, name: e.target.value})}
-                        placeholder="Ad Soyad"
-                      />
-                    </div>
-                    <div className="space-y-1">
-                      <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-2">Kullanıcı Adı</label>
-                      <Input 
-                        value={editData.username}
-                        onChange={e => setEditData({...editData, username: e.target.value})}
-                        placeholder="Kullanıcı Adı"
-                      />
-                    </div>
-                    <div className="space-y-1">
-                      <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-2">Konum</label>
-                      <Input 
-                        value={editData.location}
-                        onChange={e => setEditData({...editData, location: e.target.value})}
-                        placeholder="Konum"
-                      />
-                    </div>
-                  </div>
+                <div className="space-y-6">
                   <div className="space-y-1">
-                    <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-2">Biyografi</label>
+                    <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-1">Biyografi</label>
                     <Textarea 
                       value={editData.bio}
                       onChange={e => setEditData({...editData, bio: e.target.value})}
-                      className="h-[100px]"
-                      placeholder="Biyografi"
+                      className="h-[120px] text-sm italic leading-relaxed"
+                      placeholder="Kendinizden bahsedin..."
                     />
                   </div>
-                  <div className="space-y-1">
-                    <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-2">Ek Detaylar (JSON)</label>
-                    <Textarea 
-                      value={JSON.stringify(editData.extraDetails || {}, null, 2)}
-                      onChange={e => {
-                        try {
-                          setEditData({...editData, extraDetails: JSON.parse(e.target.value)});
-                        } catch (err) {
-                          // Ignore invalid JSON while typing
-                        }
-                      }}
-                      className="h-[100px] font-mono text-[10px]"
-                      placeholder='{"Deneyim": "5 Yıl", "Sertifika": "UEFA B"}'
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-2">Rol</label>
-                    <Input 
-                      value={sportSearch}
-                      onChange={e => setSportSearch(e.target.value)}
-                      placeholder="Rol ara..."
-                      className="mb-2"
-                    />
-                    <div className="max-h-[150px] overflow-y-auto no-scrollbar border border-text-primary/10 rounded-xl p-2 space-y-1">
-                      {SPORT_ROLES[editData.branch as keyof typeof SPORT_ROLES]?.filter(r => r.name.toLowerCase().includes(sportSearch.toLowerCase())).map(r => (
-                        <div 
-                          key={r.name}
-                          onClick={() => setEditData({...editData, sportRole: r.name})}
-                          className={cn(
-                            'flex items-center gap-2 p-2 rounded-lg cursor-pointer text-xs',
-                            editData.sportRole === r.name ? 'bg-lime-primary/20 text-lime-primary' : 'hover:bg-text-primary/5'
-                          )}
-                        >
-                          <span>{r.emoji}</span>
-                          <span>{r.name}</span>
-                        </div>
-                      ))}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div className="space-y-1">
+                      <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-1">Rol Seçimi</label>
+                      <Input 
+                        value={sportSearch}
+                        onChange={e => setSportSearch(e.target.value)}
+                        placeholder="Rol ara..."
+                        className="mb-2"
+                      />
+                      <div className="max-h-[200px] overflow-y-auto no-scrollbar border border-text-primary/10 rounded-xl p-2 space-y-1 bg-text-primary/5">
+                        {SPORT_ROLES[editData.branch as keyof typeof SPORT_ROLES]?.filter(r => r.name.toLowerCase().includes(sportSearch.toLowerCase())).map(r => (
+                          <div 
+                            key={r.name}
+                            onClick={() => setEditData({...editData, sportRole: r.name})}
+                            className={cn(
+                              'flex items-center gap-2 p-2 rounded-lg cursor-pointer text-xs transition-colors',
+                              editData.sportRole === r.name ? 'bg-lime-primary text-black font-bold' : 'hover:bg-text-primary/5'
+                            )}
+                          >
+                            <span>{r.emoji}</span>
+                            <span>{r.name}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-1">Ek Detaylar (JSON)</label>
+                      <Textarea 
+                        value={JSON.stringify(editData.extraDetails || {}, null, 2)}
+                        onChange={e => {
+                          try {
+                            setEditData({...editData, extraDetails: JSON.parse(e.target.value)});
+                          } catch (err) {
+                            // Ignore invalid JSON while typing
+                          }
+                        }}
+                        className="h-[200px] font-mono text-[10px] bg-text-primary/5"
+                        placeholder='{"Deneyim": "5 Yıl", "Sertifika": "UEFA B"}'
+                      />
                     </div>
                   </div>
-                  <div className="space-y-3 sm:col-span-2">
-                    <div className="flex items-center justify-between p-3 rounded-xl bg-text-primary/5 border border-text-primary/10">
+
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between p-3 rounded-xl bg-lime-primary/10 border border-lime-primary/20">
                       <div>
                         <div className="text-xs font-bold text-text-primary">Saha Arkadaşı Arama</div>
                         <div className="text-[10px] text-text-primary/40">Hangi sporlarda takım arkadaşı aradığınızı seçin.</div>
                       </div>
                     </div>
                     
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                       {SPORTS_DATA.filter(s => ['Football', 'Basketball', 'Volleyball', 'Cricket', 'Rugby', 'Baseball', 'American Football', 'IceHockey'].includes(s.id)).map(sport => {
                         const isEnabled = editData.lookingForMates.find(l => l.branch === sport.id)?.isEnabled || false;
                         return (
-                          <div key={sport.id} className="flex items-center justify-between p-3 rounded-xl bg-text-primary/5 border border-text-primary/5 hover:bg-text-primary/10 transition-colors">
-                            <div className="flex items-center gap-3">
-                              <span className="text-xl">{sport.emoji}</span>
-                              <span className="text-xs font-bold text-text-primary">{sport.name}</span>
-                            </div>
-                            <button 
-                              onClick={() => {
-                                const exists = editData.lookingForMates.find(l => l.branch === sport.id);
-                                let newLookingForMates;
-                                if (exists) {
-                                  newLookingForMates = editData.lookingForMates.map(l => l.branch === sport.id ? { ...l, isEnabled: !l.isEnabled } : l);
-                                } else {
-                                  newLookingForMates = [...editData.lookingForMates, { branch: sport.id, isEnabled: true }];
-                                }
-                                setEditData({ ...editData, lookingForMates: newLookingForMates });
-                              }}
-                              className={cn(
-                                "w-10 h-6 rounded-full transition-colors relative",
-                                isEnabled ? "bg-lime-primary" : "bg-text-primary/20"
-                              )}
-                            >
-                              <div className={cn(
-                                "w-4 h-4 bg-white rounded-full absolute top-1 transition-all",
-                                isEnabled ? "left-5" : "left-1"
-                              )} />
-                            </button>
-                          </div>
+                          <button 
+                            key={sport.id}
+                            onClick={() => {
+                              const exists = editData.lookingForMates.find(l => l.branch === sport.id);
+                              let newLookingForMates;
+                              if (exists) {
+                                newLookingForMates = editData.lookingForMates.map(l => l.branch === sport.id ? { ...l, isEnabled: !l.isEnabled } : l);
+                              } else {
+                                newLookingForMates = [...editData.lookingForMates, { branch: sport.id, isEnabled: true }];
+                              }
+                              setEditData({ ...editData, lookingForMates: newLookingForMates });
+                            }}
+                            className={cn(
+                              "flex flex-col items-center gap-2 p-3 rounded-xl border transition-all",
+                              isEnabled ? "bg-lime-primary border-lime-primary text-black" : "bg-text-primary/5 border-transparent text-text-primary/40"
+                            )}
+                          >
+                            <span className="text-2xl">{sport.emoji}</span>
+                            <span className="text-[10px] font-black uppercase tracking-tighter">{sport.name}</span>
+                          </button>
                         );
                       })}
                     </div>

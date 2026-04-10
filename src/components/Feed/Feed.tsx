@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Heart, MessageCircle, Share2, Bookmark, MoreHorizontal, PlusSquare, Gift, UserPlus, UserCheck, Eye } from 'lucide-react';
+import { Heart, MessageCircle, Share2, Bookmark, MoreHorizontal, PlusSquare, Gift, UserPlus, UserCheck, Eye, Activity } from 'lucide-react';
 import { Post, DEMO_USERS, DEMO_POSTS } from '@/types';
 import { SPORT_ROLES } from '@/constants/roles';
 import { Avatar, Button } from '../ui/UI';
@@ -102,7 +102,7 @@ export const Feed: React.FC = () => {
 };
 
 const PostCard: React.FC<{ post: Post }> = ({ post }) => {
-  const { setActiveSheet, showToast, currentUser, followUser, unfollowUser, savePost, setActiveProfileUserId, setIsMessageWindowOpen, setPendingStoryMedia, setActiveOverlay } = useAppContext();
+  const { setActiveSheet, showToast, currentUser, followUser, unfollowUser, savePost, setActiveProfileUserId, setIsMessageWindowOpen, setPendingStoryMedia, setActiveOverlay, accentColor } = useAppContext();
   const user = DEMO_USERS.find(u => u.id === post.userId) || DEMO_USERS[0];
   const roleInfo = SPORT_ROLES[user.branch]?.find(r => r.name === user.sportRole);
   const [liked, setLiked] = React.useState(false);
@@ -205,6 +205,12 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
             className="w-full h-full object-cover"
             referrerPolicy="no-referrer"
           />
+          
+          {/* View Count Overlay */}
+          <div className="absolute top-3 right-3 bg-black/60 backdrop-blur-md px-2 py-1 rounded-xl flex items-center gap-1.5 border border-white/10 z-10">
+            <Activity size={12} style={{ color: accentColor }} />
+            <span className="text-[10px] font-black text-white">{post.views || 0}</span>
+          </div>
         </div>
       )}
 
@@ -282,7 +288,7 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
       </AnimatePresence>
 
       <div className="p-4 flex items-center justify-between border-t border-text-primary/5">
-        <div className="flex items-center gap-2 md:gap-4">
+        <div className="flex items-center gap-2 md:gap-3 post-action-group">
           <Button 
             variant="ghost" 
             size="sm"
@@ -306,16 +312,6 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
           <Button 
             variant="ghost" 
             size="sm"
-            onClick={handleShareToStory}
-            className="card-action-btn"
-          >
-            <PlusSquare size={20} />
-            <span className="text-xs font-bold">{post.storyShares?.count || 0}</span>
-          </Button>
-
-          <Button 
-            variant="ghost" 
-            size="sm"
             onClick={() => setActiveSheet('gift')}
             className="card-action-btn"
           >
@@ -323,10 +319,15 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
             <span className="text-xs font-bold">{post.gifts}</span>
           </Button>
 
-          <div className="flex items-center gap-1 text-text-primary/40 ml-2">
-            <Eye size={14} />
-            <span className="text-[10px] font-bold">{post.views || 0}</span>
-          </div>
+          <Button 
+            variant="ghost" 
+            size="sm"
+            onClick={handleShareToStory}
+            className="card-action-btn"
+          >
+            <PlusSquare size={20} />
+            <span className="text-xs font-bold">{post.storyShares?.count || 0}</span>
+          </Button>
 
           {post.storyShares && (
             <button 
@@ -345,7 +346,7 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 post-action-group">
           <Button variant="ghost" size="icon" className="card-icon-btn" onClick={() => setActiveSheet('share')}>
             <Share2 size={20} />
           </Button>
