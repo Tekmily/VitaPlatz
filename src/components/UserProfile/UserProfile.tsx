@@ -201,18 +201,6 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                 </button>
               )}
             </div>
-            {isOwnProfile && !isEditing && (
-              <Button 
-                variant="glass"
-                size="sm"
-                onClick={() => setIsEditing(true)}
-                className="mt-3 flex items-center gap-2 px-4 py-2 rounded-xl transition-all group border border-white/10 hover:border-white/20 shadow-lg"
-                style={{ color: accentColor }}
-              >
-                <SettingsIcon size={14} />
-                <span className="text-[10px] font-black uppercase tracking-widest whitespace-nowrap">Profili Düzenle</span>
-              </Button>
-            )}
           </div>
 
           {/* Motto & Short Data in Cover */}
@@ -268,7 +256,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                 )}
 
                 <div className="fixed right-6 top-[40%] z-50 flex flex-col gap-3">
-                  {!isOwnProfile ? (
+                  {!isOwnProfile && (
                     <>
                       <Button 
                         variant="primary" 
@@ -311,18 +299,17 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                         </Button>
                       )}
                     </>
-                  ) : (
-                    !isEditing && (
-                      <Button 
-                        variant="primary"
-                        className="w-[30px] h-[30px] p-0 flex items-center justify-center shadow-lg logo-style-button !rounded-full" 
-                        style={{ backgroundColor: accentColor, boxShadow: `0 4px 10px ${accentColor}44` }}
-                        onClick={() => setIsEditing(true)}
-                        title="Profili Düzenle"
-                      >
-                        <Edit2 size={14} />
-                      </Button>
-                    )
+                  )}
+                  {isOwnProfile && !isEditing && (
+                    <Button 
+                      variant="primary"
+                      className="w-[30px] h-[30px] p-0 flex items-center justify-center shadow-lg logo-style-button !rounded-full" 
+                      style={{ backgroundColor: accentColor, boxShadow: `0 4px 10px ${accentColor}44` }}
+                      onClick={() => setIsEditing(true)}
+                      title="Profili Düzenle"
+                    >
+                      <Edit2 size={14} />
+                    </Button>
                   )}
                   {isOwnProfile && isEditing && (
                     <div className="flex flex-col gap-2">
@@ -895,6 +882,12 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                     }}
                   >
                     {post.media ? <img src={post.media} className="w-full h-full object-cover" /> : <span className="text-[8px] p-1 text-center">{post.content.substring(0, 20)}</span>}
+                    
+                    {/* View Count Overlay */}
+                    <div className="absolute top-1 right-1 bg-black/60 backdrop-blur-md px-1.5 py-0.5 rounded-lg flex items-center gap-1 border border-white/10">
+                      <Activity size={8} style={{ color: accentColor }} />
+                      <span className="text-[8px] font-black text-white">{post.views || 0}</span>
+                    </div>
                   </div>
                 ))}
               </div>

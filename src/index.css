@@ -351,6 +351,11 @@ div#root:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-t
   transform: translateY(-35%);
 }
 
+div#root:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) {
+  @apply fixed top-6 right-6 flex-row gap-2 z-[110] bg-lime-primary/10 backdrop-blur-md p-2 cut-corner-sm border border-lime-primary/20;
+  transform: none !important;
+}
+
 div#root:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) button {
   @apply bg-lime-primary text-black cut-corner font-black uppercase tracking-widest transition-all hover:bg-lime-dark active:scale-95 flex items-center justify-center gap-2;
   width: 30px !important;
