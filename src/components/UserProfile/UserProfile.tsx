@@ -1,6 +1,6 @@
 import React, { useRef, useEffect } from 'react';
 import { motion, useMotionValue, useTransform, useSpring } from 'motion/react';
-import { X, MapPin, Calendar, Trophy, Star, Shield, Activity, Settings as SettingsIcon, LogOut, Moon, Sun, Bell, Lock, PlayCircle, Brain, History, CreditCard, UserPlus, UserCheck, Copy, Trash2, PauseCircle, Handshake } from 'lucide-react';
+import { X, MapPin, Calendar, Trophy, Star, Shield, Activity, Settings as SettingsIcon, LogOut, Moon, Sun, Bell, Lock, PlayCircle, Brain, History, CreditCard, UserPlus, UserCheck, Copy, Trash2, PauseCircle, Handshake, Send, Edit2, Check } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Avatar, Button, Input, Textarea, Select, Toggle } from '../ui/UI';
 import { cn } from '@/lib/utils';
@@ -267,51 +267,82 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                   </div>
                 )}
 
-                <div className="flex flex-wrap gap-2">
-                  {!isOwnProfile && (
+                <div className="fixed right-6 top-[40%] z-50 flex flex-col gap-3">
+                  {!isOwnProfile ? (
                     <>
                       <Button 
                         variant="primary" 
-                        className="px-6 py-3 font-black uppercase tracking-widest shadow-lg logo-style-button h-12" 
-                        style={{ backgroundColor: accentColor, boxShadow: `0 10px 15px -3px ${accentColor}33` }}
+                        className="w-[30px] h-[30px] p-0 flex items-center justify-center shadow-lg logo-style-button !rounded-full" 
+                        style={{ backgroundColor: accentColor, boxShadow: `0 4px 10px ${accentColor}44` }}
                         onClick={() => showToast('Mesajlaşma yakında!')}
+                        title="Mesaj"
                       >
-                        Mesaj
+                        <Send size={14} />
                       </Button>
                       <Button 
                         variant={isFollowing ? "secondary" : "primary"}
                         className={cn(
-                          "w-12 h-12 p-0 flex items-center justify-center font-black uppercase tracking-widest shadow-lg logo-style-button", 
+                          "w-[30px] h-[30px] p-0 flex items-center justify-center shadow-lg logo-style-button !rounded-full", 
                           isFollowing ? "bg-red-500/20 text-red-500 border-red-500/30" : ""
                         )} 
-                        style={!isFollowing ? { backgroundColor: accentColor, boxShadow: `0 10px 15px -3px ${accentColor}33` } : {}}
+                        style={!isFollowing ? { backgroundColor: accentColor, boxShadow: `0 4px 10px ${accentColor}44` } : {}}
                         onClick={handleFollow}
+                        title={isFollowing ? "Takibi Bırak" : "Takip Et"}
                       >
-                        {isFollowing ? <UserCheck size={20} /> : <UserPlus size={20} />}
+                        {isFollowing ? <UserCheck size={14} /> : <UserPlus size={14} />}
                       </Button>
                       <Button 
                         variant="primary"
-                        className="w-12 h-12 p-0 flex items-center justify-center font-black uppercase tracking-widest shadow-lg logo-style-button" 
-                        style={{ backgroundColor: accentColor, boxShadow: `0 10px 15px -3px ${accentColor}33` }}
+                        className="w-[30px] h-[30px] p-0 flex items-center justify-center shadow-lg logo-style-button !rounded-full" 
+                        style={{ backgroundColor: accentColor, boxShadow: `0 4px 10px ${accentColor}44` }}
                         onClick={() => setActiveTab('ai-scout')}
+                        title="AI Scout"
                       >
-                        <Brain size={20} />
+                        <Brain size={14} />
                       </Button>
                       {user.lookingForMates && user.lookingForMates.some(l => l.isEnabled) && (
                         <Button 
                           variant="primary"
-                          className="px-4 py-3 font-black uppercase tracking-widest shadow-lg flex items-center gap-2 bg-lime-primary text-black logo-style-button h-12" 
+                          className="w-[30px] h-[30px] p-0 flex items-center justify-center shadow-lg bg-lime-primary text-black logo-style-button !rounded-full" 
                           onClick={() => showToast('Davet gönderildi!')}
+                          title="Davet Et"
                         >
-                          <Handshake size={16} /> Davet Et
+                          <Handshake size={14} />
                         </Button>
                       )}
                     </>
+                  ) : (
+                    !isEditing && (
+                      <Button 
+                        variant="primary"
+                        className="w-[30px] h-[30px] p-0 flex items-center justify-center shadow-lg logo-style-button !rounded-full" 
+                        style={{ backgroundColor: accentColor, boxShadow: `0 4px 10px ${accentColor}44` }}
+                        onClick={() => setIsEditing(true)}
+                        title="Profili Düzenle"
+                      >
+                        <Edit2 size={14} />
+                      </Button>
+                    )
                   )}
                   {isOwnProfile && isEditing && (
-                    <div className="flex gap-2">
-                      <Button variant="secondary" className="px-6 py-4" onClick={() => setIsEditing(false)}>İptal</Button>
-                      <Button variant="primary" className="px-6 py-4" style={{ backgroundColor: accentColor }} onClick={handleSave}>Kaydet</Button>
+                    <div className="flex flex-col gap-2">
+                      <Button 
+                        variant="secondary" 
+                        className="w-[30px] h-[30px] p-0 flex items-center justify-center !rounded-full" 
+                        onClick={() => setIsEditing(false)}
+                        title="İptal"
+                      >
+                        <X size={14} />
+                      </Button>
+                      <Button 
+                        variant="primary" 
+                        className="w-[30px] h-[30px] p-0 flex items-center justify-center !rounded-full" 
+                        style={{ backgroundColor: accentColor }} 
+                        onClick={handleSave}
+                        title="Kaydet"
+                      >
+                        <Check size={14} />
+                      </Button>
                     </div>
                   )}
                 </div>

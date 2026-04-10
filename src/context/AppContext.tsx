@@ -149,6 +149,26 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       isRead: false
     };
     setMessages(prev => [newMessage, ...prev]);
+    
+    // Update chat list to show last message
+    if (receiverId) {
+      setChatList(prev => {
+        const chatIndex = prev.findIndex(c => String(c.id) === String(receiverId) || c.name === sender);
+        if (chatIndex > -1) {
+          const newChatList = [...prev];
+          newChatList[chatIndex] = {
+            ...newChatList[chatIndex],
+            lastMsg: text,
+            time: 'Şimdi'
+          };
+          // Move to top
+          const chat = newChatList.splice(chatIndex, 1)[0];
+          return [chat, ...newChatList];
+        }
+        return prev;
+      });
+    }
+
     if (!receiverId) {
       showToast(`Yeni mesaj: ${text.substring(0, 30)}...`);
     }

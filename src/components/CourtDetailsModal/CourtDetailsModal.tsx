@@ -750,25 +750,56 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                   </div>
 
                   <div>
-                    <h4 className="font-bold mb-3 flex items-center gap-2"><Clock size={16} /> {t('select_time')}</h4>
-                    <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 max-h-48 overflow-y-auto no-scrollbar p-1">
-                      {times.map(t => {
-                        const isRented = selectedDate ? isSlotRented(selectedDate, t) : false;
-                        return (
-                          <button
-                            key={t}
-                            disabled={isRented}
-                            onClick={() => setSelectedTime(t)}
-                            className={cn(
-                              "py-2 rounded-xl text-center transition-colors border text-xs font-bold",
-                              isRented ? "bg-red-500/10 border-red-500/30 text-red-500 cursor-not-allowed" :
-                              selectedTime === t ? "bg-lime-primary/20 border-lime-primary text-lime-primary" : "bg-text-primary/5 border-text-primary/10 text-text-primary/80 hover:bg-text-primary/10"
-                            )}
-                          >
-                            {t}
-                          </button>
-                        );
-                      })}
+                    <h4 className="font-bold mb-4 flex items-center gap-2 text-sm uppercase tracking-widest text-text-primary/60">
+                      <Clock size={16} className="text-lime-primary" /> {t('select_time')}
+                    </h4>
+                    <div className="relative">
+                      {/* Timeline Track */}
+                      <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-0.5 bg-white/5 pointer-events-none" />
+                      
+                      <div className="flex gap-4 overflow-x-auto no-scrollbar pb-6 pt-2 px-2 relative">
+                        {times.map((t, idx) => {
+                          const isRented = selectedDate ? isSlotRented(selectedDate, t) : false;
+                          const isSelected = selectedTime === t;
+                          const hour = t.split('-')[0];
+                          
+                          return (
+                            <div key={t} className="flex flex-col items-center gap-4 shrink-0">
+                              <button
+                                disabled={isRented}
+                                onClick={() => setSelectedTime(t)}
+                                className={cn(
+                                  "relative w-14 h-14 rounded-2xl flex flex-col items-center justify-center transition-all border-2 group",
+                                  isRented ? "bg-red-500/5 border-red-500/20 text-red-500/40 cursor-not-allowed" :
+                                  isSelected ? "bg-lime-primary border-lime-primary text-black shadow-lg shadow-lime-primary/20 scale-110 z-10" : 
+                                  "bg-white/5 border-white/10 text-white/60 hover:border-lime-primary/50 hover:bg-white/10"
+                                )}
+                              >
+                                <span className="text-[10px] font-black leading-none">{hour}</span>
+                                <div className={cn(
+                                  "w-1 h-1 rounded-full mt-1",
+                                  isRented ? "bg-red-500" : isSelected ? "bg-black" : "bg-white/20"
+                                )} />
+                                
+                                {/* Creative indicator */}
+                                {isSelected && (
+                                  <motion.div 
+                                    layoutId="time-glow"
+                                    className="absolute -inset-2 bg-lime-primary/20 blur-xl rounded-full -z-10"
+                                  />
+                                )}
+                              </button>
+                              
+                              <div className={cn(
+                                "text-[8px] font-black uppercase tracking-tighter transition-colors",
+                                isSelected ? "text-lime-primary" : "text-white/20"
+                              )}>
+                                {isRented ? 'DOLU' : isSelected ? 'SEÇİLİ' : 'UYGUN'}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
                     </div>
                   </div>
 
