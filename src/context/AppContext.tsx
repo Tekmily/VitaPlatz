@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { User, DEMO_USERS, SettingsState, LanguageCode, Booking, LANGUAGES } from '@/types';
+import { User, DEMO_USERS, SettingsState, LanguageCode, Booking, LANGUAGES, SportBranch, MateGroup } from '@/types';
 
 export type OverlayType = 'none' | 'profile' | 'inbox' | 'chat' | 'edit-profile' | 'userlist' | 'ai-scout' | 'newpost' | 'notifs' | 'settings' | 'messaging' | 'admin-refunds' | 'admin-payments' | 'admin-expenses' | 'admin-ads' | 'admin-reviews' | 'admin-transfer' | 'story-create' | 'reels-create' | 'live-stream' | 'create-menu';
 type SheetType = 'none' | 'comments' | 'share' | 'gift' | 'match' | 'court';
@@ -43,6 +43,8 @@ interface AppContextType {
   followUser: (userId: string) => void;
   unfollowUser: (userId: string) => void;
   savePost: (postId: string) => void;
+  createMateGroup: (name: string, branch: SportBranch) => void;
+  addMateToGroup: (groupId: string, userId: string) => void;
   logout: () => void;
   activeProfileUserId: string | null;
   setActiveProfileUserId: (userId: string | null) => void;
@@ -147,6 +149,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     document.documentElement.style.setProperty('--color-lime-primary', accentColor);
     const darker = accentColor === '#5ca815' ? '#84cc16' : accentColor; 
     document.documentElement.style.setProperty('--color-lime-dark', darker);
+    document.documentElement.style.setProperty('--user-bg-color', accentColor);
   }, [accentColor]);
 
   useEffect(() => {
@@ -208,6 +211,28 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setCurrentUser(prev => ({ ...prev, savedPosts: [...prev.savedPosts, postId] }));
       showToast('Gönderi kaydedildi');
     }
+  };
+
+  const createMateGroup = (name: string, branch: SportBranch) => {
+    const newGroup: MateGroup = {
+      id: Math.random().toString(36).substring(7),
+      name,
+      branch,
+      userIds: []
+    };
+    updateCurrentUser({ mateGroups: [...(currentUser.mateGroups || []), newGroup] });
+    showToast('Grup oluşturuldu');
+  };
+
+  const addMateToGroup = (groupId: string, userId: string) => {
+    const updatedGroups = (currentUser.mateGroups || []).map(group => {
+      if (group.id === groupId) {
+        return { ...group, userIds: [...group.userIds, userId] };
+      }
+      return group;
+    });
+    updateCurrentUser({ mateGroups: updatedGroups });
+    showToast('Arkadaş gruba eklendi');
   };
   
   const logout = () => {
@@ -359,6 +384,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       followUser,
       unfollowUser,
       savePost,
+      createMateGroup,
+      addMateToGroup,
       logout,
       toastMessage, showToast,
       showInsufficientBalancePrompt, setShowInsufficientBalancePrompt,

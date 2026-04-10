@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Users, Trophy, Star, Shield, ChevronRight, Brain } from 'lucide-react';
+import { Users, Trophy, Star, Shield, ChevronRight, Brain, UserPlus } from 'lucide-react';
 import { Button, Avatar } from '../ui/UI';
-import { SportBranch, DEMO_TEAMS } from '@/types';
+import { SportBranch, DEMO_TEAMS, DEMO_USERS } from '@/types';
 import { SPORTS_DATA } from '@/constants';
 import { useAppContext } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
@@ -18,8 +18,8 @@ export const Teams: React.FC = () => {
   return (
     <div className="w-full py-4 space-y-6">
       <div className="flex items-center justify-between px-4 md:px-8">
-        <h2 className="font-display text-3xl tracking-wider">ELITE CLUBS</h2>
-        <Button variant="primary" size="sm" onClick={() => showToast('Takım oluşturma yakında!')}>Create Team</Button>
+        <h2 className="font-display text-3xl tracking-wider uppercase">Takımlar</h2>
+        <Button variant="primary" size="sm" onClick={() => showToast('Takım oluşturma yakında!')}>Takım Oluştur</Button>
       </div>
 
       {/* Sport Filter */}

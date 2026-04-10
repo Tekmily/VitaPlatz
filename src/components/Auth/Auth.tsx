@@ -54,6 +54,7 @@ export const Auth: React.FC = () => {
   const [avatar, setAvatar] = useState('');
   const [cover, setCover] = useState('');
   const [bio, setBio] = useState('');
+  const [lookingForMatesSports, setLookingForMatesSports] = useState<{ branch: string; isEnabled: boolean }[]>([]);
   const [location, setLocation] = useState('');
   const [sportSearch, setSportSearch] = useState('');
   const [acceptTerms, setAcceptTerms] = useState(false);
@@ -217,6 +218,7 @@ export const Auth: React.FC = () => {
       followers: [],
       following: [],
       bio,
+      lookingForMates: lookingForMatesSports.map(s => ({ branch: s.branch as any, isEnabled: s.isEnabled })),
       VtCoinBalance: 0,
       transactions: [],
       savedPosts: [],
@@ -1382,6 +1384,49 @@ export const Auth: React.FC = () => {
                       onChange={e => setBio(e.target.value)}
                       className="bg-white/5 border-white/10 text-white text-xs" 
                     />
+                  </div>
+
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10">
+                      <div>
+                        <div className="text-xs font-bold text-white">Saha Arkadaşı Arama</div>
+                        <div className="text-[10px] text-white/40">Hangi sporlarda takım arkadaşı aradığınızı seçin.</div>
+                      </div>
+                    </div>
+                    
+                    <div className="grid grid-cols-1 gap-2">
+                      {SPORTS_DATA.filter(s => ['Football', 'Basketball', 'Volleyball', 'Cricket', 'Rugby', 'Baseball', 'American Football', 'IceHockey'].includes(s.id)).map(sport => {
+                        const isEnabled = lookingForMatesSports.find(l => l.branch === sport.id)?.isEnabled || false;
+                        return (
+                          <div key={sport.id} className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/5 hover:bg-white/10 transition-colors">
+                            <div className="flex items-center gap-3">
+                              <span className="text-xl">{sport.emoji}</span>
+                              <span className="text-xs font-bold text-white">{sport.name}</span>
+                            </div>
+                            <button 
+                              onClick={() => {
+                                setLookingForMatesSports(prev => {
+                                  const exists = prev.find(l => l.branch === sport.id);
+                                  if (exists) {
+                                    return prev.map(l => l.branch === sport.id ? { ...l, isEnabled: !l.isEnabled } : l);
+                                  }
+                                  return [...prev, { branch: sport.id, isEnabled: true }];
+                                });
+                              }}
+                              className={cn(
+                                "w-10 h-6 rounded-full transition-colors relative",
+                                isEnabled ? "bg-lime-primary" : "bg-white/20"
+                              )}
+                            >
+                              <div className={cn(
+                                "w-4 h-4 bg-white rounded-full absolute top-1 transition-all",
+                                isEnabled ? "left-5" : "left-1"
+                              )} />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
               </div>

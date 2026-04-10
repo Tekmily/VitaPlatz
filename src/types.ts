@@ -11,6 +11,13 @@ export type SportBranch =
 export type SkillLevel = 'Beginner' | 'Intermediate' | 'Advanced' | 'Professional' | 'Elite';
 export type Rank = 'BRONZE' | 'SILVER' | 'GOLD I' | 'GOLD II' | 'PLATINUM I' | 'PLATINUM II' | 'DIAMOND' | 'MASTER';
 
+export interface MateGroup {
+  id: string;
+  name: string;
+  branch: SportBranch;
+  userIds: string[];
+}
+
 export interface User {
   id: string;
   name: string;
@@ -27,13 +34,16 @@ export interface User {
   bio: string;
   isVerified?: boolean;
   isLive?: boolean;
+  lookingForMates?: { branch: SportBranch; isEnabled: boolean }[];
   hasStory?: boolean;
   VtCoinBalance: number; // Renamed from walletBalance
   transactions: Transaction[]; // Added
   savedPosts: string[]; // Added
   role: 'user' | 'admin' | 'owner';
+  accountRole?: string;
   sportRole?: string;
   extraDetails?: Record<string, any>;
+  mateGroups?: MateGroup[];
 }
 
 export interface Transaction {
@@ -187,6 +197,7 @@ export const DEMO_USERS: User[] = [
     bio: '⚽ Professional Footballer | 💻 Tech Enthusiast | 📍 Istanbul\n"Sadece en iyisi yeterlidir."',
     isVerified: true,
     hasStory: true,
+    lookingForMates: [{ branch: 'Football', isEnabled: true }],
     VtCoinBalance: 8500,
     transactions: [
       { id: 'tx1', type: 'booking', amount: -150, description: 'Kort 1 Rezervasyonu', timestamp: new Date(Date.now() - 86400000).toISOString() },
@@ -211,6 +222,7 @@ export const DEMO_USERS: User[] = [
     following: [],
     bio: 'Basketball is life 🏀',
     isLive: true,
+    lookingForMates: [{ branch: 'Basketball', isEnabled: true }],
     VtCoinBalance: 1200,
     transactions: [],
     savedPosts: [],
@@ -388,6 +400,7 @@ export const DEMO_USERS: User[] = [
     followers: [],
     following: [],
     bio: 'Tennis learner',
+    lookingForMates: [{ branch: 'Tennis', isEnabled: true }],
     hasStory: true,
     VtCoinBalance: 100,
     transactions: [],

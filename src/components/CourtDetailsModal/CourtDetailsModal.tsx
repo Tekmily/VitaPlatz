@@ -920,7 +920,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                   </div>
                   <Button size="sm" onClick={() => {
                     navigator.clipboard.writeText(window.location.href);
-                    showToast('Bağlantı kopyalandı!', 'success');
+                    showToast('Bağlantı kopyalandı!');
                   }}>Kopyala</Button>
                 </div>
 
@@ -935,7 +935,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                     </div>
                   </div>
                   <Button size="sm" onClick={() => {
-                    showToast('İstek oluşturuldu! Oyunculara bildirim gönderildi.', 'success');
+                    showToast('İstek oluşturuldu! Oyunculara bildirim gönderildi.');
                     setMode('details');
                   }}>Oluştur</Button>
                 </div>

@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { MapPin, Star, Calendar, Clock, ChevronRight, Map as MapIcon, List, Navigation, Globe, ExternalLink, ChevronDown, ChevronUp } from 'lucide-react';
-import { DEMO_COURTS, Court, SportBranch } from '@/types';
+import { MapPin, Star, Calendar, Clock, ChevronRight, Map as MapIcon, List, Navigation, Globe, ExternalLink, ChevronDown, ChevronUp, UserPlus, Users } from 'lucide-react';
+import { DEMO_COURTS, Court, SportBranch, DEMO_USERS } from '@/types';
 import { SPORTS_DATA } from '@/constants';
-import { Button } from '../ui/UI';
+import { Button, Avatar } from '../ui/UI';
 import { formatCurrency, cn } from '@/lib/utils';
 import { CourtDetailsModal } from '../CourtDetailsModal/CourtDetailsModal';
 import { useAppContext } from '@/context/AppContext';
@@ -37,13 +37,38 @@ const SetViewOnClick: React.FC<{ coords: [number, number] }> = ({ coords }) => {
   return null;
 };
 
+const CourtCard: React.FC<{ court: Court; onBook: () => void; onDetail: () => void }> = ({ court, onBook, onDetail }) => (
+  <div className="central-card p-4 flex flex-col gap-3 group cursor-pointer" onClick={onDetail}>
+    <div className="relative aspect-video rounded-xl overflow-hidden">
+      <img src={court.image} alt={court.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" referrerPolicy="no-referrer" />
+      <div className="absolute top-2 right-2 bg-black/50 backdrop-blur-md px-2 py-1 rounded-lg text-white text-xs font-bold flex items-center gap-1">
+        <Star size={12} className="text-yellow-400 fill-yellow-400" /> {court.rating}
+      </div>
+    </div>
+    <div className="flex-1">
+      <h3 className="font-bold text-lg">{court.name}</h3>
+      <div className="flex items-center gap-1 text-text-primary/60 text-xs mt-1">
+        <MapPin size={12} /> {court.location}
+      </div>
+    </div>
+    <div className="flex items-center justify-between pt-2 border-t border-text-primary/10">
+      <div className="font-bold text-lime-primary">{formatCurrency(court.price)}</div>
+      <div className="flex gap-2">
+        <Button size="xs" variant="secondary" onClick={(e) => { e.stopPropagation(); onDetail(); }}>Detay</Button>
+        <Button size="xs" variant="primary" onClick={(e) => { e.stopPropagation(); onBook(); }}>Kirala</Button>
+      </div>
+    </div>
+  </div>
+);
+
 export const Courts: React.FC = () => {
-  const { showToast, t, activeCourtId, setActiveCourtId, setCourtModalMode, settings, courtViewMode, setCourtViewMode } = useAppContext();
+  const { showToast, t, activeCourtId, setActiveCourtId, setCourtModalMode, settings, courtViewMode, setCourtViewMode, setActiveProfileUserId, currentUser, addMateToGroup } = useAppContext();
   const [mapType, setMapType] = useState<'vector' | 'satellite'>('vector');
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [isCardsVisible, setIsCardsVisible] = useState(true);
   const [selectedSport, setSelectedSport] = useState<SportBranch | 'All'>('All');
   const [lookingForPlayers, setLookingForPlayers] = useState(false);
+  const [activeTab, setActiveTab] = useState<'list' | 'map' | 'players'>('list');
 
   const filteredCourts = DEMO_COURTS.filter(c => {
     const sportMatch = selectedSport === 'All' || c.sport === selectedSport;
@@ -58,6 +83,13 @@ export const Courts: React.FC = () => {
 
     return sportMatch && lookingMatch;
   });
+
+  const lookingForMatesUsers = DEMO_USERS.filter(u => u.lookingForMates?.some(lfm => lfm.isEnabled && (selectedSport === 'All' || lfm.branch === selectedSport)))
+    .sort((a, b) => {
+      // Simple proximity simulation based on location string for demo purposes
+      // In a real app, you would use actual coordinates
+      return a.location.length - b.location.length;
+    });
 
   const isDark = settings.theme === 'dark' || (settings.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
 
@@ -85,41 +117,54 @@ export const Courts: React.FC = () => {
     <div className="h-full flex flex-col">
       <div className="w-full py-4 px-4 md:px-8 space-y-6 shrink-0 sticky top-0 z-20 bg-bg-primary/80 backdrop-blur-md border-b border-text-primary/10">
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-3xl tracking-wider uppercase">{t('courts')}</h2>
+          <h2 className="font-display text-3xl tracking-wider uppercase">{activeTab === 'players' ? 'Saha Arkadaşı Arayanlar' : t('courts')}</h2>
           <div className="flex gap-2">
             <Button 
-              variant={courtViewMode === 'list' ? 'primary' : 'ghost'} 
+              variant={activeTab === 'list' ? 'primary' : 'ghost'} 
               size="sm" 
-              onClick={() => setCourtViewMode('list')}
+              onClick={() => { setActiveTab('list'); setCourtViewMode('list'); }}
               className="gap-2"
             >
               <List size={16} />
               {t('list')}
             </Button>
             <Button 
-              variant={courtViewMode === 'map' ? 'primary' : 'ghost'} 
+              variant={activeTab === 'map' ? 'primary' : 'ghost'} 
               size="sm" 
-              onClick={() => setCourtViewMode('map')}
+              onClick={() => { setActiveTab('map'); setCourtViewMode('map'); }}
               className="gap-2"
             >
               <MapIcon size={16} />
               {t('map')}
+            </Button>
+            <Button 
+              variant={activeTab === 'players' ? 'primary' : 'ghost'} 
+              size="sm" 
+              onClick={() => setActiveTab('players')}
+              className="gap-2"
+            >
+              <Users size={16} />
+              Arkadaş
             </Button>
           </div>
         </div>
 
         {/* Sport Filter */}
         <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2" data-swipe-ignore="true">
-          <Button 
-            variant={lookingForPlayers ? 'primary' : 'secondary'}
-            size="xs"
-            onClick={() => setLookingForPlayers(!lookingForPlayers)}
-            className={cn("shrink-0 px-4 gap-2", lookingForPlayers ? "bg-red-500 text-white hover:bg-red-600" : "text-red-500 border-red-500/20 hover:bg-red-500/10")}
-          >
-            <div className={cn("w-2 h-2 rounded-full", lookingForPlayers ? "bg-white animate-pulse" : "bg-red-500 animate-pulse")} />
-            Eksik Kadro
-          </Button>
-          <div className="w-px h-6 bg-text-primary/10 shrink-0 self-center mx-1" />
+          {activeTab !== 'players' && (
+            <>
+              <Button 
+                variant={lookingForPlayers ? 'primary' : 'secondary'}
+                size="xs"
+                onClick={() => setLookingForPlayers(!lookingForPlayers)}
+                className={cn("shrink-0 px-4 gap-2", lookingForPlayers ? "bg-red-500 text-white hover:bg-red-600" : "text-red-500 border-red-500/20 hover:bg-red-500/10")}
+              >
+                <div className={cn("w-2 h-2 rounded-full", lookingForPlayers ? "bg-white animate-pulse" : "bg-red-500 animate-pulse")} />
+                Eksik Kadro
+              </Button>
+              <div className="w-px h-6 bg-text-primary/10 shrink-0 self-center mx-1" />
+            </>
+          )}
           <Button 
             variant={selectedSport === 'All' ? 'primary' : 'secondary'}
             size="xs"
@@ -128,7 +173,7 @@ export const Courts: React.FC = () => {
           >
             Tümü
           </Button>
-          {SPORTS_DATA.filter(s => DEMO_COURTS.some(c => c.sport === s.id)).map(sport => (
+          {SPORTS_DATA.filter(s => activeTab === 'players' ? DEMO_USERS.some(u => u.lookingForMates?.some(lfm => lfm.branch === s.id && lfm.isEnabled)) : DEMO_COURTS.some(c => c.sport === s.id)).map(sport => (
             <Button 
               key={sport.id}
               variant={selectedSport === sport.id ? 'primary' : 'secondary'}
@@ -144,7 +189,7 @@ export const Courts: React.FC = () => {
 
       <div className="flex-1 relative overflow-hidden">
         <AnimatePresence mode="wait">
-          {courtViewMode === 'list' ? (
+          {activeTab === 'list' ? (
             <motion.div 
               key="list"
               initial={{ opacity: 0, y: 20 }}
@@ -167,7 +212,7 @@ export const Courts: React.FC = () => {
                 />
               ))}
             </motion.div>
-          ) : (
+          ) : activeTab === 'map' ? (
             <motion.div 
               key="map"
               initial={{ opacity: 0 }}
@@ -207,198 +252,42 @@ export const Courts: React.FC = () => {
                       }}
                     >
                       <Popup className="custom-popup">
-                        <div className="p-1 min-w-[120px]">
-                          <h4 className="font-bold text-black text-xs">{court.name}</h4>
-                          <p className="text-[10px] text-gray-600">{court.location}</p>
-                          <div className="flex flex-col gap-1 mt-2">
-                            <Button size="xs" className="w-full h-6 text-[8px]" onClick={() => {
-                              setActiveCourtId(court.id);
-                              setCourtModalMode('booking');
-                            }}>
-                              {t('book_now')}
-                            </Button>
-                            <Button 
-                              variant="secondary" 
-                              size="xs" 
-                              className="w-full h-6 text-[8px] gap-1"
-                              onClick={() => window.open(`https://www.google.com/maps/dir/?api=1&destination=${court.lat},${court.lng}`, '_blank')}
-                            >
-                              <ExternalLink size={8} />
-                              Yol Tarifi
-                            </Button>
-                          </div>
-                        </div>
+                        <div className="font-bold text-black">{court.name}</div>
                       </Popup>
                     </Marker>
                   ))}
-
                   <SetViewOnClick coords={userLocation} />
-                </MapContainer>
+                  </MapContainer>
                 </div>
               )}
-
-              {/* Floating Cards on Map */}
-              <div className="absolute bottom-8 left-0 right-0 z-10 px-4 flex flex-col items-center gap-2">
-                <Button 
-                  variant="glass" 
-                  size="xs" 
-                  className="rounded-full h-6 px-3 gap-1 shadow-lg pointer-events-auto"
-                  onClick={() => setIsCardsVisible(!isCardsVisible)}
-                >
-                  {isCardsVisible ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
-                  <span className="text-[8px] font-black">{isCardsVisible ? 'GİZLE' : 'SAHALARI GÖSTER'}</span>
-                </Button>
-
-                <AnimatePresence>
-                  {isCardsVisible && (
-                    <motion.div 
-                      initial={{ y: 100, opacity: 0 }}
-                      animate={{ y: 0, opacity: 1 }}
-                      exit={{ y: 100, opacity: 0 }}
-                      className="w-full overflow-x-auto no-scrollbar flex gap-2 pb-2 pointer-events-auto"
-                    >
-                      {filteredCourts.map(court => (
-                        <div 
-                          key={court.id} 
-                          className={cn(
-                            "min-w-[80px] transition-all duration-300 transform",
-                            activeCourtId === court.id ? "scale-105 -translate-y-1" : "opacity-90 hover:opacity-100"
-                          )}
-                          onClick={() => {
-                            setActiveCourtId(court.id);
-                            setCourtModalMode('details');
-                            setUserLocation([court.lat, court.lng]);
-                          }}
-                        >
-                          <CourtCard 
-                            court={court} 
-                            onBook={() => {
-                              setActiveCourtId(court.id);
-                              setCourtModalMode('booking');
-                            }} 
-                            compact 
-                          />
-                        </div>
-                      ))}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-
-              {/* Map Controls */}
-              <div className="absolute top-4 right-4 z-10 flex flex-col gap-2">
-                <Button 
-                  variant="glass" 
-                  size="icon" 
-                  className="rounded-full w-10 h-10 shadow-lg"
-                  onClick={() => setMapType(mapType === 'vector' ? 'satellite' : 'vector')}
-                  title={mapType === 'vector' ? 'Uydu Görünümü' : 'Harita Görünümü'}
-                >
-                  <Globe size={20} className={cn(mapType === 'satellite' ? 'text-lime-primary' : '')} />
-                </Button>
-                <Button 
-                  variant="glass" 
-                  size="icon" 
-                  className="rounded-full w-10 h-10 shadow-lg"
-                  onClick={() => {
-                    if (navigator.geolocation) {
-                      navigator.geolocation.getCurrentPosition(p => {
-                        setUserLocation([p.coords.latitude, p.coords.longitude]);
-                      });
-                    }
-                  }}
-                >
-                  <Navigation size={20} />
-                </Button>
-              </div>
+            </motion.div>
+          ) : (
+            <motion.div 
+              key="players"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              className="absolute inset-0 overflow-y-auto no-scrollbar px-4 md:px-8 pb-24 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 auto-rows-max"
+            >
+              {lookingForMatesUsers.map(user => (
+                <div key={user.id} className="central-card group cursor-pointer flex flex-col items-center text-center" onClick={() => setActiveProfileUserId(user.id)}>
+                  <Avatar src={user.avatar} size="lg" className="mb-4" />
+                  <h3 className="font-bold text-lg">{user.name}</h3>
+                  <div className="text-xs text-text-primary/60 mb-2">@{user.username}</div>
+                  <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest bg-text-primary/5 px-2 py-1 rounded-lg mb-4">
+                    {user.branch} • {user.level}
+                  </div>
+                  <Button variant="primary" className="w-full gap-2" onClick={(e) => { e.stopPropagation(); showToast('Davet gönderildi!'); }}>
+                    <UserPlus size={16} /> Davet Et
+                  </Button>
+                  <Button variant="secondary" className="w-full gap-2 mt-2" onClick={(e) => { e.stopPropagation(); addMateToGroup(currentUser.mateGroups?.[0]?.id || '', user.id); }}>
+                    <Users size={16} /> Gruba Ekle
+                  </Button>
+                </div>
+              ))}
             </motion.div>
           )}
         </AnimatePresence>
-      </div>
-    </div>
-  );
-};
-
-const CourtCard: React.FC<{ court: any; onBook: () => void; onDetail?: () => void; compact?: boolean }> = ({ court, onBook, onDetail, compact }) => {
-  const { showToast, t } = useAppContext();
-  
-  const positions = Object.values(court.positions || {}) as { available: boolean }[];
-  const hasAvailable = positions.some(p => p.available);
-  const hasTaken = positions.some(p => !p.available);
-  const hasMissingPlayers = hasAvailable && hasTaken;
-
-  return (
-    <div 
-      className={cn("central-card group cursor-pointer overflow-hidden !p-0", compact ? "bg-bg-primary/95 backdrop-blur-md border-lime-primary/20" : "")}
-      onClick={() => onDetail?.()}
-    >
-      <div className={cn("relative overflow-hidden", compact ? "aspect-video" : "aspect-video")}>
-        <img 
-          src={court.image} 
-          alt={court.name} 
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-          referrerPolicy="no-referrer"
-        />
-        <div className={cn("absolute top-2 left-2 glass px-1.5 py-0.5 rounded flex items-center gap-1", compact ? "text-[8px]" : "text-[10px] font-bold")}>
-          <Star size={compact ? 8 : 10} className="text-yellow-400 fill-yellow-400" />
-          {court.rating}
-        </div>
-        {hasMissingPlayers && (
-          <div className={cn("absolute top-2 right-2 bg-red-500 text-white px-1.5 py-0.5 rounded flex items-center gap-1 animate-pulse shadow-lg", compact ? "text-[8px]" : "text-[10px] font-bold")}>
-            <div className="w-1.5 h-1.5 bg-white rounded-full" />
-            Eksik Kadro
-          </div>
-        )}
-        {!compact && (
-          <div className="absolute bottom-3 right-3 glass px-2 py-1 rounded text-[10px] font-bold">
-            {court.occupancy}% Full
-          </div>
-        )}
-      </div>
-      <div className={cn("p-4", compact ? "p-2" : "p-4")}>
-        <div className={cn("flex justify-between items-start", compact ? "mb-1" : "mb-2")}>
-          <div className="flex-1 min-w-0">
-            <h3 className={cn("font-bold truncate", compact ? "text-[10px]" : "text-lg")}>{court.name}</h3>
-            <div className={cn("flex items-center gap-1 text-text-primary/40 truncate", compact ? "text-[8px]" : "text-xs")}>
-              <MapPin size={compact ? 8 : 12} />
-              {court.location}
-            </div>
-          </div>
-          {!compact && (
-            <div className="text-right shrink-0 ml-2">
-              <span className="text-lime-primary font-display text-xl">
-                {formatCurrency(court.price, court.currency)}
-              </span>
-              <div className="text-[10px] text-text-primary/40 uppercase tracking-widest">per hour</div>
-            </div>
-          )}
-        </div>
-        
-        <div className={cn("flex gap-1", compact ? "mt-1" : "mt-4")}>
-          <Button 
-            variant="primary" 
-            className={cn("flex-1", compact ? "h-6 text-[8px] px-2" : "card-action-btn-primary")}
-            size={compact ? "xs" : "sm"} 
-            onClick={(e) => { e.stopPropagation(); onBook(); }} 
-          >
-            {compact ? 'KİRALA' : 'KİRALAMA'}
-          </Button>
-          <Button 
-            variant="secondary" 
-            size="icon" 
-            className={cn("shrink-0", compact ? "w-6 h-6" : "card-icon-btn")}
-            onClick={(e) => {
-              e.stopPropagation();
-              if (compact) {
-                window.open(`https://www.google.com/maps/dir/?api=1&destination=${court.lat},${court.lng}`, '_blank');
-              } else {
-                onDetail?.();
-              }
-            }}
-          >
-            {compact ? <ExternalLink size={10} /> : <ChevronRight size={18} />}
-          </Button>
-        </div>
       </div>
     </div>
   );

@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import { DEMO_POSTS, DEMO_COURTS, LanguageCode, LANGUAGES, Transaction, DEMO_USERS } from '@/types';
 import { AIScoutContent } from '../AIScout/AIScout';
 import { PlatzAdmin } from '../PlatzAdmin/PlatzAdmin';
-import { THEME_COLORS } from '@/constants';
+import { THEME_COLORS, SPORTS_DATA } from '@/constants';
 import { SPORT_ROLES } from '@/constants/roles';
 
 interface UserProfileProps {
@@ -17,9 +17,9 @@ interface UserProfileProps {
 }
 
 export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onClose, initialTab = 'posts' }) => {
-  const { showToast, currentUser, followUser, unfollowUser, t, logout, settings, updateSetting, language, setLanguage, accentColor, setAccentColor, setActiveOverlay, setActiveTab: setGlobalTab, updateCurrentUser, isSidebarCollapsed, activeProfileTab, setActiveProfileTab, bookings, cancelBooking, setActivePostId } = useAppContext();
+  const { showToast, currentUser, followUser, unfollowUser, t, logout, settings, updateSetting, language, setLanguage, accentColor, setAccentColor, setActiveOverlay, setActiveTab: setGlobalTab, updateCurrentUser, isSidebarCollapsed, activeProfileTab, setActiveProfileTab, bookings, cancelBooking, setActivePostId, createMateGroup } = useAppContext();
   const [user, setUser] = React.useState(initialUser);
-  const [activeTab, setActiveTab] = React.useState<'posts' | 'saved' | 'admin' | 'settings' | 'history' | 'ai-scout' | 'bookings'>(initialTab);
+  const [activeTab, setActiveTab] = React.useState<'posts' | 'saved' | 'admin' | 'settings' | 'history' | 'ai-scout' | 'bookings' | 'mates'>(initialTab);
   const [isEditing, setIsEditing] = React.useState(false);
   const [sportSearch, setSportSearch] = React.useState('');
   const [editData, setEditData] = React.useState({
@@ -32,7 +32,8 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
     cover: user.cover || 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=80',
     extraDetails: user.extraDetails,
     sportRole: user.sportRole,
-    branch: user.branch
+    branch: user.branch,
+    lookingForMates: user.lookingForMates || []
   });
   const [followModalType, setFollowModalType] = React.useState<'followers' | 'following' | null>(null);
   const [cancellingBookingId, setCancellingBookingId] = React.useState<string | null>(null);
@@ -281,6 +282,15 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                       >
                         <Brain size={20} />
                       </Button>
+                      {user.lookingForMates && user.lookingForMates.some(l => l.isEnabled) && (
+                        <Button 
+                          variant="glass"
+                          className="px-4 py-4 font-black uppercase tracking-widest shadow-lg flex items-center gap-2 bg-lime-primary/10 text-lime-primary border-lime-primary/30" 
+                          onClick={() => showToast('Davet gönderildi!')}
+                        >
+                          <UserPlus size={16} /> Davet Et
+                        </Button>
+                      )}
                     </>
                   )}
                   {isOwnProfile && isEditing && (
@@ -386,12 +396,67 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                       ))}
                     </div>
                   </div>
+                  <div className="space-y-3 sm:col-span-2">
+                    <div className="flex items-center justify-between p-3 rounded-xl bg-text-primary/5 border border-text-primary/10">
+                      <div>
+                        <div className="text-xs font-bold text-text-primary">Saha Arkadaşı Arama</div>
+                        <div className="text-[10px] text-text-primary/40">Hangi sporlarda takım arkadaşı aradığınızı seçin.</div>
+                      </div>
+                    </div>
+                    
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {SPORTS_DATA.filter(s => ['Football', 'Basketball', 'Volleyball', 'Cricket', 'Rugby', 'Baseball', 'American Football', 'IceHockey'].includes(s.id)).map(sport => {
+                        const isEnabled = editData.lookingForMates.find(l => l.branch === sport.id)?.isEnabled || false;
+                        return (
+                          <div key={sport.id} className="flex items-center justify-between p-3 rounded-xl bg-text-primary/5 border border-text-primary/5 hover:bg-text-primary/10 transition-colors">
+                            <div className="flex items-center gap-3">
+                              <span className="text-xl">{sport.emoji}</span>
+                              <span className="text-xs font-bold text-text-primary">{sport.name}</span>
+                            </div>
+                            <button 
+                              onClick={() => {
+                                const exists = editData.lookingForMates.find(l => l.branch === sport.id);
+                                let newLookingForMates;
+                                if (exists) {
+                                  newLookingForMates = editData.lookingForMates.map(l => l.branch === sport.id ? { ...l, isEnabled: !l.isEnabled } : l);
+                                } else {
+                                  newLookingForMates = [...editData.lookingForMates, { branch: sport.id, isEnabled: true }];
+                                }
+                                setEditData({ ...editData, lookingForMates: newLookingForMates });
+                              }}
+                              className={cn(
+                                "w-10 h-6 rounded-full transition-colors relative",
+                                isEnabled ? "bg-lime-primary" : "bg-text-primary/20"
+                              )}
+                            >
+                              <div className={cn(
+                                "w-4 h-4 bg-white rounded-full absolute top-1 transition-all",
+                                isEnabled ? "left-5" : "left-1"
+                              )} />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
               ) : (
                 <>
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-text-primary/40 font-bold uppercase tracking-widest mt-4">
                     <span className="flex items-center gap-1.5 bg-text-primary/5 px-2 py-1 rounded-lg"><MapPin size={12} style={{ color: accentColor }} /> {editData.location}</span>
                     <span className="flex items-center gap-1.5 bg-text-primary/5 px-2 py-1 rounded-lg"><Calendar size={12} style={{ color: accentColor }} /> Joined 2023</span>
+                    {user.lookingForMates && user.lookingForMates.some(l => l.isEnabled) && (
+                      <div className="flex flex-wrap gap-2">
+                        {user.lookingForMates.filter(l => l.isEnabled).map(l => {
+                          const sport = SPORTS_DATA.find(s => s.id === l.branch);
+                          return (
+                            <span key={l.branch} className="flex items-center gap-1.5 bg-lime-primary/10 text-lime-primary px-2 py-1 rounded-lg border border-lime-primary/20">
+                              <UserPlus size={12} /> {sport?.emoji} {sport?.name} Arkadaşı Arıyor
+                            </span>
+                          );
+                        })}
+                      </div>
+                    )}
                     {isOwnProfile && (
                       <button 
                         onClick={() => { onClose(); setGlobalTab(8); }}
@@ -459,6 +524,15 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
               >
                 {t('posts')}
               </button>
+              {isOwnProfile && (
+                <button 
+                  className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'mates' ? "border-current" : "border-transparent text-text-primary/40")}
+                  style={activeTab === 'mates' ? { color: accentColor, borderColor: accentColor } : {}}
+                  onClick={() => { setActiveTab('mates'); setActiveProfileTab('mates'); }}
+                >
+                  Saha Arkadaşlarım
+                </button>
+              )}
               {isOwnProfile && (
                 <button 
                   className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'bookings' ? "border-current" : "border-transparent text-text-primary/40")}
@@ -758,6 +832,25 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
             ) : activeTab === 'admin' ? (
               <div className="pb-20">
                 <PlatzAdmin type="court" data={displayUser} />
+              </div>
+            ) : activeTab === 'mates' ? (
+              <div className="p-6">
+                <div className="flex justify-between items-center mb-4">
+                  <h3 className="font-bold">Gruplarım</h3>
+                  <Button variant="primary" size="sm" onClick={() => {
+                    const name = prompt('Grup Adı:');
+                    if (name) createMateGroup(name, 'Football');
+                  }}>Grup Oluştur</Button>
+                </div>
+                <div className="grid grid-cols-1 gap-4">
+                  {user.mateGroups?.map(group => (
+                    <div key={group.id} className="p-4 bg-text-primary/5 rounded-xl">
+                      <div className="font-bold">{group.name}</div>
+                      <div className="text-xs text-text-primary/60">{group.branch}</div>
+                      <div className="text-xs mt-2">{group.userIds.length} arkadaş</div>
+                    </div>
+                  ))}
+                </div>
               </div>
             ) : (
               <div className="grid grid-cols-4 sm:grid-cols-5 gap-1">
