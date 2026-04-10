@@ -339,7 +339,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           const friend = DEMO_USERS.find(u => u.id === booking.userId);
           const court = DEMO_COURTS.find(c => c.id === booking.courtId);
           if (friend && court) {
-            const msg = `Senin için ${court.name}/${court.location} sahasına bugün saat ${booking.time} arası ${booking.position} pozisyonunu kiraladım bilgin olsun sahada görüşmek üzere.`;
+            const msg = `Senin için ${court.name}/${court.location} sahasına bugün saat ${booking.time} arası ${booking.position} pozisyonunu kiraladım bilgin olsun sahada görüşmek üzere. Kod: ${booking.bookingCode}`;
             sendMessage(msg, currentUser.name, friend.id, { 
               type: 'change-position', 
               bookingId: booking.id, 

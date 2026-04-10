@@ -24,7 +24,6 @@ export const Sidebar: React.FC = () => {
     { icon: Radio, label: t.live, id: 3 },
     { icon: Trophy, label: t.matches, id: 4 },
     { icon: MapPin, label: t.courts, id: 5 },
-    { icon: Handshake, label: 'Saha Arkadaşlığı', id: 'players', isOverlay: false },
     { icon: Users, label: t.teams, id: 6 },
     { icon: BarChart3, label: t.leaderboard, id: 7 },
     { icon: CreditCard, label: t.payment, id: 8 },

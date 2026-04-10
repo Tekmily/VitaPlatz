@@ -87,18 +87,25 @@ const PositionPopover: React.FC<{
   onSelect: (userId: string | null) => void;
   currentUser: any;
   currentSelection?: string;
-}> = ({ pos, onClose, onSelect, currentUser, currentSelection }) => {
+  selectedPositions: { pos: string; userId: string }[];
+}> = ({ pos, onClose, onSelect, currentUser, currentSelection, selectedPositions }) => {
   const [search, setSearch] = useState('');
   const [tab, setTab] = useState<'me' | 'groups' | 'friends'>('me');
   
-  const friends = DEMO_USERS.filter(u => u.id !== currentUser.id && (u.name.toLowerCase().includes(search.toLowerCase()) || u.username.toLowerCase().includes(search.toLowerCase())));
+  const selectedUserIds = selectedPositions.map(p => p.userId);
+  
+  const friends = DEMO_USERS.filter(u => 
+    u.id !== currentUser.id && 
+    (u.name.toLowerCase().includes(search.toLowerCase()) || u.username.toLowerCase().includes(search.toLowerCase())) &&
+    (!selectedUserIds.includes(u.id) || u.id === currentSelection)
+  );
   const mateGroups = currentUser.mateGroups || [];
 
   return (
     <motion.div 
       initial={{ opacity: 0, scale: 0.9, y: 10 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
-      className="absolute z-[60] bottom-full mb-4 left-1/2 -translate-x-1/2 w-72 bg-black/30 backdrop-blur-3xl border border-white/10 shadow-2xl overflow-hidden logo-style-card !p-0"
+      className="absolute z-[100] bottom-full mb-4 left-1/2 -translate-x-1/2 w-72 bg-black/30 backdrop-blur-3xl border border-white/10 shadow-2xl overflow-hidden logo-style-card !p-0"
     >
       <div className="p-4 border-b border-white/10 flex items-center justify-between bg-white/5">
         <span className="text-xs font-black uppercase tracking-widest text-lime-primary">{pos} {currentSelection ? 'DÜZENLE' : 'SEÇİMİ'}</span>
@@ -115,7 +122,7 @@ const PositionPopover: React.FC<{
         {currentSelection && (
           <Button 
             variant="secondary" 
-            className="w-full py-2 bg-red-500/20 text-red-500 border-red-500/30 hover:bg-red-500/30 text-[10px] h-10"
+            className="w-full py-2 bg-red-500/20 text-red-500 border-red-500/30 hover:bg-red-500/30 text-[10px] h-10 font-black uppercase tracking-widest"
             onClick={() => onSelect(null)}
           >
             SEÇİMİ İPTAL ET
@@ -124,13 +131,17 @@ const PositionPopover: React.FC<{
 
         {tab === 'me' && (
           <button 
+            disabled={selectedUserIds.includes(currentUser.id) && currentSelection !== currentUser.id}
             onClick={() => onSelect(currentUser.id)}
-            className="w-full flex items-center gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/5 transition-all text-left group"
+            className={cn(
+              "w-full flex items-center gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/5 transition-all text-left group",
+              selectedUserIds.includes(currentUser.id) && currentSelection !== currentUser.id && "opacity-50 grayscale cursor-not-allowed"
+            )}
           >
             <img src={currentUser.avatar} className="w-10 h-10 rounded-full border-2 border-lime-primary/20 group-hover:border-lime-primary/50 transition-all" />
             <div>
-              <div className="text-xs font-black text-white">Kendim İçin Seç</div>
-              <div className="text-[9px] text-white/40 uppercase font-bold">Pozisyonu sen dolduracaksın</div>
+              <div className="text-xs font-black text-white uppercase tracking-tight">Kendim İçin Seç</div>
+              <div className="text-[9px] text-white/40 uppercase font-black tracking-tighter">Pozisyonu sen dolduracaksın</div>
             </div>
           </button>
         )}
@@ -142,7 +153,7 @@ const PositionPopover: React.FC<{
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Arkadaş veya grup ara..."
-              className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 pl-10 pr-4 text-xs text-white outline-none focus:border-lime-primary/50 transition-all placeholder:text-white/10"
+              className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 pl-10 pr-4 text-xs text-white outline-none focus:border-lime-primary/50 transition-all placeholder:text-white/10 font-bold"
             />
           </div>
         )}
@@ -156,8 +167,8 @@ const PositionPopover: React.FC<{
             >
               <img src={friend.avatar} className="w-8 h-8 rounded-full border border-white/10 group-hover:border-lime-primary/30 transition-all" />
               <div>
-                <div className="text-[11px] font-bold text-white">{friend.name}</div>
-                <div className="text-[9px] text-white/40 font-medium">@{friend.username}</div>
+                <div className="text-[11px] font-black text-white uppercase tracking-tight">{friend.name}</div>
+                <div className="text-[9px] text-white/40 font-black uppercase tracking-tighter">@{friend.username}</div>
               </div>
             </button>
           ))}
@@ -165,16 +176,23 @@ const PositionPopover: React.FC<{
           {tab === 'groups' && mateGroups.map(group => (
             <div key={group.id} className="space-y-1 pt-2 first:pt-0">
               <div className="text-[9px] font-black text-lime-primary/40 uppercase px-2 mb-1 tracking-widest">{group.name}</div>
-              {DEMO_USERS.filter(u => group.userIds.includes(u.id)).map(member => (
-                <button 
-                  key={member.id}
-                  onClick={() => onSelect(member.id)}
-                  className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-white/10 transition-all text-left border border-transparent hover:border-white/5 group"
-                >
-                  <img src={member.avatar} className="w-6 h-6 rounded-full border border-white/10 group-hover:border-lime-primary/30 transition-all" />
-                  <div className="text-[10px] font-bold text-white/80">{member.name}</div>
-                </button>
-              ))}
+              {DEMO_USERS.filter(u => group.userIds.includes(u.id)).map(member => {
+                const isAlreadySelected = selectedUserIds.includes(member.id) && currentSelection !== member.id;
+                return (
+                  <button 
+                    key={member.id}
+                    disabled={isAlreadySelected}
+                    onClick={() => onSelect(member.id)}
+                    className={cn(
+                      "w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-white/10 transition-all text-left border border-transparent hover:border-white/5 group",
+                      isAlreadySelected && "opacity-50 grayscale cursor-not-allowed"
+                    )}
+                  >
+                    <img src={member.avatar} className="w-6 h-6 rounded-full border border-white/10 group-hover:border-lime-primary/30 transition-all" />
+                    <div className="text-[10px] font-black text-white/80 uppercase tracking-tight">{member.name}</div>
+                  </button>
+                );
+              })}
             </div>
           ))}
         </div>
@@ -361,6 +379,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
               onClose={() => setPopoverPos(null)} 
               currentUser={currentUser}
               currentSelection={selected?.userId}
+              selectedPositions={selectedPositions}
               onSelect={(userId) => {
                 if (userId === null) {
                   setSelectedPositions(prev => prev.filter(p => p.pos !== pos));
@@ -368,13 +387,12 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                   return;
                 }
 
-                // Enforce single self-selection
-                if (userId === currentUser.id) {
-                  const alreadySelectedSelf = selectedPositions.some(p => p.userId === currentUser.id && p.pos !== pos);
-                  if (alreadySelectedSelf) {
-                    showToast('Kendiniz için sadece bir pozisyon seçebilirsiniz.');
-                    return;
-                  }
+                // Enforce single selection per user
+                const alreadySelectedUser = selectedPositions.some(p => p.userId === userId && p.pos !== pos);
+                if (alreadySelectedUser) {
+                  const userName = userId === currentUser.id ? 'Kendiniz' : (DEMO_USERS.find(u => u.id === userId)?.name || 'Bu kullanıcı');
+                  showToast(`${userName} için zaten bir pozisyon seçtiniz.`);
+                  return;
                 }
 
                 const price = court.pricePerPosition || (court.price / court.maxPlayers);
