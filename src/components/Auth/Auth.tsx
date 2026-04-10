@@ -17,12 +17,12 @@ const BACKGROUND_IMAGES = [
 ];
 
 import { SPORTS_DATA, THEME_COLORS } from '@/constants';
-import { SPORT_ROLES } from '@/constants/roles';
+import { SPORT_ROLES, ACCOUNT_ROLES } from '@/constants/roles';
 
 export const Auth: React.FC = () => {
   const { setIsAuthenticated, setCurrentUser, setAccentColor, accentColor } = useAppContext();
   const [showSplash, setShowSplash] = useState(true);
-  const [step, setStep] = useState<'login' | 'register-1' | 'register-2' | 'register-2.5' | 'register-2.7' | 'register-3' | 'register-payment' | 'register-4' | 'forgot-password'>('login');
+  const [step, setStep] = useState<'login' | 'register-1' | 'register-role' | 'register-2' | 'register-2.5' | 'register-2.7' | 'register-3' | 'register-payment' | 'register-4' | 'forgot-password'>('login');
   const [bgIndex, setBgIndex] = useState(0);
   const [rememberMe, setRememberMe] = useState(false);
   const [forgotEmail, setForgotEmail] = useState('');
@@ -36,6 +36,8 @@ export const Auth: React.FC = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showPassInfo, setShowPassInfo] = useState(false);
+  const [accountRole, setAccountRole] = useState('');
+  const [roleSearch, setRoleSearch] = useState('');
   const [branch, setBranch] = useState('');
   const [role, setRole] = useState('');
   const [dynamicFieldValue, setDynamicFieldValue] = useState('');
@@ -153,7 +155,7 @@ export const Auth: React.FC = () => {
 
   const handleNextStep1 = () => {
     if (validateStep1()) {
-      setStep('register-2');
+      setStep('register-role');
     }
   };
 
@@ -210,6 +212,7 @@ export const Auth: React.FC = () => {
       transactions: [],
       savedPosts: [],
       role: 'user',
+      accountRole,
       sportRole: role,
       extraDetails: dynamicFieldValue ? { [SPORT_ROLES[branch as keyof typeof SPORT_ROLES]?.find(r => r.name === role)?.dynamicFields?.label || 'Detay']: dynamicFieldValue } : {}
     });
@@ -721,6 +724,104 @@ export const Auth: React.FC = () => {
             </motion.div>
           )}
 
+          {step === 'register-role' && (
+            <motion.div
+              key="reg-role"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              className="space-y-6 central-card bg-black/40 backdrop-blur-xl border-white/10 shadow-2xl"
+            >
+              <div className="flex items-center gap-4 mb-8">
+                <button onClick={() => setStep('register-1')} className="w-8 h-8 text-black cut-corner flex items-center justify-center hover:scale-105 transition-transform" style={{ backgroundColor: accentColor }}>
+                  <ArrowLeft size={16} />
+                </button>
+                <div className="flex-1">
+                  <div className="h-1 bg-white/10 rounded-full overflow-hidden">
+                    <div className="h-full" style={{ backgroundColor: accentColor, width: '25%' }} />
+                  </div>
+                </div>
+                <span className="text-xs font-bold text-white/40">1.5/4</span>
+              </div>
+
+              <div className="mb-6">
+                <h2 className="text-2xl font-bold mb-1 text-white">Hesap Türünüz</h2>
+                <p className="text-white/60 text-xs">Platformdaki rolünüzü belirleyin</p>
+              </div>
+
+              <div className="space-y-4">
+                <Input 
+                  type="text" 
+                  placeholder="Rol ara..." 
+                  value={roleSearch}
+                  onChange={e => setRoleSearch(e.target.value)}
+                  className="bg-white/5 border-white/10 text-white text-xs"
+                />
+
+                <div className="max-h-[350px] overflow-y-auto no-scrollbar pr-1 space-y-6">
+                  {Object.entries(ACCOUNT_ROLES).map(([key, group]) => {
+                    const filteredRoles = group.roles.filter(r => r.name.toLowerCase().includes(roleSearch.toLowerCase()));
+                    if (filteredRoles.length === 0) return null;
+
+                    return (
+                      <div key={key} className="space-y-3">
+                        <div>
+                          <h3 className="text-sm font-bold text-white">{group.title}</h3>
+                          <p className="text-[10px] text-white/60">{group.description}</p>
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
+                          {filteredRoles.map((r) => (
+                            <div 
+                              key={r.name}
+                              onClick={() => setAccountRole(r.name)}
+                              className={cn(
+                                'relative aspect-video rounded-xl overflow-hidden cursor-pointer transition-all duration-300 group',
+                                accountRole === r.name ? 'ring-2 ring-offset-2 ring-offset-black/40 scale-[1.02] shadow-xl' : 'hover:scale-[1.02]'
+                              )}
+                              style={{ 
+                                '--tw-ring-color': accountRole === r.name ? accentColor : 'transparent',
+                                boxShadow: accountRole === r.name ? `0 10px 20px ${accentColor}33` : 'none'
+                              } as React.CSSProperties}
+                            >
+                              <img src={r.image} alt={r.name} className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                              <div className={cn(
+                                "absolute inset-0 transition-colors duration-300",
+                                accountRole === r.name ? "bg-black/20" : "bg-black/60 group-hover:bg-black/40"
+                              )} />
+                              
+                              <div className="absolute inset-0 p-3 flex flex-col justify-between">
+                                <div className="flex justify-between items-start">
+                                  <span className="text-2xl drop-shadow-md">{r.emoji}</span>
+                                  {accountRole === r.name && (
+                                    <div className="w-4 h-4 rounded-full flex items-center justify-center shadow-lg" style={{ backgroundColor: accentColor }}>
+                                      <CheckCircle2 size={10} className="text-black" />
+                                    </div>
+                                  )}
+                                </div>
+                                <div>
+                                  <span className="text-[8px] uppercase font-black tracking-widest text-white/80 drop-shadow-md">Rol</span>
+                                  <h3 className="text-xs font-bold text-white truncate w-full drop-shadow-md">{r.name}</h3>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+              <Button 
+                onClick={() => setStep('register-2')} 
+                disabled={!accountRole}
+                className="w-full py-4 text-lg mt-6 shadow-xl"
+                style={{ backgroundColor: accentColor, boxShadow: `0 10px 30px ${accentColor}44` }}
+              >
+                Devam Et
+              </Button>
+            </motion.div>
+          )}
+
           {step === 'register-2' && (
             <motion.div
               key="reg2"
@@ -730,7 +831,7 @@ export const Auth: React.FC = () => {
               className="space-y-6 central-card bg-black/40 backdrop-blur-xl border-white/10 shadow-2xl"
             >
               <div className="flex items-center gap-4 mb-8">
-                <button onClick={() => setStep('register-1')} className="w-8 h-8 text-black cut-corner flex items-center justify-center hover:scale-105 transition-transform" style={{ backgroundColor: accentColor }}>
+                <button onClick={() => setStep('register-role')} className="w-8 h-8 text-black cut-corner flex items-center justify-center hover:scale-105 transition-transform" style={{ backgroundColor: accentColor }}>
                   <ArrowLeft size={16} />
                 </button>
                 <div className="flex-1">
@@ -796,7 +897,13 @@ export const Auth: React.FC = () => {
                 </div>
               </div>
               <Button 
-                onClick={() => setStep('register-2.5')} 
+                onClick={() => {
+                  if (accountRole === 'Sporcu (Athlete)') {
+                    setStep('register-2.5');
+                  } else {
+                    setStep('register-3');
+                  }
+                }} 
                 disabled={!branch}
                 className="w-full py-4 text-lg mt-6 shadow-xl"
                 style={{ backgroundColor: accentColor, boxShadow: `0 10px 30px ${accentColor}44` }}
@@ -926,7 +1033,18 @@ export const Auth: React.FC = () => {
               className="space-y-6 central-card bg-black/40 backdrop-blur-xl border-white/10 shadow-2xl"
             >
               <div className="flex items-center gap-4 mb-8">
-                <button onClick={() => setStep('register-2')} className="w-8 h-8 text-black cut-corner flex items-center justify-center hover:scale-105 transition-transform" style={{ backgroundColor: accentColor }}>
+                <button onClick={() => {
+                  if (accountRole === 'Sporcu (Athlete)') {
+                    const selectedRole = SPORT_ROLES[branch as keyof typeof SPORT_ROLES]?.find(r => r.name === role);
+                    if (selectedRole?.dynamicFields) {
+                      setStep('register-2.7');
+                    } else {
+                      setStep('register-2.5');
+                    }
+                  } else {
+                    setStep('register-2');
+                  }
+                }} className="w-8 h-8 text-black cut-corner flex items-center justify-center hover:scale-105 transition-transform" style={{ backgroundColor: accentColor }}>
                   <ArrowLeft size={16} />
                 </button>
                 <div className="flex-1">
@@ -1173,13 +1291,17 @@ export const Auth: React.FC = () => {
                 {/* Profile & Cover Photo Upload */}
                 <div className="relative mb-8">
                   {/* Cover Photo */}
-                  <div 
-                    className="h-32 rounded-2xl bg-white/5 border border-white/10 overflow-hidden relative group cursor-pointer flex items-center justify-center"
-                    onClick={() => {
-                      const randomImage = ['1574629810360-7efbbe195018', '1504450758481-7338eba7524a', '1595435934249-5df7ed86e1c0'][Math.floor(Math.random() * 3)];
-                      setCover(`https://images.unsplash.com/photo-${randomImage}?auto=format&fit=crop&w=1200&q=80`);
-                    }}
-                  >
+                  <div className="h-32 rounded-2xl bg-white/5 border border-white/10 overflow-hidden relative group cursor-pointer flex items-center justify-center">
+                    <input 
+                      type="file" 
+                      accept="image/*" 
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" 
+                      onChange={(e) => {
+                        if (e.target.files && e.target.files[0]) {
+                          setCover(URL.createObjectURL(e.target.files[0]));
+                        }
+                      }} 
+                    />
                     {cover ? (
                       <img src={cover} alt="Cover" className="w-full h-full object-cover" />
                     ) : (
@@ -1194,10 +1316,17 @@ export const Auth: React.FC = () => {
                   </div>
 
                   {/* Avatar */}
-                  <div 
-                    className="absolute -bottom-8 left-6 w-20 h-20 rounded-full border-4 border-bg-primary bg-white/10 overflow-hidden group cursor-pointer flex items-center justify-center shadow-2xl"
-                    onClick={() => setAvatar(`https://i.pravatar.cc/150?u=${Math.random()}`)}
-                  >
+                  <div className="absolute -bottom-8 left-6 w-20 h-20 rounded-full border-4 border-bg-primary bg-white/10 overflow-hidden group cursor-pointer flex items-center justify-center shadow-2xl">
+                    <input 
+                      type="file" 
+                      accept="image/*" 
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" 
+                      onChange={(e) => {
+                        if (e.target.files && e.target.files[0]) {
+                          setAvatar(URL.createObjectURL(e.target.files[0]));
+                        }
+                      }} 
+                    />
                     {avatar ? (
                       <img src={avatar} alt="Avatar" className="w-full h-full object-cover" />
                     ) : (

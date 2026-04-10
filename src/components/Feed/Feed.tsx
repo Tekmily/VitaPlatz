@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Heart, MessageCircle, Share2, Bookmark, MoreHorizontal, PlusSquare, Gift, UserPlus, UserCheck } from 'lucide-react';
+import { Heart, MessageCircle, Share2, Bookmark, MoreHorizontal, PlusSquare, Gift, UserPlus, UserCheck, Eye } from 'lucide-react';
 import { Post, DEMO_USERS, DEMO_POSTS } from '@/types';
 import { SPORT_ROLES } from '@/constants/roles';
 import { Avatar, Button } from '../ui/UI';
@@ -22,6 +22,25 @@ export const Feed: React.FC = () => {
       }
     }
   }, [activePostId]);
+
+  const sortedPosts = React.useMemo(() => {
+    return [...DEMO_POSTS].sort((a, b) => {
+      const parseTime = (ts: string) => {
+        if (!ts || ts === 'Now') return 0;
+        const match = ts.match(/(\d+)\s*(h|d|w|m|y)/);
+        if (!match) return 999999;
+        const val = parseInt(match[1]);
+        const unit = match[2];
+        if (unit === 'h') return val;
+        if (unit === 'd') return val * 24;
+        if (unit === 'w') return val * 24 * 7;
+        if (unit === 'm') return val * 24 * 30;
+        if (unit === 'y') return val * 24 * 365;
+        return val;
+      };
+      return parseTime(a.timestamp) - parseTime(b.timestamp);
+    });
+  }, []);
 
   return (
     <div 
@@ -71,9 +90,9 @@ export const Feed: React.FC = () => {
       </AnimatePresence>
 
       {/* Posts */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 px-4 logo-style-item !bg-transparent !border-none">
-        {DEMO_POSTS.map(post => (
-          <div key={post.id} id={`post-${post.id}`}>
+      <div className="columns-1 md:columns-2 gap-6 px-4 logo-style-item !bg-transparent !border-none pb-6">
+        {sortedPosts.map(post => (
+          <div key={post.id} id={`post-${post.id}`} className="break-inside-avoid mb-6">
             <PostCard post={post} />
           </div>
         ))}
@@ -137,7 +156,7 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
       </AnimatePresence>
       <div className="p-4 flex items-center justify-between">
         <div className="flex items-center gap-3 cursor-pointer" onClick={handleUserClick}>
-          <Avatar src={user.avatar} size="md" />
+          <Avatar src={user.avatar} size="md" roleEmoji={roleInfo?.emoji} roleName={roleInfo?.name} />
           <div>
             <div className="flex items-center gap-1">
               <span className="text-sm font-bold">{user.name}</span>
@@ -197,6 +216,7 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             className="overflow-hidden bg-text-primary/5 border-y border-text-primary/5"
+            data-swipe-ignore="true"
           >
             <div className="p-4 space-y-4 max-h-[300px] overflow-y-auto no-scrollbar">
               {[1, 2, 3, 4].map(i => (
@@ -240,6 +260,7 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             className="overflow-hidden bg-lime-primary/5 border-y border-lime-primary/10"
+            data-swipe-ignore="true"
           >
             <div className="p-4 space-y-3 max-h-[200px] overflow-y-auto no-scrollbar">
               <div className="flex items-center gap-2 mb-2">
@@ -289,6 +310,7 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
             className="card-action-btn"
           >
             <PlusSquare size={20} />
+            <span className="text-xs font-bold">{post.storyShares?.count || 0}</span>
           </Button>
 
           <Button 
@@ -301,10 +323,15 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
             <span className="text-xs font-bold">{post.gifts}</span>
           </Button>
 
+          <div className="flex items-center gap-1 text-text-primary/40 ml-2">
+            <Eye size={14} />
+            <span className="text-[10px] font-bold">{post.views || 0}</span>
+          </div>
+
           {post.storyShares && (
             <button 
               onClick={() => setIsSharesExpanded(!isSharesExpanded)}
-              className="flex items-center gap-1 group"
+              className="flex items-center gap-1 group ml-2"
             >
               <div className="flex -space-x-2">
                 {post.storyShares.users.slice(0, 3).map(u => (
@@ -312,7 +339,7 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
                 ))}
               </div>
               <span className="text-[10px] font-bold text-text-primary/40 group-hover:text-lime-primary transition-colors">
-                +{post.storyShares.count} paylaşım
+                +{post.storyShares.count} hikaye
               </span>
             </button>
           )}

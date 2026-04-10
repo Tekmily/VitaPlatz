@@ -1,3 +1,62 @@
+export const ACCOUNT_ROLES = {
+  commercial: {
+    title: 'Ticari Roller',
+    description: 'İşletme ve gelir odaklı',
+    roles: [
+      { name: 'Kulüp Yöneticisi', emoji: '🏢', image: 'https://images.unsplash.com/photo-1444653614773-995cb1ef9efa?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Federasyon/Lig Yöneticisi', emoji: '🏛️', image: 'https://images.unsplash.com/photo-1444653614773-995cb1ef9efa?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Spor Ajansı/Ajan', emoji: '💼', image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Sponsorluk Koordinatörü', emoji: '🤝', image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Marka/Pazarlama Yöneticisi', emoji: '📈', image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Kontrat Müzakerecisi', emoji: '📝', image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Finans Yöneticisi', emoji: '💰', image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Spor Muhasebecisi', emoji: '📊', image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Bilet Satış Temsilcisi', emoji: '🎫', image: 'https://images.unsplash.com/photo-1444653614773-995cb1ef9efa?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Etkinlik Koordinatörü', emoji: '🎪', image: 'https://images.unsplash.com/photo-1444653614773-995cb1ef9efa?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Turnuva Direktörü', emoji: '🏆', image: 'https://images.unsplash.com/photo-1444653614773-995cb1ef9efa?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Tesis/Stadyum Operasyon Yöneticisi', emoji: '🏟️', image: 'https://images.unsplash.com/photo-1444653614773-995cb1ef9efa?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Sponsorluk Yöneticisi', emoji: '🤝', image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Malzeme Mühendisi', emoji: '⚙️', image: 'https://images.unsplash.com/photo-1444653614773-995cb1ef9efa?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Malzeme Yöneticisi', emoji: '📦', image: 'https://images.unsplash.com/photo-1444653614773-995cb1ef9efa?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Spor Finans ve İşletme Profesyonelleri', emoji: '💼', image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Sponsorluk Ajansı/Temsilcisi', emoji: '🏢', image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=800&q=80' }
+    ]
+  },
+  user: {
+    title: 'Kullanıcı Roller',
+    description: 'Spor ve hizmet alanında aktif',
+    roles: [
+      { name: 'Sporcu (Athlete)', emoji: '🏃', image: 'https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Baş Antrenör', emoji: '📋', image: 'https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Yardımcı Antrenör', emoji: '📝', image: 'https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Gözlemci (Scout)', emoji: '👁️', image: 'https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Hakem', emoji: '⚖️', image: 'https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Jüri Üyesi', emoji: '🧑‍⚖️', image: 'https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Fizyoterapist', emoji: '💆', image: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Spor Hekimi', emoji: '🩺', image: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Beslenme Uzmanı', emoji: '🥗', image: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Spor Psikoloğu', emoji: '🧠', image: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Performans Analisti/Spor İstatistikçisi', emoji: '📊', image: 'https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Kişisel Antrenör/Kondisyon Koçu', emoji: '💪', image: 'https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Egzersiz Fizyoloğu', emoji: '🫀', image: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Kinezolog', emoji: '🦴', image: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Spiker (Spor Spikeri)', emoji: '🎙️', image: 'https://images.unsplash.com/photo-1522869635100-9f4c5e86aa37?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Spor Yayıncısı (play‑by‑play anlatıcı)', emoji: '🎧', image: 'https://images.unsplash.com/photo-1522869635100-9f4c5e86aa37?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Spor Yazarı/Muhabiri', emoji: '✍️', image: 'https://images.unsplash.com/photo-1522869635100-9f4c5e86aa37?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Spor Editörü', emoji: '📰', image: 'https://images.unsplash.com/photo-1522869635100-9f4c5e86aa37?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Fotoğrafçı/Kameraman', emoji: '📸', image: 'https://images.unsplash.com/photo-1522869635100-9f4c5e86aa37?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Sosyal Medya Yöneticisi', emoji: '📱', image: 'https://images.unsplash.com/photo-1522869635100-9f4c5e86aa37?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Halkla İlişkiler Uzmanı', emoji: '🗣️', image: 'https://images.unsplash.com/photo-1522869635100-9f4c5e86aa37?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Taraftar (seyirci)', emoji: '👏', image: 'https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Maskot/Cheerleader', emoji: '🦁', image: 'https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Gönüllü ve Destek Personeli', emoji: '🤝', image: 'https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Spor Bilimcisi/Data Analisti', emoji: '🔬', image: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Spor Kulübü Eğitmeni/Öğretmen', emoji: '🏫', image: 'https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Topluluk Programı Koordinatörü', emoji: '🌍', image: 'https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=800&q=80' }
+    ]
+  }
+};
+
 export const SPORT_ROLES: Record<string, { name: string; emoji: string; dynamicFields?: { label: string; options: string[] } }[]> = {
   MMA: [
     { name: 'Striker', emoji: '⚔️' },

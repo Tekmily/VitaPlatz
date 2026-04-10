@@ -61,6 +61,14 @@ export function useSwipe({ onSwipeLeft, onSwipeRight, threshold = 50, velocityTh
         isDragging.current = false;
         return;
       }
+
+      // Ignore if text is selected
+      const selection = window.getSelection();
+      if (selection && selection.toString().length > 0) {
+        touchStart.current = null;
+        isDragging.current = false;
+        return;
+      }
       
       const x = 'changedTouches' in e ? e.changedTouches[0].clientX : e.clientX;
       const y = 'changedTouches' in e ? e.changedTouches[0].clientY : e.clientY;

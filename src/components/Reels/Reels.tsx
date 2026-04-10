@@ -51,6 +51,21 @@ const ReelItem: React.FC<{ reel: any }> = ({ reel }) => {
   const [bookmarked, setBookmarked] = useState(false);
   const [isCommentsExpanded, setIsCommentsExpanded] = useState(false);
   const [isSharesExpanded, setIsSharesExpanded] = useState(false);
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    const handleTimeUpdate = () => {
+      if (video.duration) {
+        setProgress((video.currentTime / video.duration) * 100);
+      }
+    };
+
+    video.addEventListener('timeupdate', handleTimeUpdate);
+    return () => video.removeEventListener('timeupdate', handleTimeUpdate);
+  }, []);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -136,6 +151,31 @@ const ReelItem: React.FC<{ reel: any }> = ({ reel }) => {
 
       {/* Overlay Controls */}
       <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/60 pointer-events-none" />
+
+      {/* Play/Pause Overlay */}
+      {!isPlaying && (
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
+          <div className="bg-black/40 rounded-full p-4 backdrop-blur-sm">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+          </div>
+        </div>
+      )}
+
+      {/* Progress Bar */}
+      <div className="absolute bottom-0 left-0 right-0 h-1 bg-white/20 z-30 cursor-pointer" onClick={(e) => {
+        if (videoRef.current) {
+          const rect = e.currentTarget.getBoundingClientRect();
+          const pos = (e.clientX - rect.left) / rect.width;
+          videoRef.current.currentTime = pos * videoRef.current.duration;
+        }
+      }}>
+        <div 
+          className="h-full bg-lime-primary transition-all duration-100" 
+          style={{ width: `${progress}%` }}
+        />
+      </div>
 
       {/* Top Controls removed as per request */}
 

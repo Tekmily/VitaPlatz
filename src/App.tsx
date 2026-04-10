@@ -73,7 +73,9 @@ const AppContent: React.FC = () => {
   const totalTabs = 9; // Simplified tabs for users, admin features are now overlays or specific views
 
   const profileUser = (activeProfileUserId || activeOverlay === 'settings') 
-    ? DEMO_USERS.find(u => u.id === (activeProfileUserId || currentUser.id)) 
+    ? (activeProfileUserId === currentUser.id || (!activeProfileUserId && activeOverlay === 'settings') 
+        ? currentUser 
+        : DEMO_USERS.find(u => u.id === activeProfileUserId)) 
     : null;
 
   const activeCourt = activeCourtId ? DEMO_COURTS.find(c => c.id === activeCourtId) : null;

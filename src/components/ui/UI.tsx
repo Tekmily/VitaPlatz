@@ -62,8 +62,8 @@ export const Card: React.FC<React.HTMLAttributes<HTMLDivElement> & { cut?: boole
   </div>
 );
 
-export const Avatar: React.FC<{ src: string; size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'; isLive?: boolean; hasStory?: boolean; className?: string; cut?: boolean }> = ({
-  src, size = 'md', isLive, hasStory, className, cut = true
+export const Avatar: React.FC<{ src: string; size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'; isLive?: boolean; hasStory?: boolean; className?: string; cut?: boolean; roleEmoji?: string; roleName?: string }> = ({
+  src, size = 'md', isLive, hasStory, className, cut = true, roleEmoji, roleName
 }) => {
   const sizes = {
     xs: 'w-6 h-6',
@@ -74,7 +74,7 @@ export const Avatar: React.FC<{ src: string; size?: 'xs' | 'sm' | 'md' | 'lg' | 
   };
 
   return (
-    <div className={cn('relative inline-block shrink-0 bg-transparent border-none', sizes[size], className)}>
+    <div className={cn('relative inline-block shrink-0 bg-transparent border-none group', sizes[size], className)}>
       {hasStory && (
         <div className={cn("absolute inset-0 -m-1 story-ring p-[2px]", cut ? "cut-corner" : "rounded-full")}>
           <div className={cn("w-full h-full bg-transparent", cut ? "cut-corner" : "rounded-full")} />
@@ -92,6 +92,14 @@ export const Avatar: React.FC<{ src: string; size?: 'xs' | 'sm' | 'md' | 'lg' | 
       {isLive && (
         <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 z-20 bg-red-500 text-[8px] font-bold px-1 rounded live-pulse">
           LIVE
+        </div>
+      )}
+      {roleEmoji && (
+        <div 
+          className="absolute -bottom-1 -right-1 z-20 bg-black/60 backdrop-blur-sm p-1 rounded-full border border-white/10 flex items-center justify-center opacity-70 hover:opacity-100 transition-opacity cursor-help"
+          title={roleName}
+        >
+          <span className="text-[10px] leading-none">{roleEmoji}</span>
         </div>
       )}
     </div>

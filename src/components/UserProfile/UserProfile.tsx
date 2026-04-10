@@ -185,6 +185,8 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                 size="xl" 
                 cut={true}
                 className="w-32 h-32 border-none shadow-2xl" 
+                roleEmoji={user.role === 'admin' ? '🛡️' : SPORT_ROLES[user.branch as keyof typeof SPORT_ROLES]?.find(r => r.name === user.sportRole)?.emoji}
+                roleName={user.role === 'admin' ? 'Admin' : user.sportRole}
               />
               {isEditing && (
                 <button 

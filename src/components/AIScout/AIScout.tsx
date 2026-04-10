@@ -4,6 +4,7 @@ import { X, Brain, Activity, Target, Zap, Shield, Download } from 'lucide-react'
 import { useAppContext } from '@/context/AppContext';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import { Button, Input, Badge } from '../ui/UI';
+import { cn } from '@/lib/utils';
 
 const radarData = [
   { subject: 'Pace', A: 85, fullMark: 100 },
@@ -26,11 +27,35 @@ export const AIScoutContent: React.FC = () => {
   const { accentColor, showToast } = useAppContext();
   const [selectedSport, setSelectedSport] = React.useState<string>('Football');
   const [selectedLevel, setSelectedLevel] = React.useState<string>('Elite');
+  
+  // Chat State
+  const [chatMessages, setChatMessages] = React.useState([
+    { role: 'ai', text: 'Merhaba! Ben AI Scout. Performansın, antrenmanların veya taktiklerin hakkında bana her şeyi sorabilirsin.' },
+    { role: 'user', text: 'Hücumda nasıl daha etkili olabilirim?' },
+    { role: 'ai', text: 'Verilerine göre, dar alanda top sürme becerin çok yüksek. Kanat organizasyonlarında içe kat ederek şut çekmeyi denemelisin.' }
+  ]);
+  const [chatInput, setChatInput] = React.useState('');
+
+  // Compare Mode State
+  const [isCompareMode, setIsCompareMode] = React.useState(false);
+
+  // Upload Modal State
+  const [showUploadModal, setShowUploadModal] = React.useState(false);
+
+  const handleSendMessage = () => {
+    if (!chatInput.trim()) return;
+    setChatMessages([...chatMessages, { role: 'user', text: chatInput }]);
+    setChatInput('');
+    showToast('AI Analiz ediyor...');
+    setTimeout(() => {
+      setChatMessages(prev => [...prev, { role: 'ai', text: 'Bu harika bir soru! Verilerini incelediğimde, bu alanda gelişime açık olduğunu görüyorum. Yeni antrenman programına bu konuyu ekledim.' }]);
+    }, 1500);
+  };
 
   return (
     <div className="space-y-8">
-      {/* Filters */}
-      <div className="flex flex-wrap gap-4 p-4 logo-style-card mb-4">
+      {/* Filters & Actions */}
+      <div className="flex flex-wrap gap-4 p-4 logo-style-card mb-4 items-end">
         <div className="flex-1 min-w-[200px]">
           <label className="text-[10px] uppercase font-black text-text-primary/40 mb-1.5 block">Branş Belirleyin</label>
           <select 
@@ -67,7 +92,54 @@ export const AIScoutContent: React.FC = () => {
             <option value="Elite">Elit</option>
           </select>
         </div>
+        <div className="flex gap-2 w-full md:w-auto">
+          <Button 
+            variant={isCompareMode ? 'primary' : 'outline'} 
+            onClick={() => setIsCompareMode(!isCompareMode)}
+            className="flex-1 md:flex-none"
+          >
+            {isCompareMode ? 'Karşılaştırmayı Kapat' : 'Karşılaştır'}
+          </Button>
+          <Button 
+            variant="secondary" 
+            onClick={() => setShowUploadModal(true)}
+            className="flex-1 md:flex-none"
+          >
+            Veri Yükle
+          </Button>
+        </div>
       </div>
+
+      {showUploadModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="bg-bg-primary border border-white/10 rounded-2xl p-6 w-full max-w-md">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-lg font-bold">Performans Verisi Yükle</h3>
+              <button onClick={() => setShowUploadModal(false)}><X size={20} /></button>
+            </div>
+            <div className="space-y-4">
+              <div>
+                <label className="text-xs text-white/60 mb-1 block">Manuel Veri Girişi (CSV/JSON)</label>
+                <input type="file" className="w-full text-sm bg-white/5 border border-white/10 rounded-lg p-2" />
+              </div>
+              <div className="text-center text-white/40 text-xs">veya</div>
+              <div>
+                <label className="text-xs text-white/60 mb-1 block">API Entegrasyonu (Örn: Strava, Garmin)</label>
+                <Input placeholder="API Anahtarı veya Bağlantı URL'si" className="w-full" />
+              </div>
+              <Button 
+                className="w-full mt-4" 
+                onClick={() => {
+                  showToast('Veriler başarıyla yüklendi ve analiz ediliyor.');
+                  setShowUploadModal(false);
+                }}
+              >
+                Yükle ve Analiz Et
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
       {/* Left Column - Radar & Stats */}
@@ -77,15 +149,31 @@ export const AIScoutContent: React.FC = () => {
             <Target size={18} className="text-lime-primary" />
             Player Attributes
           </h3>
-          <div className="central-card h-[300px] !p-4">
-            <ResponsiveContainer width="100%" height="100%">
-              <RadarChart cx="50%" cy="50%" outerRadius="80%" data={radarData}>
-                <PolarGrid stroke="rgba(255,255,255,0.1)" />
-                <PolarAngleAxis dataKey="subject" tick={{ fill: 'rgba(255,255,255,0.6)', fontSize: 12 }} />
-                <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} axisLine={false} />
-                <Radar name="Player" dataKey="A" stroke={accentColor} fill={accentColor} fillOpacity={0.4} />
-              </RadarChart>
-            </ResponsiveContainer>
+          <div className={`central-card ${isCompareMode ? 'h-[600px] flex flex-col gap-4' : 'h-[300px]'} !p-4`}>
+            <div className="flex-1">
+              {isCompareMode && <div className="text-center text-xs font-bold mb-2">Oyuncu 1</div>}
+              <ResponsiveContainer width="100%" height="100%">
+                <RadarChart cx="50%" cy="50%" outerRadius="80%" data={radarData}>
+                  <PolarGrid stroke="rgba(255,255,255,0.1)" />
+                  <PolarAngleAxis dataKey="subject" tick={{ fill: 'rgba(255,255,255,0.6)', fontSize: 12 }} />
+                  <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} axisLine={false} />
+                  <Radar name="Player 1" dataKey="A" stroke={accentColor} fill={accentColor} fillOpacity={0.4} isAnimationActive={true} animationDuration={1500} animationEasing="ease-out" />
+                </RadarChart>
+              </ResponsiveContainer>
+            </div>
+            {isCompareMode && (
+              <div className="flex-1 border-t border-white/10 pt-4">
+                <div className="text-center text-xs font-bold mb-2">Oyuncu 2 (Rakip / Hedef)</div>
+                <ResponsiveContainer width="100%" height="100%">
+                  <RadarChart cx="50%" cy="50%" outerRadius="80%" data={radarData.map(d => ({...d, A: Math.max(40, d.A - Math.floor(Math.random() * 20) + 10)}))}>
+                    <PolarGrid stroke="rgba(255,255,255,0.1)" />
+                    <PolarAngleAxis dataKey="subject" tick={{ fill: 'rgba(255,255,255,0.6)', fontSize: 12 }} />
+                    <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} axisLine={false} />
+                    <Radar name="Player 2" dataKey="A" stroke="#3b82f6" fill="#3b82f6" fillOpacity={0.4} isAnimationActive={true} animationDuration={1500} animationEasing="ease-out" />
+                  </RadarChart>
+                </ResponsiveContainer>
+              </div>
+            )}
           </div>
         </div>
 
@@ -113,29 +201,34 @@ export const AIScoutContent: React.FC = () => {
             AI Scout'a Soru Sor
           </h3>
           <div className="central-card !p-5 space-y-4">
-            <div className="h-40 overflow-y-auto no-scrollbar space-y-3 mb-4">
-              <div className="bg-text-primary/5 p-3 rounded-xl rounded-tl-none text-xs text-text-primary/80">
-                Merhaba! Ben AI Scout. Performansın, antrenmanların veya taktiklerin hakkında bana her şeyi sorabilirsin.
-              </div>
-              <div className="bg-lime-primary/10 border border-lime-primary/20 p-3 rounded-xl rounded-tr-none text-xs text-lime-primary ml-8">
-                Hücumda nasıl daha etkili olabilirim?
-              </div>
-              <div className="bg-text-primary/5 p-3 rounded-xl rounded-tl-none text-xs text-text-primary/80">
-                Verilerine göre, dar alanda top sürme becerin çok yüksek. Kanat organizasyonlarında içe kat ederek şut çekmeyi denemelisin.
-              </div>
+            <div className="h-40 overflow-y-auto no-scrollbar space-y-3 mb-4 flex flex-col">
+              {chatMessages.map((msg, idx) => (
+                <div 
+                  key={idx} 
+                  className={cn(
+                    "p-3 rounded-xl text-xs max-w-[85%]",
+                    msg.role === 'ai' 
+                      ? "bg-text-primary/5 rounded-tl-none text-text-primary/80 self-start" 
+                      : "bg-lime-primary/10 border border-lime-primary/20 rounded-tr-none text-lime-primary self-end"
+                  )}
+                >
+                  {msg.text}
+                </div>
+              ))}
             </div>
             <div className="flex gap-2">
               <Input 
                 placeholder="Soru sor..." 
                 className="flex-1 h-10 text-xs"
+                value={chatInput}
+                onChange={(e) => setChatInput(e.target.value)}
                 onKeyPress={(e) => {
                   if (e.key === 'Enter') {
-                    showToast('AI Analiz ediyor...');
-                    (e.target as HTMLInputElement).value = '';
+                    handleSendMessage();
                   }
                 }}
               />
-              <Button size="sm" className="h-10 px-4" onClick={() => showToast('AI Analiz ediyor...')}>Sor</Button>
+              <Button size="sm" className="h-10 px-4" onClick={handleSendMessage}>Sor</Button>
             </div>
           </div>
         </div>
@@ -167,19 +260,39 @@ export const AIScoutContent: React.FC = () => {
             <Shield size={18} className="text-lime-primary" />
             Recent Match Ratings
           </h3>
-          <div className="central-card h-[200px] !p-4">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={performanceData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
-                <XAxis dataKey="name" stroke="rgba(255,255,255,0.4)" fontSize={12} tickLine={false} axisLine={false} />
-                <YAxis domain={[0, 10]} stroke="rgba(255,255,255,0.4)" fontSize={12} tickLine={false} axisLine={false} />
-                <Tooltip 
-                  cursor={{ fill: 'rgba(255,255,255,0.05)' }}
-                  contentStyle={{ backgroundColor: '#18181b', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px' }}
-                />
-                <Bar dataKey="score" fill={accentColor} radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+          <div className={`central-card ${isCompareMode ? 'h-[400px] flex flex-col gap-4' : 'h-[200px]'} !p-4`}>
+            <div className="flex-1">
+              {isCompareMode && <div className="text-center text-xs font-bold mb-2">Oyuncu 1</div>}
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={performanceData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
+                  <XAxis dataKey="name" stroke="rgba(255,255,255,0.4)" fontSize={12} tickLine={false} axisLine={false} />
+                  <YAxis domain={[0, 10]} stroke="rgba(255,255,255,0.4)" fontSize={12} tickLine={false} axisLine={false} />
+                  <Tooltip 
+                    cursor={{ fill: 'rgba(255,255,255,0.05)' }}
+                    contentStyle={{ backgroundColor: '#18181b', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px' }}
+                  />
+                  <Bar dataKey="score" fill={accentColor} radius={[4, 4, 0, 0]} isAnimationActive={true} animationDuration={1500} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+            {isCompareMode && (
+              <div className="flex-1 border-t border-white/10 pt-4">
+                <div className="text-center text-xs font-bold mb-2">Oyuncu 2</div>
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={performanceData.map(d => ({...d, score: Math.max(5, d.score - Math.random() * 2)}))}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
+                    <XAxis dataKey="name" stroke="rgba(255,255,255,0.4)" fontSize={12} tickLine={false} axisLine={false} />
+                    <YAxis domain={[0, 10]} stroke="rgba(255,255,255,0.4)" fontSize={12} tickLine={false} axisLine={false} />
+                    <Tooltip 
+                      cursor={{ fill: 'rgba(255,255,255,0.05)' }}
+                      contentStyle={{ backgroundColor: '#18181b', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px' }}
+                    />
+                    <Bar dataKey="score" fill="#3b82f6" radius={[4, 4, 0, 0]} isAnimationActive={true} animationDuration={1500} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            )}
           </div>
         </div>
       </div>
