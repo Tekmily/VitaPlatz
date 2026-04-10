@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { User, DEMO_USERS, SettingsState, LanguageCode, Booking, LANGUAGES, SportBranch, MateGroup } from '@/types';
+import { User, DEMO_USERS, SettingsState, LanguageCode, Booking, LANGUAGES, SportBranch, MateGroup, DEMO_COURTS } from '@/types';
 
 export type OverlayType = 'none' | 'profile' | 'inbox' | 'chat' | 'edit-profile' | 'userlist' | 'ai-scout' | 'newpost' | 'notifs' | 'settings' | 'messaging' | 'admin-refunds' | 'admin-payments' | 'admin-expenses' | 'admin-ads' | 'admin-reviews' | 'admin-transfer' | 'story-create' | 'reels-create' | 'live-stream' | 'create-menu';
 type SheetType = 'none' | 'comments' | 'share' | 'gift' | 'match' | 'court';
@@ -52,8 +52,9 @@ interface AppContextType {
   setIsMessageWindowOpen: (isOpen: boolean) => void;
   bookings: Booking[];
   messages: any[];
-  sendMessage: (text: string, sender?: string) => void;
+  sendMessage: (text: string, sender?: string, receiverId?: string) => void;
   bookCourt: (booking: Booking) => void;
+  bookMultiplePositions: (bookings: Booking[]) => void;
   cancelBooking: (bookingId: string) => void;
   deductVtCoin: (amount: number, description: string, type: 'withdrawal' | 'booking') => boolean;
   reportTransaction: (transactionId: string) => void;
@@ -133,16 +134,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
   };
 
-  const sendMessage = (text: string, sender: string = 'System') => {
+  const sendMessage = (text: string, sender: string = 'System', receiverId?: string) => {
     const newMessage = {
       id: Math.random().toString(36).substr(2, 9),
       text,
       sender,
+      receiverId,
       timestamp: new Date().toISOString(),
       isRead: false
     };
     setMessages(prev => [newMessage, ...prev]);
-    showToast(`Yeni mesaj: ${text.substring(0, 30)}...`);
+    if (!receiverId) {
+      showToast(`Yeni mesaj: ${text.substring(0, 30)}...`);
+    }
   };
 
   useEffect(() => {
@@ -271,42 +275,60 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const bookCourt = (booking: Booking) => {
-    // Check for double booking or position conflicts
-    const isConflict = bookings.some(b => 
-      b.courtId === booking.courtId && 
-      b.date === booking.date && 
-      b.time === booking.time && 
-      b.position === booking.position &&
-      b.status !== 'cancelled'
-    );
+    bookMultiplePositions([booking]);
+  };
 
-    if (isConflict) {
-      showToast(t('booking_error_conflict'));
-      return;
+  const bookMultiplePositions = (newBookings: Booking[]) => {
+    const totalPrice = newBookings.reduce((sum, b) => sum + b.price, 0);
+    
+    // Check for conflicts for all positions
+    for (const booking of newBookings) {
+      const isConflict = bookings.some(b => 
+        b.courtId === booking.courtId && 
+        b.date === booking.date && 
+        b.time === booking.time && 
+        b.position === booking.position &&
+        b.status !== 'cancelled'
+      );
+
+      if (isConflict) {
+        showToast(`${booking.position} ${t('booking_error_conflict')}`);
+        return;
+      }
     }
 
-    // Check if user already has a booking at this time
-    const userConflict = bookings.some(b =>
-      b.userId === currentUser.id &&
-      b.date === booking.date &&
-      b.time === booking.time &&
-      b.status !== 'cancelled'
-    );
-
-    if (userConflict) {
-      showToast(t('booking_error_user_conflict'));
-      return;
-    }
-
-    const success = deductVtCoin(booking.price, `${t('court')} ${t('courts').toLowerCase()}: ${booking.position}`, 'booking');
+    const success = deductVtCoin(totalPrice, `${t('court')} ${t('courts').toLowerCase()} rezervasyonu`, 'booking');
     
     if (success) {
-      setBookings(prev => [...prev, booking]);
+      setBookings(prev => [...prev, ...newBookings]);
       showToast(t('booking_success'));
-      sendMessage(
-        `Rezervasyonunuz onaylandı! Kod: ${booking.bookingCode}. 3 saat kala iptal etmezseniz para iadesi yapılmayacaktır.`,
-        'VitaPlatz Destek'
-      );
+      
+      newBookings.forEach(booking => {
+        if (booking.userId === currentUser.id) {
+          sendMessage(
+            `Rezervasyonunuz onaylandı! Kod: ${booking.bookingCode}. 3 saat kala iptal etmezseniz para iadesi yapılmayacaktır.`,
+            'VitaPlatz Destek'
+          );
+        } else {
+          // Booked for a friend
+          const friend = DEMO_USERS.find(u => u.id === booking.userId);
+          const court = DEMO_COURTS.find(c => c.id === booking.courtId);
+          if (friend && court) {
+            const msg = `Senin için ${court.name}/${court.location} sahasına bugün saat ${booking.time} arası ${booking.position} pozisyonunu kiraladım bilgin olsun sahada görüşmek üzere.`;
+            sendMessage(msg, currentUser.name, friend.id);
+            
+            // Also add a notification for the friend
+            setNotifications(prev => [{
+              id: Date.now(),
+              type: 'match',
+              user: currentUser.name,
+              text: `${court.name} sahasında senin için yer ayırdı!`,
+              time: 'Şimdi',
+              read: false
+            }, ...prev]);
+          }
+        }
+      });
     }
   };
 
@@ -376,7 +398,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       activeMatchId, setActiveMatchId,
       activeProfileUserId, setActiveProfileUserId,
       isMessageWindowOpen, setIsMessageWindowOpen,
-      bookings, bookCourt, cancelBooking,
+      bookings, bookCourt, bookMultiplePositions, cancelBooking,
       messages, sendMessage,
       deductVtCoin, reportTransaction,
       t,

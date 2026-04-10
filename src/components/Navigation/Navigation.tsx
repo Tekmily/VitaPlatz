@@ -2,7 +2,7 @@ import React from 'react';
 import { motion } from 'motion/react';
 import { 
   Home, Search, PlaySquare, Radio, Trophy, 
-  MapPin, Users, BarChart3, CreditCard, 
+  MapPin, Users, BarChart3, CreditCard, Handshake,
   MessageSquare, Bell, PlusSquare, Menu, Brain, Settings as SettingsIcon, MoreHorizontal,
   RefreshCcw, ArrowRightLeft, Calculator, Megaphone, PieChart, Smile, ShieldCheck, LogOut, User,
   Zap
@@ -24,6 +24,7 @@ export const Sidebar: React.FC = () => {
     { icon: Radio, label: t.live, id: 3 },
     { icon: Trophy, label: t.matches, id: 4 },
     { icon: MapPin, label: t.courts, id: 5 },
+    { icon: Handshake, label: 'Saha Arkadaşlığı', id: 'players', isOverlay: false },
     { icon: Users, label: t.teams, id: 6 },
     { icon: BarChart3, label: t.leaderboard, id: 7 },
     { icon: CreditCard, label: t.payment, id: 8 },
@@ -153,6 +154,7 @@ export const BottomNav: React.FC = () => {
     { icon: Radio, id: 3, label: t.live },
     { icon: Trophy, id: 4, label: t.matches },
     { icon: MapPin, id: 5, label: t.courts },
+    { icon: Handshake, id: 'players', label: 'Arkadaş' },
     { icon: Users, id: 6, label: t.teams },
     { icon: BarChart3, id: 7, label: t.leaderboard },
     { icon: CreditCard, id: 8, label: t.payment },

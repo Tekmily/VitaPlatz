@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { MapPin, Star, Calendar, Clock, ChevronRight, Map as MapIcon, List, Navigation, Globe, ExternalLink, ChevronDown, ChevronUp, UserPlus, Users } from 'lucide-react';
+import { MapPin, Star, Calendar, Clock, ChevronRight, Map as MapIcon, List, Navigation, Globe, ExternalLink, ChevronDown, ChevronUp, UserPlus, Users, Handshake } from 'lucide-react';
 import { DEMO_COURTS, Court, SportBranch, DEMO_USERS } from '@/types';
 import { SPORTS_DATA } from '@/constants';
 import { Button, Avatar } from '../ui/UI';
@@ -143,7 +143,7 @@ export const Courts: React.FC = () => {
               onClick={() => setActiveTab('players')}
               className="gap-2"
             >
-              <Users size={16} />
+              <Handshake size={16} />
               Arkadaş
             </Button>
           </div>

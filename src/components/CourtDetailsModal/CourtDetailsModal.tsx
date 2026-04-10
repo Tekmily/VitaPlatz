@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Calendar, Clock, MapPin, CreditCard, CheckCircle2, User, Star, Heart, Share2, MessageSquare, Map, Navigation, ThumbsUp, Send, Info, Copy, Image as ImageIcon } from 'lucide-react';
+import { X, Calendar, Clock, MapPin, CreditCard, CheckCircle2, User, Star, Heart, Share2, MessageSquare, Map, Navigation, ThumbsUp, Send, Info, Copy, Image as ImageIcon, Search, Users, Brain } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
-import { Court } from '@/types';
+import { Court, DEMO_USERS, Booking } from '@/types';
 import { cn } from '@/lib/utils';
 import { Button, Input } from '../ui/UI';
 import { fetchImages } from '@/services/imageApi';
@@ -47,36 +47,140 @@ interface CourtDetailsModalProps {
 const PositionButton: React.FC<{ 
   pos: string; 
   status: 'available' | 'rented' | 'pending' | 'selected'; 
-  onSelect: (pos: string) => void 
-}> = ({ pos, status, onSelect }) => {
+  onSelect: (pos: string) => void;
+  selectedUser?: { name: string; avatar: string };
+}> = ({ pos, status, onSelect, selectedUser }) => {
   const isDisabled = status === 'rented' || status === 'pending';
   
   return (
-    <button
-      disabled={isDisabled}
-      onClick={() => onSelect(pos)}
-      className={cn(
-        "w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-[9px] sm:text-[10px] font-black transition-all border-2 shadow-xl transform active:scale-95",
-        status === 'rented' && "bg-red-500/20 border-red-500/50 text-red-500 cursor-not-allowed",
-        status === 'pending' && "bg-yellow-500/20 border-yellow-500/50 text-yellow-500 cursor-not-allowed animate-pulse",
-        status === 'selected' && "bg-lime-primary border-white text-black scale-110 z-10 shadow-lime-primary/40",
-        status === 'available' && "bg-emerald-500/20 border-emerald-500/50 text-emerald-400 hover:bg-emerald-500/30 hover:scale-105"
+    <div className="relative flex flex-col items-center gap-1">
+      <button
+        disabled={isDisabled}
+        onClick={() => onSelect(pos)}
+        className={cn(
+          "w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-[9px] sm:text-[10px] font-black transition-all border-2 shadow-xl transform active:scale-95",
+          status === 'rented' && "bg-red-500/20 border-red-500/50 text-red-500 cursor-not-allowed",
+          status === 'pending' && "bg-yellow-500/20 border-yellow-500/50 text-yellow-500 cursor-not-allowed animate-pulse",
+          status === 'selected' && "bg-lime-primary border-white text-black scale-110 z-10 shadow-lime-primary/40",
+          status === 'available' && "bg-emerald-500/20 border-emerald-500/50 text-emerald-400 hover:bg-emerald-500/30 hover:scale-105"
+        )}
+        title={pos}
+      >
+        {selectedUser ? (
+          <img src={selectedUser.avatar} alt={selectedUser.name} className="w-full h-full rounded-full object-cover" />
+        ) : (
+          pos.split('-')[0]
+        )}
+      </button>
+      {selectedUser && (
+        <span className="text-[8px] font-bold text-white bg-black/50 px-1 rounded truncate max-w-[40px]">
+          {selectedUser.name.split(' ')[0]}
+        </span>
       )}
-      title={pos}
+    </div>
+  );
+};
+
+const PositionPopover: React.FC<{
+  pos: string;
+  onClose: () => void;
+  onSelect: (userId: string) => void;
+  currentUser: any;
+}> = ({ pos, onClose, onSelect, currentUser }) => {
+  const [search, setSearch] = useState('');
+  const [tab, setTab] = useState<'me' | 'groups' | 'friends'>('me');
+  
+  const friends = DEMO_USERS.filter(u => u.id !== currentUser.id && (u.name.toLowerCase().includes(search.toLowerCase()) || u.username.toLowerCase().includes(search.toLowerCase())));
+  const mateGroups = currentUser.mateGroups || [];
+
+  return (
+    <motion.div 
+      initial={{ opacity: 0, scale: 0.9, y: 10 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      className="absolute z-50 bottom-full mb-2 left-1/2 -translate-x-1/2 w-64 bg-bg-secondary border border-white/10 rounded-2xl shadow-2xl overflow-hidden"
     >
-      {pos.split('-')[0]}
-    </button>
+      <div className="p-3 border-b border-white/5 flex items-center justify-between bg-white/5">
+        <span className="text-[10px] font-black uppercase tracking-widest text-lime-primary">{pos} Seçimi</span>
+        <button onClick={onClose} className="text-text-primary/40 hover:text-white"><X size={14} /></button>
+      </div>
+      
+      <div className="flex border-b border-white/5">
+        <button onClick={() => setTab('me')} className={cn("flex-1 py-2 text-[9px] font-bold uppercase tracking-tighter transition-colors", tab === 'me' ? "text-lime-primary bg-lime-primary/5" : "text-text-primary/40 hover:bg-white/5")}>Kendim</button>
+        <button onClick={() => setTab('groups')} className={cn("flex-1 py-2 text-[9px] font-bold uppercase tracking-tighter transition-colors", tab === 'groups' ? "text-lime-primary bg-lime-primary/5" : "text-text-primary/40 hover:bg-white/5")}>Gruplar</button>
+        <button onClick={() => setTab('friends')} className={cn("flex-1 py-2 text-[9px] font-bold uppercase tracking-tighter transition-colors", tab === 'friends' ? "text-lime-primary bg-lime-primary/5" : "text-text-primary/40 hover:bg-white/5")}>Arkadaşlar</button>
+      </div>
+
+      <div className="p-2 space-y-2">
+        {tab === 'me' && (
+          <button 
+            onClick={() => onSelect(currentUser.id)}
+            className="w-full flex items-center gap-3 p-2 rounded-xl hover:bg-white/5 transition-colors text-left"
+          >
+            <img src={currentUser.avatar} className="w-8 h-8 rounded-full" />
+            <div>
+              <div className="text-xs font-bold">Kendim İçin Seç</div>
+              <div className="text-[9px] text-text-primary/40">Pozisyonu sen dolduracaksın</div>
+            </div>
+          </button>
+        )}
+
+        {(tab === 'groups' || tab === 'friends') && (
+          <div className="relative mb-2">
+            <Search size={12} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-primary/40" />
+            <input 
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Ara..."
+              className="w-full bg-white/5 border border-white/10 rounded-lg py-1.5 pl-8 pr-3 text-[10px] outline-none focus:border-lime-primary transition-all"
+            />
+          </div>
+        )}
+
+        <div className="max-h-40 overflow-y-auto no-scrollbar space-y-1">
+          {tab === 'friends' && friends.map(friend => (
+            <button 
+              key={friend.id}
+              onClick={() => onSelect(friend.id)}
+              className="w-full flex items-center gap-3 p-2 rounded-xl hover:bg-white/5 transition-colors text-left"
+            >
+              <img src={friend.avatar} className="w-6 h-6 rounded-full" />
+              <div>
+                <div className="text-[10px] font-bold">{friend.name}</div>
+                <div className="text-[8px] text-text-primary/40">@{friend.username}</div>
+              </div>
+            </button>
+          ))}
+          
+          {tab === 'groups' && mateGroups.map(group => (
+            <div key={group.id} className="space-y-1">
+              <div className="text-[8px] font-black text-text-primary/20 uppercase px-2 mt-2">{group.name}</div>
+              {DEMO_USERS.filter(u => group.userIds.includes(u.id)).map(member => (
+                <button 
+                  key={member.id}
+                  onClick={() => onSelect(member.id)}
+                  className="w-full flex items-center gap-3 p-2 rounded-xl hover:bg-white/5 transition-colors text-left"
+                >
+                  <img src={member.avatar} className="w-5 h-5 rounded-full" />
+                  <div className="text-[10px] font-bold">{member.name}</div>
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    </motion.div>
   );
 };
 
 export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onClose, initialMode = 'details' }) => {
-  const { bookCourt, currentUser, t, bookings, showToast } = useAppContext();
+  const { bookCourt, bookMultiplePositions, currentUser, t, bookings, showToast } = useAppContext();
   const [mode, setMode] = useState<'details' | 'booking' | 'invite'>(initialMode);
   const [activeTab, setActiveTab] = useState<'overview' | 'reviews' | 'gallery'>('overview');
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [selectedDate, setSelectedDate] = useState<string>('');
   const [selectedTime, setSelectedTime] = useState<string>('');
-  const [selectedPosition, setSelectedPosition] = useState<string | null>(null);
+  const [selectedPositions, setSelectedPositions] = useState<{ pos: string; userId: string; price: number }[]>([]);
+  const [popoverPos, setPopoverPos] = useState<string | null>(null);
   const [isFavorite, setIsFavorite] = useState(false);
   const [reviews, setReviews] = useState<Review[]>(MOCK_REVIEWS);
   const [newComment, setNewComment] = useState('');
@@ -129,14 +233,28 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
     const isRented = data ? !data.available : false;
     
     if (isRented) return 'rented';
-    if (selectedPosition === pos) {
-      return step === 2 ? 'pending' : 'selected';
+    if (selectedPositions.some(p => p.pos === pos)) {
+      return 'selected';
     }
+    if (popoverPos === pos) return 'pending';
     return 'available';
   };
 
   const dates = ['Today', 'Tomorrow', 'Wed, 12', 'Thu, 13', 'Fri, 14', 'Sat, 15', 'Sun, 16'];
-  const times = Array.from({ length: 24 }, (_, i) => `${i.toString().padStart(2, '0')}:00`);
+  const slotDuration = court.slotDuration || 60;
+  const times = Array.from({ length: Math.floor((24 * 60) / slotDuration) }, (_, i) => {
+    const totalMinutes = i * slotDuration;
+    const startHours = Math.floor(totalMinutes / 60);
+    const startMinutes = totalMinutes % 60;
+    const endTotalMinutes = totalMinutes + slotDuration;
+    const endHours = Math.floor(endTotalMinutes / 60);
+    const endMinutes = endTotalMinutes % 60;
+    
+    const startStr = `${startHours.toString().padStart(2, '0')}:${startMinutes.toString().padStart(2, '0')}`;
+    const endStr = `${endHours.toString().padStart(2, '0')}:${endMinutes.toString().padStart(2, '0')}`;
+    
+    return `${startStr}-${endStr}`;
+  });
 
   // Mock logic for rented slots
   const isSlotRented = (date: string, time: string) => {
@@ -149,23 +267,58 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
   };
 
   const handleConfirm = () => {
-    if (!selectedDate || !selectedTime || (court.positions && !selectedPosition)) return;
+    if (!selectedDate || !selectedTime || selectedPositions.length === 0) return;
     
-    const bookingCode = `PZ-${Math.floor(100000 + Math.random() * 900000)}`;
-    
-    bookCourt({
+    const newBookings: Booking[] = selectedPositions.map(p => ({
       id: Math.random().toString(36).substr(2, 9),
       courtId: court.id,
-      userId: currentUser.id,
+      userId: p.userId,
+      bookedByUserId: currentUser.id,
       date: selectedDate,
       time: selectedTime,
-      position: selectedPosition || 'General',
+      position: p.pos,
       status: 'confirmed',
-      price: court.price,
-      bookingCode,
+      price: p.price,
+      bookingCode: `PZ-${Math.floor(100000 + Math.random() * 900000)}`,
       createdAt: new Date().toISOString()
-    });
+    }));
+    
+    bookMultiplePositions(newBookings);
     setStep(3);
+  };
+
+  const renderPositionButton = (pos: string) => {
+    const status = getPositionStatus(pos);
+    const selected = selectedPositions.find(p => p.pos === pos);
+    const selectedUser = selected ? (DEMO_USERS.find(u => u.id === selected.userId) || currentUser) : undefined;
+
+    return (
+      <div className="relative">
+        <PositionButton 
+          pos={pos} 
+          status={status} 
+          onSelect={(p) => setPopoverPos(p)} 
+          selectedUser={selectedUser}
+        />
+        <AnimatePresence>
+          {popoverPos === pos && (
+            <PositionPopover 
+              pos={pos} 
+              onClose={() => setPopoverPos(null)} 
+              currentUser={currentUser}
+              onSelect={(userId) => {
+                const price = court.pricePerPosition || (court.price / court.maxPlayers);
+                setSelectedPositions(prev => {
+                  const filtered = prev.filter(p => p.pos !== pos);
+                  return [...filtered, { pos, userId, price }];
+                });
+                setPopoverPos(null);
+              }}
+            />
+          )}
+        </AnimatePresence>
+      </div>
+    );
   };
 
   return (
@@ -590,38 +743,38 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                             <div className="relative h-full flex flex-col justify-between py-2">
                               <div className="flex flex-col gap-6">
                                 <div className="flex justify-center">
-                                  <PositionButton pos="ST-A" status={getPositionStatus('ST-A')} onSelect={setSelectedPosition} />
+                                  {renderPositionButton('ST-A')}
                                 </div>
                                 <div className="flex justify-around">
-                                  <PositionButton pos="LW-A" status={getPositionStatus('LW-A')} onSelect={setSelectedPosition} />
-                                  <PositionButton pos="CM-A" status={getPositionStatus('CM-A')} onSelect={setSelectedPosition} />
-                                  <PositionButton pos="RW-A" status={getPositionStatus('RW-A')} onSelect={setSelectedPosition} />
+                                  {renderPositionButton('LW-A')}
+                                  {renderPositionButton('CM-A')}
+                                  {renderPositionButton('RW-A')}
                                 </div>
                                 <div className="flex justify-around">
-                                  <PositionButton pos="LB-A" status={getPositionStatus('LB-A')} onSelect={setSelectedPosition} />
-                                  <PositionButton pos="CB-A" status={getPositionStatus('CB-A')} onSelect={setSelectedPosition} />
-                                  <PositionButton pos="RB-A" status={getPositionStatus('RB-A')} onSelect={setSelectedPosition} />
+                                  {renderPositionButton('LB-A')}
+                                  {renderPositionButton('CB-A')}
+                                  {renderPositionButton('RB-A')}
                                 </div>
                                 <div className="flex justify-center">
-                                  <PositionButton pos="GK-A" status={getPositionStatus('GK-A')} onSelect={setSelectedPosition} />
+                                  {renderPositionButton('GK-A')}
                                 </div>
                               </div>
                               <div className="flex flex-col gap-6">
                                 <div className="flex justify-center">
-                                  <PositionButton pos="GK-B" status={getPositionStatus('GK-B')} onSelect={setSelectedPosition} />
+                                  {renderPositionButton('GK-B')}
                                 </div>
                                 <div className="flex justify-around">
-                                  <PositionButton pos="LB-B" status={getPositionStatus('LB-B')} onSelect={setSelectedPosition} />
-                                  <PositionButton pos="CB-B" status={getPositionStatus('CB-B')} onSelect={setSelectedPosition} />
-                                  <PositionButton pos="RB-B" status={getPositionStatus('RB-B')} onSelect={setSelectedPosition} />
+                                  {renderPositionButton('LB-B')}
+                                  {renderPositionButton('CB-B')}
+                                  {renderPositionButton('RB-B')}
                                 </div>
                                 <div className="flex justify-around">
-                                  <PositionButton pos="LW-B" status={getPositionStatus('LW-B')} onSelect={setSelectedPosition} />
-                                  <PositionButton pos="CM-B" status={getPositionStatus('CM-B')} onSelect={setSelectedPosition} />
-                                  <PositionButton pos="RW-B" status={getPositionStatus('RW-B')} onSelect={setSelectedPosition} />
+                                  {renderPositionButton('LW-B')}
+                                  {renderPositionButton('CM-B')}
+                                  {renderPositionButton('RW-B')}
                                 </div>
                                 <div className="flex justify-center">
-                                  <PositionButton pos="ST-B" status={getPositionStatus('ST-B')} onSelect={setSelectedPosition} />
+                                  {renderPositionButton('ST-B')}
                                 </div>
                               </div>
                             </div>
@@ -636,12 +789,12 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
 
                             <div className="relative h-full grid grid-cols-2 gap-8 px-8">
                               <div className="flex flex-col justify-around items-center">
-                                <PositionButton pos="P1-A" status={getPositionStatus('P1-A')} onSelect={setSelectedPosition} />
-                                <PositionButton pos="P2-A" status={getPositionStatus('P2-A')} onSelect={setSelectedPosition} />
+                                {renderPositionButton('P1-A')}
+                                {renderPositionButton('P2-A')}
                               </div>
                               <div className="flex flex-col justify-around items-center">
-                                <PositionButton pos="P1-B" status={getPositionStatus('P1-B')} onSelect={setSelectedPosition} />
-                                <PositionButton pos="P2-B" status={getPositionStatus('P2-B')} onSelect={setSelectedPosition} />
+                                {renderPositionButton('P1-B')}
+                                {renderPositionButton('P2-B')}
                               </div>
                             </div>
                           </div>
@@ -655,14 +808,14 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
 
                             <div className="relative h-full grid grid-cols-2 gap-8 px-4">
                               <div className="flex flex-col justify-around items-center">
-                                <PositionButton pos="PG-A" status={getPositionStatus('PG-A')} onSelect={setSelectedPosition} />
-                                <PositionButton pos="SG-A" status={getPositionStatus('SG-A')} onSelect={setSelectedPosition} />
-                                <PositionButton pos="PF-A" status={getPositionStatus('PF-A')} onSelect={setSelectedPosition} />
+                                {renderPositionButton('PG-A')}
+                                {renderPositionButton('SG-A')}
+                                {renderPositionButton('PF-A')}
                               </div>
                               <div className="flex flex-col justify-around items-center">
-                                <PositionButton pos="PG-B" status={getPositionStatus('PG-B')} onSelect={setSelectedPosition} />
-                                <PositionButton pos="SG-B" status={getPositionStatus('SG-B')} onSelect={setSelectedPosition} />
-                                <PositionButton pos="PF-B" status={getPositionStatus('PF-B')} onSelect={setSelectedPosition} />
+                                {renderPositionButton('PG-B')}
+                                {renderPositionButton('SG-B')}
+                                {renderPositionButton('PF-B')}
                               </div>
                             </div>
                           </div>
@@ -674,16 +827,16 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                             
                             <div className="relative h-full grid grid-cols-2 gap-8 px-4">
                               <div className="grid grid-cols-2 gap-2 items-center">
-                                <PositionButton pos="LF-A" status={getPositionStatus('LF-A')} onSelect={setSelectedPosition} />
-                                <PositionButton pos="MF-A" status={getPositionStatus('MF-A')} onSelect={setSelectedPosition} />
-                                <PositionButton pos="LB-A" status={getPositionStatus('LB-A')} onSelect={setSelectedPosition} />
-                                <PositionButton pos="MB-A" status={getPositionStatus('MB-A')} onSelect={setSelectedPosition} />
+                                {renderPositionButton('LF-A')}
+                                {renderPositionButton('MF-A')}
+                                {renderPositionButton('LB-A')}
+                                {renderPositionButton('MB-A')}
                               </div>
                               <div className="grid grid-cols-2 gap-2 items-center">
-                                <PositionButton pos="LF-B" status={getPositionStatus('LF-B')} onSelect={setSelectedPosition} />
-                                <PositionButton pos="MF-B" status={getPositionStatus('MF-B')} onSelect={setSelectedPosition} />
-                                <PositionButton pos="LB-B" status={getPositionStatus('LB-B')} onSelect={setSelectedPosition} />
-                                <PositionButton pos="MB-B" status={getPositionStatus('MB-B')} onSelect={setSelectedPosition} />
+                                {renderPositionButton('LF-B')}
+                                {renderPositionButton('MF-B')}
+                                {renderPositionButton('LB-B')}
+                                {renderPositionButton('MB-B')}
                               </div>
                             </div>
                           </div>
@@ -696,9 +849,9 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                             <div className="absolute bottom-4 right-4 w-4 h-4 bg-white rounded-full translate-x-1/2 translate-y-1/2" />
                             
                             <div className="relative h-full flex items-center justify-around">
-                              <PositionButton pos="RED" status={getPositionStatus('RED')} onSelect={setSelectedPosition} />
+                              {renderPositionButton('RED')}
                               <div className="text-white/20 font-display text-4xl italic">VS</div>
-                              <PositionButton pos="BLUE" status={getPositionStatus('BLUE')} onSelect={setSelectedPosition} />
+                              {renderPositionButton('BLUE')}
                             </div>
                           </div>
                         ) : court.sport === 'Table Tennis' || court.sport === 'Club Table Tennis' ? (
@@ -708,8 +861,8 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                             <div className="absolute inset-x-4 top-1/2 h-0.5 bg-white/20 -translate-y-1/2 pointer-events-none" />
                             
                             <div className="relative h-full flex items-center justify-around">
-                              <PositionButton pos="P1" status={getPositionStatus('P1')} onSelect={setSelectedPosition} />
-                              <PositionButton pos="P2" status={getPositionStatus('P2')} onSelect={setSelectedPosition} />
+                              {renderPositionButton('P1')}
+                              {renderPositionButton('P2')}
                             </div>
                           </div>
                         ) : court.sport === 'Badminton' || court.sport === 'Club Badminton' ? (
@@ -722,12 +875,12 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                             
                             <div className="relative h-full flex flex-col justify-around items-center">
                               <div className="flex gap-4">
-                                <PositionButton pos="P1-A" status={getPositionStatus('P1-A')} onSelect={setSelectedPosition} />
-                                <PositionButton pos="P2-A" status={getPositionStatus('P2-A')} onSelect={setSelectedPosition} />
+                                {renderPositionButton('P1-A')}
+                                {renderPositionButton('P2-A')}
                               </div>
                               <div className="flex gap-4">
-                                <PositionButton pos="P1-B" status={getPositionStatus('P1-B')} onSelect={setSelectedPosition} />
-                                <PositionButton pos="P2-B" status={getPositionStatus('P2-B')} onSelect={setSelectedPosition} />
+                                {renderPositionButton('P1-B')}
+                                {renderPositionButton('P2-B')}
                               </div>
                             </div>
                           </div>
@@ -739,8 +892,8 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                             <div className="absolute bottom-4 left-1/2 w-0.5 h-[30%] bg-red-500/40 -translate-x-1/2 pointer-events-none" />
                             
                             <div className="relative h-full flex flex-col justify-end items-center pb-8 gap-8">
-                              <PositionButton pos="P1" status={getPositionStatus('P1')} onSelect={setSelectedPosition} />
-                              <PositionButton pos="P2" status={getPositionStatus('P2')} onSelect={setSelectedPosition} />
+                              {renderPositionButton('P1')}
+                              {renderPositionButton('P2')}
                             </div>
                           </div>
                         ) : court.sport === 'Baseball' ? (
@@ -752,37 +905,37 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                             <div className="absolute top-[10%] left-1/2 -translate-x-1/2 w-4 h-4 bg-white rotate-45 shadow-lg" />
                             
                             <div className="relative h-full flex flex-col justify-between items-center py-4">
-                              <PositionButton pos="CF" status={getPositionStatus('CF')} onSelect={setSelectedPosition} />
+                              {renderPositionButton('CF')}
                               <div className="flex justify-around w-full">
-                                <PositionButton pos="LF" status={getPositionStatus('LF')} onSelect={setSelectedPosition} />
-                                <PositionButton pos="RF" status={getPositionStatus('RF')} onSelect={setSelectedPosition} />
+                                {renderPositionButton('LF')}
+                                {renderPositionButton('RF')}
                               </div>
                               <div className="flex justify-around w-full px-8">
-                                <PositionButton pos="SS" status={getPositionStatus('SS')} onSelect={setSelectedPosition} />
-                                <PositionButton pos="2B" status={getPositionStatus('2B')} onSelect={setSelectedPosition} />
+                                {renderPositionButton('SS')}
+                                {renderPositionButton('2B')}
                               </div>
                               <div className="flex justify-around w-full">
-                                <PositionButton pos="3B" status={getPositionStatus('3B')} onSelect={setSelectedPosition} />
-                                <PositionButton pos="P" status={getPositionStatus('P')} onSelect={setSelectedPosition} />
-                                <PositionButton pos="1B" status={getPositionStatus('1B')} onSelect={setSelectedPosition} />
+                                {renderPositionButton('3B')}
+                                {renderPositionButton('P')}
+                                {renderPositionButton('1B')}
                               </div>
-                              <PositionButton pos="C" status={getPositionStatus('C')} onSelect={setSelectedPosition} />
+                              {renderPositionButton('C')}
                             </div>
                           </div>
                         ) : court.sport === 'Cricket' ? (
                           <div className="aspect-square bg-[#15803d] relative p-4 rounded-full border-8 border-[#92400e]/20">
                             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-48 bg-[#d97706]/40 border-2 border-white/20 rounded-sm" />
                             <div className="relative h-full flex flex-col justify-around items-center">
-                              <PositionButton pos="WK" status={getPositionStatus('WK')} onSelect={setSelectedPosition} />
+                              {renderPositionButton('WK')}
                               <div className="flex justify-around w-full">
-                                <PositionButton pos="SL" status={getPositionStatus('SL')} onSelect={setSelectedPosition} />
-                                <PositionButton pos="GU" status={getPositionStatus('GU')} onSelect={setSelectedPosition} />
+                                {renderPositionButton('SL')}
+                                {renderPositionButton('GU')}
                               </div>
                               <div className="flex justify-around w-full">
-                                <PositionButton pos="CO" status={getPositionStatus('CO')} onSelect={setSelectedPosition} />
-                                <PositionButton pos="MI" status={getPositionStatus('MI')} onSelect={setSelectedPosition} />
+                                {renderPositionButton('CO')}
+                                {renderPositionButton('MI')}
                               </div>
-                              <PositionButton pos="BO" status={getPositionStatus('BO')} onSelect={setSelectedPosition} />
+                              {renderPositionButton('BO')}
                             </div>
                           </div>
                         ) : court.sport === 'Swimming' ? (
@@ -790,7 +943,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                             {[1, 2, 3, 4, 5, 6].map(lane => (
                               <div key={lane} className="h-full border-b border-white/30 last:border-0 flex items-center justify-between px-4">
                                 <span className="text-[10px] font-black text-white/40">{lane}</span>
-                                <PositionButton pos={`LANE-${lane}`} status={getPositionStatus(`LANE-${lane}`)} onSelect={setSelectedPosition} />
+                                {renderPositionButton(`LANE-${lane}`)}
                                 <span className="text-[10px] font-black text-white/40">{lane}</span>
                               </div>
                             ))}
@@ -800,7 +953,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                               {Object.keys(court.positions).map(pos => (
                                 <div key={pos} className="flex flex-col items-center gap-2">
-                                  <PositionButton pos={pos} status={getPositionStatus(pos)} onSelect={setSelectedPosition} />
+                                  {renderPositionButton(pos)}
                                   <span className="text-[8px] font-black text-text-primary/40 uppercase truncate w-full text-center">{pos}</span>
                                 </div>
                               ))}
@@ -822,7 +975,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                     <Button variant="outline" className="w-1/3 py-4" onClick={() => setMode('details')}>{t('back')}</Button>
                     <Button 
                       className="w-2/3 py-4" 
-                      disabled={!selectedDate || !selectedTime || (court.positions && !selectedPosition)}
+                      disabled={!selectedDate || !selectedTime || (court.positions && selectedPositions.length === 0)}
                       onClick={() => setStep(2)}
                     >
                       {t('proceed_to_payment')}
@@ -839,10 +992,24 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                       <div className="flex justify-between"><span className="text-text-primary/60">{t('court')}</span><span>{court.name}</span></div>
                       <div className="flex justify-between"><span className="text-text-primary/60">{t('date')}</span><span>{selectedDate}</span></div>
                       <div className="flex justify-between"><span className="text-text-primary/60">{t('time')}</span><span>{selectedTime}</span></div>
-                      {selectedPosition && <div className="flex justify-between"><span className="text-text-primary/60">{t('position')}</span><span>{selectedPosition}</span></div>}
-                      <div className="flex justify-between"><span className="text-text-primary/60">{t('duration')}</span><span>1 {t('hour')}</span></div>
+                      <div className="space-y-1 mt-2">
+                        <span className="text-text-primary/60 text-xs uppercase font-black tracking-widest">Seçili Pozisyonlar</span>
+                        {selectedPositions.map(p => {
+                          const user = DEMO_USERS.find(u => u.id === p.userId) || currentUser;
+                          return (
+                            <div key={p.pos} className="flex justify-between items-center bg-white/5 p-2 rounded-lg">
+                              <div className="flex items-center gap-2">
+                                <img src={user.avatar} className="w-5 h-5 rounded-full" />
+                                <span className="text-xs font-bold">{p.pos} - {user.name}</span>
+                              </div>
+                              <span className="text-xs font-bold text-lime-primary">{p.price} VtC</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                      <div className="flex justify-between"><span className="text-text-primary/60">{t('duration')}</span><span>{slotDuration} {t('minutes')}</span></div>
                       <div className="h-px bg-text-primary/10 my-2" />
-                      <div className="flex justify-between font-bold text-lg"><span className="text-text-primary/60">{t('total')}</span><span className="text-lime-primary">{court.price} {court.currency}</span></div>
+                      <div className="flex justify-between font-bold text-lg"><span className="text-text-primary/60">{t('total')}</span><span className="text-lime-primary">{selectedPositions.reduce((sum, p) => sum + p.price, 0)} VtC</span></div>
                     </div>
                   </div>
 
@@ -872,25 +1039,41 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                     <CheckCircle2 size={40} />
                   </div>
                   <h3 className="text-2xl font-bold">{t('booking_confirmed')}</h3>
-                  <p className="text-text-primary/60">{court.name} {t('booking_success_msg')} {selectedPosition ? `${selectedPosition} ` : ''} {selectedDate} {t('at')} {selectedTime}.</p>
+                  <p className="text-text-primary/60">{court.name} {t('booking_success_msg')} {selectedDate} {t('at')} {selectedTime}.</p>
                   
-                  <div className="w-full logo-style-item mt-4 relative group">
-                    <div className="text-xs text-text-primary/40 mb-1">{t('booking_code')}</div>
-                    <div className="text-xl font-mono font-bold tracking-widest text-lime-primary">
-                      {bookings[bookings.length - 1]?.bookingCode || 'PZ-XXXXXX'}
-                    </div>
-                    <button 
-                      onClick={() => {
-                        const code = bookings[bookings.length - 1]?.bookingCode;
-                        if (code) {
-                          navigator.clipboard.writeText(code);
-                          showToast('Kod kopyalandı!');
-                        }
-                      }}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 w-8 h-8 bg-white/5 hover:bg-white/10 rounded-lg flex items-center justify-center transition-all opacity-0 group-hover:opacity-100"
-                    >
-                      <Copy size={14} />
-                    </button>
+                  <div className="w-full space-y-2 mt-4">
+                    <div className="text-xs text-text-primary/40 mb-1 text-left w-full px-1">Rezervasyon Kodları</div>
+                    {selectedPositions.map((p, idx) => {
+                      const booking = bookings[bookings.length - selectedPositions.length + idx];
+                      const user = DEMO_USERS.find(u => u.id === p.userId) || currentUser;
+                      return (
+                        <div key={p.pos} className="logo-style-item flex items-center justify-between group py-2">
+                          <div className="flex items-center gap-2">
+                            <img src={user.avatar} className="w-6 h-6 rounded-full border border-white/10" />
+                            <div className="text-left">
+                              <div className="text-[8px] font-black text-lime-primary uppercase tracking-tighter">{p.pos}</div>
+                              <div className="text-[10px] font-bold truncate max-w-[100px]">{user.name}</div>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <div className="text-xs font-mono font-bold tracking-widest bg-white/5 px-2 py-1 rounded">
+                              {booking?.bookingCode || 'PZ-XXXXXX'}
+                            </div>
+                            <button 
+                              onClick={() => {
+                                if (booking?.bookingCode) {
+                                  navigator.clipboard.writeText(booking.bookingCode);
+                                  showToast(`${p.pos} kodu kopyalandı!`);
+                                }
+                              }}
+                              className="w-6 h-6 bg-white/5 hover:bg-white/10 rounded flex items-center justify-center transition-all opacity-0 group-hover:opacity-100"
+                            >
+                              <Copy size={10} />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
 
                   <Button className="w-full py-4 mt-8" onClick={onClose}>{t('done')}</Button>

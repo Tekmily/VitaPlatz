@@ -22,7 +22,7 @@ import { SPORT_ROLES, ACCOUNT_ROLES } from '@/constants/roles';
 export const Auth: React.FC = () => {
   const { setIsAuthenticated, setCurrentUser, setAccentColor, accentColor } = useAppContext();
   const [showSplash, setShowSplash] = useState(true);
-  const [step, setStep] = useState<'login' | 'register-1' | 'register-role' | 'register-2' | 'register-2.5' | 'register-2.7' | 'register-3' | 'register-payment' | 'register-4' | 'forgot-password'>('login');
+  const [step, setStep] = useState<'login' | 'register-1' | 'register-role' | 'register-2' | 'register-photos' | 'register-role-select' | 'register-2.5' | 'register-2.7' | 'register-3' | 'register-payment' | 'register-4' | 'forgot-password'>('login');
   const [bgIndex, setBgIndex] = useState(0);
   const [rememberMe, setRememberMe] = useState(false);
   const [forgotEmail, setForgotEmail] = useState('');
@@ -209,8 +209,10 @@ export const Auth: React.FC = () => {
       name,
       username,
       avatar: avatar || 'https://i.pravatar.cc/150?u=new',
+      cover: cover || 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=80',
       location,
       branch: branch as any,
+      selectedBranches: selectedBranches as any[],
       level: level as any,
       xp: 0,
       rank: 'BRONZE',
@@ -854,8 +856,8 @@ export const Auth: React.FC = () => {
               </div>
 
               <div className="mb-6">
-                <h2 className="text-2xl font-bold mb-1 text-white">Spor Branşınız</h2>
-                <p className="text-white/60 text-xs">Ana spor dalınızı seçin</p>
+                <h2 className="text-2xl font-bold mb-1 text-white">Spor Branşlarınız</h2>
+                <p className="text-white/60 text-xs">İlgilendiğiniz spor dallarını seçin (Birden fazla seçebilirsiniz)</p>
               </div>
 
               <div className="space-y-4">
@@ -872,26 +874,34 @@ export const Auth: React.FC = () => {
                     {SPORTS_DATA.filter(s => s.name.toLowerCase().includes(sportSearch.toLowerCase())).map(sport => (
                       <div 
                         key={sport.id}
-                        onClick={() => setBranch(sport.id as any)}
+                        onClick={() => {
+                          if (selectedBranches.includes(sport.id)) {
+                            setSelectedBranches(selectedBranches.filter(b => b !== sport.id));
+                          } else {
+                            setSelectedBranches([...selectedBranches, sport.id]);
+                          }
+                          // Set primary branch for role selection if none selected
+                          if (!branch) setBranch(sport.id as any);
+                        }}
                         className={cn(
                           'relative aspect-video rounded-xl overflow-hidden cursor-pointer transition-all duration-300 group',
-                          branch === sport.id ? 'ring-2 ring-offset-2 ring-offset-black/40 scale-[1.02] shadow-xl' : 'hover:scale-[1.02]'
+                          selectedBranches.includes(sport.id) ? 'ring-2 ring-offset-2 ring-offset-black/40 scale-[1.02] shadow-xl' : 'hover:scale-[1.02]'
                         )}
                         style={{ 
-                          '--tw-ring-color': branch === sport.id ? accentColor : 'transparent',
-                          boxShadow: branch === sport.id ? `0 10px 20px ${accentColor}33` : 'none'
+                          '--tw-ring-color': selectedBranches.includes(sport.id) ? accentColor : 'transparent',
+                          boxShadow: selectedBranches.includes(sport.id) ? `0 10px 20px ${accentColor}33` : 'none'
                         } as React.CSSProperties}
                       >
                         <img src={sport.image} alt={sport.name} className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
                         <div className={cn(
                           "absolute inset-0 transition-colors duration-300",
-                          branch === sport.id ? "bg-black/20" : "bg-black/60 group-hover:bg-black/40"
+                          selectedBranches.includes(sport.id) ? "bg-black/20" : "bg-black/60 group-hover:bg-black/40"
                         )} />
                         
                         <div className="absolute inset-0 p-3 flex flex-col justify-between">
                           <div className="flex justify-between items-start">
                             <span className="text-2xl drop-shadow-md">{sport.emoji}</span>
-                            {branch === sport.id && (
+                            {selectedBranches.includes(sport.id) && (
                               <div className="w-4 h-4 rounded-full flex items-center justify-center shadow-lg" style={{ backgroundColor: accentColor }}>
                                 <CheckCircle2 size={10} className="text-black" />
                               </div>
@@ -908,14 +918,8 @@ export const Auth: React.FC = () => {
                 </div>
               </div>
               <Button 
-                onClick={() => {
-                  if (accountRole === 'Sporcu (Athlete)') {
-                    setStep('register-2.5');
-                  } else {
-                    setStep('register-3');
-                  }
-                }} 
-                disabled={!branch}
+                onClick={() => setStep('register-photos')} 
+                disabled={selectedBranches.length === 0}
                 className="w-full py-4 text-lg mt-6 shadow-xl"
                 style={{ backgroundColor: accentColor, boxShadow: `0 10px 30px ${accentColor}44` }}
               >
@@ -1049,6 +1053,171 @@ export const Auth: React.FC = () => {
             </motion.div>
           )}
 
+          {step === 'register-photos' && (
+            <motion.div
+              key="reg-photos"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              className="space-y-6 central-card bg-black/40 backdrop-blur-xl border-white/10 shadow-2xl"
+            >
+              <div className="flex items-center gap-4 mb-8">
+                <button onClick={() => setStep('register-2')} className="w-8 h-8 text-black cut-corner flex items-center justify-center hover:scale-105 transition-transform" style={{ backgroundColor: accentColor }}>
+                  <ArrowLeft size={16} />
+                </button>
+                <div className="flex-1">
+                  <div className="h-1 bg-white/10 rounded-full overflow-hidden">
+                    <div className="h-full" style={{ backgroundColor: accentColor, width: '60%' }} />
+                  </div>
+                </div>
+                <span className="text-xs font-bold text-white/40">2.5/4</span>
+              </div>
+
+              <div className="mb-6">
+                <h2 className="text-2xl font-bold mb-1 text-white">Profil & Kapak</h2>
+                <p className="text-white/60 text-xs">Kendinizi tanıtacak fotoğraflar seçin</p>
+              </div>
+
+              <div className="space-y-6">
+                <div className="space-y-2">
+                  <label className="text-[10px] font-black text-white/40 uppercase tracking-widest ml-1">Profil Fotoğrafı</label>
+                  <div className="flex items-center gap-4">
+                    <div className="w-20 h-20 rounded-2xl bg-white/5 border border-white/10 overflow-hidden flex items-center justify-center relative group">
+                      {avatar ? (
+                        <img src={avatar} alt="Avatar" className="w-full h-full object-cover" />
+                      ) : (
+                        <Camera size={24} className="text-white/20" />
+                      )}
+                      <input 
+                        type="file" 
+                        accept="image/*" 
+                        className="absolute inset-0 opacity-0 cursor-pointer" 
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) {
+                            const reader = new FileReader();
+                            reader.onloadend = () => setAvatar(reader.result as string);
+                            reader.readAsDataURL(file);
+                          }
+                        }}
+                      />
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-[10px] text-white/40 leading-tight">Profilinizde görünecek ana fotoğrafınız.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-[10px] font-black text-white/40 uppercase tracking-widest ml-1">Kapak Fotoğrafı</label>
+                  <div className="w-full aspect-video rounded-2xl bg-white/5 border border-white/10 overflow-hidden flex items-center justify-center relative group">
+                    {cover ? (
+                      <img src={cover} alt="Cover" className="w-full h-full object-cover" />
+                    ) : (
+                      <ImageIcon size={32} className="text-white/20" />
+                    )}
+                    <input 
+                      type="file" 
+                      accept="image/*" 
+                      className="absolute inset-0 opacity-0 cursor-pointer" 
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          const reader = new FileReader();
+                          reader.onloadend = () => setCover(reader.result as string);
+                          reader.readAsDataURL(file);
+                        }
+                      }}
+                    />
+                  </div>
+                  <p className="text-[10px] text-white/40 leading-tight">Profil sayfanızın üst kısmında görünecek geniş fotoğraf.</p>
+                </div>
+              </div>
+
+              <Button 
+                onClick={() => {
+                  if (selectedBranches.length > 1) {
+                    setStep('register-role-select');
+                  } else {
+                    setBranch(selectedBranches[0] as any);
+                    if (accountRole === 'Sporcu (Athlete)') {
+                      setStep('register-2.5');
+                    } else {
+                      setStep('register-3');
+                    }
+                  }
+                }} 
+                className="w-full py-4 text-lg mt-6 shadow-xl"
+                style={{ backgroundColor: accentColor, boxShadow: `0 10px 30px ${accentColor}44` }}
+              >
+                Devam Et
+              </Button>
+            </motion.div>
+          )}
+
+          {step === 'register-role-select' && (
+            <motion.div
+              key="reg-role-select"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              className="space-y-6 central-card bg-black/40 backdrop-blur-xl border-white/10 shadow-2xl"
+            >
+              <div className="flex items-center gap-4 mb-8">
+                <button onClick={() => setStep('register-photos')} className="w-8 h-8 text-black cut-corner flex items-center justify-center hover:scale-105 transition-transform" style={{ backgroundColor: accentColor }}>
+                  <ArrowLeft size={16} />
+                </button>
+                <div className="flex-1">
+                  <div className="h-1 bg-white/10 rounded-full overflow-hidden">
+                    <div className="h-full" style={{ backgroundColor: accentColor, width: '65%' }} />
+                  </div>
+                </div>
+                <span className="text-xs font-bold text-white/40">2.7/4</span>
+              </div>
+
+              <div className="mb-6">
+                <h2 className="text-2xl font-bold mb-1 text-white">Ana Branş</h2>
+                <p className="text-white/60 text-xs">Rolünüzü belirlemek için ana branşınızı seçin</p>
+              </div>
+
+              <div className="space-y-3">
+                {selectedBranches.map((bId) => {
+                  const sport = SPORTS_DATA.find(s => s.id === bId);
+                  return (
+                    <div
+                      key={bId}
+                      onClick={() => setBranch(bId as any)}
+                      className={cn(
+                        'flex items-center gap-4 p-4 rounded-xl border transition-all duration-300 cursor-pointer',
+                        branch === bId ? 'bg-white/10 border-lime-primary' : 'bg-white/5 border-white/5 hover:bg-white/10'
+                      )}
+                    >
+                      <span className="text-2xl">{sport?.emoji}</span>
+                      <span className="text-sm font-bold text-white">{sport?.name}</span>
+                      {branch === bId && (
+                        <CheckCircle2 size={16} className="ml-auto text-lime-primary" />
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <Button 
+                onClick={() => {
+                  if (accountRole === 'Sporcu (Athlete)') {
+                    setStep('register-2.5');
+                  } else {
+                    setStep('register-3');
+                  }
+                }} 
+                disabled={!branch}
+                className="w-full py-4 text-lg mt-6 shadow-xl"
+                style={{ backgroundColor: accentColor, boxShadow: `0 10px 30px ${accentColor}44` }}
+              >
+                Devam Et
+              </Button>
+            </motion.div>
+          )}
           {step === 'register-3' && (
             <motion.div
               key="reg3"

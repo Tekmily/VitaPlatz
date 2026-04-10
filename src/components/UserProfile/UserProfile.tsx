@@ -1,6 +1,6 @@
 import React, { useRef, useEffect } from 'react';
 import { motion, useMotionValue, useTransform, useSpring } from 'motion/react';
-import { X, MapPin, Calendar, Trophy, Star, Shield, Activity, Settings as SettingsIcon, LogOut, Moon, Sun, Bell, Lock, PlayCircle, Brain, History, CreditCard, UserPlus, UserCheck, Copy, Trash2, PauseCircle } from 'lucide-react';
+import { X, MapPin, Calendar, Trophy, Star, Shield, Activity, Settings as SettingsIcon, LogOut, Moon, Sun, Bell, Lock, PlayCircle, Brain, History, CreditCard, UserPlus, UserCheck, Copy, Trash2, PauseCircle, Handshake } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Avatar, Button, Input, Textarea, Select, Toggle } from '../ui/UI';
 import { cn } from '@/lib/utils';
@@ -249,58 +249,8 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
         <div className="flex-1 overflow-y-auto no-scrollbar pb-safe">
           <div className="px-6 pt-6">
             {/* User Info - Adjusted margin */}
-            <div className="flex justify-between items-start mb-4">
-              <div className="w-32" /> {/* Spacer for avatar */}
-              <div className="flex flex-col items-start gap-4">
-                <div className="flex gap-2">
-                  {!isOwnProfile && (
-                    <>
-                      <Button 
-                        variant="glass" 
-                        className="px-6 py-4 font-black uppercase tracking-widest shadow-lg" 
-                        style={{ boxShadow: `0 10px 15px -3px ${accentColor}33` }}
-                        onClick={() => showToast('Mesajlaşma yakında!')}
-                      >
-                        Mesaj
-                      </Button>
-                      <Button 
-                        variant="glass"
-                        className={cn(
-                          "w-12 h-12 p-0 flex items-center justify-center font-black uppercase tracking-widest shadow-lg", 
-                          isFollowing ? "text-red-500 border-red-500/30" : ""
-                        )} 
-                        style={!isFollowing ? { color: accentColor, borderColor: `${accentColor}4d`, boxShadow: `0 10px 15px -3px ${accentColor}33` } : {}}
-                        onClick={handleFollow}
-                      >
-                        {isFollowing ? <UserCheck size={20} /> : <UserPlus size={20} />}
-                      </Button>
-                      <Button 
-                        variant="glass"
-                        className="w-12 h-12 p-0 flex items-center justify-center font-black uppercase tracking-widest shadow-lg" 
-                        style={{ color: accentColor, borderColor: `${accentColor}4d`, boxShadow: `0 10px 15px -3px ${accentColor}33` }}
-                        onClick={() => setActiveTab('ai-scout')}
-                      >
-                        <Brain size={20} />
-                      </Button>
-                      {user.lookingForMates && user.lookingForMates.some(l => l.isEnabled) && (
-                        <Button 
-                          variant="glass"
-                          className="px-4 py-4 font-black uppercase tracking-widest shadow-lg flex items-center gap-2 bg-lime-primary/10 text-lime-primary border-lime-primary/30" 
-                          onClick={() => showToast('Davet gönderildi!')}
-                        >
-                          <UserPlus size={16} /> Davet Et
-                        </Button>
-                      )}
-                    </>
-                  )}
-                  {isOwnProfile && isEditing && (
-                    <div className="flex gap-2">
-                      <Button variant="glass" className="px-6 py-4" onClick={() => setIsEditing(false)}>İptal</Button>
-                      <Button variant="glass" className="px-6 py-4" onClick={handleSave}>Kaydet</Button>
-                    </div>
-                  )}
-                </div>
-
+            <div className="flex flex-col sm:flex-row justify-between items-start mb-4 gap-6">
+              <div className="flex flex-col items-start gap-4 flex-1">
                 {!isEditing && (
                   <div className="text-left w-full">
                     <div className="flex items-center justify-start gap-2">
@@ -316,6 +266,55 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                     <div className="font-black text-sm mt-1" style={{ color: accentColor }}>@{editData.username}</div>
                   </div>
                 )}
+
+                <div className="flex flex-wrap gap-2">
+                  {!isOwnProfile && (
+                    <>
+                      <Button 
+                        variant="primary" 
+                        className="px-6 py-3 font-black uppercase tracking-widest shadow-lg logo-style-button h-12" 
+                        style={{ backgroundColor: accentColor, boxShadow: `0 10px 15px -3px ${accentColor}33` }}
+                        onClick={() => showToast('Mesajlaşma yakında!')}
+                      >
+                        Mesaj
+                      </Button>
+                      <Button 
+                        variant={isFollowing ? "secondary" : "primary"}
+                        className={cn(
+                          "w-12 h-12 p-0 flex items-center justify-center font-black uppercase tracking-widest shadow-lg logo-style-button", 
+                          isFollowing ? "bg-red-500/20 text-red-500 border-red-500/30" : ""
+                        )} 
+                        style={!isFollowing ? { backgroundColor: accentColor, boxShadow: `0 10px 15px -3px ${accentColor}33` } : {}}
+                        onClick={handleFollow}
+                      >
+                        {isFollowing ? <UserCheck size={20} /> : <UserPlus size={20} />}
+                      </Button>
+                      <Button 
+                        variant="primary"
+                        className="w-12 h-12 p-0 flex items-center justify-center font-black uppercase tracking-widest shadow-lg logo-style-button" 
+                        style={{ backgroundColor: accentColor, boxShadow: `0 10px 15px -3px ${accentColor}33` }}
+                        onClick={() => setActiveTab('ai-scout')}
+                      >
+                        <Brain size={20} />
+                      </Button>
+                      {user.lookingForMates && user.lookingForMates.some(l => l.isEnabled) && (
+                        <Button 
+                          variant="primary"
+                          className="px-4 py-3 font-black uppercase tracking-widest shadow-lg flex items-center gap-2 bg-lime-primary text-black logo-style-button h-12" 
+                          onClick={() => showToast('Davet gönderildi!')}
+                        >
+                          <Handshake size={16} /> Davet Et
+                        </Button>
+                      )}
+                    </>
+                  )}
+                  {isOwnProfile && isEditing && (
+                    <div className="flex gap-2">
+                      <Button variant="secondary" className="px-6 py-4" onClick={() => setIsEditing(false)}>İptal</Button>
+                      <Button variant="primary" className="px-6 py-4" style={{ backgroundColor: accentColor }} onClick={handleSave}>Kaydet</Button>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
 
