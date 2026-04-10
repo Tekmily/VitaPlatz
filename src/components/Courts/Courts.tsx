@@ -43,10 +43,21 @@ export const Courts: React.FC = () => {
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [isCardsVisible, setIsCardsVisible] = useState(true);
   const [selectedSport, setSelectedSport] = useState<SportBranch | 'All'>('All');
+  const [lookingForPlayers, setLookingForPlayers] = useState(false);
 
-  const filteredCourts = selectedSport === 'All' 
-    ? DEMO_COURTS 
-    : DEMO_COURTS.filter(c => c.sport === selectedSport);
+  const filteredCourts = DEMO_COURTS.filter(c => {
+    const sportMatch = selectedSport === 'All' || c.sport === selectedSport;
+    
+    let lookingMatch = true;
+    if (lookingForPlayers) {
+      const positions = Object.values(c.positions);
+      const hasAvailable = positions.some(p => p.available);
+      const hasTaken = positions.some(p => !p.available);
+      lookingMatch = hasAvailable && hasTaken; // Partially filled
+    }
+
+    return sportMatch && lookingMatch;
+  });
 
   const isDark = settings.theme === 'dark' || (settings.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
 
@@ -99,6 +110,16 @@ export const Courts: React.FC = () => {
 
         {/* Sport Filter */}
         <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2" data-swipe-ignore="true">
+          <Button 
+            variant={lookingForPlayers ? 'primary' : 'secondary'}
+            size="xs"
+            onClick={() => setLookingForPlayers(!lookingForPlayers)}
+            className={cn("shrink-0 px-4 gap-2", lookingForPlayers ? "bg-red-500 text-white hover:bg-red-600" : "text-red-500 border-red-500/20 hover:bg-red-500/10")}
+          >
+            <div className={cn("w-2 h-2 rounded-full", lookingForPlayers ? "bg-white animate-pulse" : "bg-red-500 animate-pulse")} />
+            Eksik Kadro
+          </Button>
+          <div className="w-px h-6 bg-text-primary/10 shrink-0 self-center mx-1" />
           <Button 
             variant={selectedSport === 'All' ? 'primary' : 'secondary'}
             size="xs"
@@ -300,6 +321,12 @@ export const Courts: React.FC = () => {
 
 const CourtCard: React.FC<{ court: any; onBook: () => void; onDetail?: () => void; compact?: boolean }> = ({ court, onBook, onDetail, compact }) => {
   const { showToast, t } = useAppContext();
+  
+  const positions = Object.values(court.positions || {}) as { available: boolean }[];
+  const hasAvailable = positions.some(p => p.available);
+  const hasTaken = positions.some(p => !p.available);
+  const hasMissingPlayers = hasAvailable && hasTaken;
+
   return (
     <div 
       className={cn("central-card group cursor-pointer overflow-hidden !p-0", compact ? "bg-bg-primary/95 backdrop-blur-md border-lime-primary/20" : "")}
@@ -316,6 +343,12 @@ const CourtCard: React.FC<{ court: any; onBook: () => void; onDetail?: () => voi
           <Star size={compact ? 8 : 10} className="text-yellow-400 fill-yellow-400" />
           {court.rating}
         </div>
+        {hasMissingPlayers && (
+          <div className={cn("absolute top-2 right-2 bg-red-500 text-white px-1.5 py-0.5 rounded flex items-center gap-1 animate-pulse shadow-lg", compact ? "text-[8px]" : "text-[10px] font-bold")}>
+            <div className="w-1.5 h-1.5 bg-white rounded-full" />
+            Eksik Kadro
+          </div>
+        )}
         {!compact && (
           <div className="absolute bottom-3 right-3 glass px-2 py-1 rounded text-[10px] font-bold">
             {court.occupancy}% Full

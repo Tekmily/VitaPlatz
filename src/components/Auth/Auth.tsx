@@ -39,7 +39,16 @@ export const Auth: React.FC = () => {
   const [accountRole, setAccountRole] = useState('');
   const [roleSearch, setRoleSearch] = useState('');
   const [branch, setBranch] = useState('');
+  const [selectedBranches, setSelectedBranches] = useState<string[]>([]);
   const [role, setRole] = useState('');
+
+  const getRoleConfig = () => {
+    for (const group of Object.values(ACCOUNT_ROLES)) {
+      const found = group.roles.find(r => r.name === accountRole);
+      if (found) return found;
+    }
+    return null;
+  };
   const [dynamicFieldValue, setDynamicFieldValue] = useState('');
   const [level, setLevel] = useState('');
   const [avatar, setAvatar] = useState('');
@@ -959,10 +968,15 @@ export const Auth: React.FC = () => {
               <Button 
                 onClick={() => {
                   const selectedRole = SPORT_ROLES[branch as keyof typeof SPORT_ROLES]?.find(r => r.name === role);
+                  const config = getRoleConfig();
                   if (selectedRole?.dynamicFields) {
                     setStep('register-2.7');
-                  } else {
+                  } else if (config?.requiresSkillLevel) {
                     setStep('register-3');
+                  } else if (config?.requiresCardInfo) {
+                    setStep('register-payment');
+                  } else {
+                    setStep('register-4');
                   }
                 }}
                 disabled={!role}
@@ -1014,7 +1028,16 @@ export const Auth: React.FC = () => {
                 </Select>
               </div>
               <Button 
-                onClick={() => setStep('register-3')} 
+                onClick={() => {
+                  const config = getRoleConfig();
+                  if (config?.requiresSkillLevel) {
+                    setStep('register-3');
+                  } else if (config?.requiresCardInfo) {
+                    setStep('register-payment');
+                  } else {
+                    setStep('register-4');
+                  }
+                }} 
                 disabled={!dynamicFieldValue}
                 className="w-full py-4 text-lg mt-6 shadow-xl"
                 style={{ backgroundColor: accentColor, boxShadow: `0 10px 30px ${accentColor}44` }}

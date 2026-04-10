@@ -71,7 +71,7 @@ const PositionButton: React.FC<{
 
 export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onClose, initialMode = 'details' }) => {
   const { bookCourt, currentUser, t, bookings, showToast } = useAppContext();
-  const [mode, setMode] = useState<'details' | 'booking'>(initialMode);
+  const [mode, setMode] = useState<'details' | 'booking' | 'invite'>(initialMode);
   const [activeTab, setActiveTab] = useState<'overview' | 'reviews' | 'gallery'>('overview');
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [selectedDate, setSelectedDate] = useState<string>('');
@@ -324,14 +324,37 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                       </div>
                     </div>
 
-                    <div className="pt-4 border-t border-white/5 flex items-center justify-between">
-                      <div>
-                        <div className="text-[10px] text-text-primary/40 uppercase font-black">Saatlik Ücret</div>
-                        <div className="text-2xl font-display text-lime-primary">{court.price} {court.currency}</div>
+                    <div className="pt-4 border-t border-white/5 flex flex-col gap-3">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <div className="text-[10px] text-text-primary/40 uppercase font-black">Saatlik Ücret</div>
+                          <div className="text-2xl font-display text-lime-primary">{court.price} {court.currency}</div>
+                        </div>
+                        <Button className="px-8 py-4" onClick={() => setMode('booking')}>
+                          HEMEN KİRALA
+                        </Button>
                       </div>
-                      <Button className="px-8 py-4" onClick={() => setMode('booking')}>
-                        HEMEN KİRALA
-                      </Button>
+                      
+                      {(() => {
+                        const positions = Object.values(court.positions || {}) as { available: boolean }[];
+                        const hasAvailable = positions.some(p => p.available);
+                        const hasTaken = positions.some(p => !p.available);
+                        const hasMissingPlayers = hasAvailable && hasTaken;
+                        
+                        if (hasMissingPlayers) {
+                          return (
+                            <Button 
+                              variant="secondary" 
+                              className="w-full py-4 bg-red-500/10 text-red-500 border-red-500/20 hover:bg-red-500/20 flex items-center justify-center gap-2"
+                              onClick={() => setMode('invite')}
+                            >
+                              <User size={18} />
+                              Saha Arkadaşı Bul / Davet Et
+                            </Button>
+                          );
+                        }
+                        return null;
+                      })()}
                     </div>
                   </motion.div>
                 ) : activeTab === 'gallery' ? (
@@ -447,7 +470,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                         <div key={review.id} className="logo-style-item space-y-3">
                           <div className="flex justify-between items-start">
                             <div className="flex items-center gap-3">
-                              <img src={review.userAvatar} alt={review.userName} className="w-8 h-8 rounded-full border border-white/10" />
+                              <img src={review.userAvatar} alt={review.userName} className="w-10 h-10 rounded-full border border-white/10" />
                               <div>
                                 <div className="text-xs font-bold">{review.userName}</div>
                                 <div className="text-[10px] text-text-primary/40">{review.date}</div>
@@ -475,7 +498,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                 )}
               </AnimatePresence>
             </div>
-          ) : (
+          ) : mode === 'booking' ? (
             <div className="space-y-6">
               {/* Steps */}
               {step === 1 && (
@@ -873,6 +896,50 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                   <Button className="w-full py-4 mt-8" onClick={onClose}>{t('done')}</Button>
                 </motion.div>
               )}
+            </div>
+          ) : (
+            <div className="space-y-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-bold text-lg">Saha Arkadaşı Bul</h3>
+                <Button variant="ghost" size="sm" onClick={() => setMode('details')}>Geri</Button>
+              </div>
+              <p className="text-sm text-text-primary/60 mb-6">
+                Bu sahada eksik oyuncu var. Arkadaşlarınızı davet edebilir veya çevredeki oyunculara istek gönderebilirsiniz.
+              </p>
+              
+              <div className="space-y-4">
+                <div className="logo-style-item flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-lime-primary/20 flex items-center justify-center text-lime-primary">
+                      <Share2 size={18} />
+                    </div>
+                    <div>
+                      <div className="font-bold text-sm">Bağlantıyı Paylaş</div>
+                      <div className="text-xs text-text-primary/40">WhatsApp, Telegram vb.</div>
+                    </div>
+                  </div>
+                  <Button size="sm" onClick={() => {
+                    navigator.clipboard.writeText(window.location.href);
+                    showToast('Bağlantı kopyalandı!', 'success');
+                  }}>Kopyala</Button>
+                </div>
+
+                <div className="logo-style-item flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-500">
+                      <User size={18} />
+                    </div>
+                    <div>
+                      <div className="font-bold text-sm">Açık İstek Oluştur</div>
+                      <div className="text-xs text-text-primary/40">Çevredeki oyunculara bildirim gider</div>
+                    </div>
+                  </div>
+                  <Button size="sm" onClick={() => {
+                    showToast('İstek oluşturuldu! Oyunculara bildirim gönderildi.', 'success');
+                    setMode('details');
+                  }}>Oluştur</Button>
+                </div>
+              </div>
             </div>
           )}
         </div>
