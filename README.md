@@ -23,72 +23,75 @@ Uygulama, modüler bir yapıda tasarlanmış olup her bir bileşen kendi iş man
 ### 🔐 A. Kimlik Doğrulama ve Karşılama: `Auth.tsx`
 Bu bileşen sadece bir giriş ekranı değil, aynı zamanda uygulamanın "State Machine" (Durum Makinesi) mantığıyla çalışan en kompleks yapılarından biridir.
 
-* **Splash Screen (Açılış Ekranı) Mantığı:**
-  - `const [showSplash, setShowSplash] = useState(true);` ile başlar.
-  - `useEffect` içerisinde 2 saniyelik bir `setTimeout` çalışır. Bu süre zarfında Framer Motion ile logonun büyüme (`scale`) ve yükleme barının dolma animasyonu gösterilir. Süre bitiminde `clearTimeout` ile memory leak (bellek sızıntısı) önlenir ve giriş ekranına geçilir.
 * **Çoklu Adım (Multi-step) Kayıt Akışı:**
-  - `const [step, setStep] = useState<'login' | 'register-1' | 'register-2' | 'register-3'>('login');`
   - Kullanıcı kayıt olurken tek bir devasa form görmek yerine, bilişsel yükü (cognitive load) azaltmak için 3 aşamalı bir akışa sokulur.
-  - `AnimatePresence mode="wait"` kullanılarak, bir adım (örneğin register-1) DOM'dan silinirken çıkış animasyonu (`exit={{ opacity: 0, x: -20 }}`) tamamlanana kadar beklenir, ardından yeni adım render edilir.
-* **Rol Bazlı Test Hesapları (Hidden Feature):**
-  - `handleLogin` fonksiyonu içerisinde statik bir kimlik doğrulama simülasyonu vardır. `admin`, `owner`, `user` ve `yusuftekmil` hesapları, sisteme farklı yetki seviyeleriyle giriş yapılmasını sağlar. Bu, backend entegrasyonu öncesi frontend'in tüm senaryoları test edebilmesi için tasarlanmış gizli bir özelliktir.
+  - `AnimatePresence mode="wait"` kullanılarak, bir adım (örneğin register-1) DOM'dan silinirken çıkış animasyonu tamamlanana kadar beklenir, ardından yeni adım render edilir.
+* **Rol Bazlı Test Hesapları ve Otomatik Yönlendirme:**
+  - `handleLogin` fonksiyonu içerisinde statik bir kimlik doğrulama simülasyonu vardır. `admin`, `owner`, `user` ve `yusuftekmil` hesapları, sisteme farklı yetki seviyeleriyle giriş yapılmasını sağlar.
+  - Giriş yapıldıktan sonra sistem kullanıcının rolünü (Super Admin, Business Admin, Media, User) tespit eder ve onu otomatik olarak ilgili panele yönlendirir.
 
-### 🌍 B. Keşfet Ekranı: `Explore.tsx`
+### 👑 B. Rol Bazlı Erişim Kontrolü (RBAC) ve Yönetim Panelleri
+Sistem, gerçek dünya senaryolarına uygun olarak katmanlı bir rol mimarisine sahiptir:
+
+* **Super Admin Panel (`SuperAdminPanel.tsx`):** Sistemin en üst düzey yöneticileri içindir. Karanlık tema (dark mode) ile tasarlanmış olup, sistem ayarları, global finans ve kullanıcı yönetimi gibi kritik modülleri barındırır.
+* **Business Admin Panel (`BusinessAdminPanel.tsx`):** Kulüp yöneticileri, tesis sahipleri ve etkinlik organizatörleri (Business Roles) içindir. Kullanıcının spesifik rolüne göre menüler dinamik olarak oluşturulur.
+* **Media Panel (`MediaPanel.tsx`):** İçerik üreticileri, gazeteciler ve yayıncılar içindir.
+* **User Panel:** Standart kullanıcılar, sporcular ve antrenörler içindir.
+
+### 🌍 C. Keşfet Ekranı: `Explore.tsx`
 Bu bileşen, yüksek performanslı veri listeleme ve DOM dışı (out-of-DOM) render tekniklerini barındırır.
 
-* **Dinamik Filtreleme:**
-  - `const [selectedTag, setSelectedTag] = useState<string | null>(null);`
-  - Kullanıcı üstteki hashtag'lere (örn: #football) tıkladığında, `filteredImages` dizisi anında güncellenir.
-* **Masonry (Tuğla) Görünümü Simülasyonu:**
-  - Grid yapısı içerisinde `i % 5 === 0 ? 'col-span-2 row-span-2' : ''` mantığı kullanılarak, her 5 fotoğraftan birinin grid içinde 2 kat daha büyük yer kaplaması sağlanır. Bu, standart sıkıcı kare dizilimleri yerine dinamik bir "Pinterest" vari görünüm sunar.
 * **React Portal ile Modal Yönetimi (Kritik Detay):**
-  - `createPortal(..., document.body)`
-  - Bir görsele tıklandığında açılan detay modali, `Explore` bileşeninin DOM hiyerarşisi içinde render edilmez. Doğrudan `<body>` etiketinin sonuna eklenir.
-  - *Neden?* Çünkü CSS `overflow: hidden`, `z-index` veya `transform` gibi özellikler, iç içe geçmiş div'lerde modalın üstte görünmesini engelleyebilir. Portal kullanımı, modalın her zaman en üstte (z-[100]) ve ekranı tam kaplayacak şekilde sorunsuz çalışmasını garanti eder.
-* **Event Bubbling Kontrolü:**
-  - Modal içindeki beyaz karta tıklandığında modalın kapanmaması için `onClick={(e) => e.stopPropagation()}` kullanılmıştır. Sadece arka plan siyah alana tıklandığında `setSelectedImage(null)` tetiklenir.
+  - Bir görsele tıklandığında açılan detay modali, `Explore` bileşeninin DOM hiyerarşisi içinde render edilmez. Doğrudan `<body>` etiketinin sonuna eklenir. Bu, CSS z-index ve overflow sorunlarını kökten çözer.
 
-### ⚽ C. Maç Merkezi: `Matches.tsx` ve `MatchDetails.tsx`
+### ⚽ D. Maç Merkezi: `Matches.tsx` ve `MatchDetails.tsx`
 Gerçek zamanlı veri akışını simüle eden, filtreleme ve detaylandırma bileşenidir.
 
-* **Tam Genişlik (Full-Width) Tasarımı:**
-  - Ana kapsayıcı `w-full` olarak ayarlanmıştır. Bu sayede ekranın sağ ve sol boşlukları sıfırlanarak, geniş ekranlarda verinin tüm alana yayılması sağlanır.
-* **Durum (Status) Filtrelemesi:**
-  - `filter` state'i ('all', 'live', 'upcoming') ile maçlar anlık olarak filtrelenir.
 * **Canlı Maç İndikatörü (Live Pulse):**
   - Maç durumu 'live' ise, kırmızı bir nokta ve yanıp sönme efekti (`live-pulse` CSS class'ı) devreye girer. Bu, kullanıcının dikkatini anında canlı maçlara çeker.
-* **Kapsamlı İstatistik Kartları (StatCard):**
-  - Üst kısımda yer alan 4'lü istatistik grid'i, uygulamanın genel durumunu özetler. Her bir kart, Lucide ikonları ve dinamik renk prop'ları ile beslenir.
 
-### 📱 D. Akış (Feed) ve Profil (Profile) Ekranları
-* **Feed.tsx:** Sosyal medya akışını temsil eder. Gönderiler (posts), kullanıcı etkileşimleri (beğeni, yorum) ve paylaşım zamanları burada listelenir.
+### 📱 E. Akış (Feed) ve Profil (Profile) Ekranları
+* **Feed.tsx:** Sosyal medya akışını temsil eder. Gönderiler (posts), kullanıcı etkileşimleri (beğeni, yorum) ve hikayeler (stories) burada listelenir.
 * **Profile.tsx:** Kullanıcının kişisel istatistiklerini, rozetlerini (badges) ve geçmiş gönderilerini barındırır. Rol bazlı (admin, pro athlete vb.) özel etiketler burada dinamik olarak render edilir.
 
-### 🛠 E. Global State ve Araçlar (Context & Utils)
+### 🛠 F. Global State ve Araçlar (Context & Utils)
 * **`AppContext.tsx` (Global State):**
   - Uygulamanın kalbidir. `currentUser`, `isAuthenticated`, `activeMatchId` gibi tüm bileşenlerin ihtiyaç duyduğu veriler burada tutulur.
-  - **Toast Sistemi:** `showToast` fonksiyonu, ekranda 3 saniye görünüp kaybolan bildirimler üretir. `setTimeout` ile kendi kendini temizleyen bir yapıya sahiptir.
-  - **i18n (Çoklu Dil) Simülasyonu:** `t` fonksiyonu, metinlerin tek bir merkezden yönetilmesini sağlar. İleride çoklu dil desteği eklenmek istendiğinde sadece bu fonksiyonun içi değiştirilecektir.
+  - **Toast Sistemi:** `showToast` fonksiyonu, ekranda 3 saniye görünüp kaybolan bildirimler üretir.
 * **`utils.ts` (`cn` fonksiyonu):**
-  - `clsx` ve `tailwind-merge` kütüphanelerinin birleşimidir. Koşullu CSS sınıflarını (örn: `isActive ? 'bg-red' : 'bg-blue'`) temiz bir şekilde yazmayı sağlar ve Tailwind'in çakışan sınıflarını (örn: `p-4 p-2` durumunda `p-2`'yi ezer) akıllıca çözer.
+  - `clsx` ve `tailwind-merge` kütüphanelerinin birleşimidir. Koşullu CSS sınıflarını temiz bir şekilde yazmayı sağlar.
 
 ---
 
-## 🕵️‍♂️ 3. Saklı Kalmış Özellikler ve İnce Detaylar (Hidden Gems)
+## 🎨 3. Merkezi Tasarım Sistemi ve "Kesik Köşe" (Cut-Corner) Mimarisi
 
-1. **Güvenlik (Referrer Policy):**
-   - Tüm `<img>` etiketlerinde `referrerPolicy="no-referrer"` kullanılmıştır. Bu, dış kaynaklı görseller (picsum, unsplash) yüklenirken tarayıcının kaynak siteye gereksiz referans verisi göndermesini engeller ve 403 Forbidden hatalarının önüne geçer.
-2. **Performans (No-Scrollbar):**
-   - Yatay kaydırılabilir alanlarda (örn: Explore'daki hashtag listesi) `no-scrollbar` sınıfı kullanılarak, çirkin tarayıcı kaydırma çubukları gizlenmiş, ancak kaydırma işlevi korunmuştur.
-3. **Tasarım Dili (Cut-Corner & Glassmorphism):**
-   - Uygulamanın imza tasarımı olan kesik köşeler (`cut-corner`), CSS `clip-path` veya özel border teknikleriyle oluşturulmuştur.
-   - `glass` varyantları, `backdrop-blur` kullanılarak arka planın bulanıklaştırılmasını ve modern bir cam efekti verilmesini sağlar.
-4. **Klavye Erişilebilirliği (a11y):**
-   - Arama çubuğunda `onKeyPress` dinleyicisi ile 'Enter' tuşuna basıldığında arama tetiklenir. Kullanıcının illa butona tıklamasına gerek kalmaz.
+Uygulama, sürdürülebilirliği ve ölçeklenebilirliği artırmak amacıyla **Merkezi Tasarım Sistemi** mimarisiyle kurgulanmıştır. Son güncellemelerle birlikte Apple tarzı minimal UI prensipleri benimsenmiş ve uygulamanın imzası olan "Kesik Köşe" (cut-corner) tasarımı globalleştirilmiştir.
+
+### A. Global "Cut-Corner-SM" Entegrasyonu
+Kullanıcı talebi doğrultusunda, uygulamanın A'dan Z'ye her köşesine `cut-corner-sm` tasarımı uygulanmıştır.
+1. **CSS Override (Ezme) Stratejisi:** Tailwind'in tüm yuvarlatma sınıfları (`.rounded-xl`, `.rounded-full`, `.rounded-2xl`, vb.) `src/index.css` içerisinde `@layer utilities` kullanılarak ezilmiştir.
+2. **Dinamik Clip-Path:** `clip-path: polygon(...)` formülü kullanılarak, nesnelerin köşeleri 8px boyutunda kesilmiştir.
+3. **Ölçeklenebilirlik (Min Fonksiyonu):** Çok küçük nesnelerin (örneğin bildirim noktaları) kaybolmasını önlemek için `min(var(--cut-size-sm), 30%)` formülü kullanılmıştır. Bu sayede nesne ne kadar küçük olursa olsun, kesik köşe oranı %30'u geçmez ve nesnenin formu korunur.
+4. **Yönlü Kesimler:** Sadece üst köşeleri yuvarlatan `.rounded-t-*` sınıfları için özel bir `clip-path` yazılarak sadece üst sağ ve üst sol köşelerin kesilmesi sağlanmıştır.
+
+### B. Apple-Style Minimal UI ve Glassmorphism
+- **Renk Paleti:** Daha aydınlık, ferah ve profesyonel bir görünüm için açık renk teması ve Apple Mavisi (`#007AFF`) vurgu rengi olarak belirlenmiştir.
+- **Tipografi:** `Inter` ve `SF Pro Display` fontları kullanılarak okunabilirlik en üst düzeye çıkarılmıştır.
+- **Glassmorphism:** Yarı saydam arka planlar (`backdrop-blur`) ve ince beyaz kenarlıklar (`border-white/10`) kullanılarak modern ve derinlikli bir arayüz oluşturulmuştur.
 
 ---
 
-## 🚀 4. Kurulum ve Çalıştırma
+## 🐛 4. Son Hata Düzeltmeleri (Bug Fixes)
+
+Sistem mimarisi güncellenirken tespit edilen kritik bir hata başarıyla giderilmiştir:
+
+* **Hata:** `Feed.tsx` bileşeninde, kullanıcının kendi avatarını gösteren kısımda (`currentUser.avatar`) uygulamanın çökmesine (crash) neden olan bir referans hatası mevcuttu.
+* **Kök Neden:** `currentUser` objesi, `useAppContext` hook'undan destruct (parçalanarak alınma) edilmemişti, bu nedenle `undefined` olarak değerlendiriliyordu.
+* **Çözüm:** `Feed.tsx` dosyasının 13. satırında `currentUser` değişkeni `useAppContext` destructuring işlemine dahil edilerek hata giderildi ve uygulamanın stabil çalışması sağlandı.
+
+---
+
+## 🚀 5. Kurulum ve Çalıştırma
 
 Projeyi yerel ortamınızda çalıştırmak için:
 
@@ -103,48 +106,4 @@ npm run dev
 npm run build
 ```
 
----
-
-## 🎨 5. Merkezi Tasarım Sistemi (Centralized Design System)
-
-Uygulama, sürdürülebilirliği ve ölçeklenebilirliği artırmak amacıyla **Merkezi Tasarım Sistemi** mimarisiyle kurgulanmıştır. Bu yapı sayesinde, uygulamanın herhangi bir yerindeki buton, kart veya temel UI elementinin tasarımı (renk, köşe yuvarlama, gölge vb.) tek bir noktadan (`index.css`) değiştirilebilir. Yeni eklenen her sayfa veya bileşen, bu merkezi kuralları otomatik olarak miras alır.
-
-### Nasıl Çalışır?
-
-1. **Tasarım Token'ları (`index.css`):** Tüm renkler, köşe kesim boyutları (`--cut-size`), border-radius değerleri CSS değişkenleri (CSS Variables) olarak tanımlanır.
-2. **Merkezi Sınıflar (`@layer components`):** `.btn-base`, `.btn-primary`, `.card-base` gibi sınıflar bu değişkenleri tüketir.
-3. **UI Bileşenleri (`UI.tsx`):** `Button`, `Card` gibi React bileşenleri, hardcoded (sabit) Tailwind sınıfları yerine bu merkezi sınıfları kullanır.
-
-Bu sayede, örneğin uygulamanın ana rengini veya butonların köşe kesim stilini değiştirmek istediğinizde, sadece `index.css` dosyasındaki değişkenleri güncellemeniz yeterlidir. Tüm uygulama anında yeni tasarıma uyum sağlar.
-
-### Mimari Diyagram
-
-```mermaid
-graph TD
-    subgraph "Tasarım Merkezi (index.css)"
-        A[CSS Değişkenleri<br>--cut-size, --btn-primary-bg] --> B[Merkezi Sınıflar<br>.btn-base, .card-base]
-    end
-
-    subgraph "UI Kütüphanesi (UI.tsx)"
-        B --> C[Button Component]
-        B --> D[Card Component]
-        B --> E[Input Component]
-    end
-
-    subgraph "Uygulama Ekranları"
-        C --> F[Feed.tsx]
-        D --> F
-        C --> G[Explore.tsx]
-        D --> G
-        C --> H[Yeni Eklenen Sayfalar]
-        D --> H
-    end
-
-    style A fill:#c4f000,stroke:#000,stroke-width:2px,color:#000
-    style B fill:#E1D9C5,stroke:#000,stroke-width:2px,color:#000
-    style C fill:#F7F5F0,stroke:#000,stroke-width:1px,color:#000
-    style D fill:#F7F5F0,stroke:#000,stroke-width:1px,color:#000
-    style E fill:#F7F5F0,stroke:#000,stroke-width:1px,color:#000
-```
-
-*Bu doküman, uygulamanın mevcut mimarisini ve kod kalitesini belgelemek amacıyla hazırlanmıştır. Gelecekteki geliştirmeler için bir referans noktasıdır.*
+*Bu doküman, uygulamanın mevcut mimarisini, kod kalitesini ve son yapılan güncellemeleri belgelemek amacıyla hazırlanmıştır. Gelecekteki geliştirmeler için bir referans noktasıdır.*
