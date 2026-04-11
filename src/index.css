@@ -7,8 +7,8 @@
   --font-display: "SF Pro Display", "Inter", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-lime-primary: #007AFF; /* Changed to Apple Blue for minimal UI */
-  --color-lime-dark: #0056b3;
+  --color-lime-primary: #3B82F6; /* Vibrant Blue */
+  --color-lime-dark: #2563EB;
   
   --radius-cut: 16px; /* Rounded corners instead of cut */
   --radius-cuts: 12px;
@@ -76,9 +76,15 @@
   }
 
   body {
-    @apply bg-bg-primary text-text-primary font-sans antialiased overflow-hidden transition-colors duration-300;
+    @apply bg-bg-primary text-text-primary font-sans antialiased overflow-hidden transition-all duration-500 ease-in-out;
     background-color: var(--user-bg-color, var(--bg-primary));
   }
+  
+  /* Subtle hover animation for all interactive elements */
+  button, a {
+    @apply transition-all duration-300 ease-in-out hover:scale-[1.02] active:scale-[0.98];
+  }
+
   span {
     @apply bg-transparent text-inherit transition-all;
   }

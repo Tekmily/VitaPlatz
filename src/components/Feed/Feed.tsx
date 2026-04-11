@@ -125,7 +125,7 @@ export const Feed: React.FC = () => {
 };
 
 const PostCard: React.FC<{ post: Post }> = ({ post }) => {
-  const { setActiveSheet, showToast, currentUser, followUser, unfollowUser, savePost, setActiveProfileUserId, setIsMessageWindowOpen, setPendingStoryMedia, setActiveOverlay, accentColor } = useAppContext();
+  const { setActiveSheet, showToast, currentUser, followUser, unfollowUser, savePost, setActiveProfileUserId, setIsMessageWindowOpen, setPendingStoryMedia, setActiveOverlay, accentColor, t } = useAppContext();
   const user = DEMO_USERS.find(u => u.id === post.userId) || DEMO_USERS[0];
   const roleInfo = SPORT_ROLES[user.branch]?.find(r => r.name === user.sportRole);
   const [liked, setLiked] = React.useState(false);

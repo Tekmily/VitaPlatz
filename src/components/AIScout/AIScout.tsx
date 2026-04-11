@@ -35,21 +35,41 @@ export const AIScoutContent: React.FC = () => {
     { role: 'ai', text: 'Verilerine göre, dar alanda top sürme becerin çok yüksek. Kanat organizasyonlarında içe kat ederek şut çekmeyi denemelisin.' }
   ]);
   const [chatInput, setChatInput] = React.useState('');
+  const chatEndRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [chatMessages]);
 
   // Compare Mode State
   const [isCompareMode, setIsCompareMode] = React.useState(false);
 
   // Upload Modal State
   const [showUploadModal, setShowUploadModal] = React.useState(false);
+  // Report Customization Modal State
+  const [showReportModal, setShowReportModal] = React.useState(false);
+  const [selectedMetrics, setSelectedMetrics] = React.useState(['Güçlü Yönler', 'Zayıf Yönler', 'Öneri']);
+  const allMetrics = ['Güçlü Yönler', 'Zayıf Yönler', 'Öneri'];
+
+  const toggleMetric = (metric: string) => {
+    setSelectedMetrics(prev => 
+      prev.includes(metric) ? prev.filter(m => m !== metric) : [...prev, metric]
+    );
+  };
 
   const handleSendMessage = () => {
     if (!chatInput.trim()) return;
-    setChatMessages([...chatMessages, { role: 'user', text: chatInput }]);
+    const userMessage = { role: 'user', text: chatInput };
+    setChatMessages(prev => [...prev, userMessage]);
     setChatInput('');
     showToast('AI Analiz ediyor...');
     setTimeout(() => {
       setChatMessages(prev => [...prev, { role: 'ai', text: 'Bu harika bir soru! Verilerini incelediğimde, bu alanda gelişime açık olduğunu görüyorum. Yeni antrenman programına bu konuyu ekledim.' }]);
     }, 1500);
+  };
+
+  const clearChat = () => {
+    setChatMessages([{ role: 'ai', text: 'Sohbet temizlendi. Başka bir şey sormak ister misin?' }]);
   };
 
   return (
@@ -201,20 +221,38 @@ export const AIScoutContent: React.FC = () => {
             AI Scout'a Soru Sor
           </h3>
           <div className="central-card !p-5 space-y-4">
-            <div className="h-40 overflow-y-auto no-scrollbar space-y-3 mb-4 flex flex-col">
+            <div className="flex justify-between items-center">
+              <h4 className="text-sm font-bold">Sohbet Geçmişi</h4>
+              <Button variant="ghost" size="sm" onClick={clearChat} className="text-[10px] h-6 px-2">Temizle</Button>
+            </div>
+            <div className="h-60 overflow-y-auto no-scrollbar space-y-4 mb-4 flex flex-col">
               {chatMessages.map((msg, idx) => (
                 <div 
                   key={idx} 
                   className={cn(
-                    "p-3 rounded-xl text-xs max-w-[85%]",
-                    msg.role === 'ai' 
-                      ? "bg-text-primary/5 rounded-tl-none text-text-primary/80 self-start" 
-                      : "bg-lime-primary/10 border border-lime-primary/20 rounded-tr-none text-lime-primary self-end"
+                    "flex items-start gap-2 max-w-[85%]",
+                    msg.role === 'ai' ? "self-start" : "self-end flex-row-reverse"
                   )}
                 >
-                  {msg.text}
+                  <div className={cn(
+                    "w-6 h-6 rounded-full flex items-center justify-center shrink-0",
+                    msg.role === 'ai' ? "bg-lime-primary/20 text-lime-primary" : "bg-text-primary/10 text-text-primary"
+                  )}>
+                    {msg.role === 'ai' ? <Brain size={14} /> : <Target size={14} />}
+                  </div>
+                  <div 
+                    className={cn(
+                      "p-3 rounded-2xl text-xs",
+                      msg.role === 'ai' 
+                        ? "bg-text-primary/5 rounded-tl-none text-text-primary/80" 
+                        : "bg-lime-primary text-black rounded-tr-none"
+                    )}
+                  >
+                    {msg.text}
+                  </div>
                 </div>
               ))}
+              <div ref={chatEndRef} />
             </div>
             <div className="flex gap-2">
               <Input 
@@ -234,24 +272,33 @@ export const AIScoutContent: React.FC = () => {
         </div>
 
         <div>
-          <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
-            <Brain size={18} className="text-lime-primary" />
-            AI Analysis Report
-          </h3>
+          <div className="flex justify-between items-center mb-4">
+            <h3 className="text-lg font-bold flex items-center gap-2">
+              <Brain size={18} className="text-lime-primary" />
+              AI Analysis Report
+            </h3>
+            <Button variant="ghost" size="sm" onClick={() => setShowReportModal(true)} className="text-xs">Özelleştir</Button>
+          </div>
           <div className="central-card !p-5 space-y-4 text-sm leading-relaxed text-text-primary/80">
             <div className="flex items-center gap-2 mb-2">
               <Badge variant="outline" className="text-[10px] uppercase">{selectedSport}</Badge>
               <Badge variant="outline" className="text-[10px] uppercase">{selectedLevel}</Badge>
             </div>
-            <p>
-              <strong className="text-text-primary">Güçlü Yönler:</strong> Dar alanlarda {selectedSport === 'Football' ? 'top sürme' : selectedSport === 'Basketball' ? 'top kontrolü' : 'hareket kabiliyeti'} mükemmel. Yüksek ivmelenme hızlı kopuşlara olanak tanıyor. {selectedLevel} seviyesi için vizyon ve pas isabeti ortalamanın üzerinde.
-            </p>
-            <p>
-              <strong className="text-text-primary">Zayıf Yönler:</strong> Savunma pozisyonu geliştirilmeli. Yüksek yoğunluklu maçların son 15 dakikasında dayanıklılık hızla düşme eğiliminde.
-            </p>
-            <p>
-              <strong className="text-text-primary">Öneri:</strong> Dayanıklılık antrenmanlarına ve taktiksel savunma çalışmalarına odaklanın. Düzenli antrenmanla 3 ay içinde bir üst kademeye ulaşma potansiyeli var.
-            </p>
+            {selectedMetrics.includes('Güçlü Yönler') && (
+              <p>
+                <strong className="text-text-primary">Güçlü Yönler:</strong> Dar alanlarda {selectedSport === 'Football' ? 'top sürme' : selectedSport === 'Basketball' ? 'top kontrolü' : 'hareket kabiliyeti'} mükemmel. Yüksek ivmelenme hızlı kopuşlara olanak tanıyor. {selectedLevel} seviyesi için vizyon ve pas isabeti ortalamanın üzerinde.
+              </p>
+            )}
+            {selectedMetrics.includes('Zayıf Yönler') && (
+              <p>
+                <strong className="text-text-primary">Zayıf Yönler:</strong> Savunma pozisyonu geliştirilmeli. Yüksek yoğunluklu maçların son 15 dakikasında dayanıklılık hızla düşme eğiliminde.
+              </p>
+            )}
+            {selectedMetrics.includes('Öneri') && (
+              <p>
+                <strong className="text-text-primary">Öneri:</strong> Dayanıklılık antrenmanlarına ve taktiksel savunma çalışmalarına odaklanın. Düzenli antrenmanla 3 ay içinde bir üst kademeye ulaşma potansiyeli var.
+              </p>
+            )}
           </div>
         </div>
 
@@ -297,6 +344,31 @@ export const AIScoutContent: React.FC = () => {
         </div>
       </div>
     </div>
+
+    {showReportModal && (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div className="bg-bg-primary border border-white/10 rounded-2xl p-6 w-full max-w-md">
+          <div className="flex justify-between items-center mb-4">
+            <h3 className="text-lg font-bold">Raporu Özelleştir</h3>
+            <button onClick={() => setShowReportModal(false)}><X size={20} /></button>
+          </div>
+          <div className="space-y-2">
+            {allMetrics.map(metric => (
+              <div key={metric} className="flex items-center justify-between p-3 bg-text-primary/5 rounded-lg">
+                <span className="text-sm">{metric}</span>
+                <input 
+                  type="checkbox" 
+                  checked={selectedMetrics.includes(metric)}
+                  onChange={() => toggleMetric(metric)}
+                  className="accent-lime-primary"
+                />
+              </div>
+            ))}
+          </div>
+          <Button className="w-full mt-4" onClick={() => setShowReportModal(false)}>Kaydet</Button>
+        </div>
+      </div>
+    )}
   </div>
 );
 };

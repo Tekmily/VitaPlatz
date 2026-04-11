@@ -1,12 +1,13 @@
 import React, { useRef, useEffect } from 'react';
 import { motion, useMotionValue, useTransform, useSpring } from 'motion/react';
-import { X, MapPin, Calendar, Trophy, Star, Shield, Activity, Settings as SettingsIcon, LogOut, Moon, Sun, Bell, Lock, PlayCircle, Brain, History, CreditCard, UserPlus, UserCheck, Copy, Trash2, PauseCircle, Handshake, Send, Edit2, Check } from 'lucide-react';
+import { X, MapPin, Calendar, Trophy, Star, Shield, Activity, Settings as SettingsIcon, LogOut, Moon, Sun, Bell, Lock, PlayCircle, Brain, History, CreditCard, UserPlus, UserCheck, Copy, Trash2, PauseCircle, Handshake, Send, Edit2, Check, Heart, MessageCircle } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Avatar, Button, Input, Textarea, Select, Toggle } from '../ui/UI';
 import { cn } from '@/lib/utils';
 import { DEMO_POSTS, DEMO_COURTS, LanguageCode, LANGUAGES, Transaction, DEMO_USERS } from '@/types';
 import { AIScoutContent } from '../AIScout/AIScout';
 import { PlatzAdmin } from '../PlatzAdmin/PlatzAdmin';
+import { TrophyCabinet } from './TrophyCabinet';
 import { THEME_COLORS, SPORTS_DATA } from '@/constants';
 import { SPORT_ROLES } from '@/constants/roles';
 
@@ -17,9 +18,9 @@ interface UserProfileProps {
 }
 
 export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onClose, initialTab = 'posts' }) => {
-  const { showToast, currentUser, followUser, unfollowUser, t, logout, settings, updateSetting, language, setLanguage, accentColor, setAccentColor, setActiveOverlay, setActiveTab: setGlobalTab, updateCurrentUser, isSidebarCollapsed, activeProfileTab, setActiveProfileTab, bookings, cancelBooking, setActivePostId, createMateGroup } = useAppContext();
+  const { showToast, currentUser, followUser, unfollowUser, t, logout, settings, updateSetting, language, setLanguage, accentColor, setAccentColor, setActiveOverlay, setActiveTab: setGlobalTab, updateCurrentUser, isSidebarCollapsed, activeProfileTab, setActiveProfileTab, bookings, cancelBooking, setActivePostId, createMateGroup, notifications, clearAllNotifications, markNotificationAsRead } = useAppContext();
   const [user, setUser] = React.useState(initialUser);
-  const [activeTab, setActiveTab] = React.useState<'posts' | 'saved' | 'admin' | 'settings' | 'history' | 'ai-scout' | 'bookings' | 'mates'>(initialTab);
+  const [activeTab, setActiveTab] = React.useState<'posts' | 'saved' | 'admin' | 'settings' | 'history' | 'ai-scout' | 'bookings' | 'mates' | 'notifications'>(initialTab);
   const [isEditing, setIsEditing] = React.useState(false);
   const [sportSearch, setSportSearch] = React.useState('');
   const [editData, setEditData] = React.useState({
@@ -501,6 +502,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                     {/* Role Specific Details */}
                     {user.sportRole && (
                       <div className="mt-4 pl-2 space-y-2">
+                        <TrophyCabinet />
                         <div className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest">
                           {user.sportRole} Detayları
                         </div>
@@ -581,6 +583,13 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
               >
                 AI Scout
               </button>
+              <button 
+                className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'notifications' ? "border-current" : "border-transparent text-text-primary/40")}
+                style={activeTab === 'notifications' ? { color: accentColor, borderColor: accentColor } : {}}
+                onClick={() => { setActiveTab('notifications'); setActiveProfileTab('notifications'); }}
+              >
+                Bildirimler
+              </button>
               {isOwnProfile && (
                 <>
                   <button 
@@ -611,7 +620,55 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
             </div>
 
             {/* Content */}
-            {activeTab === 'settings' ? (
+            {activeTab === 'notifications' ? (
+                <div className="space-y-6 pb-20">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-lg font-bold flex items-center gap-2">
+                      <Bell size={20} style={{ color: accentColor }} />
+                      Bildirimler
+                    </h3>
+                    <Button variant="secondary" size="sm" onClick={() => clearAllNotifications()}>Tümünü Temizle</Button>
+                  </div>
+                  <div className="space-y-6">
+                    {(Object.entries(notifications.reduce((acc: Record<string, any[]>, notif) => {
+                      if (!acc[notif.type]) acc[notif.type] = [];
+                      acc[notif.type].push(notif);
+                      return acc;
+                    }, {})) as [string, any[]][]).map(([type, group]) => (
+                      <div key={type} className="space-y-2">
+                        <h3 className="text-xs font-bold text-text-primary/40 uppercase tracking-widest px-2">{t(type)}</h3>
+                        {group.map((notif) => (
+                          <div 
+                            key={notif.id} 
+                            onClick={() => {
+                              markNotificationAsRead(notif.id);
+                              showToast('Bildirim okundu');
+                            }}
+                            className={cn("flex items-start gap-3 p-3 rounded-xl transition-colors cursor-pointer", notif.read ? "hover:bg-text-primary/5" : "bg-text-primary/5 hover:bg-text-primary/10")}
+                          >
+                            <div className="relative">
+                              <Avatar src={`https://i.pravatar.cc/150?u=${notif.user}`} size="md" />
+                              <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-text-primary/10 rounded-full flex items-center justify-center border-2 border-bg-primary">
+                                {type === 'like' && <Heart size={16} className="text-red-500 fill-red-500" />}
+                                {type === 'comment' && <MessageCircle size={16} className="text-blue-500" />}
+                                {type === 'follow' && <UserPlus size={16} className="text-lime-primary" />}
+                                {type === 'match' && <Trophy size={16} className="text-yellow-500" />}
+                              </div>
+                            </div>
+                            <div className="flex-1">
+                              <p className="text-sm">
+                                <span className="font-bold">{notif.user}</span> {notif.text}
+                              </p>
+                              <span className="text-xs text-text-primary/40">{notif.time}</span>
+                            </div>
+                            {!notif.read && <div className="w-2 h-2 bg-lime-primary rounded-full mt-2" />}
+                          </div>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : activeTab === 'settings' ? (
               <div className="space-y-6 pb-20">
                 <Section title="Görünüm & Dil" icon={Moon}>
                   <div className="mb-4">

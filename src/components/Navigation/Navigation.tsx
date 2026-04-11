@@ -24,6 +24,7 @@ export const Sidebar: React.FC = () => {
     { icon: Trophy, label: t('matches'), id: 4 },
     { icon: MapPin, label: t('courts'), id: 5 },
     { icon: Users, label: t('teams'), id: 6 },
+    { icon: MessageSquare, label: 'Fan Hubları', id: 9 },
     { icon: BarChart3, label: t('leaderboard'), id: 7 },
     { icon: CreditCard, label: t('payment'), id: 8 },
   ];
@@ -157,6 +158,7 @@ export const BottomNav: React.FC = () => {
     { icon: MapPin, id: 5, label: t('courts') },
     { icon: Handshake, id: 'players', label: t('friends') },
     { icon: Users, id: 6, label: t('teams') },
+    { icon: MessageSquare, id: 9, label: 'Fan Hubları' },
     { icon: BarChart3, id: 7, label: t('leaderboard') },
     { icon: CreditCard, id: 8, label: t('payment') },
   ];

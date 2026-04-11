@@ -9,6 +9,7 @@ import { Live } from './components/Live/Live';
 import { Matches } from './components/Matches/Matches';
 import { Courts } from './components/Courts/Courts';
 import { Teams } from './components/Teams/Teams';
+import { FanHubs } from './components/Teams/FanHubs';
 import { Leaderboard } from './components/Leaderboard/Leaderboard';
 import { Payment } from './components/Payment/Payment';
 import { Auth } from './components/Auth/Auth';
@@ -74,7 +75,7 @@ const AppContent: React.FC = () => {
   } = useAppContext();
   
   const isAdmin = currentUser.role === 'admin' || currentUser.role === 'owner';
-  const totalTabs = 9; // Simplified tabs for users, admin features are now overlays or specific views
+  const totalTabs = 10; // Updated tabs for FanHubs
 
   const profileUser = (activeProfileUserId || activeOverlay === 'settings') 
     ? (activeProfileUserId === currentUser.id || (!activeProfileUserId && activeOverlay === 'settings') 
@@ -167,6 +168,7 @@ const AppContent: React.FC = () => {
             <div className="min-w-full h-full overflow-y-auto no-scrollbar"><Matches /></div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar"><Courts /></div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar"><Teams /></div>
+            <div className="min-w-full h-full overflow-y-auto no-scrollbar"><FanHubs /></div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar"><Leaderboard /></div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar"><Payment /></div>
           </motion.div>

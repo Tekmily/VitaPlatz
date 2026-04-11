@@ -1,10 +1,11 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { X, Clock, MapPin, Users, Activity, Trophy, Share2, Bell, Star, ChevronRight, PlayCircle, MessageSquare, Heart } from 'lucide-react';
+import { X, Clock, MapPin, Users, Activity, Trophy, Share2, Bell, Star, ChevronRight, PlayCircle, MessageSquare, Heart, Zap, Target } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Match } from '@/types';
 import { cn } from '@/lib/utils';
 import { Button, Avatar } from '../ui/UI';
+import { HighlightCreationModal } from './HighlightCreationModal';
 
 interface MatchDetailsProps {
   match: Match;
@@ -13,6 +14,7 @@ interface MatchDetailsProps {
 
 export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) => {
   const { showToast } = useAppContext();
+  const [showHighlightModal, setShowHighlightModal] = React.useState(false);
 
   return (
     <motion.div
@@ -45,6 +47,13 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
               </div>
             </div>
             <div className="flex items-center gap-2">
+              <button 
+                onClick={() => setShowHighlightModal(true)} 
+                className="w-8 h-8 bg-lime-primary/10 text-lime-primary hover:bg-lime-primary/20 rounded-lg flex items-center justify-center transition-all"
+                title="Öne Çıkanlar Oluştur"
+              >
+                <Zap size={16} />
+              </button>
               <button onClick={onClose} className="w-8 h-8 bg-text-primary/5 hover:bg-text-primary/10 rounded-lg flex items-center justify-center transition-all">
                 <X size={16} />
               </button>
@@ -201,6 +210,25 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
               </div>
             </div>
 
+            {/* Match Prediction Poll */}
+            <div className="space-y-4">
+              <Button className="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-3 rounded-xl flex items-center justify-center gap-2">
+                <span className="animate-pulse w-2 h-2 rounded-full bg-white" /> Canlı Tribüne Katıl
+              </Button>
+              <h3 className="font-bold text-lg flex items-center gap-2">
+                <Target size={18} className="text-lime-primary" />
+                Maç Tahmini
+              </h3>
+              <div className="central-card !p-4 space-y-3">
+                <p className="text-sm font-bold text-text-primary/80">Sence maçı kim kazanır?</p>
+                <div className="grid grid-cols-2 gap-3">
+                  <Button variant="outline" className="text-xs font-bold">{match.teamA.name}</Button>
+                  <Button variant="outline" className="text-xs font-bold">{match.teamB.name}</Button>
+                </div>
+                <div className="text-xs text-text-primary/40 text-center">142 kişi tahmin yaptı</div>
+              </div>
+            </div>
+
             {/* Comments Section */}
             <div className="space-y-4">
               <div className="flex items-center justify-between">
@@ -260,6 +288,7 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
             CANLI YAYINI İZLE
           </Button>
         </div>
+        {showHighlightModal && <HighlightCreationModal onClose={() => setShowHighlightModal(false)} />}
       </motion.div>
     </motion.div>
   );

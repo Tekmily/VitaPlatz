@@ -80,6 +80,7 @@ interface AppContextType {
   notifications: any[];
   setNotifications: React.Dispatch<React.SetStateAction<any[]>>;
   markNotificationAsRead: (id: number) => void;
+  clearAllNotifications: () => void;
   pendingStoryMedia: string | null;
   setPendingStoryMedia: (media: string | null) => void;
 }
@@ -152,6 +153,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const markNotificationAsRead = (id: number) => {
     setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
+  };
+
+  const clearAllNotifications = () => {
+    setNotifications([]);
   };
 
   const sendMessage = (text: string, sender: string = 'System', receiverId?: string, action?: any) => {
@@ -470,7 +475,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       activeProfileTab, setActiveProfileTab,
       courtViewMode, setCourtViewMode,
       chatList, setChatList,
-      notifications, setNotifications, markNotificationAsRead,
+      notifications, setNotifications, markNotificationAsRead, clearAllNotifications,
       pendingStoryMedia, setPendingStoryMedia
     }}>
       {children}

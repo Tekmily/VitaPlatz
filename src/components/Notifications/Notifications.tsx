@@ -13,7 +13,7 @@ const DEMO_NOTIFICATIONS = [
 ];
 
 export const Notifications: React.FC = () => {
-  const { activeOverlay, setActiveOverlay, setActiveTab, setActiveProfileUserId, setActivePostId, showToast, notifications, markNotificationAsRead } = useAppContext();
+  const { activeOverlay, setActiveOverlay, setActiveTab, setActiveProfileUserId, setActivePostId, showToast, notifications, markNotificationAsRead, t } = useAppContext();
 
   if (activeOverlay !== 'notifs') return null;
 
@@ -70,26 +70,35 @@ export const Notifications: React.FC = () => {
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-4 space-y-4 no-scrollbar">
-          {notifications.map((notif) => (
-            <div 
-              key={notif.id} 
-              onClick={() => handleNotificationClick(notif)}
-              className={cn("flex items-start gap-3 p-3 rounded-xl transition-colors cursor-pointer", notif.read ? "hover:bg-text-primary/5" : "bg-text-primary/5 hover:bg-text-primary/10")}
-            >
-              <div className="relative">
-                <Avatar src={`https://i.pravatar.cc/150?u=${notif.user}`} size="md" />
-                <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-text-primary/10 rounded-full flex items-center justify-center border-2 border-bg-primary">
-                  {getIcon(notif.type)}
+        <div className="flex-1 overflow-y-auto p-4 space-y-6 no-scrollbar">
+          {(Object.entries(notifications.reduce((acc: Record<string, any[]>, notif) => {
+            if (!acc[notif.type]) acc[notif.type] = [];
+            acc[notif.type].push(notif);
+            return acc;
+          }, {})) as [string, any[]][]).map(([type, group]) => (
+            <div key={type} className="space-y-2">
+              <h3 className="text-xs font-bold text-text-primary/40 uppercase tracking-widest px-2">{t(type)}</h3>
+              {group.map((notif) => (
+                <div 
+                  key={notif.id} 
+                  onClick={() => handleNotificationClick(notif)}
+                  className={cn("flex items-start gap-3 p-3 rounded-xl transition-colors cursor-pointer", notif.read ? "hover:bg-text-primary/5" : "bg-text-primary/5 hover:bg-text-primary/10")}
+                >
+                  <div className="relative">
+                    <Avatar src={`https://i.pravatar.cc/150?u=${notif.user}`} size="md" />
+                    <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-text-primary/10 rounded-full flex items-center justify-center border-2 border-bg-primary">
+                      {getIcon(notif.type)}
+                    </div>
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sm">
+                      <span className="font-bold">{notif.user}</span> {notif.text}
+                    </p>
+                    <span className="text-xs text-text-primary/40">{notif.time}</span>
+                  </div>
+                  {!notif.read && <div className="w-2 h-2 bg-lime-primary rounded-full mt-2" />}
                 </div>
-              </div>
-              <div className="flex-1">
-                <p className="text-sm">
-                  <span className="font-bold">{notif.user}</span> {notif.text}
-                </p>
-                <span className="text-xs text-text-primary/40">{notif.time}</span>
-              </div>
-              {!notif.read && <div className="w-2 h-2 bg-lime-primary rounded-full mt-2" />}
+              ))}
             </div>
           ))}
         </div>
