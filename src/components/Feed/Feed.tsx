@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 import { useAppContext } from '@/context/AppContext';
 
 export const Feed: React.FC = () => {
-  const { showToast, setActiveTab, setActiveOverlay, activePostId, currentUser } = useAppContext();
+  const { showToast, setActiveTab, setActiveOverlay, activePostId, currentUser, t } = useAppContext();
   const [selectedStoryUser, setSelectedStoryUser] = React.useState<any | null>(null);
   const stories = DEMO_USERS.filter(u => u.hasStory || u.isLive);
 
@@ -53,7 +53,7 @@ export const Feed: React.FC = () => {
         const touch = e.changedTouches[0];
         const startY = (e.currentTarget as any).startY;
         if (touch.clientY - startY > 100) {
-          showToast('Akış yenileniyor...');
+          showToast(t('feed_refreshing'));
           window.location.reload();
         }
       }}
@@ -82,7 +82,7 @@ export const Feed: React.FC = () => {
                 <PlusSquare size={12} />
               </div>
             </div>
-            <span className="text-[10px] font-bold text-text-primary/60 group-hover:text-text-primary transition-colors">Hikayen</span>
+            <span className="text-[10px] font-bold text-text-primary/60 group-hover:text-text-primary transition-colors">{t('your_story')}</span>
           </div>
 
           {stories.map(storyUser => (
@@ -98,7 +98,7 @@ export const Feed: React.FC = () => {
                 </div>
                 {storyUser.isLive && (
                   <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-red-500 text-white text-[8px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded shadow-lg">
-                    CANLI
+                    {t('live')}
                   </div>
                 )}
               </div>
@@ -259,10 +259,10 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
                     </div>
                     <div className="flex items-center gap-4 px-2">
                       <button className="text-[9px] font-bold text-text-primary/40 hover:text-lime-primary flex items-center gap-1">
-                        <Heart size={10} /> Beğen
+                        <Heart size={10} /> {t('like')}
                       </button>
                       <button className="text-[9px] font-bold text-text-primary/40 hover:text-lime-primary">
-                        Yanıtla
+                        {t('reply')}
                       </button>
                     </div>
                   </div>
@@ -272,7 +272,7 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
                 className="w-full py-2 text-[10px] text-lime-primary font-bold hover:underline bg-lime-primary/5 rounded-xl"
                 onClick={() => setActiveSheet('comments')}
               >
-                Tüm yorumları gör...
+                {t('view_all_comments')}
               </button>
             </div>
           </motion.div>
@@ -292,7 +292,7 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
             <div className="p-4 space-y-3 max-h-[200px] overflow-y-auto no-scrollbar">
               <div className="flex items-center gap-2 mb-2">
                 <PlusSquare size={12} className="text-lime-primary" />
-                <span className="text-[10px] font-black uppercase tracking-widest text-lime-primary">Hikayesine Ekleyenler</span>
+                <span className="text-[10px] font-black uppercase tracking-widest text-lime-primary">{t('shared_to_story')}</span>
               </div>
               {post.storyShares.users.map(u => (
                 <div key={u.id} className="flex items-center justify-between group">

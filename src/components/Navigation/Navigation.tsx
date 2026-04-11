@@ -13,20 +13,19 @@ import { cn } from '@/lib/utils';
 import { Avatar, Button, Input } from '../ui/UI';
 
 export const Sidebar: React.FC = () => {
-  const { activeTab, setActiveTab, language, currentUser, setActiveOverlay, activeOverlay, setActiveProfileUserId, showToast, isSidebarCollapsed, setIsSidebarCollapsed, logout, accentColor } = useAppContext();
-  const t = LANGUAGES[language];
+  const { activeTab, setActiveTab, language, currentUser, setActiveOverlay, activeOverlay, setActiveProfileUserId, showToast, isSidebarCollapsed, setIsSidebarCollapsed, logout, accentColor, t } = useAppContext();
   const isAdmin = currentUser.role === 'admin' || currentUser.role === 'owner';
 
   const menuItems = [
-    { icon: Home, label: t.feed, id: 0 },
-    { icon: Search, label: t.explore, id: 1 },
-    { icon: PlaySquare, label: t.reels, id: 2 },
-    { icon: Radio, label: t.live, id: 3 },
-    { icon: Trophy, label: t.matches, id: 4 },
-    { icon: MapPin, label: t.courts, id: 5 },
-    { icon: Users, label: t.teams, id: 6 },
-    { icon: BarChart3, label: t.leaderboard, id: 7 },
-    { icon: CreditCard, label: t.payment, id: 8 },
+    { icon: Home, label: t('feed'), id: 0 },
+    { icon: Search, label: t('explore'), id: 1 },
+    { icon: PlaySquare, label: t('reels'), id: 2 },
+    { icon: Radio, label: t('live'), id: 3 },
+    { icon: Trophy, label: t('matches'), id: 4 },
+    { icon: MapPin, label: t('courts'), id: 5 },
+    { icon: Users, label: t('teams'), id: 6 },
+    { icon: BarChart3, label: t('leaderboard'), id: 7 },
+    { icon: CreditCard, label: t('payment'), id: 8 },
   ];
 
   const filteredMenuItems = isAdmin 
@@ -34,11 +33,11 @@ export const Sidebar: React.FC = () => {
     : menuItems;
 
   const adminMenuItems = [
-    { icon: RefreshCcw, label: 'Para İade İnceleme', overlay: 'admin-refunds' },
-    { icon: ArrowRightLeft, label: 'Bankaya Transfer', overlay: 'admin-transfer' },
-    { icon: Calculator, label: 'Gider Hesaplama', overlay: 'admin-expenses' },
-    { icon: Megaphone, label: 'Reklam Ver', overlay: 'admin-ads' },
-    { icon: Smile, label: 'Memnuniyet Raporu', overlay: 'admin-reviews' },
+    { icon: RefreshCcw, label: t('admin_refunds'), overlay: 'admin-refunds' },
+    { icon: ArrowRightLeft, label: t('admin_transfer'), overlay: 'admin-transfer' },
+    { icon: Calculator, label: t('admin_expenses'), overlay: 'admin-expenses' },
+    { icon: Megaphone, label: t('admin_ads'), overlay: 'admin-ads' },
+    { icon: Smile, label: t('admin_reviews'), overlay: 'admin-reviews' },
   ];
 
   return (
@@ -63,7 +62,7 @@ export const Sidebar: React.FC = () => {
             className="w-full py-6 cut-corner font-medium tracking-normal gap-3 border-none text-white hover:opacity-90 shadow-none transition-all"
             onClick={() => setActiveOverlay('create-menu')}
           >
-            <PlusSquare size={20} className="text-black" /> Oluştur
+            <PlusSquare size={20} className="text-black" /> {t('create')}
           </Button>
         </div>
 
@@ -89,7 +88,7 @@ export const Sidebar: React.FC = () => {
           <div className="pt-4 mt-4 border-t border-text-sidebar/10 space-y-1">
             <div className="px-4 mb-2 text-[10px] font-bold text-text-sidebar/40 uppercase tracking-widest flex items-center gap-2">
               <ShieldCheck size={12} />
-              Saha Sahibi Paneli
+              {t('owner_panel')}
             </div>
             {adminMenuItems.map((item: any) => (
               <button
@@ -131,7 +130,7 @@ export const Sidebar: React.FC = () => {
             size="icon" 
             className="w-[30px] h-[40px] cut-corner flex items-center justify-center p-0 bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition-all shadow-lg shrink-0" 
             onClick={(e) => { e.stopPropagation(); logout(); }}
-            title="Çıkış Yap"
+            title={t('logout')}
           >
             <LogOut size={16} />
           </Button>
@@ -143,22 +142,21 @@ export const Sidebar: React.FC = () => {
 };
 
 export const BottomNav: React.FC = () => {
-  const { activeTab, setActiveTab, setActiveOverlay, activeOverlay, currentUser, setActiveProfileUserId, activeProfileUserId, language } = useAppContext();
-  const t = LANGUAGES[language];
+  const { activeTab, setActiveTab, setActiveOverlay, activeOverlay, currentUser, setActiveProfileUserId, activeProfileUserId, language, t } = useAppContext();
   
   const [showMore, setShowMore] = React.useState(false);
 
   const navItems = [
-    { icon: Home, id: 0, label: t.feed },
-    { icon: Search, id: 1, label: t.explore },
-    { icon: PlaySquare, id: 2, label: t.reels },
-    { icon: Radio, id: 3, label: t.live },
-    { icon: Trophy, id: 4, label: t.matches },
-    { icon: MapPin, id: 5, label: t.courts },
-    { icon: Handshake, id: 'players', label: 'Arkadaş' },
-    { icon: Users, id: 6, label: t.teams },
-    { icon: BarChart3, id: 7, label: t.leaderboard },
-    { icon: CreditCard, id: 8, label: t.payment },
+    { icon: Home, id: 0, label: t('feed') },
+    { icon: Search, id: 1, label: t('explore') },
+    { icon: PlaySquare, id: 2, label: t('reels') },
+    { icon: Radio, id: 3, label: t('live') },
+    { icon: Trophy, id: 4, label: t('matches') },
+    { icon: MapPin, id: 5, label: t('courts') },
+    { icon: Handshake, id: 'players', label: t('friends') },
+    { icon: Users, id: 6, label: t('teams') },
+    { icon: BarChart3, id: 7, label: t('leaderboard') },
+    { icon: CreditCard, id: 8, label: t('payment') },
   ];
 
   const visibleItems = navItems.slice(0, 4);

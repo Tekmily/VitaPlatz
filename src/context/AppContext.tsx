@@ -98,7 +98,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [currentUser, setCurrentUser] = useState<User>(DEMO_USERS[0]);
   const [settings, setSettings] = useState<SettingsState>(DEFAULT_SETTINGS);
-  const [language, setLanguage] = useState<LanguageCode>('TR');
+  const getInitialLanguage = (): LanguageCode => {
+    try {
+      const browserLang = navigator.language.toUpperCase();
+      if (browserLang.startsWith('TR')) return 'TR';
+      if (browserLang.startsWith('DE')) return 'DE';
+      if (browserLang.startsWith('AR')) return 'AR';
+      if (browserLang.startsWith('ES')) return 'ES';
+      if (browserLang.startsWith('FR')) return 'FR';
+      if (browserLang.startsWith('RU')) return 'RU';
+      if (browserLang.startsWith('ZH')) return 'ZH';
+      return 'EN';
+    } catch (e) {
+      return 'EN';
+    }
+  };
+
+  const [language, setLanguage] = useState<LanguageCode>(getInitialLanguage());
   const [accentColor, setAccentColor] = useState('#5ca815');
   const [activeTab, setActiveTab] = useState(0);
   const [activeOverlay, setActiveOverlay] = useState<OverlayType>('none');
