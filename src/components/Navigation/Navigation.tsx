@@ -111,7 +111,7 @@ export const Sidebar: React.FC = () => {
         )}
       </nav>
 
-      <div className="p-4 border-t border-text-sidebar/10 shrink-0">
+      <div className="p-4 border-t border-text-sidebar/10 shrink-0 space-y-4">
         <div className="central-card !p-2 flex items-center gap-3 cursor-pointer hover:bg-text-sidebar/5 transition-colors group" onClick={() => setActiveProfileUserId(currentUser.id)}>
           <Avatar src={currentUser.avatar} size="md" />
           <div className="flex flex-col flex-1 min-w-0">
@@ -127,6 +127,15 @@ export const Sidebar: React.FC = () => {
             </button>
           </div>
         </div>
+        <Button 
+          variant="ghost" 
+          size="icon" 
+          className="w-[30px] h-[30px] cut-corner flex items-center justify-center p-0 bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition-all shadow-lg mx-auto" 
+          onClick={() => logout()}
+          title="Çıkış Yap"
+        >
+          <LogOut size={16} />
+        </Button>
       </div>
     </aside>
     </>
@@ -262,15 +271,6 @@ export const Topbar: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-4 ml-auto">
-          <Button 
-            variant="ghost" 
-            size="icon" 
-            className="w-[50px] h-[50px] cut-corner flex items-center justify-center p-0 bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition-all shadow-lg" 
-            onClick={() => logout()}
-            title="Çıkış Yap"
-          >
-            <LogOut size={24} />
-          </Button>
           <Button 
             variant="ghost" 
             size="icon" 

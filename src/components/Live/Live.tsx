@@ -133,6 +133,7 @@ const LiveItem: React.FC<{ live: any }> = ({ live }) => {
               animate={{ opacity: 1, x: 0 }}
               className="flex items-start gap-2"
             >
+              <Avatar src={`https://i.pravatar.cc/150?u=${msg.user}`} size="xs" />
               <div className="glass px-3 py-1.5 rounded-2xl max-w-full">
                 <span className="text-[10px] font-bold text-lime-primary mr-2">{msg.user}</span>
                 <span className="text-xs text-white/90">{msg.text}</span>

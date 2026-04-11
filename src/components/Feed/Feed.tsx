@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Heart, MessageCircle, Share2, Bookmark, MoreHorizontal, PlusSquare, Gift, UserPlus, UserCheck, Eye, Activity } from 'lucide-react';
+import { Heart, MessageCircle, Share2, Bookmark, MoreHorizontal, PlusSquare, Gift, UserPlus, UserCheck, Eye, Activity, Brain } from 'lucide-react';
 import { Post, DEMO_USERS, DEMO_POSTS } from '@/types';
 import { SPORT_ROLES } from '@/constants/roles';
 import { Avatar, Button } from '../ui/UI';
@@ -293,9 +293,9 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
             variant="ghost" 
             size="sm"
             onClick={() => setLiked(!liked)}
-            className={cn('card-action-btn', liked ? 'text-red-500' : '')}
+            className={cn('card-action-btn', liked ? 'text-lime-primary' : '')}
           >
-            <Heart size={20} fill={liked ? 'currentColor' : 'none'} />
+            <Brain size={20} fill={liked ? 'currentColor' : 'none'} />
             <span className="text-xs font-bold">{post.likes + (liked ? 1 : 0)}</span>
           </Button>
 

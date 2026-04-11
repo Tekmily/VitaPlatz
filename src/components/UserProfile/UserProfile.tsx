@@ -206,39 +206,6 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
           {/* Motto & Short Data in Cover */}
           <div className="absolute top-4 right-4 flex flex-col items-end gap-3 z-30">
             <div className="flex items-center gap-2">
-              {isOwnProfile && !isEditing && (
-                <Button 
-                  variant="primary"
-                  className="w-[30px] h-[30px] p-0 flex items-center justify-center shadow-lg logo-style-button !rounded-full" 
-                  style={{ backgroundColor: accentColor, boxShadow: `0 4px 10px ${accentColor}44` }}
-                  onClick={() => setIsEditing(true)}
-                  title="Profili Düzenle"
-                >
-                  <Edit2 size={14} />
-                </Button>
-              )}
-              {isOwnProfile && isEditing && (
-                <div className="flex gap-2">
-                  <Button 
-                    variant="secondary" 
-                    className="w-[30px] h-[30px] p-0 flex items-center justify-center !rounded-full bg-black/40 backdrop-blur-md border-white/10" 
-                    onClick={() => setIsEditing(false)}
-                    title="İptal"
-                  >
-                    <X size={14} />
-                  </Button>
-                  <Button 
-                    variant="primary" 
-                    className="w-[30px] h-[30px] p-0 flex items-center justify-center !rounded-full" 
-                    style={{ backgroundColor: accentColor }} 
-                    onClick={handleSave}
-                    title="Kaydet"
-                  >
-                    <Check size={14} />
-                  </Button>
-                </div>
-              )}
-
               {/* Action Buttons (Moved from fixed position) */}
               {!isOwnProfile && (
                 <div className="flex items-center gap-2">
@@ -322,7 +289,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
             {/* User Info - Adjusted margin */}
             <div className="flex flex-col sm:flex-row justify-between items-start mb-4 gap-6">
               <div className="flex flex-col items-start gap-4 flex-1 w-full">
-                <div className="text-left w-full">
+                <div className="text-left w-full relative">
                   {isEditing ? (
                     <div className="space-y-3 max-w-md">
                       <div className="space-y-1">
@@ -352,17 +319,47 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                           className="text-xs h-8"
                         />
                       </div>
+                      <div className="flex gap-2 pt-2">
+                        <Button 
+                          variant="primary" 
+                          size="sm" 
+                          className="h-8 px-4 cut-corner text-[10px] font-black uppercase tracking-widest"
+                          onClick={handleSave}
+                        >
+                          Kaydet
+                        </Button>
+                        <Button 
+                          variant="glass" 
+                          size="sm" 
+                          className="h-8 px-4 cut-corner text-[10px] font-black uppercase tracking-widest"
+                          onClick={() => setIsEditing(false)}
+                        >
+                          İptal
+                        </Button>
+                      </div>
                     </div>
                   ) : (
                     <>
-                      <div className="flex items-center justify-start gap-2">
-                        <h2 className="text-3xl font-black tracking-tighter italic uppercase leading-none">
-                          {editData.name}
-                        </h2>
-                        {user.isVerified && (
-                          <div className="w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center text-[10px] text-white shadow-lg shadow-blue-500/20">
-                            ✓
-                          </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <h2 className="text-3xl font-black tracking-tighter italic uppercase leading-none">
+                            {editData.name}
+                          </h2>
+                          {user.isVerified && (
+                            <div className="w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center text-[10px] text-white shadow-lg shadow-blue-500/20">
+                              ✓
+                            </div>
+                          )}
+                        </div>
+                        {user.id === currentUser.id && (
+                          <Button 
+                            variant="glass" 
+                            size="icon" 
+                            className="w-[30px] h-[30px] cut-corner flex items-center justify-center p-0 bg-lime-primary text-black hover:bg-lime-primary/90 shadow-lg" 
+                            onClick={() => setIsEditing(true)}
+                          >
+                            <Edit2 size={16} />
+                          </Button>
                         )}
                       </div>
                       <div className="font-black text-sm mt-1" style={{ color: accentColor }}>@{editData.username}</div>
