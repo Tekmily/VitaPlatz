@@ -200,8 +200,11 @@
     border-radius: 0 !important;
   }
   
-  .rounded-t-\[2\.5rem\], .rounded-t-3xl, .rounded-t-2xl, .rounded-t-xl, .rounded-t-lg, .rounded-t-md, .rounded-t-sm, .rounded-t {
-    clip-path: polygon(min(var(--cut-size-sm), 30%) 0, calc(100% - min(var(--cut-size-sm), 30%)) 0, 100% min(var(--cut-size-sm), 30%), 100% 100%, 0 100%, 0 min(var(--cut-size-sm), 30%)) !important;
+  .rounded-t-\[2\.5rem\], .rounded-t-3xl, .rounded-t-2xl, .rounded-t-xl, .rounded-t-lg, .rounded-t-md, .rounded-t-sm, .rounded-t,
+  .rounded-b-\[2\.5rem\], .rounded-b-3xl, .rounded-b-2xl, .rounded-b-xl, .rounded-b-lg, .rounded-b-md, .rounded-b-sm, .rounded-b,
+  .rounded-l-\[2\.5rem\], .rounded-l-3xl, .rounded-l-2xl, .rounded-l-xl, .rounded-l-lg, .rounded-l-md, .rounded-l-sm, .rounded-l,
+  .rounded-r-\[2\.5rem\], .rounded-r-3xl, .rounded-r-2xl, .rounded-r-xl, .rounded-r-lg, .rounded-r-md, .rounded-r-sm, .rounded-r {
+    clip-path: polygon(min(var(--cut-size-sm), 30%) 0, 100% 0, 100% calc(100% - min(var(--cut-size-sm), 30%)), calc(100% - min(var(--cut-size-sm), 30%)) 100%, 0 100%, 0 min(var(--cut-size-sm), 30%)) !important;
     border-radius: 0 !important;
   }
 }

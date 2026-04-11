@@ -73,6 +73,55 @@ const AppContent: React.FC = () => {
     courtViewMode
   } = useAppContext();
   
+  const isAdmin = currentUser.role === 'admin' || currentUser.role === 'owner';
+  const totalTabs = 9; // Simplified tabs for users, admin features are now overlays or specific views
+
+  const profileUser = (activeProfileUserId || activeOverlay === 'settings') 
+    ? (activeProfileUserId === currentUser.id || (!activeProfileUserId && activeOverlay === 'settings') 
+        ? currentUser 
+        : DEMO_USERS.find(u => u.id === activeProfileUserId)) 
+    : null;
+
+  const activeCourt = activeCourtId ? DEMO_COURTS.find(c => c.id === activeCourtId) : null;
+  const activeTeam = activeTeamId ? DEMO_TEAMS.find(t => t.id === activeTeamId) : null;
+
+  // Protect admin overlays
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    const adminOverlays = ['admin-refunds', 'admin-transfer', 'admin-expenses', 'admin-ads', 'admin-reviews'];
+    if (adminOverlays.includes(activeOverlay) && !isAdmin) {
+      setActiveOverlay('none');
+      showToast('Bu alana erişim yetkiniz yok.');
+    }
+  }, [activeOverlay, isAdmin, setActiveOverlay, showToast, isAuthenticated]);
+
+  // Close overlays/sheets on tab change
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    setActiveOverlay('none');
+    setActiveSheet('none');
+    setActiveProfileUserId(null);
+    setActiveCourtId(null);
+    setActiveTeamId(null);
+    setActivePostId(null);
+    setActiveMatchId(null);
+  }, [activeTab, setActiveOverlay, setActiveSheet, setActiveProfileUserId, setActiveCourtId, setActiveTeamId, setActivePostId, setActiveMatchId, isAuthenticated]);
+
+  // Disable swipe when in map mode (tab 5)
+  const isSwipeDisabled = !isAuthenticated || (activeTab === 5 && courtViewMode === 'map');
+
+  useSwipe({
+    onSwipeLeft: () => {
+      if (activeTab < totalTabs - 1) setActiveTab(activeTab + 1);
+    },
+    onSwipeRight: () => {
+      if (activeTab > 0) setActiveTab(activeTab - 1);
+    },
+    threshold: 50,
+    velocityThreshold: 0.3,
+    disabled: isSwipeDisabled
+  });
+
   if (!isAuthenticated) {
     return <Auth />;
   }
@@ -89,52 +138,6 @@ const AppContent: React.FC = () => {
     return <MediaPanel />;
   }
 
-  const isAdmin = currentUser.role === 'admin' || currentUser.role === 'owner';
-  const totalTabs = 9; // Simplified tabs for users, admin features are now overlays or specific views
-
-  const profileUser = (activeProfileUserId || activeOverlay === 'settings') 
-    ? (activeProfileUserId === currentUser.id || (!activeProfileUserId && activeOverlay === 'settings') 
-        ? currentUser 
-        : DEMO_USERS.find(u => u.id === activeProfileUserId)) 
-    : null;
-
-  const activeCourt = activeCourtId ? DEMO_COURTS.find(c => c.id === activeCourtId) : null;
-  const activeTeam = activeTeamId ? DEMO_TEAMS.find(t => t.id === activeTeamId) : null;
-
-  // Protect admin overlays
-  useEffect(() => {
-    const adminOverlays = ['admin-refunds', 'admin-transfer', 'admin-expenses', 'admin-ads', 'admin-reviews'];
-    if (adminOverlays.includes(activeOverlay) && !isAdmin) {
-      setActiveOverlay('none');
-      showToast('Bu alana erişim yetkiniz yok.');
-    }
-  }, [activeOverlay, isAdmin, setActiveOverlay, showToast]);
-
-  // Close overlays/sheets on tab change
-  useEffect(() => {
-    setActiveOverlay('none');
-    setActiveSheet('none');
-    setActiveProfileUserId(null);
-    setActiveCourtId(null);
-    setActiveTeamId(null);
-    setActivePostId(null);
-    setActiveMatchId(null);
-  }, [activeTab, setActiveOverlay, setActiveSheet, setActiveProfileUserId, setActiveCourtId, setActiveTeamId, setActivePostId, setActiveMatchId]);
-
-  // Disable swipe when in map mode (tab 5)
-  const isSwipeDisabled = activeTab === 5 && courtViewMode === 'map';
-
-  useSwipe({
-    onSwipeLeft: () => {
-      if (activeTab < totalTabs - 1) setActiveTab(activeTab + 1);
-    },
-    onSwipeRight: () => {
-      if (activeTab > 0) setActiveTab(activeTab - 1);
-    },
-    threshold: 50,
-    velocityThreshold: 0.3,
-    disabled: isSwipeDisabled
-  });
 
   return (
     <div className="app-main-container">

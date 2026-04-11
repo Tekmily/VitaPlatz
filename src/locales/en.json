@@ -112,5 +112,10 @@
   "feed_refreshing": "Refreshing feed...",
   "your_story": "Your Story",
   "view_all_comments": "View all comments...",
-  "shared_to_story": "Shared to Story"
+  "shared_to_story": "Shared to Story",
+  "super_admin": "Super Admin",
+  "club_manager": "Club Manager",
+  "facility_manager": "Facility Manager",
+  "event_manager": "Event Manager",
+  "sponsor": "Sponsor"
 }

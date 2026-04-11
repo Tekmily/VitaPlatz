@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAppContext } from '@/context/AppContext';
-import { Users, Calendar, DollarSign, Settings, Activity, Trophy, Shield, Megaphone, Briefcase, ChevronRight, LogOut } from 'lucide-react';
+import { Users, Calendar, DollarSign, Settings, Activity, Trophy, Shield, Megaphone, Briefcase, ChevronRight, LogOut, User } from 'lucide-react';
+import { RoleProfile } from './RoleProfile';
 import { Avatar, Button } from '../ui/UI';
 import { cn } from '@/lib/utils';
 
@@ -9,10 +10,14 @@ export const BusinessAdminPanel: React.FC = () => {
   const [activeMenu, setActiveMenu] = useState('dashboard');
 
   const getMenusByRole = () => {
+    const baseMenus = [
+      { id: 'dashboard', label: 'Dashboard', icon: <Activity size={18} /> },
+      { id: 'profile', label: 'Profile', icon: <User size={18} /> },
+    ];
     switch (currentUser.appRole) {
       case 'ClubManager':
         return [
-          { id: 'dashboard', label: 'Dashboard', icon: <Activity size={18} /> },
+          ...baseMenus,
           { id: 'teams', label: 'Team Management', icon: <Users size={18} /> },
           { id: 'players', label: 'Player Management', icon: <Users size={18} /> },
           { id: 'training', label: 'Training Plans', icon: <Calendar size={18} /> },
@@ -22,7 +27,7 @@ export const BusinessAdminPanel: React.FC = () => {
         ];
       case 'FacilityManager':
         return [
-          { id: 'dashboard', label: 'Dashboard', icon: <Activity size={18} /> },
+          ...baseMenus,
           { id: 'courts', label: 'Court Management', icon: <Settings size={18} /> },
           { id: 'calendar', label: 'Booking Calendar', icon: <Calendar size={18} /> },
           { id: 'pricing', label: 'Pricing', icon: <DollarSign size={18} /> },
@@ -32,7 +37,7 @@ export const BusinessAdminPanel: React.FC = () => {
         ];
       case 'EventManager':
         return [
-          { id: 'dashboard', label: 'Dashboard', icon: <Activity size={18} /> },
+          ...baseMenus,
           { id: 'tournaments', label: 'Tournament Creation', icon: <Trophy size={18} /> },
           { id: 'fixtures', label: 'Fixtures', icon: <Calendar size={18} /> },
           { id: 'referees', label: 'Referee Assignment', icon: <Users size={18} /> },
@@ -42,7 +47,7 @@ export const BusinessAdminPanel: React.FC = () => {
         ];
       case 'Sponsor':
         return [
-          { id: 'dashboard', label: 'Dashboard', icon: <Activity size={18} /> },
+          ...baseMenus,
           { id: 'campaigns', label: 'Campaigns', icon: <Megaphone size={18} /> },
           { id: 'analytics', label: 'Analytics', icon: <Activity size={18} /> },
           { id: 'roi', label: 'ROI Tracking', icon: <DollarSign size={18} /> },
@@ -50,7 +55,7 @@ export const BusinessAdminPanel: React.FC = () => {
         ];
       default:
         return [
-          { id: 'dashboard', label: 'Dashboard', icon: <Activity size={18} /> },
+          ...baseMenus,
           { id: 'settings', label: 'Settings', icon: <Settings size={18} /> },
         ];
     }
@@ -125,32 +130,37 @@ export const BusinessAdminPanel: React.FC = () => {
         {/* Content Area */}
         <main className="flex-1 overflow-y-auto p-8">
           <div className="max-w-6xl mx-auto">
-            {/* Placeholder Content based on active menu */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-              {[1, 2, 3].map(i => (
-                <div key={i} className="bg-text-primary/5 border border-text-primary/10 rounded-2xl p-6">
-                  <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-sm font-bold text-text-primary/60">Metric {i}</h3>
-                    <Activity size={16} className="text-lime-primary" />
-                  </div>
-                  <p className="text-3xl font-display font-black">1,234</p>
-                  <p className="text-xs text-lime-primary mt-2">+12% from last month</p>
+            {activeMenu === 'profile' ? (
+              <RoleProfile />
+            ) : (
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                  {[1, 2, 3].map(i => (
+                    <div key={i} className="bg-text-primary/5 border border-text-primary/10 rounded-2xl p-6">
+                      <div className="flex items-center justify-between mb-4">
+                        <h3 className="text-sm font-bold text-text-primary/60">Metric {i}</h3>
+                        <Activity size={16} className="text-lime-primary" />
+                      </div>
+                      <p className="text-3xl font-display font-black">1,234</p>
+                      <p className="text-xs text-lime-primary mt-2">+12% from last month</p>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
 
-            <div className="bg-text-primary/5 border border-text-primary/10 rounded-2xl p-8 min-h-[400px] flex items-center justify-center">
-              <div className="text-center space-y-4">
-                <div className="w-16 h-16 bg-lime-primary/10 rounded-full flex items-center justify-center mx-auto text-lime-primary">
-                  {menus.find(m => m.id === activeMenu)?.icon}
+                <div className="bg-text-primary/5 border border-text-primary/10 rounded-2xl p-8 min-h-[400px] flex items-center justify-center">
+                  <div className="text-center space-y-4">
+                    <div className="w-16 h-16 bg-lime-primary/10 rounded-full flex items-center justify-center mx-auto text-lime-primary">
+                      {menus.find(m => m.id === activeMenu)?.icon}
+                    </div>
+                    <h3 className="text-xl font-bold">{menus.find(m => m.id === activeMenu)?.label} Content</h3>
+                    <p className="text-text-primary/60 max-w-md mx-auto">
+                      This is a placeholder for the {menus.find(m => m.id === activeMenu)?.label} module. 
+                      In a real application, this area would contain data tables, forms, charts, and specific management tools for the {currentUser.appRole} role.
+                    </p>
+                  </div>
                 </div>
-                <h3 className="text-xl font-bold">{menus.find(m => m.id === activeMenu)?.label} Content</h3>
-                <p className="text-text-primary/60 max-w-md mx-auto">
-                  This is a placeholder for the {menus.find(m => m.id === activeMenu)?.label} module. 
-                  In a real application, this area would contain data tables, forms, charts, and specific management tools for the {currentUser.appRole} role.
-                </p>
-              </div>
-            </div>
+              </>
+            )}
           </div>
         </main>
       </div>

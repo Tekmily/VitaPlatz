@@ -112,5 +112,10 @@
   "feed_refreshing": "Akış yenileniyor...",
   "your_story": "Hikayen",
   "view_all_comments": "Tüm yorumları gör...",
-  "shared_to_story": "Hikayesine Ekleyenler"
+  "shared_to_story": "Hikayesine Ekleyenler",
+  "super_admin": "Süper Yönetici",
+  "club_manager": "Kulüp Yöneticisi",
+  "facility_manager": "Tesis Yöneticisi",
+  "event_manager": "Etkinlik Yöneticisi",
+  "sponsor": "Sponsor"
 }

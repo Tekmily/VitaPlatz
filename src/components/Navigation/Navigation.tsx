@@ -56,16 +56,6 @@ export const Sidebar: React.FC = () => {
           </div>
         </div>
 
-        <div className="px-4 mb-6">
-          <Button 
-            style={{ backgroundColor: accentColor }}
-            className="w-full py-6 cut-corner font-medium tracking-normal gap-3 border-none text-white hover:opacity-90 shadow-none transition-all"
-            onClick={() => setActiveOverlay('create-menu')}
-          >
-            <PlusSquare size={20} className="text-black" /> {t('create')}
-          </Button>
-        </div>
-
       <nav className="flex-1 overflow-y-auto no-scrollbar px-4 space-y-1 pb-6">
         {filteredMenuItems.map((item: any) => (
           <button
@@ -110,30 +100,42 @@ export const Sidebar: React.FC = () => {
         )}
       </nav>
 
-      <div className="p-4 border-t border-text-sidebar/10 shrink-0 space-y-4">
-        <div className="central-card !p-2 flex items-center gap-3 cursor-pointer hover:bg-text-sidebar/5 transition-colors group" onClick={() => setActiveProfileUserId(currentUser.id)}>
-          <Avatar src={currentUser.avatar} size="md" />
-          <div className="flex flex-col flex-1 min-w-0">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-sm font-bold truncate">{currentUser.name}</span>
-            </div>
-            <button 
-              onClick={(e) => { e.stopPropagation(); setActiveTab(8); }}
-              className="text-[10px] font-bold text-lime-primary hover:underline flex items-center gap-1"
-            >
-              <CreditCard size={10} />
-              {currentUser.VtCoinBalance} VtCoin
-            </button>
-          </div>
+      <div className="shrink-0">
+        <div className="px-4 mb-4">
           <Button 
-            variant="ghost" 
-            size="icon" 
-            className="w-[30px] h-[40px] cut-corner flex items-center justify-center p-0 bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition-all shadow-lg shrink-0" 
-            onClick={(e) => { e.stopPropagation(); logout(); }}
-            title={t('logout')}
+            style={{ backgroundColor: accentColor }}
+            className="w-full py-6 cut-corner font-medium tracking-normal gap-3 border-none text-white hover:opacity-90 shadow-none transition-all"
+            onClick={() => setActiveOverlay('create-menu')}
           >
-            <LogOut size={16} />
+            <PlusSquare size={20} className="text-black" /> {t('create')}
           </Button>
+        </div>
+
+        <div className="p-4 border-t border-text-sidebar/10 space-y-4">
+          <div className="central-card !p-2 flex items-center gap-3 cursor-pointer hover:bg-text-sidebar/5 transition-colors group" onClick={() => setActiveProfileUserId(currentUser.id)}>
+            <Avatar src={currentUser.avatar} size="md" />
+            <div className="flex flex-col flex-1 min-w-0">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-bold truncate">{currentUser.name}</span>
+              </div>
+              <button 
+                onClick={(e) => { e.stopPropagation(); setActiveTab(8); }}
+                className="text-[10px] font-bold text-lime-primary hover:underline flex items-center gap-1"
+              >
+                <CreditCard size={10} />
+                {currentUser.VtCoinBalance} VtCoin
+              </button>
+            </div>
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="w-[30px] h-[40px] cut-corner flex items-center justify-center p-0 bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition-all shadow-lg shrink-0" 
+              onClick={(e) => { e.stopPropagation(); logout(); }}
+              title={t('logout')}
+            >
+              <LogOut size={16} />
+            </Button>
+          </div>
         </div>
       </div>
     </aside>

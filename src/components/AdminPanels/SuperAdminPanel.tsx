@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAppContext } from '@/context/AppContext';
-import { Users, Shield, Activity, Settings, Database, Server, Globe, LogOut } from 'lucide-react';
+import { Users, Shield, Activity, Settings, Database, Server, Globe, LogOut, User } from 'lucide-react';
+import { RoleProfile } from './RoleProfile';
 import { Avatar, Button } from '../ui/UI';
 import { cn } from '@/lib/utils';
 
@@ -10,6 +11,7 @@ export const SuperAdminPanel: React.FC = () => {
 
   const menus = [
     { id: 'dashboard', label: 'System Overview', icon: <Activity size={18} /> },
+    { id: 'profile', label: 'Profile', icon: <User size={18} /> },
     { id: 'users', label: 'Global Users', icon: <Users size={18} /> },
     { id: 'roles', label: 'Role Management', icon: <Shield size={18} /> },
     { id: 'businesses', label: 'Business Accounts', icon: <Globe size={18} /> },
@@ -86,33 +88,38 @@ export const SuperAdminPanel: React.FC = () => {
         {/* Content Area */}
         <main className="flex-1 overflow-y-auto p-8">
           <div className="max-w-6xl mx-auto">
-            {/* Placeholder Content based on active menu */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-              {[
-                { label: 'Total Users', value: '1.2M', color: 'text-blue-500' },
-                { label: 'Active Businesses', value: '4,521', color: 'text-purple-500' },
-                { label: 'System Load', value: '24%', color: 'text-green-500' },
-                { label: 'Revenue (MRR)', value: '$2.4M', color: 'text-lime-primary' },
-              ].map((stat, i) => (
-                <div key={i} className="bg-white/5 border border-white/10 rounded-2xl p-6">
-                  <h3 className="text-sm font-bold text-white/60 mb-2">{stat.label}</h3>
-                  <p className={cn("text-3xl font-display font-black", stat.color)}>{stat.value}</p>
+            {activeMenu === 'profile' ? (
+              <RoleProfile />
+            ) : (
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                  {[
+                    { label: 'Total Users', value: '1.2M', color: 'text-blue-500' },
+                    { label: 'Active Businesses', value: '4,521', color: 'text-purple-500' },
+                    { label: 'System Load', value: '24%', color: 'text-green-500' },
+                    { label: 'Revenue (MRR)', value: '$2.4M', color: 'text-lime-primary' },
+                  ].map((stat, i) => (
+                    <div key={i} className="bg-white/5 border border-white/10 rounded-2xl p-6">
+                      <h3 className="text-sm font-bold text-white/60 mb-2">{stat.label}</h3>
+                      <p className={cn("text-3xl font-display font-black", stat.color)}>{stat.value}</p>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
 
-            <div className="bg-white/5 border border-white/10 rounded-2xl p-8 min-h-[400px] flex items-center justify-center">
-              <div className="text-center space-y-4">
-                <div className="w-16 h-16 bg-red-500/10 rounded-full flex items-center justify-center mx-auto text-red-500">
-                  {menus.find(m => m.id === activeMenu)?.icon}
+                <div className="bg-white/5 border border-white/10 rounded-2xl p-8 min-h-[400px] flex items-center justify-center">
+                  <div className="text-center space-y-4">
+                    <div className="w-16 h-16 bg-red-500/10 rounded-full flex items-center justify-center mx-auto text-red-500">
+                      {menus.find(m => m.id === activeMenu)?.icon}
+                    </div>
+                    <h3 className="text-xl font-bold text-white">{menus.find(m => m.id === activeMenu)?.label} Control</h3>
+                    <p className="text-white/40 max-w-md mx-auto">
+                      Super Admin module for {menus.find(m => m.id === activeMenu)?.label}. 
+                      This area provides full system access and configuration capabilities.
+                    </p>
+                  </div>
                 </div>
-                <h3 className="text-xl font-bold text-white">{menus.find(m => m.id === activeMenu)?.label} Control</h3>
-                <p className="text-white/40 max-w-md mx-auto">
-                  Super Admin module for {menus.find(m => m.id === activeMenu)?.label}. 
-                  This area provides full system access and configuration capabilities.
-                </p>
-              </div>
-            </div>
+              </>
+            )}
           </div>
         </main>
       </div>

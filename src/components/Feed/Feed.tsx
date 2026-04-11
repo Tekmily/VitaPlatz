@@ -10,7 +10,9 @@ import { cn } from '@/lib/utils';
 import { useAppContext } from '@/context/AppContext';
 
 export const Feed: React.FC = () => {
-  const { showToast, setActiveTab, setActiveOverlay, activePostId, currentUser, t } = useAppContext();
+  const context = useAppContext();
+  const { showToast, setActiveTab, setActiveOverlay, activePostId, currentUser } = context;
+  const t = context.t;
   const [selectedStoryUser, setSelectedStoryUser] = React.useState<any | null>(null);
   const stories = DEMO_USERS.filter(u => u.hasStory || u.isLive);
 
