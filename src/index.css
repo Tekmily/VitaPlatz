@@ -1,18 +1,18 @@
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=SF+Pro+Display:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 @import url('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css');
 
 @theme {
-  --font-sans: "Syne", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Bebas Neue", sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-display: "SF Pro Display", "Inter", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-lime-primary: #c4f000;
-  --color-lime-dark: #a3cc00;
+  --color-lime-primary: #007AFF; /* Changed to Apple Blue for minimal UI */
+  --color-lime-dark: #0056b3;
   
-  --radius-cut: 14px;
-  --radius-cuts: 9px;
-  --radius-cutxs: 6px;
+  --radius-cut: 16px; /* Rounded corners instead of cut */
+  --radius-cuts: 12px;
+  --radius-cutxs: 8px;
 
   --color-bg-primary: var(--bg-primary);
   --color-text-primary: var(--text-primary);
@@ -24,55 +24,55 @@
 
 @layer base {
   :root {
-    --bg-primary: #F7F5F0;
-    --text-primary: #2C2A28;
+    --bg-primary: #F5F5F7; /* Apple light gray */
+    --text-primary: #1D1D1F; /* Apple dark text */
     
-    --bg-sidebar: #E1D9C5;
-    --text-sidebar: #2C2A28;
+    --bg-sidebar: #FFFFFF;
+    --text-sidebar: #1D1D1F;
     
-    --bg-card: rgba(255, 255, 255, 0.7);
-    --border-card: rgba(44, 42, 40, 0.08);
+    --bg-card: rgba(255, 255, 255, 0.8);
+    --border-card: rgba(0, 0, 0, 0.05);
 
-    --glass-bg: rgba(255, 255, 255, 0.5);
-    --glass-border: rgba(44, 42, 40, 0.05);
+    --glass-bg: rgba(255, 255, 255, 0.6);
+    --glass-border: rgba(255, 255, 255, 0.4);
 
-    --cut-size: 20px;
-    --cut-size-sm: 10px;
-    --border-radius-default: 16px;
+    --cut-size: 8px;
+    --cut-size-sm: 8px;
+    --border-radius-default: 0px;
     
     --btn-primary-bg: var(--color-lime-primary);
-    --btn-primary-text: #000000;
+    --btn-primary-text: #FFFFFF;
     --btn-primary-hover: var(--color-lime-dark);
     
-    --btn-secondary-bg: rgba(44, 42, 40, 0.1);
+    --btn-secondary-bg: rgba(0, 0, 0, 0.05);
     --btn-secondary-text: var(--text-primary);
-    --btn-secondary-hover: rgba(44, 42, 40, 0.2);
+    --btn-secondary-hover: rgba(0, 0, 0, 0.1);
     
     --btn-outline-border: var(--color-lime-primary);
     --btn-outline-text: var(--color-lime-primary);
     --btn-outline-hover-bg: var(--color-lime-primary);
-    --btn-outline-hover-text: #000000;
+    --btn-outline-hover-text: #FFFFFF;
 
-    --btn-warning-bg: #fbbf24;
-    --btn-warning-text: #000000;
-    --btn-warning-hover: #f59e0b;
+    --btn-warning-bg: #FF3B30; /* Apple Red */
+    --btn-warning-text: #FFFFFF;
+    --btn-warning-hover: #D70015;
   }
 
   .dark {
-    --bg-primary: #151413; 
-    --text-primary: #EAE8E3;
+    --bg-primary: #000000; 
+    --text-primary: #F5F5F7;
     
-    --bg-sidebar: #0D0C0B;
-    --text-sidebar: #EAE8E3;
+    --bg-sidebar: #1C1C1E;
+    --text-sidebar: #F5F5F7;
     
-    --bg-card: rgba(28, 27, 26, 0.7);
-    --border-card: rgba(234, 232, 227, 0.06);
+    --bg-card: rgba(28, 28, 30, 0.8);
+    --border-card: rgba(255, 255, 255, 0.1);
 
-    --glass-bg: rgba(21, 20, 19, 0.5);
-    --glass-border: rgba(255, 255, 255, 0.05);
+    --glass-bg: rgba(28, 28, 30, 0.6);
+    --glass-border: rgba(255, 255, 255, 0.1);
 
-    --btn-secondary-bg: rgba(234, 232, 227, 0.05);
-    --btn-secondary-hover: rgba(234, 232, 227, 0.15);
+    --btn-secondary-bg: rgba(255, 255, 255, 0.1);
+    --btn-secondary-hover: rgba(255, 255, 255, 0.15);
   }
 
   body {
@@ -99,7 +99,7 @@
     @apply backdrop-blur-xl bg-bg-card border border-border-card shadow-sm;
   }
   .card-base {
-    @apply backdrop-blur-xl bg-bg-card border border-border-card shadow-sm transition-all duration-500 relative overflow-hidden;
+    @apply backdrop-blur-xl bg-bg-card border border-border-card shadow-sm transition-all duration-500 relative overflow-hidden cut-corner-sm;
   }
   .card-base::before {
     content: '';
@@ -112,22 +112,22 @@
     @apply opacity-100;
   }
   .frosted-glass {
-    @apply backdrop-blur-3xl bg-bg-card border border-border-card shadow-md;
+    @apply backdrop-blur-3xl bg-bg-card border border-border-card shadow-md cut-corner-sm;
   }
   .ultra-glass {
-    @apply backdrop-blur-3xl bg-bg-card border border-border-card;
+    @apply backdrop-blur-3xl bg-bg-card border border-border-card cut-corner-sm;
   }
   .nav-glass {
     @apply backdrop-blur-3xl bg-bg-sidebar/95 border border-border-card;
   }
   .glass-dark {
-    @apply backdrop-blur-2xl bg-black/40 border border-white/10;
+    @apply backdrop-blur-2xl bg-black/40 border border-white/10 cut-corner-sm;
   }
   .glass-light {
-    @apply backdrop-blur-xl bg-white/80 border border-black/5;
+    @apply backdrop-blur-xl bg-white/80 border border-black/5 cut-corner-sm;
   }
   .logo-style-card {
-    @apply bg-text-primary/5 cut-corner p-6 border border-text-primary/10 backdrop-blur-md transition-all duration-300;
+    @apply bg-text-primary/5 cut-corner-sm p-6 border border-text-primary/10 backdrop-blur-md transition-all duration-300;
   }
   .logo-style-card:hover {
     @apply bg-text-primary/10 border-lime-primary/40 shadow-2xl shadow-lime-primary/10;
@@ -139,37 +139,37 @@
     @apply bg-text-primary/10 border-lime-primary/20;
   }
   .logo-style-button {
-    @apply bg-lime-primary text-black cut-corner font-black uppercase tracking-widest transition-all hover:bg-lime-dark active:scale-95 flex items-center justify-center gap-2;
+    @apply bg-lime-primary text-white cut-corner-sm font-medium tracking-normal transition-all hover:bg-lime-dark active:scale-95 flex items-center justify-center gap-2;
   }
   .post-action-btn {
-    @apply flex items-center gap-1.5 transition-colors h-auto p-2 cut-corner bg-text-primary/5 hover:bg-text-primary/10 text-text-primary/60 hover:text-text-primary;
+    @apply flex items-center gap-1.5 transition-colors h-auto p-2 cut-corner-sm bg-text-primary/5 hover:bg-text-primary/10 text-text-primary/60 hover:text-text-primary;
   }
   .card-action-btn {
-    @apply flex items-center gap-1 transition-all h-9 px-2.5 md:h-10 md:px-4 md:gap-1.5 cut-corner bg-text-primary/5 hover:bg-text-primary/10 text-text-primary/60 hover:text-text-primary active:scale-95 font-bold text-[10px] md:text-xs;
+    @apply flex items-center gap-1 transition-all h-9 px-2.5 md:h-10 md:px-4 md:gap-1.5 cut-corner-sm bg-text-primary/5 hover:bg-text-primary/10 text-text-primary/60 hover:text-text-primary active:scale-95 font-medium text-[10px] md:text-xs;
   }
   .card-action-btn-primary {
-    @apply flex items-center gap-1 transition-all h-9 px-2.5 md:h-10 md:px-4 md:gap-1.5 cut-corner bg-lime-primary text-black hover:bg-lime-dark active:scale-95 font-bold text-[10px] md:text-xs;
+    @apply flex items-center gap-1 transition-all h-9 px-2.5 md:h-10 md:px-4 md:gap-1.5 cut-corner-sm bg-lime-primary text-white hover:bg-lime-dark active:scale-95 font-medium text-[10px] md:text-xs;
   }
   .card-icon-btn {
-    @apply flex items-center justify-center transition-all h-9 w-9 md:h-10 md:w-10 cut-corner bg-text-primary/5 hover:bg-text-primary/10 text-text-primary/60 hover:text-text-primary active:scale-95;
+    @apply flex items-center justify-center transition-all h-9 w-9 md:h-10 md:w-10 cut-corner-sm bg-text-primary/5 hover:bg-text-primary/10 text-text-primary/60 hover:text-text-primary active:scale-95;
   }
   .theme-color-btn {
-    @apply w-[30px] h-[30px] cut-corner border-2 transition-all;
+    @apply w-[30px] h-[30px] cut-corner-sm border-2 transition-all;
   }
   .rounded-default {
     border-radius: var(--border-radius-default);
   }
   .glass-modal {
-    @apply backdrop-blur-3xl bg-bg-card/40 border border-border-card shadow-2xl;
+    @apply backdrop-blur-3xl bg-bg-card/40 border border-border-card shadow-2xl cut-corner-sm;
   }
   .glass-blur {
-    @apply backdrop-blur-3xl bg-white/5 dark:bg-black/10 border border-white/10 dark:border-white/5;
+    @apply backdrop-blur-3xl bg-white/5 dark:bg-black/10 border border-white/10 dark:border-white/5 cut-corner-sm;
   }
   .modal-overlay {
     @apply fixed inset-0 bg-black/40 backdrop-blur-xl z-[100] flex items-end sm:items-center justify-center sm:p-4;
   }
   .modal-content {
-    @apply bg-bg-card/30 backdrop-blur-3xl border border-white/10 w-full overflow-hidden flex flex-col max-h-[90vh] shadow-[0_0_50px_-12px_rgba(0,0,0,0.5)] relative cut-corner;
+    @apply bg-bg-card/30 backdrop-blur-3xl border border-white/10 w-full overflow-hidden flex flex-col max-h-[90vh] shadow-[0_0_50px_-12px_rgba(0,0,0,0.5)] relative cut-corner-sm;
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
@@ -184,17 +184,31 @@
 }
 
 @utility cut-corner {
-  clip-path: polygon(var(--cut-size) 0, 100% 0, 100% calc(100% - var(--cut-size)), calc(100% - var(--cut-size)) 100%, 0 100%, 0 var(--cut-size));
+  clip-path: polygon(min(var(--cut-size), 30%) 0, 100% 0, 100% calc(100% - min(var(--cut-size), 30%)), calc(100% - min(var(--cut-size), 30%)) 100%, 0 100%, 0 min(var(--cut-size), 30%));
   border-radius: 0;
 }
 @utility cut-corner-sm {
-  clip-path: polygon(var(--cut-size-sm) 0, 100% 0, 100% calc(100% - var(--cut-size-sm)), calc(100% - var(--cut-size-sm)) 100%, 0 100%, 0 var(--cut-size-sm));
+  clip-path: polygon(min(var(--cut-size-sm), 30%) 0, 100% 0, 100% calc(100% - min(var(--cut-size-sm), 30%)), calc(100% - min(var(--cut-size-sm), 30%)) 100%, 0 100%, 0 min(var(--cut-size-sm), 30%));
   border-radius: 0;
+}
+
+/* Force cut-corner-sm on all rounded utility classes to ensure A-Z coverage */
+@layer utilities {
+  .rounded-sm, .rounded, .rounded-md, .rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl, .rounded-full,
+  .rounded-\[2\.5rem\], .rounded-\[2rem\], .rounded-\[22px\] {
+    clip-path: polygon(min(var(--cut-size-sm), 30%) 0, 100% 0, 100% calc(100% - min(var(--cut-size-sm), 30%)), calc(100% - min(var(--cut-size-sm), 30%)) 100%, 0 100%, 0 min(var(--cut-size-sm), 30%)) !important;
+    border-radius: 0 !important;
+  }
+  
+  .rounded-t-\[2\.5rem\], .rounded-t-3xl, .rounded-t-2xl, .rounded-t-xl, .rounded-t-lg, .rounded-t-md, .rounded-t-sm, .rounded-t {
+    clip-path: polygon(min(var(--cut-size-sm), 30%) 0, calc(100% - min(var(--cut-size-sm), 30%)) 0, 100% min(var(--cut-size-sm), 30%), 100% 100%, 0 100%, 0 min(var(--cut-size-sm), 30%)) !important;
+    border-radius: 0 !important;
+  }
 }
 
 @layer components {
   .btn-base {
-    @apply inline-flex items-center justify-center transition-all active:scale-95 disabled:opacity-50 disabled:pointer-events-none cursor-pointer font-black uppercase tracking-widest border-2 border-transparent;
+    @apply inline-flex items-center justify-center transition-all active:scale-95 disabled:opacity-50 disabled:pointer-events-none cursor-pointer font-medium tracking-normal border-2 border-transparent;
   }
   .btn-primary {
     background-color: var(--btn-primary-bg);
@@ -236,13 +250,13 @@
   }
 
   .input-base {
-    @apply w-full bg-text-primary/5 px-4 py-3 text-text-primary outline-none focus:border-lime-primary transition-all cut-corner;
+    @apply w-full bg-text-primary/5 px-4 py-3 text-text-primary outline-none focus:border-lime-primary transition-all cut-corner-sm;
   }
   .textarea-base {
-    @apply w-full bg-text-primary/5 border border-text-primary/10 px-4 py-3 text-text-primary outline-none focus:border-lime-primary transition-all cut-corner resize-none;
+    @apply w-full bg-text-primary/5 border border-text-primary/10 px-4 py-3 text-text-primary outline-none focus:border-lime-primary transition-all cut-corner-sm resize-none;
   }
   .select-base {
-    @apply w-full bg-text-primary/5 border border-text-primary/10 cut-corner p-3 text-text-primary outline-none appearance-none cursor-pointer focus:border-lime-primary transition-all;
+    @apply w-full bg-text-primary/5 border border-text-primary/10 cut-corner-sm p-3 text-text-primary outline-none appearance-none cursor-pointer focus:border-lime-primary transition-all;
   }
 
   .toggle-base {

@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 import { useAppContext } from '@/context/AppContext';
 
 export const Feed: React.FC = () => {
-  const { showToast, setActiveTab, setActiveOverlay, activePostId } = useAppContext();
+  const { showToast, setActiveTab, setActiveOverlay, activePostId, currentUser } = useAppContext();
   const [selectedStoryUser, setSelectedStoryUser] = React.useState<any | null>(null);
   const stories = DEMO_USERS.filter(u => u.hasStory || u.isLive);
 
@@ -58,27 +58,6 @@ export const Feed: React.FC = () => {
         }
       }}
     >
-      {/* Stories */}
-      <div className="sticky top-0 z-30 bg-bg-primary/95 backdrop-blur-md py-3 border-b border-text-primary/5 logo-style-card !p-3 !rounded-none">
-        <div className="flex gap-4 overflow-x-auto no-scrollbar px-4 touch-action-pan-y" style={{ touchAction: 'pan-y' }} data-swipe-ignore="true">
-          <div className="flex flex-col items-center gap-1 shrink-0 cursor-pointer" onClick={() => setActiveOverlay('story-create')}>
-            <div className="relative">
-              <Avatar src={DEMO_USERS[0].avatar} size="lg" cut={true} />
-              <div className="absolute bottom-0 right-0 bg-lime-primary rounded-full p-0.5 border-2 border-black">
-                <PlusSquare size={12} className="text-black" />
-              </div>
-            </div>
-            <span className="text-[10px] text-text-primary/60">Paylaş</span>
-          </div>
-          {stories.map(user => (
-            <div key={user.id} className="flex flex-col items-center gap-1 shrink-0 cursor-pointer group" onClick={() => setSelectedStoryUser(user)}>
-              <Avatar src={user.avatar} size="lg" hasStory={user.hasStory} isLive={user.isLive} cut={true} />
-              <span className="text-[10px] text-text-primary/60 group-hover:text-text-primary transition-colors">{user.username}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-
       <AnimatePresence>
         {selectedStoryUser && (
           <StoryViewer 
@@ -89,8 +68,50 @@ export const Feed: React.FC = () => {
         )}
       </AnimatePresence>
 
+      {/* Stories */}
+      <div className="w-full overflow-x-auto no-scrollbar py-4 px-4 border-b border-text-primary/5">
+        <div className="flex gap-4 min-w-max">
+          <div className="flex flex-col items-center gap-2 cursor-pointer group" onClick={() => setActiveOverlay('story-create')}>
+            <div className="relative">
+              <div className="w-16 h-16 rounded-full p-[2px] bg-text-primary/10 transition-transform group-hover:scale-105">
+                <div className="w-full h-full rounded-full border-2 border-bg-primary overflow-hidden">
+                  <img src={currentUser.avatar} alt="You" className="w-full h-full object-cover" />
+                </div>
+              </div>
+              <div className="absolute bottom-0 right-0 w-5 h-5 bg-lime-primary text-black rounded-full flex items-center justify-center border-2 border-bg-primary shadow-lg">
+                <PlusSquare size={12} />
+              </div>
+            </div>
+            <span className="text-[10px] font-bold text-text-primary/60 group-hover:text-text-primary transition-colors">Hikayen</span>
+          </div>
+
+          {stories.map(storyUser => (
+            <div key={storyUser.id} className="flex flex-col items-center gap-2 cursor-pointer group" onClick={() => setSelectedStoryUser(storyUser)}>
+              <div className="relative">
+                <div className={cn(
+                  "w-16 h-16 rounded-full p-[2px] transition-transform group-hover:scale-105",
+                  storyUser.isLive ? "bg-red-500 animate-pulse" : "bg-gradient-to-tr from-lime-primary to-lime-dark"
+                )}>
+                  <div className="w-full h-full rounded-full border-2 border-bg-primary overflow-hidden">
+                    <img src={storyUser.avatar} alt={storyUser.name} className="w-full h-full object-cover" />
+                  </div>
+                </div>
+                {storyUser.isLive && (
+                  <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-red-500 text-white text-[8px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded shadow-lg">
+                    CANLI
+                  </div>
+                )}
+              </div>
+              <span className="text-[10px] font-bold text-text-primary/60 group-hover:text-text-primary transition-colors max-w-[64px] truncate text-center">
+                {storyUser.username}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+
       {/* Posts */}
-      <div className="columns-1 md:columns-2 gap-6 px-4 logo-style-item !bg-transparent !border-none pb-6">
+      <div className="columns-1 md:columns-2 gap-6 px-4 logo-style-item !bg-transparent !border-none pb-6 mt-4">
         {sortedPosts.map(post => (
           <div key={post.id} id={`post-${post.id}`} className="break-inside-avoid mb-6">
             <PostCard post={post} />

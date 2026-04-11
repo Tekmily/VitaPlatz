@@ -187,7 +187,12 @@ export const Auth: React.FC = () => {
       'yusuftekmil@vitaplatz.app': 'vita123',
       'admin@vitaplatz.app': 'admin123',
       'owner@vitaplatz.app': 'owner123',
-      'user@vitaplatz.app': 'user123'
+      'user@vitaplatz.app': 'user123',
+      'superadmin@test.com': '123456',
+      'club@test.com': '123456',
+      'facility@test.com': '123456',
+      'event@test.com': '123456',
+      'sponsor@test.com': '123456'
     };
 
     if (credentials[email] === password) {
@@ -196,6 +201,11 @@ export const Auth: React.FC = () => {
         if (email === 'yusuftekmil@vitaplatz.app') return u.username === 'yusuftekmil';
         if (email === 'admin@vitaplatz.app') return u.role === 'admin';
         if (email === 'owner@vitaplatz.app') return u.role === 'owner';
+        if (email === 'superadmin@test.com') return u.id === 'superadmin';
+        if (email === 'club@test.com') return u.id === 'clubmanager';
+        if (email === 'facility@test.com') return u.id === 'facilitymanager';
+        if (email === 'event@test.com') return u.id === 'eventmanager';
+        if (email === 'sponsor@test.com') return u.id === 'sponsor';
         return u.role === 'user';
       });
       if (user) setCurrentUser(user);

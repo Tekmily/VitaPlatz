@@ -18,6 +18,40 @@ export interface MateGroup {
   userIds: string[];
 }
 
+export type BusinessRole = 
+  | 'ClubManager' 
+  | 'FacilityManager' 
+  | 'EventManager' 
+  | 'Sponsor' 
+  | 'MarketingManager' 
+  | 'Finance' 
+  | 'SportsAgency' 
+  | 'FederationManager';
+
+export type UserRole = 
+  | 'Athlete' 
+  | 'Coach' 
+  | 'Referee' 
+  | 'Scout' 
+  | 'Physiotherapist' 
+  | 'Doctor' 
+  | 'Nutritionist' 
+  | 'Psychologist' 
+  | 'PerformanceAnalyst' 
+  | 'PersonalTrainer' 
+  | 'Fan';
+
+export type MediaRole = 
+  | 'Commentator' 
+  | 'Journalist' 
+  | 'Photographer';
+
+export type SuperAdminRole = 'SuperAdmin';
+
+export type AppRole = BusinessRole | UserRole | MediaRole | SuperAdminRole;
+
+export type PanelType = 'SuperAdminPanel' | 'BusinessAdminPanel' | 'UserPanel' | 'MediaPanel';
+
 export interface User {
   id: string;
   name: string;
@@ -42,6 +76,8 @@ export interface User {
   transactions: Transaction[]; // Added
   savedPosts: string[]; // Added
   role: 'user' | 'admin' | 'owner';
+  appRole?: AppRole;
+  panelType?: PanelType;
   accountRole?: string;
   sportRole?: string;
   extraDetails?: Record<string, any>;
@@ -187,6 +223,116 @@ export const DEMO_TEAMS: Team[] = [
 ];
 
 export const DEMO_USERS: User[] = [
+  {
+    id: 'superadmin',
+    name: 'Super Admin',
+    username: 'superadmin',
+    avatar: 'https://i.pravatar.cc/150?u=superadmin',
+    location: 'Global',
+    branch: 'Other',
+    level: 'Elite',
+    xp: 99999,
+    rank: 'MASTER',
+    streak: 999,
+    followers: [],
+    following: [],
+    bio: 'System Super Administrator',
+    isVerified: true,
+    VtCoinBalance: 999999,
+    transactions: [],
+    savedPosts: [],
+    role: 'admin',
+    appRole: 'SuperAdmin',
+    panelType: 'SuperAdminPanel'
+  },
+  {
+    id: 'clubmanager',
+    name: 'Club Manager',
+    username: 'clubmanager',
+    avatar: 'https://i.pravatar.cc/150?u=clubmanager',
+    location: 'London, UK',
+    branch: 'Football',
+    level: 'Professional',
+    xp: 5000,
+    rank: 'DIAMOND',
+    streak: 100,
+    followers: [],
+    following: [],
+    bio: 'Manager of FC Wolves',
+    isVerified: true,
+    VtCoinBalance: 50000,
+    transactions: [],
+    savedPosts: [],
+    role: 'owner',
+    appRole: 'ClubManager',
+    panelType: 'BusinessAdminPanel'
+  },
+  {
+    id: 'facilitymanager',
+    name: 'Facility Manager',
+    username: 'facilitymanager',
+    avatar: 'https://i.pravatar.cc/150?u=facilitymanager',
+    location: 'Berlin, DE',
+    branch: 'Basketball',
+    level: 'Advanced',
+    xp: 3000,
+    rank: 'PLATINUM I',
+    streak: 50,
+    followers: [],
+    following: [],
+    bio: 'Manager of Berlin Sports Arena',
+    isVerified: true,
+    VtCoinBalance: 25000,
+    transactions: [],
+    savedPosts: [],
+    role: 'owner',
+    appRole: 'FacilityManager',
+    panelType: 'BusinessAdminPanel'
+  },
+  {
+    id: 'eventmanager',
+    name: 'Event Manager',
+    username: 'eventmanager',
+    avatar: 'https://i.pravatar.cc/150?u=eventmanager',
+    location: 'Paris, FR',
+    branch: 'Tennis',
+    level: 'Advanced',
+    xp: 4000,
+    rank: 'PLATINUM II',
+    streak: 60,
+    followers: [],
+    following: [],
+    bio: 'Organizer of Grand Slam Tournaments',
+    isVerified: true,
+    VtCoinBalance: 30000,
+    transactions: [],
+    savedPosts: [],
+    role: 'owner',
+    appRole: 'EventManager',
+    panelType: 'BusinessAdminPanel'
+  },
+  {
+    id: 'sponsor',
+    name: 'Sponsor',
+    username: 'sponsor',
+    avatar: 'https://i.pravatar.cc/150?u=sponsor',
+    location: 'New York, US',
+    branch: 'Other',
+    level: 'Elite',
+    xp: 10000,
+    rank: 'MASTER',
+    streak: 200,
+    followers: [],
+    following: [],
+    bio: 'Global Sports Sponsor',
+    isVerified: true,
+    VtCoinBalance: 1000000,
+    transactions: [],
+    savedPosts: [],
+    role: 'owner',
+    appRole: 'Sponsor',
+    panelType: 'BusinessAdminPanel'
+  },
   {
     id: '1',
     name: 'Yusuf TEKMIL',

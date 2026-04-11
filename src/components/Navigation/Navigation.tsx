@@ -60,7 +60,7 @@ export const Sidebar: React.FC = () => {
         <div className="px-4 mb-6">
           <Button 
             style={{ backgroundColor: accentColor }}
-            className="w-full py-6 cut-corner font-black uppercase tracking-widest gap-3 border-none text-black hover:opacity-90 shadow-none transition-all"
+            className="w-full py-6 cut-corner font-medium tracking-normal gap-3 border-none text-white hover:opacity-90 shadow-none transition-all"
             onClick={() => setActiveOverlay('create-menu')}
           >
             <PlusSquare size={20} className="text-black" /> Oluştur
@@ -126,16 +126,16 @@ export const Sidebar: React.FC = () => {
               {currentUser.VtCoinBalance} VtCoin
             </button>
           </div>
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            className="w-[30px] h-[40px] cut-corner flex items-center justify-center p-0 bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition-all shadow-lg shrink-0" 
+            onClick={(e) => { e.stopPropagation(); logout(); }}
+            title="Çıkış Yap"
+          >
+            <LogOut size={16} />
+          </Button>
         </div>
-        <Button 
-          variant="ghost" 
-          size="icon" 
-          className="w-[30px] h-[30px] cut-corner flex items-center justify-center p-0 bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition-all shadow-lg mx-auto" 
-          onClick={() => logout()}
-          title="Çıkış Yap"
-        >
-          <LogOut size={16} />
-        </Button>
       </div>
     </aside>
     </>

@@ -37,7 +37,7 @@ export const Button: React.FC<ButtonProps> = ({
     <button
       className={cn(
         'btn-base',
-        cut ? (size === 'sm' || size === 'xs' ? 'cut-corner-sm' : 'cut-corner') : 'rounded-default',
+        cut ? 'cut-corner-sm' : 'rounded-default',
         variants[variant],
         sizes[size],
         className
@@ -55,7 +55,7 @@ export const Card: React.FC<React.HTMLAttributes<HTMLDivElement> & { cut?: boole
 }) => (
   <div className={cn(
     'card-base overflow-hidden',
-    cut ? 'cut-corner' : 'rounded-default',
+    cut ? 'cut-corner-sm' : 'rounded-default',
     className
   )} {...props}>
     {children}
@@ -76,8 +76,8 @@ export const Avatar: React.FC<{ src: string; size?: 'xs' | 'sm' | 'md' | 'lg' | 
   return (
     <div className={cn('relative inline-block shrink-0 bg-transparent border-none group', sizes[size], className)}>
       {hasStory && (
-        <div className={cn("absolute inset-0 -m-1 story-ring p-[2px]", cut ? "cut-corner" : "rounded-full")}>
-          <div className={cn("w-full h-full bg-transparent", cut ? "cut-corner" : "rounded-full")} />
+        <div className={cn("absolute inset-0 -m-1 story-ring p-[2px]", cut ? "cut-corner-sm" : "rounded-full")}>
+          <div className={cn("w-full h-full bg-transparent", cut ? "cut-corner-sm" : "rounded-full")} />
         </div>
       )}
       <img 
@@ -85,7 +85,7 @@ export const Avatar: React.FC<{ src: string; size?: 'xs' | 'sm' | 'md' | 'lg' | 
         alt="avatar" 
         className={cn(
           'avatar-base bg-transparent border-none',
-          cut ? 'cut-corner' : 'rounded-full'
+          cut ? 'cut-corner-sm' : 'rounded-full'
         )}
         referrerPolicy="no-referrer"
       />

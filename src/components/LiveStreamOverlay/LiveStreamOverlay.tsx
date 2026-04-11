@@ -198,10 +198,13 @@ export const LiveStreamOverlay: React.FC = () => {
                       initial={{ opacity: 0, x: -20 }}
                       animate={{ opacity: 1, x: 0 }}
                       exit={{ opacity: 0, scale: 0.8 }}
-                      className="bg-black/40 backdrop-blur-md p-3 rounded-2xl border border-white/5 flex flex-col gap-1"
+                      className="bg-black/40 backdrop-blur-md p-3 rounded-2xl border border-white/5 flex items-start gap-3"
                     >
-                      <span className="text-[10px] font-black text-lime-primary uppercase">{msg.user}</span>
-                      <span className="text-sm text-white/90">{msg.text}</span>
+                      <Avatar src={`https://i.pravatar.cc/150?u=${msg.user}`} size="xs" />
+                      <div className="flex flex-col gap-1">
+                        <span className="text-[10px] font-black text-lime-primary uppercase">{msg.user}</span>
+                        <span className="text-sm text-white/90">{msg.text}</span>
+                      </div>
                     </motion.div>
                   ))}
                 </AnimatePresence>

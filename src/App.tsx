@@ -42,6 +42,10 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Menu, ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from './lib/utils';
 
+import { SuperAdminPanel } from './components/AdminPanels/SuperAdminPanel';
+import { BusinessAdminPanel } from './components/AdminPanels/BusinessAdminPanel';
+import { MediaPanel } from './components/AdminPanels/MediaPanel';
+
 const AppContent: React.FC = () => {
   const { 
     isAuthenticated, 
@@ -69,6 +73,22 @@ const AppContent: React.FC = () => {
     courtViewMode
   } = useAppContext();
   
+  if (!isAuthenticated) {
+    return <Auth />;
+  }
+
+  if (currentUser.panelType === 'SuperAdminPanel') {
+    return <SuperAdminPanel />;
+  }
+
+  if (currentUser.panelType === 'BusinessAdminPanel') {
+    return <BusinessAdminPanel />;
+  }
+
+  if (currentUser.panelType === 'MediaPanel') {
+    return <MediaPanel />;
+  }
+
   const isAdmin = currentUser.role === 'admin' || currentUser.role === 'owner';
   const totalTabs = 9; // Simplified tabs for users, admin features are now overlays or specific views
 
@@ -115,10 +135,6 @@ const AppContent: React.FC = () => {
     velocityThreshold: 0.3,
     disabled: isSwipeDisabled
   });
-
-  if (!isAuthenticated) {
-    return <Auth />;
-  }
 
   return (
     <div className="app-main-container">
