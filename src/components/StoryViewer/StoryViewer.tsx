@@ -12,19 +12,34 @@ interface StoryViewerProps {
 }
 
 export const StoryViewer: React.FC<StoryViewerProps> = ({ initialUser, allStoriesUsers, onClose }) => {
+  const { showToast, setActiveSheet, getImage } = useAppContext();
   const [progress, setProgress] = useState(0);
   const [currentUserIndex, setCurrentUserIndex] = useState(allStoriesUsers.findIndex(u => u.id === initialUser.id));
   const [currentStoryIndex, setCurrentStoryIndex] = useState(0);
   const [liked, setLiked] = useState(false);
-  const { showToast, setActiveSheet } = useAppContext();
+  const [storyUrls, setStoryUrls] = useState<string[]>([]);
 
   const user = allStoriesUsers[currentUserIndex];
 
-  const stories = [
-    { id: 1, type: 'image', url: `https://picsum.photos/seed/${user.username}1/1080/1920` },
-    { id: 2, type: 'image', url: `https://picsum.photos/seed/${user.username}2/1080/1920` },
-    { id: 3, type: 'image', url: `https://picsum.photos/seed/${user.username}3/1080/1920` },
-  ];
+  useEffect(() => {
+    const fetchStories = async () => {
+      const urls = await Promise.all([
+        getImage(`${user.branch} action`),
+        getImage(`${user.branch} stadium`),
+        getImage(`${user.branch} training`)
+      ]);
+      setStoryUrls(urls.filter((url): url is string => url !== null));
+    };
+    fetchStories();
+  }, [user.id, user.branch, getImage]);
+
+  const stories = storyUrls.length > 0 
+    ? storyUrls.map((url, i) => ({ id: i, type: 'image', url }))
+    : [
+        { id: 1, type: 'image', url: `https://picsum.photos/seed/${user.username}1/1080/1920` },
+        { id: 2, type: 'image', url: `https://picsum.photos/seed/${user.username}2/1080/1920` },
+        { id: 3, type: 'image', url: `https://picsum.photos/seed/${user.username}3/1080/1920` },
+      ];
 
   const duration = 5000; // 5 seconds per story
 

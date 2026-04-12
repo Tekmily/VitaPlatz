@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { User, DEMO_USERS, SettingsState, LanguageCode, Booking, LANGUAGES, SportBranch, MateGroup, DEMO_COURTS, Post, DEMO_POSTS } from '@/types';
+import { User, DEMO_USERS, SettingsState, LanguageCode, Booking, LANGUAGES, SportBranch, MateGroup, Court, DEMO_COURTS, Post, DEMO_POSTS, Match, DEMO_MATCHS } from '@/types';
 import { getVideo, getShortVideo, getImage } from '@/services/videoService';
+import { SPORTS_DATA as INITIAL_SPORTS_DATA } from '@/constants';
 
 export type OverlayType = 'none' | 'profile' | 'inbox' | 'chat' | 'edit-profile' | 'userlist' | 'ai-scout' | 'newpost' | 'notifs' | 'settings' | 'messaging' | 'admin-refunds' | 'admin-payments' | 'admin-expenses' | 'admin-ads' | 'admin-reviews' | 'admin-transfer' | 'story-create' | 'reels-create' | 'live-stream' | 'create-menu';
 type SheetType = 'none' | 'comments' | 'share' | 'gift' | 'match' | 'court';
@@ -86,8 +87,16 @@ interface AppContextType {
   setPendingStoryMedia: (media: string | null) => void;
   posts: Post[];
   setPosts: React.Dispatch<React.SetStateAction<Post[]>>;
+  courts: Court[];
+  setCourts: React.Dispatch<React.SetStateAction<Court[]>>;
+  matches: Match[];
+  setMatches: React.Dispatch<React.SetStateAction<Match[]>>;
+  sportsData: any[];
+  setSportsData: React.Dispatch<React.SetStateAction<any[]>>;
   repostPost: (postId: string) => void;
+  likePost: (postId: string) => void;
   togglePinPost: (postId: string) => void;
+  refreshFeed: () => Promise<void>;
   getVideo: (query: string) => Promise<string | null>;
   getShortVideo: (query: string) => Promise<string | null>;
   getImage: (query: string) => Promise<string | null>;
@@ -159,20 +168,28 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const [pendingStoryMedia, setPendingStoryMedia] = useState<string | null>(null);
   const [posts, setPosts] = useState<Post[]>(DEMO_POSTS);
+  const [courts, setCourts] = useState<Court[]>(DEMO_COURTS);
+  const [matches, setMatches] = useState<Match[]>(DEMO_MATCHS);
+  const [sportsData, setSportsData] = useState<any[]>(INITIAL_SPORTS_DATA);
 
-  // Hydrate posts with smart media on mount
+  // Hydrate all demo data with smart media on mount
   useEffect(() => {
-    const hydrateMedia = async () => {
+    const hydrateAllMedia = async () => {
+      // Hydrate Posts
       const updatedPosts = await Promise.all(DEMO_POSTS.map(async (post) => {
-        const query = post.content.split(' ').slice(0, 3).join(' ') || 'sports';
+        const user = DEMO_USERS.find(u => u.id === post.userId);
+        const sportBranch = user?.branch || 'sports';
+        const keywords = post.content.split(' ').slice(0, 2).join(' ');
+        const query = `${sportBranch} ${keywords}`.trim();
         
         if (post.type === 'reel') {
           const video = await getShortVideo(query);
           if (video) return { ...post, media: video };
         } else if (post.type === 'post') {
-          // If it has media, try to get a better one or keep existing
-          // For demo, we'll refresh images too
           if (post.media && (post.media.includes('unsplash') || post.media.includes('picsum'))) {
+            const img = await getImage(query);
+            if (img) return { ...post, media: img };
+          } else if (!post.media && post.content.length > 10) {
             const img = await getImage(query);
             if (img) return { ...post, media: img };
           }
@@ -180,10 +197,40 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         return post;
       }));
       setPosts(updatedPosts);
+
+      // Hydrate Courts
+      const updatedCourts = await Promise.all(DEMO_COURTS.map(async (court) => {
+        if (court.image && (court.image.includes('unsplash') || court.image.includes('picsum'))) {
+          const img = await getImage(`${court.sport} court arena`);
+          if (img) return { ...court, image: img };
+        }
+        return court;
+      }));
+      setCourts(updatedCourts);
+
+      // Hydrate Matches
+      const updatedMatches = await Promise.all(DEMO_MATCHS.map(async (match) => {
+        if (match.image && (match.image.includes('unsplash') || match.image.includes('picsum'))) {
+          const img = await getImage(`${match.sport} match action`);
+          if (img) return { ...match, image: img };
+        }
+        return match;
+      }));
+      setMatches(updatedMatches);
+
+      // Hydrate Sports Data
+      const updatedSportsData = await Promise.all(INITIAL_SPORTS_DATA.map(async (sport) => {
+        if (sport.image && (sport.image.includes('unsplash') || sport.image.includes('picsum'))) {
+          const img = await getImage(`${sport.name} sports action`);
+          if (img) return { ...sport, image: img };
+        }
+        return sport;
+      }));
+      setSportsData(updatedSportsData);
     };
 
-    hydrateMedia();
-  }, []);
+    hydrateAllMedia();
+  }, [getImage, getShortVideo]);
 
   const markNotificationAsRead = (id: number) => {
     setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
@@ -527,6 +574,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
+  const likePost = (postId: string) => {
+    setPosts(prev => prev.map(p => {
+      if (p.id === postId) {
+        const likedBy = p.likedBy || [];
+        const isLiked = likedBy.includes(currentUser.id);
+        return {
+          ...p,
+          likes: isLiked ? p.likes - 1 : p.likes + 1,
+          likedBy: isLiked 
+            ? likedBy.filter(id => id !== currentUser.id) 
+            : [...likedBy, currentUser.id]
+        };
+      }
+      return p;
+    }));
+  };
+
   const togglePinPost = (postId: string) => {
     setPosts(prev => prev.map(p => {
       if (p.id === postId) {
@@ -539,6 +603,26 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (post) {
       showToast(!post.isPinned ? 'Gönderi başa sabitlendi' : 'Gönderi sabitlemesi kaldırıldı');
     }
+  };
+
+  const refreshFeed = async () => {
+    showToast('Akış yenileniyor...');
+    const updatedPosts = await Promise.all(DEMO_POSTS.map(async (post) => {
+      const query = post.content.split(' ').slice(0, 3).join(' ') || 'sports';
+      
+      if (post.type === 'reel') {
+        const video = await getShortVideo(query);
+        if (video) return { ...post, media: video };
+      } else if (post.type === 'post') {
+        if (post.media && (post.media.includes('unsplash') || post.media.includes('picsum'))) {
+          const img = await getImage(query);
+          if (img) return { ...post, media: img };
+        }
+      }
+      return post;
+    }));
+    setPosts(updatedPosts);
+    showToast('Akış güncellendi');
   };
 
   return (
@@ -580,7 +664,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       chatList, setChatList,
       notifications, setNotifications, markNotificationAsRead, clearAllNotifications,
       pendingStoryMedia, setPendingStoryMedia,
-      posts, setPosts, repostPost, togglePinPost, getVideo, getShortVideo, getImage
+      posts, setPosts, courts, setCourts, matches, setMatches, sportsData, setSportsData,
+      repostPost, likePost, togglePinPost, refreshFeed, getVideo, getShortVideo, getImage
     }}>
       {children}
     </AppContext.Provider>

@@ -77,7 +77,7 @@ const AppContent: React.FC = () => {
   } = useAppContext();
   
   const isAdmin = currentUser.role === 'admin' || currentUser.role === 'owner';
-  const totalTabs = 16; // Updated tabs for FanHubs, Admin modules, and Reels
+  const totalTabs = isAdmin ? 15 : 10; 
 
   const profileUser = (activeProfileUserId || activeOverlay === 'settings') 
     ? (activeProfileUserId === currentUser.id || (!activeProfileUserId && activeOverlay === 'settings') 
@@ -152,7 +152,7 @@ const AppContent: React.FC = () => {
         {/* Topbar is hidden for Reels and Live to give full screen feel */}
         {activeTab !== 15 && activeTab !== 3 && <Topbar />}
         
-        <div className={cn("h-full w-full", activeTab !== 15 && activeTab !== 3 ? 'pt-20' : '')}>
+        <div className={cn("h-full w-full", activeTab !== 2 && activeTab !== 3 ? 'pt-20' : '')}>
           <motion.div 
             className="flex h-full w-full"
             animate={{ x: `-${activeTab * 100}%` }}
@@ -168,7 +168,11 @@ const AppContent: React.FC = () => {
                 <Explore />
               </Suspense>
             </div>
-            <div className="min-w-full h-full overflow-y-auto no-scrollbar"><div className="flex items-center justify-center h-full text-text-primary/20 font-black uppercase tracking-widest">Boş Slot</div></div>
+            <div className="min-w-full h-full overflow-y-auto no-scrollbar">
+              <Suspense fallback={<LoadingFallback />}>
+                <Reels />
+              </Suspense>
+            </div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar">
               <Suspense fallback={<LoadingFallback />}>
                 <Live />
@@ -204,16 +208,15 @@ const AppContent: React.FC = () => {
                 <Payment />
               </Suspense>
             </div>
-            <div className="min-w-full h-full overflow-y-auto no-scrollbar"><PlatzAdminRefunds /></div>
-            <div className="min-w-full h-full overflow-y-auto no-scrollbar"><PlatzAdminTransfer /></div>
-            <div className="min-w-full h-full overflow-y-auto no-scrollbar"><PlatzAdminExpenses /></div>
-            <div className="min-w-full h-full overflow-y-auto no-scrollbar"><PlatzAdminAds /></div>
-            <div className="min-w-full h-full overflow-y-auto no-scrollbar"><PlatzAdminReviews /></div>
-            <div className="min-w-full h-full overflow-y-auto no-scrollbar">
-              <Suspense fallback={<LoadingFallback />}>
-                <Reels />
-              </Suspense>
-            </div>
+            {isAdmin && (
+              <>
+                <div className="min-w-full h-full overflow-y-auto no-scrollbar"><PlatzAdminRefunds /></div>
+                <div className="min-w-full h-full overflow-y-auto no-scrollbar"><PlatzAdminTransfer /></div>
+                <div className="min-w-full h-full overflow-y-auto no-scrollbar"><PlatzAdminExpenses /></div>
+                <div className="min-w-full h-full overflow-y-auto no-scrollbar"><PlatzAdminAds /></div>
+                <div className="min-w-full h-full overflow-y-auto no-scrollbar"><PlatzAdminReviews /></div>
+              </>
+            )}
           </motion.div>
         </div>
       </main>

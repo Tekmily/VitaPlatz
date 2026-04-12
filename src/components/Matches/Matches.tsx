@@ -11,13 +11,13 @@ import { MatchDetails } from '../MatchDetails/MatchDetails';
 import { useAppContext } from '@/context/AppContext';
 
 export const Matches: React.FC = () => {
-  const { activeMatchId, setActiveMatchId } = useAppContext();
+  const { activeMatchId, setActiveMatchId, matches, sportsData } = useAppContext();
   const [filter, setFilter] = useState<'all' | 'live' | 'upcoming' | 'finished'>('all');
   const [selectedSport, setSelectedSport] = useState<SportBranch | 'All'>('All');
   
-  const selectedMatch = activeMatchId ? DEMO_MATCHS.find(m => m.id === activeMatchId) : null;
+  const selectedMatch = activeMatchId ? matches.find(m => m.id === activeMatchId) : null;
 
-  const filteredMatches = DEMO_MATCHS.filter(m => {
+  const filteredMatches = matches.filter(m => {
     const statusMatch = filter === 'all' || m.status === filter;
     const sportMatch = selectedSport === 'All' || m.sport === selectedSport;
     return statusMatch && sportMatch;
@@ -63,7 +63,7 @@ export const Matches: React.FC = () => {
         >
           Tümü
         </Button>
-        {SPORTS_DATA.filter(s => DEMO_MATCHS.some(m => m.sport === s.id)).map(sport => (
+        {sportsData.filter(s => matches.some(m => m.sport === s.id)).map(sport => (
           <Button 
             key={sport.id}
             variant={selectedSport === sport.id ? 'primary' : 'secondary'}

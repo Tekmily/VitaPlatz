@@ -11,11 +11,13 @@ import { SPORTS_DATA } from '@/constants';
 const TRENDING_HASHTAGS = SPORTS_DATA.slice(0, 12).map(s => `#${s.id.toLowerCase().replace(/\s+/g, '')}`);
 
 export const Explore: React.FC = () => {
-  const { showToast, t, getVideo } = useAppContext();
+  const { showToast, t, getVideo, sportsData } = useAppContext();
   const [selectedSport, setSelectedSport] = useState<any | null>(null);
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [isLoadingVideo, setIsLoadingVideo] = useState(false);
+
+  const TRENDING_HASHTAGS = sportsData.slice(0, 12).map(s => `#${s.id.toLowerCase().replace(/\s+/g, '')}`);
 
   useEffect(() => {
     if (selectedSport) {
@@ -94,7 +96,7 @@ export const Explore: React.FC = () => {
 
       {/* Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 md:gap-4">
-        {SPORTS_DATA.map((sport, i) => {
+        {sportsData.map((sport, i) => {
           const imgSrc = sport.image;
           return (
             <motion.div

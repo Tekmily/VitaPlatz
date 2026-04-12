@@ -12,7 +12,7 @@ import { useAppContext } from '@/context/AppContext';
 
 export const Feed: React.FC = () => {
   const context = useAppContext();
-  const { showToast, setActiveTab, setActiveOverlay, activePostId, currentUser, posts, repostPost, togglePinPost } = context;
+  const { showToast, setActiveTab, setActiveOverlay, activePostId, currentUser, posts, repostPost, togglePinPost, refreshFeed } = context;
   const t = context.t;
   const [selectedStoryUser, setSelectedStoryUser] = React.useState<any | null>(null);
   const stories = DEMO_USERS.filter(u => u.hasStory || u.isLive);
@@ -45,7 +45,7 @@ export const Feed: React.FC = () => {
         if (unit === 'y') return val * 24 * 365;
         return val;
       };
-      return parseTime(a.timestamp) - parseTime(b.timestamp);
+      return parseTime(b.timestamp) - parseTime(a.timestamp);
     });
   }, [posts]);
 
@@ -67,68 +67,6 @@ export const Feed: React.FC = () => {
         )}
       </AnimatePresence>
 
-      {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-white/5 bg-background/80 backdrop-blur-md sticky top-0 z-10 flex-shrink-0">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center">
-            <Activity size={20} className="text-white" />
-          </div>
-          <h1 className="text-xl font-black tracking-tighter italic">AKIS</h1>
-        </div>
-        <div className="flex items-center gap-3">
-          <button 
-            onClick={() => setActiveOverlay('ai-scout')}
-            className="p-2 rounded-full bg-white/5 hover:bg-white/10 transition-colors relative group"
-          >
-            <Sparkles size={20} className="text-accent group-hover:scale-110 transition-transform" />
-            <span className="absolute -top-1 -right-1 w-2 h-2 bg-accent rounded-full animate-pulse" />
-          </button>
-          <button 
-            onClick={() => setActiveOverlay('notifs')}
-            className="p-2 rounded-full bg-white/5 hover:bg-white/10 transition-colors relative"
-          >
-            <Bell size={20} />
-            <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-background" />
-          </button>
-          <button 
-            onClick={() => setActiveOverlay('inbox')}
-            className="p-2 rounded-full bg-white/5 hover:bg-white/10 transition-colors"
-          >
-            <Send size={20} />
-          </button>
-        </div>
-      </div>
-
-      {/* Stories */}
-      <div className="w-full border-b border-white/5 bg-background/40 flex-shrink-0">
-        <div className="flex overflow-x-auto no-scrollbar p-4 gap-4">
-          <div className="flex flex-col items-center gap-1 shrink-0">
-            <div 
-              onClick={() => setActiveOverlay('story-create')}
-              className="w-16 h-16 rounded-2xl border-2 border-dashed border-white/20 flex items-center justify-center cursor-pointer hover:border-accent transition-colors group"
-            >
-              <Plus size={24} className="text-white/40 group-hover:text-accent group-hover:scale-110 transition-all" />
-            </div>
-            <span className="text-[10px] font-medium text-white/40 uppercase tracking-wider">Senin</span>
-          </div>
-          {DEMO_USERS.slice(1, 10).map((user) => (
-            <div key={user.id} className="flex flex-col items-center gap-1 shrink-0">
-              <div className="w-16 h-16 rounded-2xl p-0.5 border-2 border-accent cursor-pointer hover:scale-105 transition-transform">
-                <img 
-                  src={user.avatar} 
-                  alt={user.name}
-                  className="w-full h-full rounded-[14px] object-cover"
-                  referrerPolicy="no-referrer"
-                />
-              </div>
-              <span className="text-[10px] font-medium text-white/60 uppercase tracking-wider truncate w-16 text-center">
-                {user.name.split(' ')[0]}
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
-
       {/* Posts */}
       <div className="flex-1 w-full overflow-y-auto p-4 custom-scrollbar">
         {sortedPosts.length > 0 ? (
@@ -147,7 +85,7 @@ export const Feed: React.FC = () => {
               <p className="text-xs opacity-60 mt-1">Akış şu an boş görünüyor.</p>
               <p className="text-[10px] opacity-40 mt-4">Debug: {posts?.length || 0} posts found in context</p>
             </div>
-            <Button variant="outline" size="sm" onClick={() => window.location.reload()} className="mt-4">
+            <Button variant="outline" size="sm" onClick={refreshFeed} className="mt-4">
               Akışı Yenile
             </Button>
           </div>
@@ -158,21 +96,31 @@ export const Feed: React.FC = () => {
 };
 
 const PostCard: React.FC<{ post: Post }> = ({ post }) => {
-  const { setActiveSheet, showToast, currentUser, followUser, unfollowUser, savePost, setActiveProfileUserId, setIsMessageWindowOpen, setPendingStoryMedia, setActiveOverlay, accentColor, t, repostPost, setActivePostId, togglePinPost } = useAppContext();
+  const { setActiveSheet, showToast, currentUser, followUser, unfollowUser, savePost, setActiveProfileUserId, setIsMessageWindowOpen, setPendingStoryMedia, setActiveOverlay, accentColor, t, repostPost, likePost, setActivePostId, togglePinPost } = useAppContext();
   const user = DEMO_USERS.find(u => u.id === post.userId) || DEMO_USERS[0];
   const roleInfo = SPORT_ROLES[user.branch]?.find(r => r.name === user.sportRole);
-  const [liked, setLiked] = React.useState(false);
   const [isCommentsExpanded, setIsCommentsExpanded] = React.useState(false);
   const [isSharesExpanded, setIsSharesExpanded] = React.useState(false);
   const [isStorySharesExpanded, setIsStorySharesExpanded] = React.useState(false);
   const [isRepostsExpanded, setIsRepostsExpanded] = React.useState(false);
   const [showStoryShare, setShowStoryShare] = React.useState(false);
-  const [fireCount, setFireCount] = React.useState(Math.floor(Math.random() * 50));
+  
+  // Stable fire count based on post ID
+  const fireCountBase = React.useMemo(() => {
+    let hash = 0;
+    for (let i = 0; i < post.id.length; i++) {
+      hash = post.id.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    return Math.abs(hash % 100);
+  }, [post.id]);
+
+  const [fireCount, setFireCount] = React.useState(fireCountBase);
   const [isFired, setIsFired] = React.useState(false);
 
   const isFollowing = currentUser.following.includes(user.id);
   const isSaved = currentUser.savedPosts.includes(post.id);
   const isReposted = post.repostedBy?.includes(currentUser.id);
+  const liked = post.likedBy?.includes(currentUser.id);
 
   const handleBookmark = () => {
     savePost(post.id);
@@ -479,11 +427,11 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
         <Button 
           variant="ghost" 
           size="sm"
-          onClick={() => setLiked(!liked)}
+          onClick={() => likePost(post.id)}
           className={cn('card-action-btn flex-1 sm:flex-none px-0 sm:px-3 h-8 sm:h-9', liked ? 'text-lime-primary' : '')}
         >
           <Heart size={18} className="sm:w-5 sm:h-5" fill={liked ? 'currentColor' : 'none'} />
-          <span className="text-[10px] sm:text-xs font-bold">{post.likes + (liked ? 1 : 0)}</span>
+          <span className="text-[10px] sm:text-xs font-bold">{post.likes}</span>
         </Button>
 
         <Button 

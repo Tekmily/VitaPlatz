@@ -19,7 +19,7 @@ export const Sidebar: React.FC = () => {
   const menuItems = [
     { icon: Home, label: t('feed'), id: 0 },
     { icon: Search, label: t('explore'), id: 1 },
-    { icon: PlaySquare, label: t('reels'), id: 15 },
+    { icon: PlaySquare, label: t('reels'), id: 2 },
     { icon: Radio, label: t('live'), id: 3 },
     { icon: Trophy, label: t('matches'), id: 4 },
     { icon: MapPin, label: t('courts'), id: 5 },
@@ -158,7 +158,7 @@ export const BottomNav: React.FC = () => {
   const navItems = [
     { icon: Home, id: 0, label: t('feed') },
     { icon: Search, id: 1, label: t('explore') },
-    { icon: PlaySquare, id: 15, label: t('reels') },
+    { icon: PlaySquare, id: 2, label: t('reels') },
     { icon: Radio, id: 3, label: t('live') },
     { icon: Trophy, id: 4, label: t('matches') },
     { icon: MapPin, id: 5, label: t('courts') },
@@ -257,8 +257,8 @@ export const BottomNav: React.FC = () => {
 };
 
 export const Topbar: React.FC = () => {
-  const { currentUser, setActiveOverlay, showToast, setActiveTab, setIsMessageWindowOpen, isSidebarCollapsed, setIsSidebarCollapsed, setActiveMatchId, accentColor, chatList, notifications, activeOverlay, activeTab, logout } = useAppContext();
-  const tickerMatches = DEMO_MATCHS; // Show all matches as requested
+  const { currentUser, setActiveOverlay, showToast, setActiveTab, setIsMessageWindowOpen, isSidebarCollapsed, setIsSidebarCollapsed, setActiveMatchId, accentColor, chatList, notifications, activeOverlay, activeTab, logout, matches } = useAppContext();
+  const tickerMatches = matches; // Show all matches as requested
   
   return (
     <header className={cn(

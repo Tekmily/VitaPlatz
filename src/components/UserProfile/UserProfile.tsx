@@ -21,7 +21,7 @@ interface UserProfileProps {
 }
 
 export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onClose, initialTab = 'posts' }) => {
-  const { showToast, currentUser, followUser, unfollowUser, t, logout, settings, updateSetting, language, setLanguage, accentColor, setAccentColor, setActiveOverlay, setActiveTab: setGlobalTab, updateCurrentUser, isSidebarCollapsed, activeProfileTab, setActiveProfileTab, bookings, cancelBooking, setActivePostId, createMateGroup, notifications, clearAllNotifications, markNotificationAsRead } = useAppContext();
+  const { showToast, currentUser, followUser, unfollowUser, t, logout, settings, updateSetting, language, setLanguage, accentColor, setAccentColor, setActiveOverlay, setActiveTab: setGlobalTab, updateCurrentUser, isSidebarCollapsed, activeProfileTab, setActiveProfileTab, bookings, cancelBooking, setActivePostId, createMateGroup, notifications, clearAllNotifications, markNotificationAsRead, posts } = useAppContext();
   const [user, setUser] = React.useState(initialUser);
   const [activeTab, setActiveTab] = React.useState<'posts' | 'saved' | 'admin' | 'settings' | 'history' | 'ai-scout' | 'bookings' | 'mates' | 'notifications' | 'card'>(initialTab as any);
   const [isEditing, setIsEditing] = React.useState(false);
@@ -1031,7 +1031,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
               </div>
             ) : (
               <div className="grid grid-cols-4 sm:grid-cols-5 gap-1">
-                {(activeTab === 'posts' ? DEMO_POSTS.filter(p => p.userId === displayUser.id) : DEMO_POSTS.filter(p => displayUser.savedPosts.includes(p.id))).map(post => (
+                {(activeTab === 'posts' ? posts.filter(p => p.userId === displayUser.id) : posts.filter(p => displayUser.savedPosts.includes(p.id))).map(post => (
                   <div 
                     key={post.id} 
                     className="aspect-square bg-text-primary/5 flex items-center justify-center text-text-primary/20 relative overflow-hidden transition-transform duration-300 hover:scale-105 active:scale-[1.5] active:z-50 active:shadow-2xl cut-corner cursor-pointer origin-center"

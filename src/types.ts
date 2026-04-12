@@ -144,6 +144,7 @@ export interface Post {
   timestamp: string;
   storyShares?: { count: number; users: { id: string; name: string; avatar: string }[] };
   repostedBy?: string[]; // Array of user IDs who reposted
+  likedBy?: string[]; // Array of user IDs who liked
   isRepost?: boolean;
   originalPostId?: string;
   originalAuthorId?: string;

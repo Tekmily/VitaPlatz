@@ -62,7 +62,7 @@ const CourtCard: React.FC<{ court: Court; onBook: () => void; onDetail: () => vo
 );
 
 export const Courts: React.FC = () => {
-  const { showToast, t, activeCourtId, setActiveCourtId, setCourtModalMode, settings, courtViewMode, setCourtViewMode, setActiveProfileUserId, currentUser, addMateToGroup } = useAppContext();
+  const { showToast, t, activeCourtId, setActiveCourtId, setCourtModalMode, settings, courtViewMode, setCourtViewMode, setActiveProfileUserId, currentUser, addMateToGroup, courts } = useAppContext();
   const [mapType, setMapType] = useState<'vector' | 'satellite'>('vector');
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [isCardsVisible, setIsCardsVisible] = useState(true);
@@ -70,12 +70,12 @@ export const Courts: React.FC = () => {
   const [lookingForPlayers, setLookingForPlayers] = useState(false);
   const [activeTab, setActiveTab] = useState<'list' | 'map' | 'players'>('list');
 
-  const filteredCourts = DEMO_COURTS.filter(c => {
+  const filteredCourts = courts.filter(c => {
     const sportMatch = selectedSport === 'All' || c.sport === selectedSport;
     
     let lookingMatch = true;
     if (lookingForPlayers) {
-      const positions = Object.values(c.positions);
+      const positions = Object.values(c.positions) as any[];
       const hasAvailable = positions.some(p => p.available);
       const hasTaken = positions.some(p => !p.available);
       lookingMatch = hasAvailable && hasTaken; // Partially filled
@@ -91,7 +91,7 @@ export const Courts: React.FC = () => {
       return a.location.length - b.location.length;
     });
 
-  const flashDeals = DEMO_COURTS.slice(0, 3).map(c => ({
+  const flashDeals = courts.slice(0, 3).map(c => ({
     ...c,
     discount: Math.floor(Math.random() * 30) + 20, // 20-50% discount
     timeLeft: Math.floor(Math.random() * 120) + 30 // 30-150 mins left
