@@ -1,13 +1,12 @@
 import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Heart, MessageCircle, Share2, Bookmark, MoreHorizontal, PlusSquare, Gift, UserPlus, UserCheck, Eye, Activity, Brain, Flame, Zap, Target, Trophy } from 'lucide-react';
+import { Heart, MessageCircle, Share2, Bookmark, MoreHorizontal, PlusSquare, Gift, UserPlus, UserCheck, Eye, Activity, Brain, Flame, Zap, Target, Trophy, History } from 'lucide-react';
 import { Post, DEMO_USERS, DEMO_POSTS } from '@/types';
 import { SPORT_ROLES } from '@/constants/roles';
 import { Avatar, Button } from '../ui/UI';
 import { StoryViewer } from '../StoryViewer/StoryViewer';
 import { StoryShareOverlay } from '../StoryShareOverlay/StoryShareOverlay';
 import { MediaPlayer } from '../MediaPlayer/MediaPlayer';
-import { ReelsPlayer } from '../MediaPlayer/ReelsPlayer';
 import { cn } from '@/lib/utils';
 import { useAppContext } from '@/context/AppContext';
 
@@ -133,6 +132,7 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
   const [liked, setLiked] = React.useState(false);
   const [isCommentsExpanded, setIsCommentsExpanded] = React.useState(false);
   const [isSharesExpanded, setIsSharesExpanded] = React.useState(false);
+  const [isStorySharesExpanded, setIsStorySharesExpanded] = React.useState(false);
   const [showStoryShare, setShowStoryShare] = React.useState(false);
   const [fireCount, setFireCount] = React.useState(Math.floor(Math.random() * 50));
   const [isFired, setIsFired] = React.useState(false);
@@ -248,33 +248,10 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
 
       {post.media && post.type === 'reel' && (
         <div className="px-4 pb-4">
-          <ReelsPlayer 
+          <MediaPlayer 
             url={post.media} 
             autoPlay={true}
           />
-        </div>
-      )}
-
-      {/* Story Sharers Scrolling List */}
-      {post.storyShares && post.storyShares.users.length > 0 && (
-        <div className="px-4 py-2 bg-text-primary/5 border-y border-text-primary/5">
-          <div className="flex items-center gap-3 overflow-x-auto no-scrollbar py-1">
-            <div className="flex -space-x-2">
-              {post.storyShares.users.slice(0, 5).map((u, i) => (
-                <div key={u.id} className="relative" style={{ zIndex: 10 - i }}>
-                  <Avatar src={u.avatar} size="xs" className="ring-2 ring-bg-card" />
-                </div>
-              ))}
-            </div>
-            <div className="flex items-center gap-1.5 whitespace-nowrap">
-              <span className="text-[10px] font-bold text-text-primary/60">
-                {post.storyShares.users[0].name}
-              </span>
-              <span className="text-[10px] text-text-primary/40">
-                {post.storyShares.count > 1 ? `ve ${post.storyShares.count - 1} kişi daha hikayesinde paylaştı` : 'hikayesinde paylaştı'}
-              </span>
-            </div>
-          </div>
         </div>
       )}
 
@@ -324,18 +301,18 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
 
       {/* Expandable Story Shares */}
       <AnimatePresence>
-        {isSharesExpanded && post.storyShares && (
+        {isStorySharesExpanded && post.storyShares && post.storyShares.users.length > 0 && (
           <motion.div 
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            className="overflow-hidden bg-lime-primary/5 border-y border-lime-primary/10"
+            className="overflow-hidden bg-text-primary/5 border-y border-text-primary/5"
             data-swipe-ignore="true"
           >
             <div className="p-4 space-y-3 max-h-[200px] overflow-y-auto no-scrollbar">
               <div className="flex items-center gap-2 mb-2">
-                <PlusSquare size={12} className="text-lime-primary" />
-                <span className="text-[10px] font-black uppercase tracking-widest text-lime-primary">{t('shared_to_story')}</span>
+                <PlusSquare size={12} className="text-text-primary/60" />
+                <span className="text-[10px] font-black uppercase tracking-widest text-text-primary/60">Hikayesinde Paylaşanlar</span>
               </div>
               {post.storyShares.users.map(u => (
                 <div key={u.id} className="flex items-center justify-between group">
@@ -343,7 +320,7 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
                     <Avatar src={u.avatar} size="xs" />
                     <span className="text-[10px] font-bold">{u.name}</span>
                   </div>
-                  <Button variant="ghost" size="xs" className="opacity-0 group-hover:opacity-100 h-6 text-[8px] font-bold uppercase tracking-widest">Profile Git</Button>
+                  <Button variant="ghost" size="xs" className="opacity-0 group-hover:opacity-100 h-6 text-[8px] font-bold uppercase tracking-widest" onClick={(e) => { e.stopPropagation(); setActiveProfileUserId(u.id); }}>Profile Git</Button>
                 </div>
               ))}
             </div>
@@ -390,8 +367,19 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
             className="card-action-btn text-blue-500 hover:bg-blue-500/10"
           >
             <PlusSquare size={20} />
-            <span className="text-[10px] font-black uppercase tracking-widest ml-1">Hikaye</span>
           </Button>
+
+          {post.storyShares && post.storyShares.count > 0 && (
+            <Button 
+              variant="ghost" 
+              size="sm"
+              onClick={() => setIsStorySharesExpanded(!isStorySharesExpanded)}
+              className={cn('card-action-btn', isStorySharesExpanded ? 'text-purple-500' : 'text-purple-500/70')}
+            >
+              <History size={20} />
+              <span className="text-xs font-bold">{post.storyShares.count}</span>
+            </Button>
+          )}
 
           <Button 
             variant="ghost" 
@@ -400,7 +388,6 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
             className="card-action-btn text-yellow-500 hover:bg-yellow-500/10"
           >
             <Gift size={20} />
-            <span className="text-[10px] font-black uppercase tracking-widest ml-1">Hediye</span>
           </Button>
         </div>
 
