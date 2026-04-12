@@ -1,11 +1,13 @@
 import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Heart, MessageCircle, Share2, Bookmark, MoreHorizontal, PlusSquare, Gift, UserPlus, UserCheck, Eye, Activity, Brain } from 'lucide-react';
+import { Heart, MessageCircle, Share2, Bookmark, MoreHorizontal, PlusSquare, Gift, UserPlus, UserCheck, Eye, Activity, Brain, Flame, Zap, Target, Trophy } from 'lucide-react';
 import { Post, DEMO_USERS, DEMO_POSTS } from '@/types';
 import { SPORT_ROLES } from '@/constants/roles';
 import { Avatar, Button } from '../ui/UI';
 import { StoryViewer } from '../StoryViewer/StoryViewer';
 import { StoryShareOverlay } from '../StoryShareOverlay/StoryShareOverlay';
+import { MediaPlayer } from '../MediaPlayer/MediaPlayer';
+import { ReelsPlayer } from '../MediaPlayer/ReelsPlayer';
 import { cn } from '@/lib/utils';
 import { useAppContext } from '@/context/AppContext';
 
@@ -132,6 +134,8 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
   const [isCommentsExpanded, setIsCommentsExpanded] = React.useState(false);
   const [isSharesExpanded, setIsSharesExpanded] = React.useState(false);
   const [showStoryShare, setShowStoryShare] = React.useState(false);
+  const [fireCount, setFireCount] = React.useState(Math.floor(Math.random() * 50));
+  const [isFired, setIsFired] = React.useState(false);
 
   const isFollowing = currentUser.following.includes(user.id);
   const isSaved = currentUser.savedPosts.includes(post.id);
@@ -189,6 +193,11 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
                 </span>
               )}
               {user.isVerified && <div className="w-3 h-3 bg-blue-500 rounded-full flex items-center justify-center text-[8px]">✓</div>}
+              {post.isMVP && (
+                <div className="flex items-center gap-1 bg-yellow-500/20 text-yellow-500 px-1.5 py-0.5 rounded text-[8px] font-black uppercase tracking-widest border border-yellow-500/30 ml-1">
+                  <Trophy size={10} /> MVP
+                </div>
+              )}
               {user.id !== currentUser.id && (
                 <Button 
                   onClick={(e) => { e.stopPropagation(); handleFollow(); }}
@@ -221,7 +230,7 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
       </div>
 
       {post.media && post.type === 'post' && (
-        <div className="relative aspect-square md:aspect-video overflow-hidden logo-style-item !p-0 !border-none">
+        <div className="relative aspect-video overflow-hidden logo-style-item !p-0 !border-none">
           <img 
             src={post.media} 
             alt="post media" 
@@ -233,6 +242,38 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
           <div className="absolute top-3 right-3 logo-style-overlay px-2 py-1 z-10 gap-1.5">
             <Activity size={12} style={{ color: accentColor }} />
             <span className="text-[10px] font-black text-white">{post.views || 0}</span>
+          </div>
+        </div>
+      )}
+
+      {post.media && post.type === 'reel' && (
+        <div className="px-4 pb-4">
+          <ReelsPlayer 
+            url={post.media} 
+            autoPlay={true}
+          />
+        </div>
+      )}
+
+      {/* Story Sharers Scrolling List */}
+      {post.storyShares && post.storyShares.users.length > 0 && (
+        <div className="px-4 py-2 bg-text-primary/5 border-y border-text-primary/5">
+          <div className="flex items-center gap-3 overflow-x-auto no-scrollbar py-1">
+            <div className="flex -space-x-2">
+              {post.storyShares.users.slice(0, 5).map((u, i) => (
+                <div key={u.id} className="relative" style={{ zIndex: 10 - i }}>
+                  <Avatar src={u.avatar} size="xs" className="ring-2 ring-bg-card" />
+                </div>
+              ))}
+            </div>
+            <div className="flex items-center gap-1.5 whitespace-nowrap">
+              <span className="text-[10px] font-bold text-text-primary/60">
+                {post.storyShares.users[0].name}
+              </span>
+              <span className="text-[10px] text-text-primary/40">
+                {post.storyShares.count > 1 ? `ve ${post.storyShares.count - 1} kişi daha hikayesinde paylaştı` : 'hikayesinde paylaştı'}
+              </span>
+            </div>
           </div>
         </div>
       )}
@@ -318,7 +359,7 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
             onClick={() => setLiked(!liked)}
             className={cn('card-action-btn', liked ? 'text-lime-primary' : '')}
           >
-            <Brain size={20} fill={liked ? 'currentColor' : 'none'} />
+            <Heart size={20} fill={liked ? 'currentColor' : 'none'} />
             <span className="text-xs font-bold">{post.likes + (liked ? 1 : 0)}</span>
           </Button>
 
@@ -335,44 +376,35 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
           <Button 
             variant="ghost" 
             size="sm"
-            onClick={() => setActiveSheet('gift')}
+            onClick={() => setActiveSheet('share')}
             className="card-action-btn"
           >
-            <Gift size={20} />
-            <span className="text-xs font-bold">{post.gifts}</span>
+            <Share2 size={20} />
+            <span className="text-xs font-bold">{post.storyShares?.count || 0}</span>
           </Button>
 
           <Button 
             variant="ghost" 
             size="sm"
             onClick={handleShareToStory}
-            className="card-action-btn"
+            className="card-action-btn text-blue-500 hover:bg-blue-500/10"
           >
             <PlusSquare size={20} />
-            <span className="text-xs font-bold">{post.storyShares?.count || 0}</span>
+            <span className="text-[10px] font-black uppercase tracking-widest ml-1">Hikaye</span>
           </Button>
 
-          {post.storyShares && (
-            <button 
-              onClick={() => setIsSharesExpanded(!isSharesExpanded)}
-              className="flex items-center gap-1 group ml-2"
-            >
-              <div className="flex -space-x-2">
-                {post.storyShares.users.slice(0, 3).map(u => (
-                  <Avatar key={u.id} src={u.avatar} size="xs" className="border-2 border-bg-card" />
-                ))}
-              </div>
-              <span className="text-[10px] font-bold text-text-primary/40 group-hover:text-lime-primary transition-colors">
-                +{post.storyShares.count} hikaye
-              </span>
-            </button>
-          )}
+          <Button 
+            variant="ghost" 
+            size="sm"
+            onClick={() => setActiveSheet('gift')}
+            className="card-action-btn text-yellow-500 hover:bg-yellow-500/10"
+          >
+            <Gift size={20} />
+            <span className="text-[10px] font-black uppercase tracking-widest ml-1">Hediye</span>
+          </Button>
         </div>
 
         <div className="flex items-center gap-2 post-action-group">
-          <Button variant="ghost" size="icon" className="card-icon-btn" onClick={() => setActiveSheet('share')}>
-            <Share2 size={20} />
-          </Button>
           <Button 
             variant="ghost"
             size="icon"

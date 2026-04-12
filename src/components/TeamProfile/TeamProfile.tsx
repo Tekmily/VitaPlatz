@@ -4,6 +4,7 @@ import { X, Shield, Users, Trophy, Star, MapPin, Calendar, MessageSquare, Heart 
 import { useAppContext } from '@/context/AppContext';
 import { Avatar, Button } from '../ui/UI';
 import { cn } from '@/lib/utils';
+import { TeamChemistryMeter } from '../TeamChemistry/TeamChemistryMeter';
 
 interface TeamProfileProps {
   team: any;
@@ -93,6 +94,11 @@ export const TeamProfile: React.FC<TeamProfileProps> = ({ team, onClose }) => {
               <p className="text-sm mt-4 text-text-primary/80 leading-relaxed max-w-lg">
                 {team.bio}
               </p>
+            </div>
+
+            {/* Team Chemistry Meter */}
+            <div className="mb-8">
+              <TeamChemistryMeter team={team} size="md" />
             </div>
 
             {/* Stats Grid */}

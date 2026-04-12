@@ -26,7 +26,7 @@ export const InsufficientBalanceModal: React.FC = () => {
     setActiveCourtId(null);
     setActiveTeamId(null);
     // Go to payment tab
-    setActiveTab(8);
+    setActiveTab(9);
   };
 
   const handleNo = () => {

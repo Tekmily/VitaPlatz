@@ -1,11 +1,13 @@
 import React from 'react';
-import { motion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
 import { X, Clock, MapPin, Users, Activity, Trophy, Share2, Bell, Star, ChevronRight, PlayCircle, MessageSquare, Heart, Zap, Target } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Match } from '@/types';
 import { cn } from '@/lib/utils';
 import { Button, Avatar } from '../ui/UI';
 import { HighlightCreationModal } from './HighlightCreationModal';
+import { LiveVoiceRoom } from './LiveVoiceRoom';
+import { MatchHeroVoting } from '../MatchHeroVoting/MatchHeroVoting';
 
 interface MatchDetailsProps {
   match: Match;
@@ -15,6 +17,7 @@ interface MatchDetailsProps {
 export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) => {
   const { showToast } = useAppContext();
   const [showHighlightModal, setShowHighlightModal] = React.useState(false);
+  const [showVoiceRoom, setShowVoiceRoom] = React.useState(false);
 
   return (
     <motion.div
@@ -23,6 +26,15 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
       exit={{ opacity: 0 }}
       className="modal-overlay"
     >
+        <AnimatePresence>
+          {showVoiceRoom && (
+            <LiveVoiceRoom 
+              onClose={() => setShowVoiceRoom(false)} 
+              matchName={`${match.teamA.name} vs ${match.teamB.name}`} 
+            />
+          )}
+        </AnimatePresence>
+
         <motion.div
           initial={{ y: '100%' }}
           animate={{ y: 0 }}
@@ -212,7 +224,10 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
 
             {/* Match Prediction Poll */}
             <div className="space-y-4">
-              <Button className="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-3 rounded-xl flex items-center justify-center gap-2">
+              <Button 
+                onClick={() => setShowVoiceRoom(true)}
+                className="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-3 rounded-xl flex items-center justify-center gap-2"
+              >
                 <span className="animate-pulse w-2 h-2 rounded-full bg-white" /> Canlı Tribüne Katıl
               </Button>
               <h3 className="font-bold text-lg flex items-center gap-2">
@@ -228,6 +243,11 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
                 <div className="text-xs text-text-primary/40 text-center">142 kişi tahmin yaptı</div>
               </div>
             </div>
+
+            {/* Match Hero Voting */}
+            {match.status === 'live' && (
+              <MatchHeroVoting match={match} />
+            )}
 
             {/* Comments Section */}
             <div className="space-y-4">

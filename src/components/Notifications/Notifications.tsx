@@ -1,8 +1,8 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Heart, MessageCircle, UserPlus, Trophy } from 'lucide-react';
+import { X, Heart, MessageCircle, UserPlus, Trophy, Activity } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
-import { Avatar } from '../ui/UI';
+import { Avatar, Button, Badge } from '../ui/UI';
 import { cn } from '@/lib/utils';
 
 const DEMO_NOTIFICATIONS = [
@@ -52,6 +52,22 @@ export const Notifications: React.FC = () => {
     }
   };
 
+  const getGroupTitle = (type: string) => {
+    switch (type) {
+      case 'like': return t('notif_likes');
+      case 'comment': return t('notif_comments');
+      case 'follow': return t('notif_follows');
+      case 'match': return t('notif_matches');
+      default: return t('notifications');
+    }
+  };
+
+  const groupedNotifications = notifications.reduce((acc: Record<string, any[]>, notif) => {
+    if (!acc[notif.type]) acc[notif.type] = [];
+    acc[notif.type].push(notif);
+    return acc;
+  }, {});
+
   return (
     <AnimatePresence>
       <motion.div
@@ -61,7 +77,12 @@ export const Notifications: React.FC = () => {
         className="fixed inset-y-0 right-0 z-50 w-full md:w-96 bg-bg-card/60 backdrop-blur-3xl border-l border-border-card flex flex-col shadow-2xl"
       >
         <div className="p-4 border-b border-text-primary/10 flex items-center justify-between bg-text-primary/5">
-          <h2 className="text-lg font-bold">Bildirimler</h2>
+          <div className="flex items-center gap-2">
+            <h2 className="text-lg font-bold">{t('notifications')}</h2>
+            <Badge variant="primary" className="text-[10px] px-1.5 py-0.5">
+              {notifications.filter(n => !n.read).length}
+            </Badge>
+          </div>
           <button 
             onClick={() => setActiveOverlay('none')}
             className="w-8 h-8 flex items-center justify-center text-text-primary/60 hover:text-text-primary hover:bg-text-primary/10 rounded-full transition-colors"
@@ -70,37 +91,83 @@ export const Notifications: React.FC = () => {
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-4 space-y-6 no-scrollbar">
-          {(Object.entries(notifications.reduce((acc: Record<string, any[]>, notif) => {
-            if (!acc[notif.type]) acc[notif.type] = [];
-            acc[notif.type].push(notif);
-            return acc;
-          }, {})) as [string, any[]][]).map(([type, group]) => (
-            <div key={type} className="space-y-2">
-              <h3 className="text-xs font-bold text-text-primary/40 uppercase tracking-widest px-2">{t(type)}</h3>
-              {group.map((notif) => (
-                <div 
-                  key={notif.id} 
-                  onClick={() => handleNotificationClick(notif)}
-                  className={cn("flex items-start gap-3 p-3 rounded-xl transition-colors cursor-pointer", notif.read ? "hover:bg-text-primary/5" : "bg-text-primary/5 hover:bg-text-primary/10")}
-                >
-                  <div className="relative">
-                    <Avatar src={`https://i.pravatar.cc/150?u=${notif.user}`} size="md" />
-                    <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-text-primary/10 rounded-full flex items-center justify-center border-2 border-bg-primary">
-                      {getIcon(notif.type)}
-                    </div>
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-sm">
-                      <span className="font-bold">{notif.user}</span> {notif.text}
-                    </p>
-                    <span className="text-xs text-text-primary/40">{notif.time}</span>
-                  </div>
-                  {!notif.read && <div className="w-2 h-2 bg-lime-primary rounded-full mt-2" />}
-                </div>
-              ))}
+        <div className="p-2 border-b border-text-primary/5 flex gap-2 overflow-x-auto no-scrollbar bg-text-primary/5">
+          <Button 
+            variant="ghost" 
+            size="xs" 
+            className="text-[10px] font-bold uppercase tracking-widest whitespace-nowrap"
+            onClick={() => notifications.forEach(n => markNotificationAsRead(n.id))}
+          >
+            {t('mark_all_read')}
+          </Button>
+          <Button 
+            variant="ghost" 
+            size="xs" 
+            className="text-[10px] font-bold uppercase tracking-widest whitespace-nowrap text-red-500 hover:bg-red-500/10"
+            onClick={() => {
+              if (window.confirm(t('clear_all') + '?')) {
+                // In a real app, we'd call clearAllNotifications
+                showToast(t('clear_all'));
+              }
+            }}
+          >
+            {t('clear_all')}
+          </Button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-4 space-y-8 no-scrollbar">
+          {notifications.length === 0 ? (
+            <div className="flex flex-col items-center justify-center h-full text-text-primary/20 space-y-4">
+              <div className="w-16 h-16 rounded-full border-2 border-dashed border-current flex items-center justify-center">
+                <Activity size={32} />
+              </div>
+              <p className="text-sm font-bold uppercase tracking-widest">{t('no_data')}</p>
             </div>
-          ))}
+          ) : (
+            (Object.entries(groupedNotifications) as [string, any[]][]).map(([type, group]) => (
+              <div key={type} className="space-y-3">
+                <div className="flex items-center gap-2 px-2">
+                  <div className="w-1 h-4 bg-lime-primary rounded-full" />
+                  <h3 className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest">{getGroupTitle(type)}</h3>
+                  <span className="text-[10px] font-bold text-text-primary/20 ml-auto">{group.length}</span>
+                </div>
+                <div className="space-y-2">
+                  {group.map((notif) => (
+                    <motion.div 
+                      key={notif.id} 
+                      layout
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      onClick={() => handleNotificationClick(notif)}
+                      className={cn(
+                        "flex items-start gap-3 p-3 rounded-2xl transition-all cursor-pointer border border-transparent", 
+                        notif.read 
+                          ? "hover:bg-text-primary/5 hover:border-text-primary/5" 
+                          : "bg-text-primary/5 hover:bg-text-primary/10 border-lime-primary/10"
+                      )}
+                    >
+                      <div className="relative">
+                        <Avatar src={`https://i.pravatar.cc/150?u=${notif.user}`} size="md" className="ring-2 ring-bg-primary" />
+                        <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-bg-card rounded-full flex items-center justify-center border-2 border-bg-primary shadow-lg">
+                          {getIcon(notif.type)}
+                        </div>
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm leading-tight">
+                          <span className="font-bold text-text-primary">{notif.user}</span>
+                          <span className="text-text-primary/70 ml-1">{notif.text}</span>
+                        </p>
+                        <div className="flex items-center gap-2 mt-1">
+                          <span className="text-[10px] font-bold text-text-primary/30">{notif.time}</span>
+                          {!notif.read && <span className="w-1.5 h-1.5 bg-lime-primary rounded-full" />}
+                        </div>
+                      </div>
+                    </motion.div>
+                  ))}
+                </div>
+              </div>
+            ))
+          )}
         </div>
       </motion.div>
     </AnimatePresence>

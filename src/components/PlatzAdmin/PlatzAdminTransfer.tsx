@@ -17,9 +17,6 @@ export const PlatzAdminTransfer: React.FC = () => {
     <div className="h-full w-full flex flex-col">
       <div className="p-6 border-b border-text-primary/10 flex items-center justify-between bg-text-primary/5">
         <div className="flex items-center gap-4">
-          <button onClick={() => setActiveTab(0)} className="p-2 hover:bg-text-primary/10 rounded-full transition-colors">
-            <XCircle size={24} />
-          </button>
           <div>
             <h2 className="text-xl font-bold flex items-center gap-2">
               <ArrowRightLeft className="text-lime-primary" />
@@ -35,8 +32,8 @@ export const PlatzAdminTransfer: React.FC = () => {
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-6 space-y-4 max-w-5xl mx-auto w-full">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+      <div className="flex-1 overflow-y-auto p-6 space-y-4 max-w-7xl mx-auto w-full">
+        <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-4 mb-8">
           <div className="central-card !p-4 bg-lime-primary/10 border-lime-primary/20">
             <div className="text-xs font-bold text-lime-primary uppercase mb-1">Bekleyen Transferler</div>
             <div className="text-3xl font-display">8</div>
@@ -51,46 +48,50 @@ export const PlatzAdminTransfer: React.FC = () => {
           </div>
         </div>
 
-        <div className="space-y-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {transfers.map(transfer => (
-            <div key={transfer.id} className="central-card !p-4 bg-text-primary/5 hover:bg-text-primary/10 transition-colors border-text-primary/5">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div className="flex items-center gap-4">
-                  <Avatar src={transfer.user.avatar} size="lg" />
-                  <div>
-                    <div className="font-bold">{transfer.user.name}</div>
-                    <div className="text-xs text-text-primary/40">{transfer.date} • ID: {transfer.id}</div>
-                  </div>
+            <div key={transfer.id} className="central-card !p-5 bg-text-primary/5 hover:bg-text-primary/10 transition-all border-text-primary/5 flex flex-col h-full rounded-3xl">
+              <div className="flex items-center gap-4 mb-4">
+                <Avatar src={transfer.user.avatar} size="lg" />
+                <div>
+                  <div className="font-bold text-sm">{transfer.user.name}</div>
+                  <div className="text-[10px] text-text-primary/40 font-bold uppercase tracking-widest">{transfer.date} • ID: {transfer.id}</div>
                 </div>
-                
-                <div className="flex-1 px-4">
-                  <div className="text-xs text-text-primary/40 uppercase font-bold mb-1">Banka Bilgileri</div>
-                  <div className="text-sm flex items-center gap-2">
+              </div>
+              
+              <div className="flex-1 mb-4">
+                <div className="text-[10px] text-text-primary/40 uppercase font-bold mb-2 tracking-widest">Banka Bilgileri</div>
+                <div className="bg-black/20 p-3 rounded-xl space-y-2">
+                  <div className="text-xs flex items-center gap-2 font-bold">
                     <Building2 size={14} className="text-lime-primary" />
                     {transfer.bank}
                   </div>
-                  <div className="text-[10px] font-mono text-text-primary/40 mt-1">{transfer.iban}</div>
+                  <div className="text-[10px] font-mono text-text-primary/60 break-all leading-relaxed text-justify">{transfer.iban}</div>
                 </div>
+              </div>
 
-                <div className="text-right">
-                  <div className="text-xl font-display text-lime-primary mb-1">{transfer.amount} VtC</div>
-                  <Badge variant={transfer.status === 'completed' ? 'primary' : 'secondary'}>
+              <div className="space-y-4 pt-4 border-t border-text-primary/5 mt-auto">
+                <div className="flex items-center justify-between">
+                  <Badge variant={transfer.status === 'completed' ? 'primary' : 'secondary'} className="uppercase tracking-widest text-[8px]">
                     {transfer.status === 'completed' ? 'Tamamlandı' : 'Bekliyor'}
                   </Badge>
+                  <div className="text-xl font-black text-lime-primary">{transfer.amount} VtC</div>
                 </div>
 
                 <div className="flex gap-2">
                   {transfer.status === 'pending' && (
                     <>
-                      <Button variant="primary" size="sm" className="gap-2" onClick={() => showToast('Transfer onaylandı')}>
+                      <Button variant="primary" size="sm" className="flex-1 h-10 gap-2 text-xs" onClick={() => showToast('Transfer onaylandı')}>
                         <CheckCircle2 size={16} /> Onayla
                       </Button>
-                      <Button variant="outline" size="sm" className="gap-2 text-red-500 hover:bg-red-500/10 border-red-500/20" onClick={() => showToast('Transfer reddedildi')}>
+                      <Button variant="outline" size="sm" className="flex-1 h-10 gap-2 text-xs text-red-500 hover:bg-red-500/10 border-red-500/20" onClick={() => showToast('Transfer reddedildi')}>
                         <XCircle size={16} /> Reddet
                       </Button>
                     </>
                   )}
-                  <Button variant="ghost" size="sm">Detaylar</Button>
+                  {transfer.status === 'completed' && (
+                    <Button variant="ghost" size="sm" className="w-full h-10 text-xs">Detaylar</Button>
+                  )}
                 </div>
               </div>
             </div>

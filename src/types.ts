@@ -82,6 +82,17 @@ export interface User {
   sportRole?: string;
   extraDetails?: Record<string, any>;
   mateGroups?: MateGroup[];
+  scoutStats?: ScoutStats;
+}
+
+export interface ScoutStats {
+  pace: number;
+  shooting: number;
+  passing: number;
+  dribbling: number;
+  defending: number;
+  physical: number;
+  overall: number;
 }
 
 export interface Transaction {
@@ -133,6 +144,7 @@ export interface Post {
   storyShares?: { count: number; users: { id: string; name: string; avatar: string }[] };
   pollOptions?: { text: string; votes: number }[];
   eventDetails?: { date: string; location: string; attendees: number };
+  isMVP?: boolean;
 }
 
 export interface Match {
@@ -197,12 +209,13 @@ export interface Team {
   branch: SportBranch;
   bio: string;
   joinStatus?: 'none' | 'pending' | 'joined';
+  chemistryScore?: number; // 0-100
 }
 
 export const DEMO_TEAMS: Team[] = [
-  { id: 't1', name: 'FC Wolves', logo: '🐺', members: 24, wins: 45, points: 1200, xp: 8500, branch: 'Football', bio: 'Elite football club based in Istanbul.' },
-  { id: 't2', name: 'Berlin Ballers', logo: '🏀', members: 12, wins: 32, points: 850, xp: 6200, branch: 'Basketball', bio: 'Street basketball legends from Berlin.' },
-  { id: 't3', name: 'Ankara Aces', logo: '🎾', members: 8, wins: 15, points: 400, xp: 3100, branch: 'Tennis', bio: 'Professional tennis academy.' },
+  { id: 't1', name: 'FC Wolves', logo: '🐺', members: 24, wins: 45, points: 1200, xp: 8500, branch: 'Football', bio: 'Elite football club based in Istanbul.', chemistryScore: 92 },
+  { id: 't2', name: 'Berlin Ballers', logo: '🏀', members: 12, wins: 32, points: 850, xp: 6200, branch: 'Basketball', bio: 'Street basketball legends from Berlin.', chemistryScore: 78 },
+  { id: 't3', name: 'Ankara Aces', logo: '🎾', members: 8, wins: 15, points: 400, xp: 3100, branch: 'Tennis', bio: 'Professional tennis academy.', chemistryScore: 65 },
   { id: 't4', name: 'London Lions', logo: '🦁', members: 20, wins: 28, points: 700, xp: 5500, branch: 'Football', bio: 'Strong football team from London.' },
   { id: 't5', name: 'Tokyo Titans', logo: '⚔️', members: 15, wins: 20, points: 600, xp: 4800, branch: 'MMA', bio: 'Elite MMA fighters from Tokyo.' },
   { id: 't6', name: 'Paris Pacers', logo: '🏃', members: 10, wins: 10, points: 300, xp: 2500, branch: 'Running', bio: 'Professional running club.' },
@@ -357,7 +370,16 @@ export const DEMO_USERS: User[] = [
       { id: 'tx3', type: 'withdrawal', amount: -500, description: 'Para Çekme', timestamp: new Date(Date.now() - 259200000).toISOString() },
     ],
     savedPosts: [],
-    role: 'admin'
+    role: 'admin',
+    scoutStats: {
+      pace: 92,
+      shooting: 88,
+      passing: 85,
+      dribbling: 90,
+      defending: 45,
+      physical: 78,
+      overall: 89
+    }
   },
   {
     id: '2',
@@ -1347,6 +1369,7 @@ export const DEMO_POSTS: Post[] = [
   { id: 'p23', userId: '4', type: 'post', content: 'Morning laps at the pool. 🏊‍♂️ #swimming #fitness', media: 'https://images.unsplash.com/photo-1530541930197-ff16ac968b0e?auto=format&fit=crop&w=800&q=80', likes: 67, comments: 8, gifts: 4, views: 1800, timestamp: '4h ago', storyShares: { count: 5, users: [{ id: '1', name: 'Yusuf TEKMIL', avatar: 'https://i.pravatar.cc/150?u=yusuf' }] } },
   { id: 'p24', userId: '6', type: 'post', content: 'MMA sparring was tough! 🥊 #mma #training', media: 'https://images.unsplash.com/photo-1599058917212-d750089bc07e?auto=format&fit=crop&w=800&q=80', likes: 340, comments: 42, gifts: 28, views: 9800, timestamp: '5h ago', storyShares: { count: 65, users: [{ id: '2', name: 'Ali Öztürk', avatar: 'https://i.pravatar.cc/150?u=ali' }, { id: '5', name: 'Zeynep Demir', avatar: 'https://i.pravatar.cc/150?u=zeynep' }, { id: '7', name: 'Burak Şahin', avatar: 'https://i.pravatar.cc/150?u=burak' }] } },
   { id: 'p25', userId: '7', type: 'post', content: 'New PB on the 10k! 🏃‍♀️ #running #pb', media: 'https://images.unsplash.com/photo-1552674605-db6ffd4faceb?auto=format&fit=crop&w=800&q=80', likes: 156, comments: 22, gifts: 12, views: 4200, timestamp: '6h ago', storyShares: { count: 24, users: [{ id: '3', name: 'Sude Kaya', avatar: 'https://i.pravatar.cc/150?u=sude' }, { id: '4', name: 'Can Yılmaz', avatar: 'https://i.pravatar.cc/150?u=can' }, { id: '8', name: 'Elif Çelik', avatar: 'https://i.pravatar.cc/150?u=elif' }] } },
+  { id: 'p26', userId: '1', type: 'reel', content: 'Yeni Padel Kortumuz Açıldı! 🎾 Muhteşem zemin ve ışıklandırma ile gece maçları bir başka. #padel #facility #sports', media: 'https://www.youtube.com/watch?v=Wf9GncTMjjs', likes: 850, comments: 45, gifts: 15, views: 12500, timestamp: 'Now', isMVP: true },
 ];
 
 export const DEMO_MATCHS: Match[] = [

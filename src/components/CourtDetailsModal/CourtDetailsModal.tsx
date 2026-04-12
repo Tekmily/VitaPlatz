@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Calendar, Clock, MapPin, CreditCard, CheckCircle2, User, Star, Heart, Share2, MessageSquare, Map, Navigation, ThumbsUp, Send, Info, Copy, Image as ImageIcon, Search, Users, Brain } from 'lucide-react';
+import { X, Calendar, Clock, MapPin, CreditCard, CheckCircle2, User, Star, Heart, Share2, MessageSquare, Map, Navigation, ThumbsUp, Send, Info, Copy, Image as ImageIcon, Search, Users, Brain, Trophy } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Court, DEMO_USERS, Booking } from '@/types';
 import { cn } from '@/lib/utils';
-import { Button, Input } from '../ui/UI';
+import { Button, Input, Avatar } from '../ui/UI';
 import { fetchImages } from '@/services/imageApi';
 
 interface Review {
@@ -523,6 +523,30 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                       <p className="text-sm text-text-primary/80 leading-relaxed">
                         {court.description || "Bu saha için henüz bir açıklama girilmemiş."}
                       </p>
+                    </div>
+
+                    {/* Court Conqueror Section */}
+                    <div className="logo-style-card !bg-lime-primary/5 border-lime-primary/20 p-4 relative overflow-hidden group">
+                      <div className="absolute top-0 right-0 p-2 opacity-10 group-hover:opacity-20 transition-opacity">
+                        <Trophy size={64} className="text-lime-primary" />
+                      </div>
+                      <div className="relative z-10 flex items-center gap-4">
+                        <div className="relative">
+                          <Avatar src="https://i.pravatar.cc/150?u=conqueror" size="lg" className="ring-4 ring-lime-primary shadow-[0_0_20px_rgba(163,230,53,0.4)]" />
+                          <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-lime-primary rounded-full flex items-center justify-center border-2 border-bg-card shadow-lg">
+                            <Trophy size={12} className="text-black" />
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-[10px] font-black text-lime-primary uppercase tracking-[0.2em] mb-1">Saha Fatihi</div>
+                          <div className="text-base font-black italic uppercase tracking-tight">Mert Hakan</div>
+                          <div className="text-[10px] text-text-primary/40 font-bold uppercase tracking-widest">12 Galibiyet • 24 Maç</div>
+                        </div>
+                        <div className="ml-auto text-right">
+                          <div className="text-[8px] font-black text-text-primary/40 uppercase tracking-widest mb-1">Fatih İndirimi</div>
+                          <div className="text-sm font-black text-lime-primary">-%15 VtC</div>
+                        </div>
+                      </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">

@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { useAppContext } from '@/context/AppContext';
 import { Users, Shield, Activity, Settings, Database, Server, Globe, LogOut, User } from 'lucide-react';
-import { RoleProfile } from './RoleProfile';
-import { Avatar, Button } from '../ui/UI';
+import { RoleProfile } from '../RoleProfile';
+import { Avatar, Button } from '../../ui/UI';
 import { cn } from '@/lib/utils';
 
 export const SuperAdminPanel: React.FC = () => {

@@ -19,26 +19,26 @@ export const Sidebar: React.FC = () => {
   const menuItems = [
     { icon: Home, label: t('feed'), id: 0 },
     { icon: Search, label: t('explore'), id: 1 },
-    { icon: PlaySquare, label: t('reels'), id: 2 },
+    { icon: PlaySquare, label: t('reels'), id: 15 },
     { icon: Radio, label: t('live'), id: 3 },
     { icon: Trophy, label: t('matches'), id: 4 },
     { icon: MapPin, label: t('courts'), id: 5 },
     { icon: Users, label: t('teams'), id: 6 },
-    { icon: MessageSquare, label: 'Fan Hubları', id: 9 },
-    { icon: BarChart3, label: t('leaderboard'), id: 7 },
-    { icon: CreditCard, label: t('payment'), id: 8 },
+    { icon: MessageSquare, label: 'Fan Hubları', id: 7 },
+    { icon: BarChart3, label: t('leaderboard'), id: 8 },
+    { icon: CreditCard, label: t('payment'), id: 9 },
   ];
 
   const filteredMenuItems = isAdmin 
-    ? menuItems.filter(item => typeof item.id === 'number' && ![4, 5, 7, 8].includes(item.id)) 
+    ? menuItems.filter(item => typeof item.id === 'number' && ![4, 5, 8, 9].includes(item.id)) 
     : menuItems;
 
   const adminMenuItems = [
-    { icon: RefreshCcw, label: t('admin_refunds'), overlay: 'admin-refunds' },
-    { icon: ArrowRightLeft, label: t('admin_transfer'), overlay: 'admin-transfer' },
-    { icon: Calculator, label: t('admin_expenses'), overlay: 'admin-expenses' },
-    { icon: Megaphone, label: t('admin_ads'), overlay: 'admin-ads' },
-    { icon: Smile, label: t('admin_reviews'), overlay: 'admin-reviews' },
+    { icon: RefreshCcw, label: t('admin_refunds'), id: 10 },
+    { icon: ArrowRightLeft, label: t('admin_transfer'), id: 11 },
+    { icon: Calculator, label: t('admin_expenses'), id: 12 },
+    { icon: Megaphone, label: t('admin_ads'), id: 13 },
+    { icon: Smile, label: t('admin_reviews'), id: 14 },
   ];
 
   return (
@@ -84,15 +84,15 @@ export const Sidebar: React.FC = () => {
             {adminMenuItems.map((item: any) => (
               <button
                 key={item.label}
-                onClick={() => setActiveOverlay(item.overlay as any)}
+                onClick={() => setActiveTab(item.id)}
                 className={cn(
                   'nav-button',
-                  activeOverlay === item.overlay ? 'nav-button-active' : 'nav-button-inactive'
+                  activeTab === item.id ? 'nav-button-active' : 'nav-button-inactive'
                 )}
               >
-                <item.icon size={22} className={cn(activeOverlay === item.overlay ? 'text-black' : 'group-hover:scale-110 transition-transform')} />
+                <item.icon size={22} className={cn(activeTab === item.id ? 'text-black' : 'group-hover:scale-110 transition-transform')} />
                 <span className="font-medium">{item.label}</span>
-                {activeOverlay === item.overlay && (
+                {activeTab === item.id && (
                   <motion.div layoutId="active-pill-admin" className="ml-auto w-1 h-6 bg-black rounded-full" />
                 )}
               </button>
@@ -120,7 +120,7 @@ export const Sidebar: React.FC = () => {
                 <span className="text-sm font-bold truncate">{currentUser.name}</span>
               </div>
               <button 
-                onClick={(e) => { e.stopPropagation(); setActiveTab(8); }}
+                onClick={(e) => { e.stopPropagation(); setActiveTab(9); }}
                 className="text-[10px] font-bold text-lime-primary hover:underline flex items-center gap-1"
               >
                 <CreditCard size={10} />
@@ -152,15 +152,15 @@ export const BottomNav: React.FC = () => {
   const navItems = [
     { icon: Home, id: 0, label: t('feed') },
     { icon: Search, id: 1, label: t('explore') },
-    { icon: PlaySquare, id: 2, label: t('reels') },
+    { icon: PlaySquare, id: 15, label: t('reels') },
     { icon: Radio, id: 3, label: t('live') },
     { icon: Trophy, id: 4, label: t('matches') },
     { icon: MapPin, id: 5, label: t('courts') },
     { icon: Handshake, id: 'players', label: t('friends') },
     { icon: Users, id: 6, label: t('teams') },
-    { icon: MessageSquare, id: 9, label: 'Fan Hubları' },
-    { icon: BarChart3, id: 7, label: t('leaderboard') },
-    { icon: CreditCard, id: 8, label: t('payment') },
+    { icon: MessageSquare, id: 7, label: 'Fan Hubları' },
+    { icon: BarChart3, id: 8, label: t('leaderboard') },
+    { icon: CreditCard, id: 9, label: t('payment') },
   ];
 
   const visibleItems = navItems.slice(0, 4);

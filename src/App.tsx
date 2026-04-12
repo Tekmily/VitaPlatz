@@ -43,7 +43,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Menu, ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from './lib/utils';
 
-import { SuperAdminPanel } from './components/AdminPanels/SuperAdminPanel';
+import { SuperAdminPanel } from './components/AdminPanels/SuperAdmin/SuperAdminPanel';
 import { BusinessAdminPanel } from './components/AdminPanels/BusinessAdminPanel';
 import { MediaPanel } from './components/AdminPanels/MediaPanel';
 
@@ -75,7 +75,7 @@ const AppContent: React.FC = () => {
   } = useAppContext();
   
   const isAdmin = currentUser.role === 'admin' || currentUser.role === 'owner';
-  const totalTabs = 10; // Updated tabs for FanHubs
+  const totalTabs = 16; // Updated tabs for FanHubs, Admin modules, and Reels
 
   const profileUser = (activeProfileUserId || activeOverlay === 'settings') 
     ? (activeProfileUserId === currentUser.id || (!activeProfileUserId && activeOverlay === 'settings') 
@@ -149,9 +149,9 @@ const AppContent: React.FC = () => {
         isSidebarCollapsed ? "md:ml-0" : "md:ml-64"
       )}>
         {/* Topbar is hidden for Reels and Live to give full screen feel */}
-        {activeTab !== 2 && activeTab !== 3 && <Topbar />}
+        {activeTab !== 15 && activeTab !== 3 && <Topbar />}
         
-        <div className={cn("h-full w-full", activeTab !== 2 && activeTab !== 3 ? 'pt-20' : '')}>
+        <div className={cn("h-full w-full", activeTab !== 15 && activeTab !== 3 ? 'pt-20' : '')}>
           <motion.div 
             className="flex h-full w-full"
             animate={{ x: `-${activeTab * 100}%` }}
@@ -163,7 +163,7 @@ const AppContent: React.FC = () => {
             <div className="min-w-full h-full overflow-y-auto no-scrollbar">
               <Explore />
             </div>
-            <div className="min-w-full h-full overflow-y-auto no-scrollbar"><Reels /></div>
+            <div className="min-w-full h-full overflow-y-auto no-scrollbar"><div className="flex items-center justify-center h-full text-text-primary/20 font-black uppercase tracking-widest">Boş Slot</div></div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar"><Live /></div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar"><Matches /></div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar"><Courts /></div>
@@ -171,6 +171,12 @@ const AppContent: React.FC = () => {
             <div className="min-w-full h-full overflow-y-auto no-scrollbar"><FanHubs /></div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar"><Leaderboard /></div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar"><Payment /></div>
+            <div className="min-w-full h-full overflow-y-auto no-scrollbar"><PlatzAdminRefunds /></div>
+            <div className="min-w-full h-full overflow-y-auto no-scrollbar"><PlatzAdminTransfer /></div>
+            <div className="min-w-full h-full overflow-y-auto no-scrollbar"><PlatzAdminExpenses /></div>
+            <div className="min-w-full h-full overflow-y-auto no-scrollbar"><PlatzAdminAds /></div>
+            <div className="min-w-full h-full overflow-y-auto no-scrollbar"><PlatzAdminReviews /></div>
+            <div className="min-w-full h-full overflow-y-auto no-scrollbar"><Reels /></div>
           </motion.div>
         </div>
       </main>

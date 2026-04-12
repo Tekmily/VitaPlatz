@@ -1,6 +1,6 @@
 import React, { useRef, useEffect } from 'react';
 import { motion, useMotionValue, useTransform, useSpring } from 'motion/react';
-import { X, MapPin, Calendar, Trophy, Star, Shield, Activity, Settings as SettingsIcon, LogOut, Moon, Sun, Bell, Lock, PlayCircle, Brain, History, CreditCard, UserPlus, UserCheck, Copy, Trash2, PauseCircle, Handshake, Send, Edit2, Check, Heart, MessageCircle } from 'lucide-react';
+import { X, MapPin, Calendar, Trophy, Star, Shield, Activity, Settings as SettingsIcon, LogOut, Moon, Sun, Bell, Lock, PlayCircle, Brain, History, CreditCard, UserPlus, UserCheck, Copy, Trash2, PauseCircle, Handshake, Send, Edit2, Check, Heart, MessageCircle, Share2 } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Avatar, Button, Input, Textarea, Select, Toggle } from '../ui/UI';
 import { cn } from '@/lib/utils';
@@ -8,6 +8,7 @@ import { DEMO_POSTS, DEMO_COURTS, LanguageCode, LANGUAGES, Transaction, DEMO_USE
 import { AIScoutContent } from '../AIScout/AIScout';
 import { PlatzAdmin } from '../PlatzAdmin/PlatzAdmin';
 import { TrophyCabinet } from './TrophyCabinet';
+import { ScoutCard } from '../ScoutCard/ScoutCard';
 import { THEME_COLORS, SPORTS_DATA } from '@/constants';
 import { SPORT_ROLES } from '@/constants/roles';
 
@@ -485,7 +486,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                     )}
                     {isOwnProfile && (
                       <button 
-                        onClick={() => { onClose(); setGlobalTab(8); }}
+                        onClick={() => { onClose(); setGlobalTab(9); }}
                         className="flex items-center gap-1.5 px-2 py-1 rounded-lg font-black transition-all"
                         style={{ backgroundColor: `${accentColor}1a`, color: accentColor }}
                       >
@@ -501,8 +502,35 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                     </p>
                     {/* Role Specific Details */}
                     {user.sportRole && (
-                      <div className="mt-4 pl-2 space-y-2">
+                      <div className="mt-4 pl-2 space-y-4">
                         <TrophyCabinet />
+                        
+                        {/* Conquered Courts */}
+                        <div className="space-y-2">
+                          <div className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest">
+                            Fethettiği Sahalar
+                          </div>
+                          <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2">
+                            {[
+                              { name: 'Arena Park', location: 'Kadıköy', icon: '🏟️' },
+                              { name: 'City Pitch', location: 'Beşiktaş', icon: '⚽' }
+                            ].map(court => (
+                              <div key={court.name} className="shrink-0 bg-white/5 border border-white/10 rounded-xl p-3 flex items-center gap-3 group hover:border-lime-primary/30 transition-all">
+                                <div className="w-10 h-10 bg-lime-primary/10 rounded-lg flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+                                  {court.icon}
+                                </div>
+                                <div>
+                                  <div className="text-[10px] font-black uppercase tracking-tight">{court.name}</div>
+                                  <div className="text-[8px] text-text-primary/40 font-bold uppercase">{court.location}</div>
+                                </div>
+                                <div className="ml-2">
+                                  <Trophy size={14} className="text-lime-primary drop-shadow-[0_0_8px_rgba(163,230,53,0.4)]" />
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
                         <div className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest">
                           {user.sportRole} Detayları
                         </div>
@@ -906,7 +934,23 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                 </div>
               </div>
             ) : activeTab === 'ai-scout' ? (
-              <div className="pb-20">
+              <div className="pb-20 space-y-8">
+                {displayUser.scoutStats && (
+                  <div className="flex flex-col items-center gap-6 py-8 bg-text-primary/5 rounded-3xl border border-text-primary/10">
+                    <h3 className="text-lg font-black uppercase tracking-widest flex items-center gap-2">
+                      <Trophy size={20} className="text-yellow-500" />
+                      Dijital Scout Kartın
+                    </h3>
+                    <ScoutCard user={displayUser} stats={displayUser.scoutStats} variant={displayUser.scoutStats.overall >= 85 ? 'gold' : 'silver'} />
+                    <Button 
+                      variant="glass" 
+                      className="gap-2 border-white/10"
+                      onClick={() => showToast('Kart sosyal medyada paylaşıldı! 🚀')}
+                    >
+                      <Share2 size={16} /> Kartı Paylaş
+                    </Button>
+                  </div>
+                )}
                 <div className="logo-style-card">
                   <AIScoutContent />
                 </div>

@@ -1,10 +1,22 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { X, Brain, Activity, Target, Zap, Shield, Download } from 'lucide-react';
+import { X, Brain, Activity, Target, Zap, Shield, Download, Mic, MicOff, Volume2, VolumeX, Play, Pause } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
-import { Button, Input, Badge } from '../ui/UI';
+import { Button, Input, Badge, Avatar } from '../ui/UI';
 import { cn } from '@/lib/utils';
+import { AnimatePresence } from 'motion/react';
+
+const COACH_TIPS = [
+  "Başını dik tut, sahayı gör!",
+  "Sol ayağına odaklan, dengeyi sağla.",
+  "Nefes alışverişini düzenle, tempoyu koru.",
+  "Defans hattına dikkat et, boşluk bırakma.",
+  "Hücumda daha agresif ol, kaleyi düşün!",
+  "Pas trafiğini hızlandır, tek top oyna.",
+  "Rakibini iyi analiz et, zayıf yanına oyna.",
+  "Takım arkadaşlarınla iletişim kur, konuş!",
+];
 
 const radarData = [
   { subject: 'Pace', A: 85, fullMark: 100 },
@@ -28,6 +40,45 @@ export const AIScoutContent: React.FC = () => {
   const [selectedSport, setSelectedSport] = React.useState<string>('Football');
   const [selectedLevel, setSelectedLevel] = React.useState<string>('Elite');
   
+  // Virtual Coach State
+  const [isCoachActive, setIsCoachActive] = React.useState(false);
+  const [isCoachMuted, setIsCoachMuted] = React.useState(false);
+  const [currentCoachTip, setCurrentCoachTip] = React.useState("");
+  const [isCoachSpeaking, setIsCoachSpeaking] = React.useState(false);
+
+  const speak = React.useCallback((text: string) => {
+    if (isCoachMuted || !('speechSynthesis' in window)) return;
+    
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'tr-TR';
+    utterance.rate = 0.9;
+    utterance.pitch = 1.1;
+    
+    utterance.onstart = () => setIsCoachSpeaking(true);
+    utterance.onend = () => setIsCoachSpeaking(false);
+    
+    window.speechSynthesis.speak(utterance);
+  }, [isCoachMuted]);
+
+  React.useEffect(() => {
+    let interval: NodeJS.Timeout;
+    if (isCoachActive) {
+      const triggerTip = () => {
+        const randomTip = COACH_TIPS[Math.floor(Math.random() * COACH_TIPS.length)];
+        setCurrentCoachTip(randomTip);
+        speak(randomTip);
+      };
+
+      triggerTip();
+      interval = setInterval(triggerTip, 15000);
+    }
+    return () => {
+      if (interval) clearInterval(interval);
+      window.speechSynthesis.cancel();
+    };
+  }, [isCoachActive, speak]);
+
   // Chat State
   const [chatMessages, setChatMessages] = React.useState([
     { role: 'ai', text: 'Merhaba! Ben AI Scout. Performansın, antrenmanların veya taktiklerin hakkında bana her şeyi sorabilirsin.' },
@@ -114,6 +165,17 @@ export const AIScoutContent: React.FC = () => {
         </div>
         <div className="flex gap-2 w-full md:w-auto">
           <Button 
+            variant={isCoachActive ? 'primary' : 'outline'} 
+            onClick={() => {
+              setIsCoachActive(!isCoachActive);
+              if (!isCoachActive) showToast('Sanal Koç aktif! 🎧');
+            }}
+            className={cn("flex-1 md:flex-none gap-2", isCoachActive && "bg-lime-primary text-black")}
+          >
+            <Brain size={16} />
+            {isCoachActive ? 'Koç Aktif' : 'Sanal Koç'}
+          </Button>
+          <Button 
             variant={isCompareMode ? 'primary' : 'outline'} 
             onClick={() => setIsCompareMode(!isCompareMode)}
             className="flex-1 md:flex-none"
@@ -129,6 +191,99 @@ export const AIScoutContent: React.FC = () => {
           </Button>
         </div>
       </div>
+
+      {/* Virtual Coach Live Panel */}
+      <AnimatePresence>
+        {isCoachActive && (
+          <motion.div 
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            className="overflow-hidden"
+          >
+            <div className="logo-style-card p-4 border-2 border-lime-primary/30 bg-lime-primary/5 mb-8">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-3">
+                  <div className="relative">
+                    <div className="w-10 h-10 bg-lime-primary/20 rounded-xl flex items-center justify-center text-lime-primary">
+                      <Brain size={20} />
+                    </div>
+                    {isCoachSpeaking && (
+                      <motion.div 
+                        animate={{ scale: [1, 1.5, 1] }}
+                        transition={{ repeat: Infinity, duration: 1 }}
+                        className="absolute inset-0 bg-lime-primary/20 rounded-xl"
+                      />
+                    )}
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-black uppercase tracking-widest">Sanal Koç Canlı Analiz</h4>
+                    <div className="flex items-center gap-1.5">
+                      <div className="w-1.5 h-1.5 bg-lime-primary rounded-full animate-pulse" />
+                      <span className="text-[10px] text-lime-primary font-bold uppercase tracking-tighter">Aktif Dinlemede</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button 
+                    onClick={() => setIsCoachMuted(!isCoachMuted)}
+                    className="w-8 h-8 flex items-center justify-center bg-text-primary/5 hover:bg-text-primary/10 rounded-lg transition-colors"
+                  >
+                    {isCoachMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}
+                  </button>
+                  <button 
+                    onClick={() => setIsCoachActive(false)}
+                    className="w-8 h-8 flex items-center justify-center bg-red-500/10 text-red-500 hover:bg-red-500/20 rounded-lg transition-colors"
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+              </div>
+
+              <div className="bg-black/20 rounded-xl p-4 min-h-[80px] flex items-center justify-center text-center relative overflow-hidden">
+                <div className="absolute inset-0 opacity-10 pointer-events-none">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={Array.from({ length: 20 }).map(() => ({ val: Math.random() * 100 }))}>
+                      <Bar dataKey="val" fill={accentColor} isAnimationActive={isCoachSpeaking} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+                <AnimatePresence mode="wait">
+                  <motion.p 
+                    key={currentCoachTip}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    className="text-sm font-bold italic leading-relaxed relative z-10"
+                  >
+                    "{currentCoachTip || 'Analiz başlatılıyor, lütfen bekleyin...'}"
+                  </motion.p>
+                </AnimatePresence>
+              </div>
+
+              <div className="mt-4 flex items-center justify-between">
+                <div className="flex gap-1.5 h-6 items-end">
+                  {[1, 2, 3, 4, 5, 6, 7, 8].map(i => (
+                    <motion.div 
+                      key={i}
+                      animate={isCoachSpeaking ? { height: [4, 20, 4] } : { height: 4 }}
+                      transition={{ repeat: Infinity, duration: 0.5, delay: i * 0.05 }}
+                      className="w-1 bg-lime-primary rounded-full"
+                    />
+                  ))}
+                </div>
+                <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-2">
+                    <div className="text-[10px] font-black text-text-primary/40 uppercase tracking-tighter">Gecikme: 24ms</div>
+                    <div className="text-[10px] font-black text-text-primary/40 uppercase tracking-tighter">Doğruluk: %98</div>
+                  </div>
+                  <Badge variant="outline" className="text-[9px] bg-lime-primary/10 text-lime-primary border-lime-primary/20">AI LIVE</Badge>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {showUploadModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
