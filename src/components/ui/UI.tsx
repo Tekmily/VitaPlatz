@@ -96,11 +96,10 @@ export const Avatar: React.FC<{ src: string; size?: 'xs' | 'sm' | 'md' | 'lg' | 
       )}
       {roleEmoji && (
         <div 
-          className="absolute -bottom-2 left-1/2 -translate-x-1/2 z-20 bg-bg-card border border-lime-primary/30 px-1.5 py-0.5 rounded-full flex items-center gap-1 shadow-lg whitespace-nowrap"
+          className="absolute -bottom-1 -right-1 z-20 bg-bg-card border border-lime-primary/30 w-5 h-5 rounded-full flex items-center justify-center shadow-lg"
           title={roleName}
         >
           <span className="text-[10px] leading-none">{roleEmoji}</span>
-          {roleName && <span className="font-bold text-lime-primary text-[8px] uppercase tracking-wider">{roleName}</span>}
         </div>
       )}
     </div>

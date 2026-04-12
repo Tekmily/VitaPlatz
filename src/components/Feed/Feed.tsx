@@ -255,6 +255,18 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
         </div>
       )}
 
+      {post.storyShares && post.storyShares.count > 0 && (
+        <div className="px-4 pb-2">
+          <span 
+            onClick={() => setIsStorySharesExpanded(!isStorySharesExpanded)}
+            className={cn('inline-flex items-center gap-1.5 cursor-pointer transition-colors', isStorySharesExpanded ? 'text-purple-500' : 'text-purple-500/70 hover:text-purple-500')}
+          >
+            <History size={16} />
+            <span className="text-xs font-bold">{post.storyShares.count}</span>
+          </span>
+        </div>
+      )}
+
       {/* Expandable Comments */}
       <AnimatePresence>
         {isCommentsExpanded && (
@@ -328,76 +340,62 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
         )}
       </AnimatePresence>
 
-      <div className="p-4 flex items-center justify-between border-t border-text-primary/5">
-        <div className="flex items-center gap-2 md:gap-3 post-action-group">
-          <Button 
-            variant="ghost" 
-            size="sm"
-            onClick={() => setLiked(!liked)}
-            className={cn('card-action-btn', liked ? 'text-lime-primary' : '')}
-          >
-            <Heart size={20} fill={liked ? 'currentColor' : 'none'} />
-            <span className="text-xs font-bold">{post.likes + (liked ? 1 : 0)}</span>
-          </Button>
+      <div className="p-2 sm:p-4 flex items-center justify-between border-t border-text-primary/5 gap-1">
+        <Button 
+          variant="ghost" 
+          size="sm"
+          onClick={() => setLiked(!liked)}
+          className={cn('card-action-btn flex-1 sm:flex-none px-0 sm:px-3 h-8 sm:h-9', liked ? 'text-lime-primary' : '')}
+        >
+          <Heart size={18} className="sm:w-5 sm:h-5" fill={liked ? 'currentColor' : 'none'} />
+          <span className="text-[10px] sm:text-xs font-bold">{post.likes + (liked ? 1 : 0)}</span>
+        </Button>
 
-          <Button 
-            variant="ghost" 
-            size="sm"
-            onClick={() => setIsCommentsExpanded(!isCommentsExpanded)}
-            className={cn('card-action-btn', isCommentsExpanded ? 'text-lime-primary' : '')}
-          >
-            <MessageCircle size={20} />
-            <span className="text-xs font-bold">{post.comments}</span>
-          </Button>
+        <Button 
+          variant="ghost" 
+          size="sm"
+          onClick={() => setIsCommentsExpanded(!isCommentsExpanded)}
+          className={cn('card-action-btn flex-1 sm:flex-none px-0 sm:px-3 h-8 sm:h-9', isCommentsExpanded ? 'text-lime-primary' : '')}
+        >
+          <MessageCircle size={18} className="sm:w-5 sm:h-5" />
+          <span className="text-[10px] sm:text-xs font-bold">{post.comments}</span>
+        </Button>
 
-          <Button 
-            variant="ghost" 
-            size="sm"
-            onClick={() => setActiveSheet('share')}
-            className="card-action-btn"
-          >
-            <Share2 size={20} />
-          </Button>
+        <Button 
+          variant="ghost" 
+          size="sm"
+          onClick={() => setActiveSheet('share')}
+          className="card-action-btn flex-1 sm:flex-none px-0 sm:px-3 h-8 sm:h-9"
+        >
+          <Share2 size={18} className="sm:w-5 sm:h-5" />
+        </Button>
 
-          <Button 
-            variant="ghost" 
-            size="sm"
-            onClick={handleShareToStory}
-            className="card-action-btn text-blue-500 hover:bg-blue-500/10"
-          >
-            <PlusSquare size={20} />
-          </Button>
+        <Button 
+          variant="ghost" 
+          size="sm"
+          onClick={handleShareToStory}
+          className="card-action-btn flex-1 sm:flex-none px-0 sm:px-3 h-8 sm:h-9 text-blue-500 hover:bg-blue-500/10"
+        >
+          <PlusSquare size={18} className="sm:w-5 sm:h-5" />
+        </Button>
 
-          {post.storyShares && post.storyShares.count > 0 && (
-            <span 
-              onClick={() => setIsStorySharesExpanded(!isStorySharesExpanded)}
-              className={cn('flex items-center gap-1 cursor-pointer transition-colors', isStorySharesExpanded ? 'text-purple-500' : 'text-purple-500/70 hover:text-purple-500')}
-            >
-              <History size={16} />
-              <span className="text-xs font-bold">{post.storyShares.count}</span>
-            </span>
-          )}
+        <Button 
+          variant="ghost" 
+          size="sm"
+          onClick={() => setActiveSheet('gift')}
+          className="card-action-btn flex-1 sm:flex-none px-0 sm:px-3 h-8 sm:h-9 text-yellow-500 hover:bg-yellow-500/10"
+        >
+          <Gift size={18} className="sm:w-5 sm:h-5" />
+        </Button>
 
-          <Button 
-            variant="ghost" 
-            size="sm"
-            onClick={() => setActiveSheet('gift')}
-            className="card-action-btn text-yellow-500 hover:bg-yellow-500/10"
-          >
-            <Gift size={20} />
-          </Button>
-        </div>
-
-        <div className="flex items-center gap-2 post-action-group">
-          <Button 
-            variant="ghost"
-            size="icon"
-            className={cn('card-icon-btn', isSaved ? 'text-lime-primary' : '')} 
-            onClick={handleBookmark}
-          >
-            <Bookmark size={20} fill={isSaved ? 'currentColor' : 'none'} />
-          </Button>
-        </div>
+        <Button 
+          variant="ghost"
+          size="sm"
+          className={cn('card-icon-btn flex-1 sm:flex-none px-0 sm:px-3 h-8 sm:h-9', isSaved ? 'text-lime-primary' : '')} 
+          onClick={handleBookmark}
+        >
+          <Bookmark size={18} className="sm:w-5 sm:h-5" fill={isSaved ? 'currentColor' : 'none'} />
+        </Button>
       </div>
     </div>
   );
