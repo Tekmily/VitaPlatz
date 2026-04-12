@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { User, DEMO_USERS, SettingsState, LanguageCode, Booking, LANGUAGES, SportBranch, MateGroup, DEMO_COURTS, Post, DEMO_POSTS } from '@/types';
+import { getVideo, getShortVideo, getImage } from '@/services/videoService';
 
 export type OverlayType = 'none' | 'profile' | 'inbox' | 'chat' | 'edit-profile' | 'userlist' | 'ai-scout' | 'newpost' | 'notifs' | 'settings' | 'messaging' | 'admin-refunds' | 'admin-payments' | 'admin-expenses' | 'admin-ads' | 'admin-reviews' | 'admin-transfer' | 'story-create' | 'reels-create' | 'live-stream' | 'create-menu';
 type SheetType = 'none' | 'comments' | 'share' | 'gift' | 'match' | 'court';
@@ -87,6 +88,9 @@ interface AppContextType {
   setPosts: React.Dispatch<React.SetStateAction<Post[]>>;
   repostPost: (postId: string) => void;
   togglePinPost: (postId: string) => void;
+  getVideo: (query: string) => Promise<string | null>;
+  getShortVideo: (query: string) => Promise<string | null>;
+  getImage: (query: string) => Promise<string | null>;
 }
 
 const DEFAULT_SETTINGS: SettingsState = {
@@ -155,6 +159,31 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const [pendingStoryMedia, setPendingStoryMedia] = useState<string | null>(null);
   const [posts, setPosts] = useState<Post[]>(DEMO_POSTS);
+
+  // Hydrate posts with smart media on mount
+  useEffect(() => {
+    const hydrateMedia = async () => {
+      const updatedPosts = await Promise.all(DEMO_POSTS.map(async (post) => {
+        const query = post.content.split(' ').slice(0, 3).join(' ') || 'sports';
+        
+        if (post.type === 'reel') {
+          const video = await getShortVideo(query);
+          if (video) return { ...post, media: video };
+        } else if (post.type === 'post') {
+          // If it has media, try to get a better one or keep existing
+          // For demo, we'll refresh images too
+          if (post.media && (post.media.includes('unsplash') || post.media.includes('picsum'))) {
+            const img = await getImage(query);
+            if (img) return { ...post, media: img };
+          }
+        }
+        return post;
+      }));
+      setPosts(updatedPosts);
+    };
+
+    hydrateMedia();
+  }, []);
 
   const markNotificationAsRead = (id: number) => {
     setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
@@ -551,7 +580,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       chatList, setChatList,
       notifications, setNotifications, markNotificationAsRead, clearAllNotifications,
       pendingStoryMedia, setPendingStoryMedia,
-      posts, setPosts, repostPost, togglePinPost
+      posts, setPosts, repostPost, togglePinPost, getVideo, getShortVideo, getImage
     }}>
       {children}
     </AppContext.Provider>

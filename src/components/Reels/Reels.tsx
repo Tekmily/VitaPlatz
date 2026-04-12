@@ -17,8 +17,8 @@ import { Avatar, Button } from '../ui/UI';
 import { useAppContext } from '@/context/AppContext';
 
 export const Reels: React.FC = () => {
-  const { showToast, currentUser } = useAppContext();
-  const reels = DEMO_POSTS.filter(p => p.type === 'reel');
+  const { showToast, currentUser, posts } = useAppContext();
+  const reels = posts.filter(p => p.type === 'reel');
 
   return (
     <div className="h-full w-full bg-black overflow-y-scroll snap-y snap-mandatory no-scrollbar">

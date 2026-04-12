@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { Search, TrendingUp, Grid, MapPin, Users, Heart, MessageCircle, X } from 'lucide-react';
@@ -11,9 +11,25 @@ import { SPORTS_DATA } from '@/constants';
 const TRENDING_HASHTAGS = SPORTS_DATA.slice(0, 12).map(s => `#${s.id.toLowerCase().replace(/\s+/g, '')}`);
 
 export const Explore: React.FC = () => {
-  const { showToast, t } = useAppContext();
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const { showToast, t, getVideo } = useAppContext();
+  const [selectedSport, setSelectedSport] = useState<any | null>(null);
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
+  const [videoUrl, setVideoUrl] = useState<string | null>(null);
+  const [isLoadingVideo, setIsLoadingVideo] = useState(false);
+
+  useEffect(() => {
+    if (selectedSport) {
+      const fetchVideo = async () => {
+        setIsLoadingVideo(true);
+        const url = await getVideo(selectedSport.name);
+        setVideoUrl(url);
+        setIsLoadingVideo(false);
+      };
+      fetchVideo();
+    } else {
+      setVideoUrl(null);
+    }
+  }, [selectedSport, getVideo]);
 
   // Filter logic for demo
   const filteredImages = selectedTag 
@@ -90,7 +106,7 @@ export const Explore: React.FC = () => {
                 'explore-card aspect-square group',
                 i % 7 === 0 ? 'sm:col-span-2 sm:row-span-2' : ''
               )}
-              onClick={() => setSelectedImage(imgSrc)}
+              onClick={() => setSelectedSport(sport)}
             >
               <img 
                 src={imgSrc} 
@@ -119,17 +135,17 @@ export const Explore: React.FC = () => {
       {/* Scoped Modal - Stays within Explore */}
       {typeof document !== 'undefined' && createPortal(
         <AnimatePresence>
-          {selectedImage && (
+          {selectedSport && (
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-4 backdrop-blur-xl"
-              onClick={() => setSelectedImage(null)}
+              onClick={() => setSelectedSport(null)}
             >
               <button 
                 className="absolute top-6 right-6 w-12 h-12 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center text-white transition-all z-[110] hover:rotate-90"
-                onClick={() => setSelectedImage(null)}
+                onClick={() => setSelectedSport(null)}
               >
                 <X size={28} />
               </button>
@@ -141,14 +157,30 @@ export const Explore: React.FC = () => {
                 className="relative max-w-5xl w-full flex flex-col md:flex-row items-stretch bg-black/40 cut-corner overflow-hidden border border-white/10 shadow-2xl"
                 onClick={(e) => e.stopPropagation()}
               >
-                {/* Image Section */}
-                <div className="flex-1 bg-black flex items-center justify-center min-h-[300px]">
-                  <img
-                    src={selectedImage}
-                    alt="Detail"
-                    className="w-full h-full object-contain"
-                    referrerPolicy="no-referrer"
-                  />
+                {/* Media Section */}
+                <div className="flex-1 bg-black flex items-center justify-center min-h-[300px] relative">
+                  {isLoadingVideo ? (
+                    <div className="flex flex-col items-center gap-4">
+                      <div className="w-12 h-12 border-4 border-lime-primary border-t-transparent rounded-full animate-spin" />
+                      <span className="text-xs font-black text-white/40 uppercase tracking-widest">Video Yükleniyor...</span>
+                    </div>
+                  ) : videoUrl ? (
+                    <video 
+                      src={videoUrl} 
+                      className="w-full h-full object-contain" 
+                      autoPlay 
+                      muted 
+                      loop 
+                      playsInline 
+                    />
+                  ) : (
+                    <img
+                      src={selectedSport.image}
+                      alt={selectedSport.name}
+                      className="w-full h-full object-contain"
+                      referrerPolicy="no-referrer"
+                    />
+                  )}
                 </div>
 
                 {/* Info Section */}
@@ -156,7 +188,7 @@ export const Explore: React.FC = () => {
                   <div className="flex items-center gap-3 mb-6">
                     <Avatar src="https://i.pravatar.cc/150?u=explore" size="md" />
                     <div>
-                      <div className="text-sm font-bold text-white">Sport Enthusiast</div>
+                      <div className="text-sm font-bold text-white">{selectedSport.name} Uzmanı</div>
                       <div className="text-[10px] text-lime-primary font-bold uppercase tracking-widest">PRO ATHLETE</div>
                     </div>
                   </div>

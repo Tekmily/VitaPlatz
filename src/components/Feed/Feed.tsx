@@ -1,17 +1,13 @@
 import React, { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Heart, MessageCircle, Share2, Bookmark, MoreHorizontal, PlusSquare, Gift, UserPlus, UserCheck, Eye, Activity, Brain, Flame, Zap, Target, Trophy, History, Repeat, Pin, PinOff } from 'lucide-react';
-import { useQuery } from '@tanstack/react-query';
-import { List } from 'react-window';
-import { AutoSizer } from 'react-virtualized-auto-sizer';
-import { PostSkeleton } from './PostSkeleton';
+import { Heart, MessageCircle, Share2, Bookmark, MoreHorizontal, PlusSquare, Gift, UserPlus, UserCheck, Eye, Activity, Brain, Flame, Zap, Target, Trophy, History, Repeat, Pin, PinOff, Sparkles, Bell, Send, Plus } from 'lucide-react';
 import { Post, DEMO_USERS, DEMO_POSTS } from '@/types';
 import { SPORT_ROLES } from '@/constants/roles';
 import { Avatar, Button } from '../ui/UI';
 import { StoryViewer } from '../StoryViewer/StoryViewer';
 import { StoryShareOverlay } from '../StoryShareOverlay/StoryShareOverlay';
 import { MediaPlayer } from '../MediaPlayer/MediaPlayer';
-import { cn } from '@/lib/utils';
+import { cn, isVideoUrl } from '@/lib/utils';
 import { useAppContext } from '@/context/AppContext';
 
 export const Feed: React.FC = () => {
@@ -60,7 +56,7 @@ export const Feed: React.FC = () => {
   );
 
   return (
-    <div className="w-full h-screen pt-0 flex flex-col">
+    <div className="w-full h-full flex flex-col bg-background overflow-hidden">
       <AnimatePresence>
         {selectedStoryUser && (
           <StoryViewer 
@@ -71,42 +67,62 @@ export const Feed: React.FC = () => {
         )}
       </AnimatePresence>
 
-      {/* Stories */}
-      <div className="w-full overflow-x-auto no-scrollbar py-4 px-4 border-b border-text-primary/5 flex-shrink-0">
-        <div className="flex gap-4 min-w-max">
-          <div className="flex flex-col items-center gap-2 cursor-pointer group" onClick={() => setActiveOverlay('story-create')}>
-            <div className="relative">
-              <div className="w-16 h-16 rounded-full p-[2px] bg-text-primary/10 transition-transform group-hover:scale-105">
-                <div className="w-full h-full rounded-full border-2 border-bg-primary overflow-hidden">
-                  <img src={currentUser.avatar} alt="You" className="w-full h-full object-cover" />
-                </div>
-              </div>
-              <div className="absolute bottom-0 right-0 w-5 h-5 bg-lime-primary text-black rounded-full flex items-center justify-center border-2 border-bg-primary shadow-lg">
-                <PlusSquare size={12} />
-              </div>
-            </div>
-            <span className="text-[10px] font-bold text-text-primary/60 group-hover:text-text-primary transition-colors">{t('your_story')}</span>
+      {/* Header */}
+      <div className="flex items-center justify-between px-4 py-3 border-b border-white/5 bg-background/80 backdrop-blur-md sticky top-0 z-10 flex-shrink-0">
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center">
+            <Activity size={20} className="text-white" />
           </div>
+          <h1 className="text-xl font-black tracking-tighter italic">AKIS</h1>
+        </div>
+        <div className="flex items-center gap-3">
+          <button 
+            onClick={() => setActiveOverlay('ai-scout')}
+            className="p-2 rounded-full bg-white/5 hover:bg-white/10 transition-colors relative group"
+          >
+            <Sparkles size={20} className="text-accent group-hover:scale-110 transition-transform" />
+            <span className="absolute -top-1 -right-1 w-2 h-2 bg-accent rounded-full animate-pulse" />
+          </button>
+          <button 
+            onClick={() => setActiveOverlay('notifs')}
+            className="p-2 rounded-full bg-white/5 hover:bg-white/10 transition-colors relative"
+          >
+            <Bell size={20} />
+            <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-background" />
+          </button>
+          <button 
+            onClick={() => setActiveOverlay('inbox')}
+            className="p-2 rounded-full bg-white/5 hover:bg-white/10 transition-colors"
+          >
+            <Send size={20} />
+          </button>
+        </div>
+      </div>
 
-          {stories.map(storyUser => (
-            <div key={storyUser.id} className="flex flex-col items-center gap-2 cursor-pointer group" onClick={() => setSelectedStoryUser(storyUser)}>
-              <div className="relative">
-                <div className={cn(
-                  "w-16 h-16 rounded-full p-[2px] transition-transform group-hover:scale-105",
-                  storyUser.isLive ? "bg-red-500 animate-pulse" : "bg-gradient-to-tr from-lime-primary to-lime-dark"
-                )}>
-                  <div className="w-full h-full rounded-full border-2 border-bg-primary overflow-hidden">
-                    <img src={storyUser.avatar} alt={storyUser.name} className="w-full h-full object-cover" />
-                  </div>
-                </div>
-                {storyUser.isLive && (
-                  <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-red-500 text-white text-[8px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded shadow-lg">
-                    {t('live')}
-                  </div>
-                )}
+      {/* Stories */}
+      <div className="w-full border-b border-white/5 bg-background/40 flex-shrink-0">
+        <div className="flex overflow-x-auto no-scrollbar p-4 gap-4">
+          <div className="flex flex-col items-center gap-1 shrink-0">
+            <div 
+              onClick={() => setActiveOverlay('story-create')}
+              className="w-16 h-16 rounded-2xl border-2 border-dashed border-white/20 flex items-center justify-center cursor-pointer hover:border-accent transition-colors group"
+            >
+              <Plus size={24} className="text-white/40 group-hover:text-accent group-hover:scale-110 transition-all" />
+            </div>
+            <span className="text-[10px] font-medium text-white/40 uppercase tracking-wider">Senin</span>
+          </div>
+          {DEMO_USERS.slice(1, 10).map((user) => (
+            <div key={user.id} className="flex flex-col items-center gap-1 shrink-0">
+              <div className="w-16 h-16 rounded-2xl p-0.5 border-2 border-accent cursor-pointer hover:scale-105 transition-transform">
+                <img 
+                  src={user.avatar} 
+                  alt={user.name}
+                  className="w-full h-full rounded-[14px] object-cover"
+                  referrerPolicy="no-referrer"
+                />
               </div>
-              <span className="text-[10px] font-bold text-text-primary/60 group-hover:text-text-primary transition-colors max-w-[64px] truncate text-center">
-                {storyUser.username}
+              <span className="text-[10px] font-medium text-white/60 uppercase tracking-wider truncate w-16 text-center">
+                {user.name.split(' ')[0]}
               </span>
             </div>
           ))}
@@ -114,14 +130,28 @@ export const Feed: React.FC = () => {
       </div>
 
       {/* Posts */}
-      <div className="flex-1 w-full overflow-hidden">
-        <div className="w-full h-full overflow-y-auto p-4 columns-1 sm:columns-2 gap-4 space-y-4">
-          {sortedPosts.map((post) => (
-            <div key={post.id} className="break-inside-avoid mb-4">
-              <PostCard post={post} />
+      <div className="flex-1 w-full overflow-y-auto p-4 custom-scrollbar">
+        {sortedPosts.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pb-24">
+            {sortedPosts.map((post) => (
+              <div key={post.id} className="h-fit">
+                <PostCard post={post} />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="h-full w-full flex flex-col items-center justify-center text-text-primary/40 gap-4 py-20">
+            <Activity size={48} className="opacity-20 animate-pulse" />
+            <div className="text-center">
+              <p className="text-sm font-bold uppercase tracking-widest">Henüz gönderi yok</p>
+              <p className="text-xs opacity-60 mt-1">Akış şu an boş görünüyor.</p>
+              <p className="text-[10px] opacity-40 mt-4">Debug: {posts?.length || 0} posts found in context</p>
             </div>
-          ))}
-        </div>
+            <Button variant="outline" size="sm" onClick={() => window.location.reload()} className="mt-4">
+              Akışı Yenile
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -258,30 +288,30 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
         <p className="text-sm text-text-primary/80 leading-relaxed">{post.content}</p>
       </div>
 
-      {post.media && post.type === 'post' && (
-        <div className="relative aspect-video overflow-hidden logo-style-item !p-0 !border-none">
-          <img 
-            src={post.media} 
-            alt="post media" 
-            className="w-full h-full object-cover"
-            referrerPolicy="no-referrer"
-            loading="lazy"
-          />
-          
-          {/* View Count Overlay */}
-          <div className="absolute top-3 right-3 logo-style-overlay px-2 py-1 z-10 gap-1.5">
-            <Activity size={12} style={{ color: accentColor }} />
-            <span className="text-[10px] font-black text-white">{post.views || 0}</span>
-          </div>
-        </div>
-      )}
-
-      {post.media && post.type === 'reel' && (
+      {post.media && (
         <div className="px-4 pb-4">
-          <MediaPlayer 
-            url="https://www.youtube.com/watch?v=Wf9GncTMjjs" 
-            autoPlay={true}
-          />
+          {isVideoUrl(post.media) ? (
+            <MediaPlayer 
+              url={post.media} 
+              autoPlay={false}
+            />
+          ) : (
+            <div className="relative aspect-video overflow-hidden logo-style-item !p-0 !border-none">
+              <img 
+                src={post.media} 
+                alt="post media" 
+                className="w-full h-full object-cover"
+                referrerPolicy="no-referrer"
+                loading="lazy"
+              />
+              
+              {/* View Count Overlay */}
+              <div className="absolute top-3 right-3 logo-style-overlay px-2 py-1 z-10 gap-1.5">
+                <Activity size={12} style={{ color: accentColor }} />
+                <span className="text-[10px] font-black text-white">{post.views || 0}</span>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

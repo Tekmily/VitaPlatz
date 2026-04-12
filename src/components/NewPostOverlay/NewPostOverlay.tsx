@@ -11,6 +11,24 @@ export const NewPostOverlay: React.FC = () => {
   const [content, setContent] = useState('');
   const [selectedMusic, setSelectedMusic] = useState<string | null>(null);
   const [selectedEffect, setSelectedEffect] = useState<string | null>(null);
+  const [videoSearchQuery, setVideoSearchQuery] = useState('');
+  const [isSearchingVideo, setIsSearchingVideo] = useState(false);
+  const [selectedVideo, setSelectedVideo] = useState<string | null>(null);
+
+  const { getVideo } = useAppContext();
+
+  const handleVideoSearch = async () => {
+    if (!videoSearchQuery.trim()) return;
+    setIsSearchingVideo(true);
+    const url = await getVideo(videoSearchQuery);
+    if (url) {
+      setSelectedVideo(url);
+      showToast('Video bulundu ve eklendi!');
+    } else {
+      showToast('Video bulunamadı.');
+    }
+    setIsSearchingVideo(false);
+  };
 
   const originalPost = activePostId ? posts.find(p => p.id === activePostId) : null;
 
@@ -24,7 +42,7 @@ export const NewPostOverlay: React.FC = () => {
         userId: currentUser.id,
         type: originalPost.type,
         content: content, // User's custom content
-        media: originalPost.media,
+        media: selectedVideo || originalPost.media,
         likes: 0,
         comments: 0,
         gifts: 0,
@@ -55,6 +73,21 @@ export const NewPostOverlay: React.FC = () => {
       setActivePostId(null);
     } else {
       // Handle Regular Post
+      const newPost: Post = {
+        id: `post-${Date.now()}`,
+        userId: currentUser.id,
+        type: selectedVideo ? 'reel' : 'post',
+        content: content,
+        media: selectedVideo || undefined,
+        likes: 0,
+        comments: 0,
+        gifts: 0,
+        reposts: 0,
+        timestamp: 'Now',
+        isMVP: false,
+        repostedBy: []
+      };
+      setPosts(prev => [newPost, ...prev]);
       showToast(t('message_sent'));
     }
     
@@ -110,6 +143,40 @@ export const NewPostOverlay: React.FC = () => {
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
                 />
+
+                {selectedVideo && (
+                  <div className="mt-4 relative rounded-2xl overflow-hidden aspect-video border border-white/10">
+                    <video src={selectedVideo} className="w-full h-full object-cover" autoPlay muted loop playsInline />
+                    <button 
+                      onClick={() => setSelectedVideo(null)}
+                      className="absolute top-2 right-2 w-8 h-8 bg-black/60 rounded-full flex items-center justify-center text-white"
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+                )}
+
+                {isSearchingVideo && (
+                  <div className="mt-4 p-4 bg-white/5 border border-white/10 rounded-2xl flex items-center justify-center gap-3">
+                    <div className="w-4 h-4 border-2 border-lime-primary border-t-transparent rounded-full animate-spin" />
+                    <span className="text-xs font-bold text-white/60">Video aranıyor...</span>
+                  </div>
+                )}
+
+                {/* Video Search Input (Conditional) */}
+                <div className="mt-4 flex gap-2">
+                  <input 
+                    type="text"
+                    placeholder="Video ara (örn: football, basketball)..."
+                    className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-sm text-white outline-none focus:border-lime-primary/50"
+                    value={videoSearchQuery}
+                    onChange={(e) => setVideoSearchQuery(e.target.value)}
+                    onKeyPress={(e) => e.key === 'Enter' && handleVideoSearch()}
+                  />
+                  <Button variant="primary" size="sm" onClick={handleVideoSearch} disabled={isSearchingVideo}>
+                    Ara
+                  </Button>
+                </div>
 
                 {originalPost && (
                   <div className="mt-4 p-4 bg-white/5 border border-white/10 rounded-2xl space-y-3">

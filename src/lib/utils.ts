@@ -17,3 +17,11 @@ export const formatNumber = (num: number) => {
   if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
   return num.toString();
 };
+
+export const isVideoUrl = (url: string) => {
+  if (!url) return false;
+  const videoExtensions = ['.mp4', '.webm', '.ogg', '.mov'];
+  const isVideoExt = videoExtensions.some(ext => url.toLowerCase().includes(ext));
+  const isVideoProvider = url.includes('pexels.com/video') || url.includes('pixabay.com/get') || url.includes('mixkit.co/videos');
+  return isVideoExt || isVideoProvider;
+};

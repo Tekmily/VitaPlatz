@@ -272,60 +272,6 @@ const AppContent: React.FC = () => {
         {activeSheet === 'gift' && <GiftSheet />}
       </AnimatePresence>
 
-      <BottomNav />
-
-      {/* Overlays */}
-      <AnimatePresence>
-        {activeOverlay === 'ai-scout' && <AIScout />}
-        {activeOverlay === 'notifs' && <Notifications />}
-        {activeOverlay === 'newpost' && <NewPostOverlay />}
-        {activeOverlay === 'story-create' && <StoryCreate />}
-        {activeOverlay === 'create-menu' && <CreateMenu />}
-        {activeOverlay === 'live-stream' && <LiveStreamOverlay />}
-        {activeOverlay === 'reels-create' && <ReelsCreationOverlay />}
-        {activeOverlay === 'admin-refunds' && isAdmin && <PlatzAdminRefunds />}
-        {activeOverlay === 'admin-transfer' && isAdmin && <PlatzAdminTransfer />}
-        {activeOverlay === 'admin-expenses' && isAdmin && <PlatzAdminExpenses />}
-        {activeOverlay === 'admin-ads' && isAdmin && <PlatzAdminAds />}
-        {activeOverlay === 'admin-reviews' && isAdmin && <PlatzAdminReviews />}
-        {profileUser && (
-          <UserProfile 
-            user={profileUser} 
-            onClose={() => {
-              setActiveProfileUserId(null);
-              setActiveOverlay('none');
-            }}
-            initialTab={activeOverlay === 'settings' ? 'settings' : 'posts'}
-          />
-        )}
-        {activeTeam && (
-          <TeamProfile 
-            team={activeTeam} 
-            onClose={() => setActiveTeamId(null)} 
-          />
-        )}
-        {activeMatchId && (
-          <MatchDetails 
-            match={DEMO_MATCHS.find(m => m.id === activeMatchId) || DEMO_MATCHS[0]} 
-            onClose={() => setActiveMatchId(null)} 
-          />
-        )}
-        {activeCourt && (
-          <CourtDetailsModal 
-            court={activeCourt} 
-            initialMode={courtModalMode}
-            onClose={() => setActiveCourtId(null)} 
-          />
-        )}
-      </AnimatePresence>
-
-      {/* Global Sheets */}
-      <AnimatePresence>
-        {activeSheet === 'comments' && <CommentsSheet />}
-        {activeSheet === 'share' && <ShareSheet />}
-        {activeSheet === 'gift' && <GiftSheet />}
-      </AnimatePresence>
-
       <Toast />
       <MessageWindow />
       <InsufficientBalanceModal />

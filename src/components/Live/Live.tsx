@@ -48,14 +48,23 @@ export const Live: React.FC = () => {
 };
 
 const LiveItem: React.FC<{ live: any }> = ({ live }) => {
-  const { setActiveSheet, showToast, setActiveTab, setActiveProfileUserId, followUser, unfollowUser, currentUser } = useAppContext();
+  const { setActiveSheet, showToast, setActiveTab, setActiveProfileUserId, followUser, unfollowUser, currentUser, getVideo } = useAppContext();
   const [messages, setMessages] = useState(MOCK_MESSAGES);
   const [input, setInput] = useState('');
   const [viewers, setViewers] = useState(live.viewers);
   const [liked, setLiked] = useState(false);
+  const [videoUrl, setVideoUrl] = useState<string | null>(null);
 
   const liveUser = live.user;
   const isFollowing = currentUser.following.includes(liveUser.id);
+
+  useEffect(() => {
+    const fetchVideo = async () => {
+      const url = await getVideo(live.title);
+      setVideoUrl(url);
+    };
+    fetchVideo();
+  }, [live.title, getVideo]);
 
   const handleFollow = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -81,14 +90,25 @@ const LiveItem: React.FC<{ live: any }> = ({ live }) => {
 
   return (
     <div className="relative h-full w-full snap-start flex items-center justify-center bg-bg-primary overflow-hidden">
-      {/* Video Background Placeholder */}
+      {/* Video Background */}
       <div className="absolute inset-0">
-        <img 
-          src={live.image} 
-          className="w-full h-full object-cover opacity-60"
-          alt="live stream"
-          referrerPolicy="no-referrer"
-        />
+        {videoUrl ? (
+          <video 
+            src={videoUrl} 
+            className="w-full h-full object-cover opacity-60"
+            autoPlay 
+            muted 
+            loop 
+            playsInline
+          />
+        ) : (
+          <img 
+            src={live.image} 
+            className="w-full h-full object-cover opacity-60"
+            alt="live stream"
+            referrerPolicy="no-referrer"
+          />
+        )}
         <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/80" />
       </div>
 
