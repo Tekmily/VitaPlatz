@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Heart, MessageCircle, Share2, Bookmark, MoreHorizontal, PlusSquare, Gift, UserPlus, UserCheck, Eye, Activity, Brain, Flame, Zap, Target, Trophy, History } from 'lucide-react';
+import { Heart, MessageCircle, Share2, Bookmark, MoreHorizontal, PlusSquare, Gift, UserPlus, UserCheck, Eye, Activity, Brain, Flame, Zap, Target, Trophy, History, Repeat } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { List } from 'react-window';
 import { AutoSizer } from 'react-virtualized-auto-sizer';
@@ -16,7 +16,7 @@ import { useAppContext } from '@/context/AppContext';
 
 export const Feed: React.FC = () => {
   const context = useAppContext();
-  const { showToast, setActiveTab, setActiveOverlay, activePostId, currentUser } = context;
+  const { showToast, setActiveTab, setActiveOverlay, activePostId, currentUser, posts, repostPost } = context;
   const t = context.t;
   const [selectedStoryUser, setSelectedStoryUser] = React.useState<any | null>(null);
   const stories = DEMO_USERS.filter(u => u.hasStory || u.isLive);
@@ -28,11 +28,6 @@ export const Feed: React.FC = () => {
       // and use listRef.current.scrollToItem(index)
     }
   }, [activePostId]);
-
-  const { data: posts, isLoading } = useQuery({
-    queryKey: ['posts'],
-    queryFn: () => Promise.resolve(DEMO_POSTS),
-  });
 
   const sortedPosts = React.useMemo(() => {
     if (!posts) return [];
@@ -116,41 +111,41 @@ export const Feed: React.FC = () => {
 
       {/* Posts */}
       <div className="flex-1 w-full overflow-hidden">
-        {isLoading ? (
-          <div className="px-4 mt-4">
-            {[1, 2, 3].map(i => <PostSkeleton key={i} />)}
-          </div>
-        ) : (
-          <div className="w-full h-full overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 p-2">
-            {sortedPosts.map((post) => (
-              <div key={post.id} className="w-full h-full">
-                <PostCard post={post} />
-              </div>
-            ))}
-          </div>
-        )}
+        <div className="w-full h-full overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 p-2">
+          {sortedPosts.map((post) => (
+            <div key={post.id} className="w-full h-full">
+              <PostCard post={post} />
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
 };
 
 const PostCard: React.FC<{ post: Post }> = ({ post }) => {
-  const { setActiveSheet, showToast, currentUser, followUser, unfollowUser, savePost, setActiveProfileUserId, setIsMessageWindowOpen, setPendingStoryMedia, setActiveOverlay, accentColor, t } = useAppContext();
+  const { setActiveSheet, showToast, currentUser, followUser, unfollowUser, savePost, setActiveProfileUserId, setIsMessageWindowOpen, setPendingStoryMedia, setActiveOverlay, accentColor, t, repostPost, setActivePostId } = useAppContext();
   const user = DEMO_USERS.find(u => u.id === post.userId) || DEMO_USERS[0];
   const roleInfo = SPORT_ROLES[user.branch]?.find(r => r.name === user.sportRole);
   const [liked, setLiked] = React.useState(false);
   const [isCommentsExpanded, setIsCommentsExpanded] = React.useState(false);
   const [isSharesExpanded, setIsSharesExpanded] = React.useState(false);
   const [isStorySharesExpanded, setIsStorySharesExpanded] = React.useState(false);
+  const [isRepostsExpanded, setIsRepostsExpanded] = React.useState(false);
   const [showStoryShare, setShowStoryShare] = React.useState(false);
   const [fireCount, setFireCount] = React.useState(Math.floor(Math.random() * 50));
   const [isFired, setIsFired] = React.useState(false);
 
   const isFollowing = currentUser.following.includes(user.id);
   const isSaved = currentUser.savedPosts.includes(post.id);
+  const isReposted = post.repostedBy?.includes(currentUser.id);
 
   const handleBookmark = () => {
     savePost(post.id);
+  };
+
+  const handleRepost = () => {
+    repostPost(post.id);
   };
 
   const handleFollow = () => {
@@ -288,6 +283,14 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
             <span className="text-xs font-bold">{post.storyShares.count} Paylaşım</span>
           </span>
         )}
+
+        <span 
+          onClick={() => setIsRepostsExpanded(!isRepostsExpanded)}
+          className={cn('inline-flex items-center gap-1.5 cursor-pointer transition-colors', isRepostsExpanded ? 'text-lime-primary' : 'text-text-primary/60 hover:text-lime-primary')}
+        >
+          <Repeat size={16} />
+          <span className="text-xs font-bold">{post.reposts} Yeniden Paylaşım</span>
+        </span>
       </div>
 
       {/* Expandable Comments */}
@@ -377,7 +380,19 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
         <Button 
           variant="ghost" 
           size="sm"
-          onClick={() => setActiveSheet('share')}
+          onClick={handleRepost}
+          className={cn('card-action-btn flex-1 sm:flex-none px-0 sm:px-3 h-8 sm:h-9', isReposted ? 'text-lime-primary' : '')}
+        >
+          <Repeat size={18} className="sm:w-5 sm:h-5" />
+        </Button>
+
+        <Button 
+          variant="ghost" 
+          size="sm"
+          onClick={() => {
+            setActivePostId(post.id);
+            setActiveSheet('share');
+          }}
           className="card-action-btn flex-1 sm:flex-none px-0 sm:px-3 h-8 sm:h-9"
         >
           <Share2 size={18} className="sm:w-5 sm:h-5" />

@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { X, Copy, MessageCircle, Twitter, Facebook, Mail } from 'lucide-react';
+import { X, Copy, MessageCircle, Twitter, Facebook, Mail, Repeat } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Avatar } from '../ui/UI';
 
@@ -20,7 +20,16 @@ const RECENT_CONTACTS = [
 ];
 
 export const ShareSheet: React.FC = () => {
-  const { setActiveSheet, showToast } = useAppContext();
+  const { setActiveSheet, showToast, repostPost, activePostId } = useAppContext();
+
+  const handleRepost = () => {
+    if (activePostId) {
+      repostPost(activePostId);
+      setActiveSheet('none');
+    } else {
+      showToast('Paylaşılacak gönderi bulunamadı');
+    }
+  };
 
   return (
     <motion.div
@@ -72,6 +81,12 @@ export const ShareSheet: React.FC = () => {
           <div>
             <h3 className="text-sm font-bold text-text-primary/60 mb-3 uppercase tracking-wider">Share via</h3>
             <div className="grid grid-cols-4 gap-4">
+              <button className="flex flex-col items-center gap-2" onClick={handleRepost}>
+                <div className="w-14 h-14 rounded-full flex items-center justify-center text-text-primary bg-lime-primary hover:scale-105 transition-transform">
+                  <Repeat size={24} />
+                </div>
+                <span className="text-xs text-center">Yeniden Paylaş</span>
+              </button>
               {SHARE_OPTIONS.map(option => (
                 <button key={option.id} className="flex flex-col items-center gap-2" onClick={() => showToast(`${option.name} ile paylaşıldı!`)}>
                   <div className={`w-14 h-14 rounded-full flex items-center justify-center text-text-primary ${option.color} hover:scale-105 transition-transform`}>

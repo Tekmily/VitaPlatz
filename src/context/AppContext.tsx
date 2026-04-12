@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { User, DEMO_USERS, SettingsState, LanguageCode, Booking, LANGUAGES, SportBranch, MateGroup, DEMO_COURTS } from '@/types';
+import { User, DEMO_USERS, SettingsState, LanguageCode, Booking, LANGUAGES, SportBranch, MateGroup, DEMO_COURTS, Post, DEMO_POSTS } from '@/types';
 
 export type OverlayType = 'none' | 'profile' | 'inbox' | 'chat' | 'edit-profile' | 'userlist' | 'ai-scout' | 'newpost' | 'notifs' | 'settings' | 'messaging' | 'admin-refunds' | 'admin-payments' | 'admin-expenses' | 'admin-ads' | 'admin-reviews' | 'admin-transfer' | 'story-create' | 'reels-create' | 'live-stream' | 'create-menu';
 type SheetType = 'none' | 'comments' | 'share' | 'gift' | 'match' | 'court';
@@ -83,6 +83,9 @@ interface AppContextType {
   clearAllNotifications: () => void;
   pendingStoryMedia: string | null;
   setPendingStoryMedia: (media: string | null) => void;
+  posts: Post[];
+  setPosts: React.Dispatch<React.SetStateAction<Post[]>>;
+  repostPost: (postId: string) => void;
 }
 
 const DEFAULT_SETTINGS: SettingsState = {
@@ -150,6 +153,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   ]);
 
   const [pendingStoryMedia, setPendingStoryMedia] = useState<string | null>(null);
+  const [posts, setPosts] = useState<Post[]>(DEMO_POSTS);
 
   const markNotificationAsRead = (id: number) => {
     setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
@@ -438,6 +442,56 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setCurrentUser(prev => ({ ...prev, ...data }));
   };
 
+  const repostPost = (postId: string) => {
+    const post = posts.find(p => p.id === postId);
+    if (!post) return;
+
+    const isReposted = post.repostedBy?.includes(currentUser.id);
+    
+    if (isReposted) {
+      setPosts(prev => prev.map(p => {
+        if (p.id === postId) {
+          return {
+            ...p,
+            reposts: Math.max(0, p.reposts - 1),
+            repostedBy: p.repostedBy?.filter(id => id !== currentUser.id)
+          };
+        }
+        return p;
+      }));
+      showToast('Yeniden paylaşım geri çekildi');
+    } else {
+      setPosts(prev => prev.map(p => {
+        if (p.id === postId) {
+          return {
+            ...p,
+            reposts: p.reposts + 1,
+            repostedBy: [...(p.repostedBy || []), currentUser.id]
+          };
+        }
+        return p;
+      }));
+      
+      // Create a new post that is a repost
+      const newRepost: Post = {
+        id: `repost-${Date.now()}`,
+        userId: currentUser.id,
+        type: 'post',
+        content: `[Repost] ${post.content}`,
+        media: post.media,
+        likes: 0,
+        comments: 0,
+        gifts: 0,
+        reposts: 0,
+        timestamp: 'Now',
+        isMVP: false
+      };
+      
+      setPosts(prev => [newRepost, ...prev]);
+      showToast('Gönderi duvarınızda paylaşıldı');
+    }
+  };
+
   return (
     <AppContext.Provider value={{
       isAuthenticated, setIsAuthenticated,
@@ -476,7 +530,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       courtViewMode, setCourtViewMode,
       chatList, setChatList,
       notifications, setNotifications, markNotificationAsRead, clearAllNotifications,
-      pendingStoryMedia, setPendingStoryMedia
+      pendingStoryMedia, setPendingStoryMedia,
+      posts, setPosts, repostPost
     }}>
       {children}
     </AppContext.Provider>
