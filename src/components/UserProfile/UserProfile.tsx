@@ -1,6 +1,6 @@
 import React, { useRef, useEffect } from 'react';
 import { motion, useMotionValue, useTransform, useSpring } from 'motion/react';
-import { X, MapPin, Calendar, Trophy, Star, Shield, Activity, Settings as SettingsIcon, LogOut, Moon, Sun, Bell, Lock, PlayCircle, Brain, History, CreditCard, UserPlus, UserCheck, Copy, Trash2, PauseCircle, Handshake, Send, Edit2, Check, Heart, MessageCircle, Share2 } from 'lucide-react';
+import { X, MapPin, Calendar, Trophy, Star, Shield, Activity, Settings as SettingsIcon, LogOut, Moon, Sun, Bell, Lock, PlayCircle, Brain, History, CreditCard, UserPlus, UserCheck, Copy, Trash2, PauseCircle, Handshake, Send, Edit2, Check, Heart, MessageCircle, Share2, Palette } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Avatar, Button, Input, Textarea, Select, Toggle } from '../ui/UI';
 import { cn } from '@/lib/utils';
@@ -9,6 +9,7 @@ import { AIScoutContent } from '../AIScout/AIScout';
 import { PlatzAdmin } from '../PlatzAdmin/PlatzAdmin';
 import { TrophyCabinet } from './TrophyCabinet';
 import { ScoutCard } from '../ScoutCard/ScoutCard';
+import { PlayerCard } from '../PlayerCard/PlayerCard';
 import { THEME_COLORS, SPORTS_DATA } from '@/constants';
 import { SPORT_ROLES } from '@/constants/roles';
 
@@ -21,7 +22,7 @@ interface UserProfileProps {
 export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onClose, initialTab = 'posts' }) => {
   const { showToast, currentUser, followUser, unfollowUser, t, logout, settings, updateSetting, language, setLanguage, accentColor, setAccentColor, setActiveOverlay, setActiveTab: setGlobalTab, updateCurrentUser, isSidebarCollapsed, activeProfileTab, setActiveProfileTab, bookings, cancelBooking, setActivePostId, createMateGroup, notifications, clearAllNotifications, markNotificationAsRead } = useAppContext();
   const [user, setUser] = React.useState(initialUser);
-  const [activeTab, setActiveTab] = React.useState<'posts' | 'saved' | 'admin' | 'settings' | 'history' | 'ai-scout' | 'bookings' | 'mates' | 'notifications'>(initialTab);
+  const [activeTab, setActiveTab] = React.useState<'posts' | 'saved' | 'admin' | 'settings' | 'history' | 'ai-scout' | 'bookings' | 'mates' | 'notifications' | 'card'>(initialTab as any);
   const [isEditing, setIsEditing] = React.useState(false);
   const [sportSearch, setSportSearch] = React.useState('');
   const [editData, setEditData] = React.useState({
@@ -38,7 +39,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
     lookingForMates: user.lookingForMates || []
   });
   const [followModalType, setFollowModalType] = React.useState<'followers' | 'following' | null>(null);
-  const [cancellingBookingId, setCancellingBookingId] = React.useState<string | null>(null);
+  const [showColorPicker, setShowColorPicker] = React.useState(false);
 
   const isFollowing = currentUser.following.includes(user.id);
   const isOwnProfile = currentUser.id === user.id;
@@ -579,6 +580,13 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
               >
                 {t('posts')}
               </button>
+              <button 
+                className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'card' ? "border-current" : "border-transparent text-text-primary/40")}
+                style={activeTab === 'card' ? { color: accentColor, borderColor: accentColor } : {}}
+                onClick={() => { setActiveTab('card'); setActiveProfileTab('card'); }}
+              >
+                Oyuncu Kartı
+              </button>
               {isOwnProfile && (
                 <button 
                   className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'mates' ? "border-current" : "border-transparent text-text-primary/40")}
@@ -648,7 +656,11 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
             </div>
 
             {/* Content */}
-            {activeTab === 'notifications' ? (
+            {activeTab === 'card' ? (
+              <div className="pb-20">
+                <PlayerCard user={displayUser} />
+              </div>
+            ) : activeTab === 'notifications' ? (
                 <div className="space-y-6 pb-20">
                   <div className="flex items-center justify-between">
                     <h3 className="text-lg font-bold flex items-center gap-2">
@@ -727,7 +739,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                       <div className="font-medium">Tema Rengi</div>
                       <div className="text-[10px] font-black uppercase tracking-widest text-text-primary/40">10 Renk</div>
                     </div>
-                    <div className="flex gap-3 flex-wrap">
+                    <div className="flex gap-3 flex-wrap relative">
                       {THEME_COLORS.map(color => (
                         <button
                           key={color.color}
@@ -746,6 +758,43 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                           </div>
                         </button>
                       ))}
+                      <div className="relative">
+                        <button
+                          onClick={() => setShowColorPicker(!showColorPicker)}
+                          className="theme-color-btn relative group flex items-center justify-center border-white/20 hover:scale-105 hover:border-white/40 bg-text-primary/5"
+                        >
+                          <Palette size={14} className="text-text-primary/60" />
+                          <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 text-[8px] font-black uppercase tracking-tighter opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap text-text-primary/60 z-10">
+                            Özel Renk
+                          </div>
+                        </button>
+                        <AnimatePresence>
+                          {showColorPicker && (
+                            <motion.div
+                              initial={{ opacity: 0, scale: 0.9, y: 10 }}
+                              animate={{ opacity: 1, scale: 1, y: 0 }}
+                              exit={{ opacity: 0, scale: 0.9, y: 10 }}
+                              className="absolute top-full mt-2 left-0 z-50 bg-bg-card border border-white/10 p-3 rounded-2xl shadow-2xl flex flex-col gap-2"
+                            >
+                              <div className="text-[10px] font-black uppercase tracking-widest text-text-primary/40 mb-1">Renk Seç</div>
+                              <input 
+                                type="color" 
+                                value={accentColor}
+                                onChange={(e) => setAccentColor(e.target.value)}
+                                className="w-24 h-12 rounded-lg cursor-pointer bg-transparent border-none p-0"
+                              />
+                              <Button 
+                                variant="primary" 
+                                size="xs" 
+                                className="w-full mt-1"
+                                onClick={() => { setShowColorPicker(false); showToast('Özel renk uygulandı'); }}
+                              >
+                                Uygula
+                              </Button>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
                     </div>
                   </div>
                   <div className="pt-4 mt-4 border-t border-text-primary/10">

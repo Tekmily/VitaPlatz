@@ -48,7 +48,7 @@ export const Sidebar: React.FC = () => {
         isSidebarCollapsed ? "-translate-x-full" : "translate-x-0"
       )}>
         <div className="flex items-center gap-3 p-6 shrink-0 bg-transparent m-4">
-          <div className="w-10 h-10 bg-lime-primary cut-corner flex items-center justify-center font-display text-2xl text-black">
+          <div className="w-[30px] h-[40px] bg-lime-primary cut-corner flex items-center justify-center font-display text-2xl text-black">
             V
           </div>
           <div className="flex items-center gap-1">
@@ -263,7 +263,7 @@ export const Topbar: React.FC = () => {
       <div className="h-12 flex items-center justify-between px-2 md:px-4">
         {/* Mobile Logo */}
         <div className="md:hidden flex items-center gap-1.5">
-          <div className="w-9 h-9 bg-lime-primary cut-corner flex items-center justify-center font-display text-xl text-black shadow-[0_0_15px_rgba(163,230,53,0.3)]">
+          <div className="w-[30px] h-[40px] bg-lime-primary cut-corner flex items-center justify-center font-display text-xl text-black shadow-[0_0_15px_rgba(163,230,53,0.3)]">
             V
           </div>
           <div className="flex items-baseline gap-0.5">

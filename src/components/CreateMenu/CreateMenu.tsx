@@ -64,7 +64,7 @@ export const CreateMenu: React.FC = () => {
         <X size={24} />
       </button>
 
-      <div className="w-full max-w-2xl px-4">
+      <div className="w-full max-w-2xl px-4 max-h-[90vh] overflow-y-auto no-scrollbar">
         <div className="modal-content p-8 sm:p-12">
           <div className="text-center mb-12">
             <motion.div

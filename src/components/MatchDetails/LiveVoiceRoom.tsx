@@ -7,9 +7,10 @@ import { cn } from '@/lib/utils';
 interface LiveVoiceRoomProps {
   onClose: () => void;
   matchName: string;
+  type?: 'live' | 'locker-room';
 }
 
-export const LiveVoiceRoom: React.FC<LiveVoiceRoomProps> = ({ onClose, matchName }) => {
+export const LiveVoiceRoom: React.FC<LiveVoiceRoomProps> = ({ onClose, matchName, type = 'live' }) => {
   const [isMuted, setIsMuted] = React.useState(true);
   const [activeSpeakers] = React.useState([
     { id: 1, name: 'Caner B.', role: 'Moderator', avatar: 'https://i.pravatar.cc/150?u=1', isSpeaking: true },
@@ -42,7 +43,9 @@ export const LiveVoiceRoom: React.FC<LiveVoiceRoomProps> = ({ onClose, matchName
               <Volume2 size={20} className="text-red-500 animate-pulse" />
             </div>
             <div>
-              <h2 className="text-lg font-black tracking-tight uppercase italic leading-none">Canlı Tribün</h2>
+              <h2 className="text-lg font-black tracking-tight uppercase italic leading-none">
+                {type === 'locker-room' ? 'Soyunma Odası' : 'Canlı Tribün'}
+              </h2>
               <p className="text-[10px] text-text-primary/40 uppercase tracking-widest font-bold mt-1">{matchName}</p>
             </div>
           </div>

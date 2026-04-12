@@ -36,7 +36,7 @@ export const Matches: React.FC = () => {
       <div className="flex items-center justify-between glass cut-corner p-4">
         <h2 className="font-display text-3xl tracking-wider">MATCH CENTER</h2>
         <div className="flex gap-2">
-          {['all', 'live', 'upcoming'].map(f => (
+          {['all', 'live', 'upcoming', 'finished'].map(f => (
             <Button 
               key={f}
               onClick={() => setFilter(f as any)}

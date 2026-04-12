@@ -357,7 +357,6 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
             className="card-action-btn"
           >
             <Share2 size={20} />
-            <span className="text-xs font-bold">{post.storyShares?.count || 0}</span>
           </Button>
 
           <Button 
@@ -370,15 +369,13 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
           </Button>
 
           {post.storyShares && post.storyShares.count > 0 && (
-            <Button 
-              variant="ghost" 
-              size="sm"
+            <span 
               onClick={() => setIsStorySharesExpanded(!isStorySharesExpanded)}
-              className={cn('card-action-btn', isStorySharesExpanded ? 'text-purple-500' : 'text-purple-500/70')}
+              className={cn('flex items-center gap-1 cursor-pointer transition-colors', isStorySharesExpanded ? 'text-purple-500' : 'text-purple-500/70 hover:text-purple-500')}
             >
-              <History size={20} />
+              <History size={16} />
               <span className="text-xs font-bold">{post.storyShares.count}</span>
-            </Button>
+            </span>
           )}
 
           <Button 

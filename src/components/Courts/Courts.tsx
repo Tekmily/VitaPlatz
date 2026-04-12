@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { MapPin, Star, Calendar, Clock, ChevronRight, Map as MapIcon, List, Navigation, Globe, ExternalLink, ChevronDown, ChevronUp, UserPlus, Users, Handshake } from 'lucide-react';
+import { MapPin, Star, Calendar, Clock, ChevronRight, Map as MapIcon, List, Navigation, Globe, ExternalLink, ChevronDown, ChevronUp, UserPlus, Users, Handshake, Zap } from 'lucide-react';
 import { DEMO_COURTS, Court, SportBranch, DEMO_USERS } from '@/types';
 import { SPORTS_DATA } from '@/constants';
 import { Button, Avatar } from '../ui/UI';
@@ -90,6 +90,12 @@ export const Courts: React.FC = () => {
       // In a real app, you would use actual coordinates
       return a.location.length - b.location.length;
     });
+
+  const flashDeals = DEMO_COURTS.slice(0, 3).map(c => ({
+    ...c,
+    discount: Math.floor(Math.random() * 30) + 20, // 20-50% discount
+    timeLeft: Math.floor(Math.random() * 120) + 30 // 30-150 mins left
+  }));
 
   const isDark = settings.theme === 'dark' || (settings.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
 
@@ -195,22 +201,64 @@ export const Courts: React.FC = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
-              className="absolute inset-0 overflow-y-auto no-scrollbar px-4 md:px-8 pb-24 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 auto-rows-max"
+              className="absolute inset-0 overflow-y-auto no-scrollbar px-4 md:px-8 pb-24"
             >
-              {filteredCourts.map(court => (
-                <CourtCard 
-                  key={court.id} 
-                  court={court} 
-                  onBook={() => {
-                    setActiveCourtId(court.id);
-                    setCourtModalMode('booking');
-                  }} 
-                  onDetail={() => {
-                    setActiveCourtId(court.id);
-                    setCourtModalMode('details');
-                  }}
-                />
-              ))}
+              {/* Flash Deals Section */}
+              {selectedSport === 'All' && !lookingForPlayers && (
+                <div className="mb-8">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-lg font-black italic uppercase tracking-widest flex items-center gap-2 text-red-500">
+                      <Zap size={20} className="fill-red-500" />
+                      Son Dakika Fırsatları
+                    </h3>
+                  </div>
+                  <div className="flex gap-4 overflow-x-auto no-scrollbar pb-4" data-swipe-ignore="true">
+                    {flashDeals.map(deal => (
+                      <div key={`flash-${deal.id}`} className="shrink-0 w-[280px] central-card p-3 flex flex-col gap-3 cursor-pointer relative overflow-hidden border-red-500/30" onClick={() => { setActiveCourtId(deal.id); setCourtModalMode('details'); }}>
+                        <div className="absolute top-0 right-0 bg-red-500 text-white text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-bl-xl z-10">
+                          %{deal.discount} İndirim
+                        </div>
+                        <div className="relative aspect-video rounded-xl overflow-hidden">
+                          <img src={deal.image} alt={deal.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
+                          <div className="absolute bottom-2 left-2 right-2 flex justify-between items-end">
+                            <div className="text-white">
+                              <div className="font-bold text-sm leading-tight">{deal.name}</div>
+                              <div className="text-[10px] text-white/80 flex items-center gap-1 mt-0.5"><Clock size={10} /> {deal.timeLeft} dk kaldı</div>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <div className="flex flex-col">
+                            <span className="text-[10px] text-text-primary/40 line-through">{formatCurrency(deal.price)}</span>
+                            <span className="font-black text-lime-primary">{formatCurrency(deal.price * (1 - deal.discount / 100))}</span>
+                          </div>
+                          <Button size="xs" variant="primary" className="bg-red-500 text-white hover:bg-red-600" onClick={(e) => { e.stopPropagation(); setActiveCourtId(deal.id); setCourtModalMode('booking'); }}>
+                            Hemen Kirala
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 auto-rows-max">
+                {filteredCourts.map(court => (
+                  <CourtCard 
+                    key={court.id} 
+                    court={court} 
+                    onBook={() => {
+                      setActiveCourtId(court.id);
+                      setCourtModalMode('booking');
+                    }} 
+                    onDetail={() => {
+                      setActiveCourtId(court.id);
+                      setCourtModalMode('details');
+                    }}
+                  />
+                ))}
+              </div>
             </motion.div>
           ) : activeTab === 'map' ? (
             <motion.div 

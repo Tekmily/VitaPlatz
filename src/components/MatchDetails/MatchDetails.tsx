@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Clock, MapPin, Users, Activity, Trophy, Share2, Bell, Star, ChevronRight, PlayCircle, MessageSquare, Heart, Zap, Target } from 'lucide-react';
+import { X, Clock, MapPin, Users, Activity, Trophy, Share2, Bell, Star, ChevronRight, PlayCircle, MessageSquare, Heart, Zap, Target, AlertTriangle, Mic } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Match } from '@/types';
 import { cn } from '@/lib/utils';
@@ -18,6 +18,16 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
   const { showToast } = useAppContext();
   const [showHighlightModal, setShowHighlightModal] = React.useState(false);
   const [showVoiceRoom, setShowVoiceRoom] = React.useState(false);
+  const [mercenaryRequested, setMercenaryRequested] = React.useState(false);
+
+  const isUpcoming = match.status === 'upcoming';
+  const isFinished = match.status === 'finished';
+  const isLive = match.status === 'live';
+
+  const handleMercenaryRequest = () => {
+    setMercenaryRequested(true);
+    showToast('Bölgedeki uygun oyunculara acil durum çağrısı gönderildi! 🚨');
+  };
 
   return (
     <motion.div
@@ -31,6 +41,7 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
             <LiveVoiceRoom 
               onClose={() => setShowVoiceRoom(false)} 
               matchName={`${match.teamA.name} vs ${match.teamB.name}`} 
+              type={isFinished ? 'locker-room' : 'live'}
             />
           )}
         </AnimatePresence>
@@ -55,7 +66,7 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
               </div>
               <div>
                 <h2 className="text-base font-black tracking-tight uppercase italic">Maç Detayları</h2>
-                <p className="text-[10px] text-text-primary/40 uppercase tracking-[0.2em] font-bold">{match.sport} • {match.status === 'live' ? 'CANLI' : 'YAKINDA'}</p>
+                <p className="text-[10px] text-text-primary/40 uppercase tracking-[0.2em] font-bold">{match.sport} • {isLive ? 'CANLI' : isFinished ? 'TAMAMLANDI' : 'YAKINDA'}</p>
               </div>
             </div>
             <div className="flex items-center gap-2">
@@ -107,10 +118,14 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
                   </div>
                 </div>
                 
-                {match.status === 'live' ? (
+                {isLive ? (
                   <div className="px-4 py-1.5 bg-red-500/20 border border-red-500/30 rounded-full flex items-center gap-2">
                     <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse shadow-[0_0_8px_rgba(239,68,68,0.8)]" />
                     <span className="text-xs font-black text-red-500 tracking-widest">{match.minute}'</span>
+                  </div>
+                ) : isFinished ? (
+                  <div className="px-4 py-1.5 bg-lime-primary/20 border border-lime-primary/30 rounded-full">
+                    <span className="text-xs font-black text-lime-primary tracking-widest">MS</span>
                   </div>
                 ) : (
                   <div className="px-4 py-1.5 bg-text-primary/5 border border-text-primary/10 rounded-full">
@@ -143,6 +158,52 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
 
           {/* Stats Section */}
           <div className="px-6 pb-8 space-y-8">
+            
+            {/* Mercenary Mode (Upcoming) */}
+            {isUpcoming && (
+              <div className="central-card !p-5 border-yellow-500/30 bg-yellow-500/5">
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 bg-yellow-500/20 rounded-2xl flex items-center justify-center text-yellow-500 shrink-0">
+                    <AlertTriangle size={24} />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-bold text-lg text-yellow-500">Eksik Oyuncu mu Var?</h3>
+                    <p className="text-xs text-text-primary/60 mt-1 mb-3">Maça az kaldı ve kadro eksikse, bölgedeki uygun oyunculara acil çağrı gönder.</p>
+                    <Button 
+                      variant="primary" 
+                      className="w-full bg-yellow-500 hover:bg-yellow-600 text-black font-black uppercase tracking-widest text-xs"
+                      onClick={handleMercenaryRequest}
+                      disabled={mercenaryRequested}
+                    >
+                      {mercenaryRequested ? 'Çağrı Gönderildi' : 'Acil Oyuncu Lazım'}
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Locker Room (Finished) */}
+            {isFinished && (
+              <div className="central-card !p-5 border-blue-500/30 bg-blue-500/5">
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 bg-blue-500/20 rounded-2xl flex items-center justify-center text-blue-500 shrink-0">
+                    <Mic size={24} />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-bold text-lg text-blue-500">Soyunma Odası</h3>
+                    <p className="text-xs text-text-primary/60 mt-1 mb-3">Maç bitti! Sadece bu maça katılanlara özel sesli sohbet odasına katıl ve maçın kritiğini yap.</p>
+                    <Button 
+                      variant="primary" 
+                      className="w-full bg-blue-500 hover:bg-blue-600 text-white font-black uppercase tracking-widest text-xs"
+                      onClick={() => setShowVoiceRoom(true)}
+                    >
+                      Odaya Katıl
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            )}
+
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-bold text-lg flex items-center gap-2">
@@ -222,31 +283,46 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
               </div>
             </div>
 
-            {/* Match Prediction Poll */}
-            <div className="space-y-4">
-              <Button 
-                onClick={() => setShowVoiceRoom(true)}
-                className="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-3 rounded-xl flex items-center justify-center gap-2"
-              >
-                <span className="animate-pulse w-2 h-2 rounded-full bg-white" /> Canlı Tribüne Katıl
-              </Button>
-              <h3 className="font-bold text-lg flex items-center gap-2">
-                <Target size={18} className="text-lime-primary" />
-                Maç Tahmini
-              </h3>
-              <div className="central-card !p-4 space-y-3">
-                <p className="text-sm font-bold text-text-primary/80">Sence maçı kim kazanır?</p>
-                <div className="grid grid-cols-2 gap-3">
-                  <Button variant="outline" className="text-xs font-bold">{match.teamA.name}</Button>
-                  <Button variant="outline" className="text-xs font-bold">{match.teamB.name}</Button>
+            {/* Match Prediction Poll (Upcoming/Live) */}
+            {!isFinished && (
+              <div className="space-y-4">
+                {isLive && (
+                  <Button 
+                    onClick={() => setShowVoiceRoom(true)}
+                    className="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-3 rounded-xl flex items-center justify-center gap-2"
+                  >
+                    <span className="animate-pulse w-2 h-2 rounded-full bg-white" /> Canlı Tribüne Katıl
+                  </Button>
+                )}
+                <h3 className="font-bold text-lg flex items-center gap-2">
+                  <Target size={18} className="text-lime-primary" />
+                  Maç Tahmini
+                </h3>
+                <div className="central-card !p-4 space-y-3">
+                  <p className="text-sm font-bold text-text-primary/80">Sence maçı kim kazanır?</p>
+                  <div className="grid grid-cols-2 gap-3">
+                    <Button variant="outline" className="text-xs font-bold">{match.teamA.name}</Button>
+                    <Button variant="outline" className="text-xs font-bold">{match.teamB.name}</Button>
+                  </div>
+                  <div className="text-xs text-text-primary/40 text-center">142 kişi tahmin yaptı</div>
                 </div>
-                <div className="text-xs text-text-primary/40 text-center">142 kişi tahmin yaptı</div>
               </div>
-            </div>
+            )}
 
-            {/* Match Hero Voting */}
-            {match.status === 'live' && (
-              <MatchHeroVoting match={match} />
+            {/* Match Hero Voting (Finished or Live) */}
+            {(isLive || isFinished) && (
+              <div className="space-y-4">
+                {isFinished && (
+                  <div className="bg-lime-primary/10 border border-lime-primary/30 p-4 rounded-xl flex items-start gap-3">
+                    <Trophy size={20} className="text-lime-primary shrink-0 mt-0.5" />
+                    <div>
+                      <h4 className="font-bold text-lime-primary text-sm">Maçın Adamını Seç!</h4>
+                      <p className="text-xs text-text-primary/60 mt-1">MVP seçilen oyuncu profilinde kalıcı rozet ve VtCoin kazanacak.</p>
+                    </div>
+                  </div>
+                )}
+                <MatchHeroVoting match={match} />
+              </div>
             )}
 
             {/* Comments Section */}
@@ -300,14 +376,16 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
         </div>
 
         {/* Footer Action */}
-        <div className="p-6 border-t border-text-primary/5 bg-text-primary/5">
-          <Button 
-            className="w-full py-5 text-lg font-black uppercase tracking-widest rounded-2xl shadow-[0_10px_20px_rgba(163,230,53,0.2)]" 
-            onClick={() => showToast('Canlı yayına bağlanılıyor...')}
-          >
-            CANLI YAYINI İZLE
-          </Button>
-        </div>
+        {!isFinished && (
+          <div className="p-6 border-t border-text-primary/5 bg-text-primary/5">
+            <Button 
+              className="w-full py-5 text-lg font-black uppercase tracking-widest rounded-2xl shadow-[0_10px_20px_rgba(163,230,53,0.2)]" 
+              onClick={() => showToast('Canlı yayına bağlanılıyor...')}
+            >
+              CANLI YAYINI İZLE
+            </Button>
+          </div>
+        )}
         {showHighlightModal && <HighlightCreationModal onClose={() => setShowHighlightModal(false)} />}
       </motion.div>
     </motion.div>

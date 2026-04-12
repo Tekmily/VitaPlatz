@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Trophy, Star, Check, Brain, Share2 } from 'lucide-react';
+import { Trophy, Star, Check, Brain, Share2, Coins } from 'lucide-react';
 import { Button, Avatar } from '../ui/UI';
 import { useAppContext } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
@@ -105,6 +105,9 @@ export const MatchHeroVoting: React.FC<MatchHeroVotingProps> = ({ match }) => {
             <div>
               <div className="text-2xl font-black italic uppercase tracking-tighter">{candidates[0].name}</div>
               <div className="text-xs font-bold text-lime-primary uppercase tracking-widest mt-1">Maçın Kahramanı Seçildi!</div>
+              <div className="flex items-center justify-center gap-1 mt-2 text-yellow-500 font-bold text-sm">
+                <Coins size={16} /> +50 VtCoin Kazandı
+              </div>
             </div>
 
             <div className="flex items-center gap-2">
