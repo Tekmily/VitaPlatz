@@ -4,16 +4,60 @@ import { X, Image, Video, BarChart2, MapPin, Send, Music, Sparkles, Type, Camera
 import { useAppContext } from '@/context/AppContext';
 import { Button, Avatar } from '../ui/UI';
 import { cn } from '@/lib/utils';
+import { Post } from '@/types';
 
 export const NewPostOverlay: React.FC = () => {
-  const { setActiveOverlay, showToast, currentUser, t } = useAppContext();
+  const { setActiveOverlay, showToast, currentUser, t, activePostId, posts, setPosts, setActivePostId } = useAppContext();
   const [content, setContent] = useState('');
   const [selectedMusic, setSelectedMusic] = useState<string | null>(null);
   const [selectedEffect, setSelectedEffect] = useState<string | null>(null);
 
+  const originalPost = activePostId ? posts.find(p => p.id === activePostId) : null;
+
   const handlePost = () => {
     if (!content.trim()) return;
-    showToast(t('message_sent'));
+    
+    if (originalPost) {
+      // Handle Repost
+      const newRepost: Post = {
+        id: `repost-${Date.now()}`,
+        userId: currentUser.id,
+        type: originalPost.type,
+        content: content, // User's custom content
+        media: originalPost.media,
+        likes: 0,
+        comments: 0,
+        gifts: 0,
+        reposts: 0,
+        timestamp: 'Now',
+        isMVP: false,
+        repostedBy: [],
+        isRepost: true,
+        originalPostId: originalPost.id,
+        originalAuthorId: originalPost.userId
+      };
+      
+      setPosts(prev => [newRepost, ...prev]);
+      
+      // Update original post repost count
+      setPosts(prev => prev.map(p => {
+        if (p.id === originalPost.id) {
+          return {
+            ...p,
+            reposts: p.reposts + 1,
+            repostedBy: [...(p.repostedBy || []), currentUser.id]
+          };
+        }
+        return p;
+      }));
+
+      showToast('Gönderi duvarınızda paylaşıldı');
+      setActivePostId(null);
+    } else {
+      // Handle Regular Post
+      showToast(t('message_sent'));
+    }
+    
     setActiveOverlay('none');
   };
 
@@ -36,7 +80,7 @@ export const NewPostOverlay: React.FC = () => {
             <div className="space-y-1">
               <span className="text-[10px] font-black text-lime-primary uppercase tracking-[0.2em]">Yaratıcı Mod</span>
               <h2 className="text-5xl font-display font-black text-white italic uppercase tracking-tighter leading-none">
-                Yeni <span className="text-lime-primary">Paylaşım</span>
+                {originalPost ? 'Yeniden' : 'Yeni'} <span className="text-lime-primary">{originalPost ? 'Paylaş' : 'Paylaşım'}</span>
               </h2>
             </div>
             <button 
@@ -61,11 +105,21 @@ export const NewPostOverlay: React.FC = () => {
 
                 <textarea
                   autoFocus
-                  placeholder="Neler oluyor? Spor dünyanı paylaş..."
+                  placeholder={originalPost ? "Bu gönderi hakkında ne düşünüyorsun?" : "Neler oluyor? Spor dünyanı paylaş..."}
                   className="flex-1 bg-transparent border-none outline-none resize-none text-xl text-white placeholder:text-white/20"
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
                 />
+
+                {originalPost && (
+                  <div className="mt-4 p-4 bg-white/5 border border-white/10 rounded-2xl space-y-3">
+                    <div className="flex items-center gap-2">
+                      <Avatar src={`https://i.pravatar.cc/150?u=${originalPost.userId}`} size="xs" />
+                      <span className="text-xs font-bold text-white/60">@{originalPost.userId}</span>
+                    </div>
+                    <p className="text-sm text-white/80 line-clamp-2 italic">"{originalPost.content}"</p>
+                  </div>
+                )}
 
                 {selectedMusic && (
                   <div className="mt-4 p-3 bg-lime-primary/10 border border-lime-primary/20 rounded-xl flex items-center gap-3 animate-fade">

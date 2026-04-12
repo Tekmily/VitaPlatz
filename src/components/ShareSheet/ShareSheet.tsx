@@ -20,12 +20,13 @@ const RECENT_CONTACTS = [
 ];
 
 export const ShareSheet: React.FC = () => {
-  const { setActiveSheet, showToast, repostPost, activePostId } = useAppContext();
+  const { setActiveSheet, showToast, repostPost, activePostId, setActiveOverlay } = useAppContext();
 
   const handleRepost = () => {
     if (activePostId) {
-      repostPost(activePostId);
       setActiveSheet('none');
+      setActiveOverlay('newpost');
+      showToast('Yeniden paylaşım için düzenleme yapabilirsiniz');
     } else {
       showToast('Paylaşılacak gönderi bulunamadı');
     }

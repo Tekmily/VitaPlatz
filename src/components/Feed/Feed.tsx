@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Heart, MessageCircle, Share2, Bookmark, MoreHorizontal, PlusSquare, Gift, UserPlus, UserCheck, Eye, Activity, Brain, Flame, Zap, Target, Trophy, History, Repeat } from 'lucide-react';
+import { Heart, MessageCircle, Share2, Bookmark, MoreHorizontal, PlusSquare, Gift, UserPlus, UserCheck, Eye, Activity, Brain, Flame, Zap, Target, Trophy, History, Repeat, Pin, PinOff } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { List } from 'react-window';
 import { AutoSizer } from 'react-virtualized-auto-sizer';
@@ -16,7 +16,7 @@ import { useAppContext } from '@/context/AppContext';
 
 export const Feed: React.FC = () => {
   const context = useAppContext();
-  const { showToast, setActiveTab, setActiveOverlay, activePostId, currentUser, posts, repostPost } = context;
+  const { showToast, setActiveTab, setActiveOverlay, activePostId, currentUser, posts, repostPost, togglePinPost } = context;
   const t = context.t;
   const [selectedStoryUser, setSelectedStoryUser] = React.useState<any | null>(null);
   const stories = DEMO_USERS.filter(u => u.hasStory || u.isLive);
@@ -32,6 +32,10 @@ export const Feed: React.FC = () => {
   const sortedPosts = React.useMemo(() => {
     if (!posts) return [];
     return [...posts].sort((a, b) => {
+      // First priority: Pinned posts
+      if (a.isPinned && !b.isPinned) return -1;
+      if (!a.isPinned && b.isPinned) return 1;
+
       const parseTime = (ts: string) => {
         if (!ts || ts === 'Now') return 0;
         const match = ts.match(/(\d+)\s*(h|d|w|m|y)/);
@@ -111,9 +115,9 @@ export const Feed: React.FC = () => {
 
       {/* Posts */}
       <div className="flex-1 w-full overflow-hidden">
-        <div className="w-full h-full overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 p-2">
+        <div className="w-full h-full overflow-y-auto p-4 columns-1 sm:columns-2 gap-4 space-y-4">
           {sortedPosts.map((post) => (
-            <div key={post.id} className="w-full h-full">
+            <div key={post.id} className="break-inside-avoid mb-4">
               <PostCard post={post} />
             </div>
           ))}
@@ -124,7 +128,7 @@ export const Feed: React.FC = () => {
 };
 
 const PostCard: React.FC<{ post: Post }> = ({ post }) => {
-  const { setActiveSheet, showToast, currentUser, followUser, unfollowUser, savePost, setActiveProfileUserId, setIsMessageWindowOpen, setPendingStoryMedia, setActiveOverlay, accentColor, t, repostPost, setActivePostId } = useAppContext();
+  const { setActiveSheet, showToast, currentUser, followUser, unfollowUser, savePost, setActiveProfileUserId, setIsMessageWindowOpen, setPendingStoryMedia, setActiveOverlay, accentColor, t, repostPost, setActivePostId, togglePinPost } = useAppContext();
   const user = DEMO_USERS.find(u => u.id === post.userId) || DEMO_USERS[0];
   const roleInfo = SPORT_ROLES[user.branch]?.find(r => r.name === user.sportRole);
   const [liked, setLiked] = React.useState(false);
@@ -146,6 +150,7 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
 
   const handleRepost = () => {
     repostPost(post.id);
+    setIsRepostsExpanded(!isRepostsExpanded);
   };
 
   const handleFollow = () => {
@@ -182,6 +187,14 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
 
   return (
     <div className="logo-style-card !p-0 overflow-hidden">
+      {post.isRepost && post.originalAuthorId && (
+        <div className="px-4 pt-3 pb-1 flex items-center gap-2 text-text-primary/40">
+          <Repeat size={14} />
+          <span className="text-[10px] font-bold">
+            {DEMO_USERS.find(u => u.id === post.originalAuthorId)?.name} tarafından paylaşılan gönderiyi yeniden paylaştı
+          </span>
+        </div>
+      )}
       <AnimatePresence>
         {showStoryShare && <StoryShareOverlay onClose={() => setShowStoryShare(false)} />}
       </AnimatePresence>
@@ -219,14 +232,26 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
             <span className="text-xs text-text-primary/40">@{user.username} • {post.timestamp}</span>
           </div>
         </div>
-        <Button 
-          variant="ghost" 
-          size="icon" 
-          className="text-text-primary/40 hover:text-text-primary" 
-          onClick={() => showToast('Menü')}
-        >
-          <MoreHorizontal size={20} />
-        </Button>
+        <div className="flex items-center gap-1">
+          {post.userId === currentUser.id && (
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className={cn("h-8 w-8", post.isPinned ? "text-lime-primary" : "text-text-primary/40")}
+              onClick={() => togglePinPost(post.id)}
+            >
+              {post.isPinned ? <PinOff size={18} /> : <Pin size={18} />}
+            </Button>
+          )}
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            className="text-text-primary/40 hover:text-text-primary" 
+            onClick={() => showToast('Menü')}
+          >
+            <MoreHorizontal size={20} />
+          </Button>
+        </div>
       </div>
 
       <div className="px-4 pb-3">
@@ -366,7 +391,61 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
         )}
       </AnimatePresence>
 
-      <div className="p-2 sm:p-4 flex items-center justify-between border-t border-text-primary/5 gap-1">
+      {/* Expandable Reposts */}
+      <AnimatePresence>
+        {isRepostsExpanded && post.repostedBy && post.repostedBy.length > 0 && (
+          <motion.div 
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            className="overflow-hidden bg-text-primary/5 border-y border-text-primary/5"
+            data-swipe-ignore="true"
+          >
+            <div className="p-4 space-y-3 max-h-[200px] overflow-y-auto no-scrollbar">
+              <div className="flex items-center gap-2 mb-2">
+                <Repeat size={12} className="text-text-primary/60" />
+                <span className="text-[10px] font-black uppercase tracking-widest text-text-primary/60">Yeniden Paylaşanlar</span>
+              </div>
+              {post.repostedBy.map((userId, idx) => {
+                const repostUser = DEMO_USERS.find(u => u.id === userId);
+                if (!repostUser) return null;
+                return (
+                  <motion.div 
+                    key={userId} 
+                    initial={{ x: -10, opacity: 0 }}
+                    animate={{ x: 0, opacity: 1 }}
+                    transition={{ delay: idx * 0.03 }}
+                    className="flex items-center justify-between group p-2 hover:bg-white/5 rounded-xl transition-colors"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="relative">
+                        <Avatar src={repostUser.avatar} size="sm" />
+                        <div className="absolute -bottom-1 -right-1 bg-lime-primary rounded-full p-0.5 border-2 border-black">
+                          <Repeat size={8} className="text-black" />
+                        </div>
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="text-[11px] font-bold text-white">@{repostUser.id}</span>
+                        <span className="text-[9px] text-white/40">{repostUser.name}</span>
+                      </div>
+                    </div>
+                    <Button 
+                      variant="ghost" 
+                      size="xs" 
+                      className="opacity-0 group-hover:opacity-100 h-7 px-3 text-[9px] font-bold uppercase tracking-widest border border-white/10 hover:bg-lime-primary hover:text-black hover:border-lime-primary transition-all" 
+                      onClick={(e) => { e.stopPropagation(); setActiveProfileUserId(repostUser.id); }}
+                    >
+                      Profile Git
+                    </Button>
+                  </motion.div>
+                );
+              })}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div className="p-2 sm:p-4 flex items-center justify-between border-t border-text-primary/5 gap-2 sm:gap-4">
         <Button 
           variant="ghost" 
           size="sm"
@@ -375,15 +454,6 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
         >
           <Heart size={18} className="sm:w-5 sm:h-5" fill={liked ? 'currentColor' : 'none'} />
           <span className="text-[10px] sm:text-xs font-bold">{post.likes + (liked ? 1 : 0)}</span>
-        </Button>
-
-        <Button 
-          variant="ghost" 
-          size="sm"
-          onClick={handleRepost}
-          className={cn('card-action-btn flex-1 sm:flex-none px-0 sm:px-3 h-8 sm:h-9', isReposted ? 'text-lime-primary' : '')}
-        >
-          <Repeat size={18} className="sm:w-5 sm:h-5" />
         </Button>
 
         <Button 

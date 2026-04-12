@@ -86,6 +86,7 @@ interface AppContextType {
   posts: Post[];
   setPosts: React.Dispatch<React.SetStateAction<Post[]>>;
   repostPost: (postId: string) => void;
+  togglePinPost: (postId: string) => void;
 }
 
 const DEFAULT_SETTINGS: SettingsState = {
@@ -461,6 +462,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }));
       showToast('Yeniden paylaşım geri çekildi');
     } else {
+      // Update original post
       setPosts(prev => prev.map(p => {
         if (p.id === postId) {
           return {
@@ -476,19 +478,37 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const newRepost: Post = {
         id: `repost-${Date.now()}`,
         userId: currentUser.id,
-        type: 'post',
-        content: `[Repost] ${post.content}`,
+        type: post.type,
+        content: post.content,
         media: post.media,
         likes: 0,
         comments: 0,
         gifts: 0,
         reposts: 0,
         timestamp: 'Now',
-        isMVP: false
+        isMVP: false,
+        repostedBy: [],
+        isRepost: true,
+        originalPostId: post.id,
+        originalAuthorId: post.userId
       };
       
       setPosts(prev => [newRepost, ...prev]);
       showToast('Gönderi duvarınızda paylaşıldı');
+    }
+  };
+
+  const togglePinPost = (postId: string) => {
+    setPosts(prev => prev.map(p => {
+      if (p.id === postId) {
+        return { ...p, isPinned: !p.isPinned };
+      }
+      return p;
+    }));
+    
+    const post = posts.find(p => p.id === postId);
+    if (post) {
+      showToast(!post.isPinned ? 'Gönderi başa sabitlendi' : 'Gönderi sabitlemesi kaldırıldı');
     }
   };
 
@@ -531,7 +551,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       chatList, setChatList,
       notifications, setNotifications, markNotificationAsRead, clearAllNotifications,
       pendingStoryMedia, setPendingStoryMedia,
-      posts, setPosts, repostPost
+      posts, setPosts, repostPost, togglePinPost
     }}>
       {children}
     </AppContext.Provider>
