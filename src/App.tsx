@@ -1,51 +1,53 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, Suspense, lazy } from 'react';
 import { AppProvider, useAppContext } from './context/AppContext';
 import { Sidebar, Topbar, BottomNav } from './components/Navigation/Navigation';
 import { SidebarToggleButton } from './components/SidebarToggleButton/SidebarToggleButton';
-import { Feed } from './components/Feed/Feed';
-import { Explore } from './components/Explore/Explore';
-import { Reels } from './components/Reels/Reels';
-import { Live } from './components/Live/Live';
-import { Matches } from './components/Matches/Matches';
-import { Courts } from './components/Courts/Courts';
-import { Teams } from './components/Teams/Teams';
-import { FanHubs } from './components/Teams/FanHubs';
-import { Leaderboard } from './components/Leaderboard/Leaderboard';
-import { Payment } from './components/Payment/Payment';
-import { Auth } from './components/Auth/Auth';
-import { AIScout } from './components/AIScout/AIScout';
-import { Settings } from './components/Settings/Settings';
-import { Notifications } from './components/Notifications/Notifications';
-import { UserProfile } from './components/UserProfile/UserProfile';
-import { NewPostOverlay } from './components/NewPostOverlay/NewPostOverlay';
-import { MatchDetails } from './components/MatchDetails/MatchDetails';
+
+const Feed = lazy(() => import('./components/Feed/Feed').then(m => ({ default: m.Feed })));
+const Explore = lazy(() => import('./components/Explore/Explore').then(m => ({ default: m.Explore })));
+const Reels = lazy(() => import('./components/Reels/Reels').then(m => ({ default: m.Reels })));
+const Live = lazy(() => import('./components/Live/Live').then(m => ({ default: m.Live })));
+const Matches = lazy(() => import('./components/Matches/Matches').then(m => ({ default: m.Matches })));
+const Courts = lazy(() => import('./components/Courts/Courts').then(m => ({ default: m.Courts })));
+const Teams = lazy(() => import('./components/Teams/Teams').then(m => ({ default: m.Teams })));
+const FanHubs = lazy(() => import('./components/Teams/FanHubs').then(m => ({ default: m.FanHubs })));
+const Leaderboard = lazy(() => import('./components/Leaderboard/Leaderboard').then(m => ({ default: m.Leaderboard })));
+const Payment = lazy(() => import('./components/Payment/Payment').then(m => ({ default: m.Payment })));
+const Auth = lazy(() => import('./components/Auth/Auth').then(m => ({ default: m.Auth })));
+const AIScout = lazy(() => import('./components/AIScout/AIScout').then(m => ({ default: m.AIScout })));
+const Settings = lazy(() => import('./components/Settings/Settings').then(m => ({ default: m.Settings })));
+const Notifications = lazy(() => import('./components/Notifications/Notifications').then(m => ({ default: m.Notifications })));
+const UserProfile = lazy(() => import('./components/UserProfile/UserProfile').then(m => ({ default: m.UserProfile })));
+const NewPostOverlay = lazy(() => import('./components/NewPostOverlay/NewPostOverlay').then(m => ({ default: m.NewPostOverlay })));
+const MatchDetails = lazy(() => import('./components/MatchDetails/MatchDetails').then(m => ({ default: m.MatchDetails })));
+const CommentsSheet = lazy(() => import('./components/CommentsSheet/CommentsSheet').then(m => ({ default: m.CommentsSheet })));
+const ShareSheet = lazy(() => import('./components/ShareSheet/ShareSheet').then(m => ({ default: m.ShareSheet })));
+const GiftSheet = lazy(() => import('./components/GiftSheet/GiftSheet').then(m => ({ default: m.GiftSheet })));
+const MessageWindow = lazy(() => import('./components/MessageWindow/MessageWindow').then(m => ({ default: m.MessageWindow })));
+const CourtDetailsModal = lazy(() => import('./components/CourtDetailsModal/CourtDetailsModal').then(m => ({ default: m.CourtDetailsModal })));
+const TeamProfile = lazy(() => import('./components/TeamProfile/TeamProfile').then(m => ({ default: m.TeamProfile })));
+const InsufficientBalanceModal = lazy(() => import('./components/InsufficientBalanceModal/InsufficientBalanceModal').then(m => ({ default: m.InsufficientBalanceModal })));
+const PlatzAdminRefunds = lazy(() => import('./components/PlatzAdmin/PlatzAdminRefunds').then(m => ({ default: m.PlatzAdminRefunds })));
+const PlatzAdminTransfer = lazy(() => import('./components/PlatzAdmin/PlatzAdminTransfer').then(m => ({ default: m.PlatzAdminTransfer })));
+const PlatzAdminPayments = lazy(() => import('./components/PlatzAdmin/PlatzAdminPayments').then(m => ({ default: m.PlatzAdminPayments })));
+const PlatzAdminExpenses = lazy(() => import('./components/PlatzAdmin/PlatzAdminExpenses').then(m => ({ default: m.PlatzAdminExpenses })));
+const PlatzAdminAds = lazy(() => import('./components/PlatzAdmin/PlatzAdminAds').then(m => ({ default: m.PlatzAdminAds })));
+const PlatzAdminReviews = lazy(() => import('./components/PlatzAdmin/PlatzAdminReviews').then(m => ({ default: m.PlatzAdminReviews })));
+const StoryCreate = lazy(() => import('./components/StoryCreate/StoryCreate').then(m => ({ default: m.StoryCreate })));
+const CreateMenu = lazy(() => import('./components/CreateMenu/CreateMenu').then(m => ({ default: m.CreateMenu })));
+const LiveStreamOverlay = lazy(() => import('./components/LiveStreamOverlay/LiveStreamOverlay').then(m => ({ default: m.LiveStreamOverlay })));
+const ReelsCreationOverlay = lazy(() => import('./components/ReelsCreationOverlay/ReelsCreationOverlay').then(m => ({ default: m.ReelsCreationOverlay })));
 import { DEMO_USERS, DEMO_COURTS, DEMO_TEAMS, DEMO_MATCHS } from './types';
-import { CommentsSheet } from './components/CommentsSheet/CommentsSheet';
-import { ShareSheet } from './components/ShareSheet/ShareSheet';
-import { GiftSheet } from './components/GiftSheet/GiftSheet';
-import { Toast } from './components/Toast/Toast';
-import { MessageWindow } from './components/MessageWindow/MessageWindow';
-import { CourtDetailsModal } from './components/CourtDetailsModal/CourtDetailsModal';
-import { TeamProfile } from './components/TeamProfile/TeamProfile';
-import { InsufficientBalanceModal } from './components/InsufficientBalanceModal/InsufficientBalanceModal';
-import { PlatzAdminRefunds } from './components/PlatzAdmin/PlatzAdminRefunds';
-import { PlatzAdminTransfer } from './components/PlatzAdmin/PlatzAdminTransfer';
-import { PlatzAdminPayments } from './components/PlatzAdmin/PlatzAdminPayments';
-import { PlatzAdminExpenses } from './components/PlatzAdmin/PlatzAdminExpenses';
-import { PlatzAdminAds } from './components/PlatzAdmin/PlatzAdminAds';
-import { PlatzAdminReviews } from './components/PlatzAdmin/PlatzAdminReviews';
-import { StoryCreate } from './components/StoryCreate/StoryCreate';
-import { CreateMenu } from './components/CreateMenu/CreateMenu';
-import { LiveStreamOverlay } from './components/LiveStreamOverlay/LiveStreamOverlay';
-import { ReelsCreationOverlay } from './components/ReelsCreationOverlay/ReelsCreationOverlay';
 import { useSwipe } from './hooks/useSwipe';
 import { motion, AnimatePresence } from 'motion/react';
 import { Menu, ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from './lib/utils';
-
 import { SuperAdminPanel } from './components/AdminPanels/SuperAdmin/SuperAdminPanel';
 import { BusinessAdminPanel } from './components/AdminPanels/BusinessAdminPanel';
 import { MediaPanel } from './components/AdminPanels/MediaPanel';
+import { Toast } from './components/Toast/Toast';
+
+const LoadingFallback = () => <div className="h-full w-full flex items-center justify-center text-text-primary/20 font-black uppercase tracking-widest">Yükleniyor...</div>;
 
 const AppContent: React.FC = () => {
   const { 
@@ -139,7 +141,6 @@ const AppContent: React.FC = () => {
     return <MediaPanel />;
   }
 
-
   return (
     <div className="app-main-container">
       <Sidebar />
@@ -158,28 +159,118 @@ const AppContent: React.FC = () => {
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
           >
             <div className="min-w-full h-full overflow-y-auto no-scrollbar">
-              <Feed />
+              <Suspense fallback={<LoadingFallback />}>
+                <Feed />
+              </Suspense>
             </div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar">
-              <Explore />
+              <Suspense fallback={<LoadingFallback />}>
+                <Explore />
+              </Suspense>
             </div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar"><div className="flex items-center justify-center h-full text-text-primary/20 font-black uppercase tracking-widest">Boş Slot</div></div>
-            <div className="min-w-full h-full overflow-y-auto no-scrollbar"><Live /></div>
-            <div className="min-w-full h-full overflow-y-auto no-scrollbar"><Matches /></div>
-            <div className="min-w-full h-full overflow-y-auto no-scrollbar"><Courts /></div>
-            <div className="min-w-full h-full overflow-y-auto no-scrollbar"><Teams /></div>
-            <div className="min-w-full h-full overflow-y-auto no-scrollbar"><FanHubs /></div>
-            <div className="min-w-full h-full overflow-y-auto no-scrollbar"><Leaderboard /></div>
-            <div className="min-w-full h-full overflow-y-auto no-scrollbar"><Payment /></div>
+            <div className="min-w-full h-full overflow-y-auto no-scrollbar">
+              <Suspense fallback={<LoadingFallback />}>
+                <Live />
+              </Suspense>
+            </div>
+            <div className="min-w-full h-full overflow-y-auto no-scrollbar">
+              <Suspense fallback={<LoadingFallback />}>
+                <Matches />
+              </Suspense>
+            </div>
+            <div className="min-w-full h-full overflow-y-auto no-scrollbar">
+              <Suspense fallback={<LoadingFallback />}>
+                <Courts />
+              </Suspense>
+            </div>
+            <div className="min-w-full h-full overflow-y-auto no-scrollbar">
+              <Suspense fallback={<LoadingFallback />}>
+                <Teams />
+              </Suspense>
+            </div>
+            <div className="min-w-full h-full overflow-y-auto no-scrollbar">
+              <Suspense fallback={<LoadingFallback />}>
+                <FanHubs />
+              </Suspense>
+            </div>
+            <div className="min-w-full h-full overflow-y-auto no-scrollbar">
+              <Suspense fallback={<LoadingFallback />}>
+                <Leaderboard />
+              </Suspense>
+            </div>
+            <div className="min-w-full h-full overflow-y-auto no-scrollbar">
+              <Suspense fallback={<LoadingFallback />}>
+                <Payment />
+              </Suspense>
+            </div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar"><PlatzAdminRefunds /></div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar"><PlatzAdminTransfer /></div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar"><PlatzAdminExpenses /></div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar"><PlatzAdminAds /></div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar"><PlatzAdminReviews /></div>
-            <div className="min-w-full h-full overflow-y-auto no-scrollbar"><Reels /></div>
+            <div className="min-w-full h-full overflow-y-auto no-scrollbar">
+              <Suspense fallback={<LoadingFallback />}>
+                <Reels />
+              </Suspense>
+            </div>
           </motion.div>
         </div>
       </main>
+
+      <BottomNav />
+
+      {/* Overlays */}
+      <AnimatePresence>
+        {activeOverlay === 'ai-scout' && <AIScout />}
+        {activeOverlay === 'notifs' && <Notifications />}
+        {activeOverlay === 'newpost' && <NewPostOverlay />}
+        {activeOverlay === 'story-create' && <StoryCreate />}
+        {activeOverlay === 'create-menu' && <CreateMenu />}
+        {activeOverlay === 'live-stream' && <LiveStreamOverlay />}
+        {activeOverlay === 'reels-create' && <ReelsCreationOverlay />}
+        {activeOverlay === 'admin-refunds' && isAdmin && <PlatzAdminRefunds />}
+        {activeOverlay === 'admin-transfer' && isAdmin && <PlatzAdminTransfer />}
+        {activeOverlay === 'admin-expenses' && isAdmin && <PlatzAdminExpenses />}
+        {activeOverlay === 'admin-ads' && isAdmin && <PlatzAdminAds />}
+        {activeOverlay === 'admin-reviews' && isAdmin && <PlatzAdminReviews />}
+        {profileUser && (
+          <UserProfile 
+            user={profileUser} 
+            onClose={() => {
+              setActiveProfileUserId(null);
+              setActiveOverlay('none');
+            }}
+            initialTab={activeOverlay === 'settings' ? 'settings' : 'posts'}
+          />
+        )}
+        {activeTeam && (
+          <TeamProfile 
+            team={activeTeam} 
+            onClose={() => setActiveTeamId(null)} 
+          />
+        )}
+        {activeMatchId && (
+          <MatchDetails 
+            match={DEMO_MATCHS.find(m => m.id === activeMatchId) || DEMO_MATCHS[0]} 
+            onClose={() => setActiveMatchId(null)} 
+          />
+        )}
+        {activeCourt && (
+          <CourtDetailsModal 
+            court={activeCourt} 
+            initialMode={courtModalMode}
+            onClose={() => setActiveCourtId(null)} 
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Global Sheets */}
+      <AnimatePresence>
+        {activeSheet === 'comments' && <CommentsSheet />}
+        {activeSheet === 'share' && <ShareSheet />}
+        {activeSheet === 'gift' && <GiftSheet />}
+      </AnimatePresence>
 
       <BottomNav />
 

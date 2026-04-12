@@ -1,6 +1,10 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Heart, MessageCircle, Share2, Bookmark, MoreHorizontal, PlusSquare, Gift, UserPlus, UserCheck, Eye, Activity, Brain, Flame, Zap, Target, Trophy, History } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { List } from 'react-window';
+import { AutoSizer } from 'react-virtualized-auto-sizer';
+import { PostSkeleton } from './PostSkeleton';
 import { Post, DEMO_USERS, DEMO_POSTS } from '@/types';
 import { SPORT_ROLES } from '@/constants/roles';
 import { Avatar, Button } from '../ui/UI';
@@ -16,18 +20,23 @@ export const Feed: React.FC = () => {
   const t = context.t;
   const [selectedStoryUser, setSelectedStoryUser] = React.useState<any | null>(null);
   const stories = DEMO_USERS.filter(u => u.hasStory || u.isLive);
+  const listRef = useRef<any>(null);
 
   useEffect(() => {
     if (activePostId) {
-      const element = document.getElementById(`post-${activePostId}`);
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
+      // In a virtualized list, we'd need to find the index of the post
+      // and use listRef.current.scrollToItem(index)
     }
   }, [activePostId]);
 
+  const { data: posts, isLoading } = useQuery({
+    queryKey: ['posts'],
+    queryFn: () => Promise.resolve(DEMO_POSTS),
+  });
+
   const sortedPosts = React.useMemo(() => {
-    return [...DEMO_POSTS].sort((a, b) => {
+    if (!posts) return [];
+    return [...posts].sort((a, b) => {
       const parseTime = (ts: string) => {
         if (!ts || ts === 'Now') return 0;
         const match = ts.match(/(\d+)\s*(h|d|w|m|y)/);
@@ -43,24 +52,16 @@ export const Feed: React.FC = () => {
       };
       return parseTime(a.timestamp) - parseTime(b.timestamp);
     });
-  }, []);
+  }, [posts]);
+
+  const Row = ({ index, style }: { index: number, style: React.CSSProperties }) => (
+    <div style={style} className="p-1">
+      <PostCard post={sortedPosts[index]} />
+    </div>
+  );
 
   return (
-    <div 
-      className="w-full pt-0"
-      onTouchStart={(e) => {
-        const touch = e.touches[0];
-        (e.currentTarget as any).startY = touch.clientY;
-      }}
-      onTouchEnd={(e) => {
-        const touch = e.changedTouches[0];
-        const startY = (e.currentTarget as any).startY;
-        if (touch.clientY - startY > 100) {
-          showToast(t('feed_refreshing'));
-          window.location.reload();
-        }
-      }}
-    >
+    <div className="w-full h-screen pt-0 flex flex-col">
       <AnimatePresence>
         {selectedStoryUser && (
           <StoryViewer 
@@ -72,7 +73,7 @@ export const Feed: React.FC = () => {
       </AnimatePresence>
 
       {/* Stories */}
-      <div className="w-full overflow-x-auto no-scrollbar py-4 px-4 border-b border-text-primary/5">
+      <div className="w-full overflow-x-auto no-scrollbar py-4 px-4 border-b border-text-primary/5 flex-shrink-0">
         <div className="flex gap-4 min-w-max">
           <div className="flex flex-col items-center gap-2 cursor-pointer group" onClick={() => setActiveOverlay('story-create')}>
             <div className="relative">
@@ -114,12 +115,20 @@ export const Feed: React.FC = () => {
       </div>
 
       {/* Posts */}
-      <div className="columns-1 md:columns-2 gap-6 px-4 logo-style-item !bg-transparent !border-none pb-6 mt-4">
-        {sortedPosts.map(post => (
-          <div key={post.id} id={`post-${post.id}`} className="break-inside-avoid mb-6">
-            <PostCard post={post} />
+      <div className="flex-1 w-full overflow-hidden">
+        {isLoading ? (
+          <div className="px-4 mt-4">
+            {[1, 2, 3].map(i => <PostSkeleton key={i} />)}
           </div>
-        ))}
+        ) : (
+          <div className="w-full h-full overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 p-2">
+            {sortedPosts.map((post) => (
+              <div key={post.id} className="w-full h-full">
+                <PostCard post={post} />
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -236,6 +245,7 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
             alt="post media" 
             className="w-full h-full object-cover"
             referrerPolicy="no-referrer"
+            loading="lazy"
           />
           
           {/* View Count Overlay */}
@@ -249,23 +259,36 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
       {post.media && post.type === 'reel' && (
         <div className="px-4 pb-4">
           <MediaPlayer 
-            url={post.media} 
+            url="https://www.youtube.com/watch?v=Wf9GncTMjjs" 
             autoPlay={true}
           />
         </div>
       )}
 
-      {post.storyShares && post.storyShares.count > 0 && (
-        <div className="px-4 pb-2">
+      {/* Separator */}
+      <div className="px-4 pb-2">
+        <div className="h-px bg-text-primary/10" />
+      </div>
+
+      <div className="px-4 pb-2 flex items-center gap-4">
+        <span 
+          onClick={() => setIsCommentsExpanded(!isCommentsExpanded)}
+          className={cn('inline-flex items-center gap-1.5 cursor-pointer transition-colors', isCommentsExpanded ? 'text-lime-primary' : 'text-text-primary/60 hover:text-lime-primary')}
+        >
+          <MessageCircle size={16} />
+          <span className="text-xs font-bold">{post.comments} Yorum</span>
+        </span>
+
+        {post.storyShares && post.storyShares.count > 0 && (
           <span 
             onClick={() => setIsStorySharesExpanded(!isStorySharesExpanded)}
-            className={cn('inline-flex items-center gap-1.5 cursor-pointer transition-colors', isStorySharesExpanded ? 'text-purple-500' : 'text-purple-500/70 hover:text-purple-500')}
+            className={cn('inline-flex items-center gap-1.5 cursor-pointer transition-colors', isStorySharesExpanded ? 'text-lime-primary' : 'text-text-primary/60 hover:text-lime-primary')}
           >
             <History size={16} />
-            <span className="text-xs font-bold">{post.storyShares.count}</span>
+            <span className="text-xs font-bold">{post.storyShares.count} Paylaşım</span>
           </span>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* Expandable Comments */}
       <AnimatePresence>
@@ -349,16 +372,6 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
         >
           <Heart size={18} className="sm:w-5 sm:h-5" fill={liked ? 'currentColor' : 'none'} />
           <span className="text-[10px] sm:text-xs font-bold">{post.likes + (liked ? 1 : 0)}</span>
-        </Button>
-
-        <Button 
-          variant="ghost" 
-          size="sm"
-          onClick={() => setIsCommentsExpanded(!isCommentsExpanded)}
-          className={cn('card-action-btn flex-1 sm:flex-none px-0 sm:px-3 h-8 sm:h-9', isCommentsExpanded ? 'text-lime-primary' : '')}
-        >
-          <MessageCircle size={18} className="sm:w-5 sm:h-5" />
-          <span className="text-[10px] sm:text-xs font-bold">{post.comments}</span>
         </Button>
 
         <Button 

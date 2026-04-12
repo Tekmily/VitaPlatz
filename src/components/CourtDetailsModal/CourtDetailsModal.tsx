@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Calendar, Clock, MapPin, CreditCard, CheckCircle2, User, Star, Heart, Share2, MessageSquare, Map, Navigation, ThumbsUp, Send, Info, Copy, Image as ImageIcon, Search, Users, Brain, Trophy } from 'lucide-react';
+import { X, Calendar, Clock, MapPin, CreditCard, CheckCircle2, User, Star, Heart, Share2, MessageSquare, Map, Navigation, ThumbsUp, Send, Info, Copy, Image as ImageIcon, Search, Users, Brain, Trophy, Mic } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Court, DEMO_USERS, Booking } from '@/types';
 import { cn } from '@/lib/utils';
 import { Button, Input, Avatar } from '../ui/UI';
 import { fetchImages } from '@/services/imageApi';
+import { LiveVoiceRoom } from '../MatchDetails/LiveVoiceRoom';
 
 interface Review {
   id: string;
@@ -242,6 +243,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
   const [newRating, setNewRating] = useState(5);
   const [galleryImages, setGalleryImages] = useState<string[]>([]);
   const [isLoadingGallery, setIsLoadingGallery] = useState(false);
+  const [showVoiceRoom, setShowVoiceRoom] = useState(false);
 
   useEffect(() => {
     if (activeTab === 'gallery' && galleryImages.length === 0) {
@@ -557,6 +559,26 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                       <div className="logo-style-item">
                         <div className="text-[10px] text-text-primary/40 uppercase font-black mb-1">Doluluk</div>
                         <div className="text-lg font-bold text-lime-primary">%{court.occupancy}</div>
+                      </div>
+                    </div>
+
+                    {/* Locker Room */}
+                    <div className="central-card !p-5 border-blue-500/30 bg-blue-500/5">
+                      <div className="flex items-start gap-4">
+                        <div className="w-12 h-12 bg-blue-500/20 rounded-2xl flex items-center justify-center text-blue-500 shrink-0">
+                          <Mic size={24} />
+                        </div>
+                        <div className="flex-1">
+                          <h3 className="font-bold text-lg text-blue-500">Soyunma Odası</h3>
+                          <p className="text-xs text-text-primary/60 mt-1 mb-3">Saha oyuncularına özel sesli sohbet odasına katıl ve taktikleri konuş.</p>
+                          <Button 
+                            variant="primary" 
+                            className="w-full bg-blue-500 hover:bg-blue-600 text-white font-black uppercase tracking-widest text-xs"
+                            onClick={() => setShowVoiceRoom(true)}
+                          >
+                            Odaya Katıl
+                          </Button>
+                        </div>
                       </div>
                     </div>
 
@@ -1270,6 +1292,16 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
           )}
         </div>
       </motion.div>
+
+      <AnimatePresence>
+        {showVoiceRoom && (
+          <LiveVoiceRoom 
+            matchName={court.name} 
+            onClose={() => setShowVoiceRoom(false)} 
+            type="locker-room"
+          />
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 };

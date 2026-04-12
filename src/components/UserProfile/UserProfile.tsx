@@ -1,5 +1,6 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import { motion, useMotionValue, useTransform, useSpring } from 'motion/react';
+import { AnimatePresence } from 'motion/react';
 import { X, MapPin, Calendar, Trophy, Star, Shield, Activity, Settings as SettingsIcon, LogOut, Moon, Sun, Bell, Lock, PlayCircle, Brain, History, CreditCard, UserPlus, UserCheck, Copy, Trash2, PauseCircle, Handshake, Send, Edit2, Check, Heart, MessageCircle, Share2, Palette } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Avatar, Button, Input, Textarea, Select, Toggle } from '../ui/UI';
@@ -39,6 +40,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
     lookingForMates: user.lookingForMates || []
   });
   const [followModalType, setFollowModalType] = React.useState<'followers' | 'following' | null>(null);
+  const [cancellingBookingId, setCancellingBookingId] = React.useState<string | null>(null);
   const [showColorPicker, setShowColorPicker] = React.useState(false);
 
   const isFollowing = currentUser.following.includes(user.id);

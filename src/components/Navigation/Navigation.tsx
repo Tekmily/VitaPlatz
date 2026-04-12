@@ -47,8 +47,14 @@ export const Sidebar: React.FC = () => {
         "hidden md:flex flex-col w-64 h-screen nav-glass text-text-sidebar border-r border-text-sidebar/10 fixed left-0 top-0 z-40 transition-transform duration-300",
         isSidebarCollapsed ? "-translate-x-full" : "translate-x-0"
       )}>
-        <div className="flex items-center gap-3 p-6 shrink-0 bg-transparent m-4">
-          <div className="w-[40px] h-[30px] bg-lime-primary cut-corner flex items-center justify-center font-display text-2xl text-black">
+        <div 
+          className="flex items-center gap-3 p-6 shrink-0 bg-transparent m-4 cursor-pointer"
+          onClick={() => {
+            setActiveTab(0);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+        >
+          <div className="w-[45px] h-[35px] bg-lime-primary cut-corner flex items-center justify-center font-display text-2xl text-black">
             V
           </div>
           <div className="flex items-center gap-1">
@@ -156,7 +162,6 @@ export const BottomNav: React.FC = () => {
     { icon: Radio, id: 3, label: t('live') },
     { icon: Trophy, id: 4, label: t('matches') },
     { icon: MapPin, id: 5, label: t('courts') },
-    { icon: Handshake, id: 'players', label: t('friends') },
     { icon: Users, id: 6, label: t('teams') },
     { icon: MessageSquare, id: 7, label: 'Fan Hubları' },
     { icon: BarChart3, id: 8, label: t('leaderboard') },
@@ -262,8 +267,14 @@ export const Topbar: React.FC = () => {
     )}>
       <div className="h-12 flex items-center justify-between px-2 md:px-4">
         {/* Mobile Logo */}
-        <div className="md:hidden flex items-center gap-1.5">
-          <div className="w-[40px] h-[30px] bg-lime-primary cut-corner flex items-center justify-center font-display text-xl text-black shadow-[0_0_15px_rgba(163,230,53,0.3)]">
+        <div 
+          className="md:hidden flex items-center gap-1.5 cursor-pointer"
+          onClick={() => {
+            setActiveTab(0);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+        >
+          <div className="w-[45px] h-[35px] bg-lime-primary cut-corner flex items-center justify-center font-display text-xl text-black shadow-[0_0_15px_rgba(163,230,53,0.3)]">
             V
           </div>
           <div className="flex items-baseline gap-0.5">

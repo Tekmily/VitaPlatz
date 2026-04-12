@@ -136,9 +136,13 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
         muted={muted}
         volume={volume}
         onProgress={handleProgress as any}
-        onDuration={(d: any) => setDuration(d)}
+        onReady={() => {
+          if (playerRef.current) {
+            setDuration(playerRef.current.getDuration());
+          }
+        }}
         style={{ position: 'absolute', top: 0, left: 0 }}
-        playsinline
+        playsInline
         config={{
           youtube: {
             playerVars: { 

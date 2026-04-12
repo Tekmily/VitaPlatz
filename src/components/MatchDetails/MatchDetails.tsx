@@ -23,6 +23,7 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
   const isUpcoming = match.status === 'upcoming';
   const isFinished = match.status === 'finished';
   const isLive = match.status === 'live';
+  const isTeamSport = ['Football', 'Basketball', 'Volleyball', 'Cricket', 'Rugby', 'American Football'].includes(match.sport);
 
   const handleMercenaryRequest = () => {
     setMercenaryRequested(true);
@@ -182,27 +183,7 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
               </div>
             )}
 
-            {/* Locker Room (Finished) */}
-            {isFinished && (
-              <div className="central-card !p-5 border-blue-500/30 bg-blue-500/5">
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-blue-500/20 rounded-2xl flex items-center justify-center text-blue-500 shrink-0">
-                    <Mic size={24} />
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="font-bold text-lg text-blue-500">Soyunma Odası</h3>
-                    <p className="text-xs text-text-primary/60 mt-1 mb-3">Maç bitti! Sadece bu maça katılanlara özel sesli sohbet odasına katıl ve maçın kritiğini yap.</p>
-                    <Button 
-                      variant="primary" 
-                      className="w-full bg-blue-500 hover:bg-blue-600 text-white font-black uppercase tracking-widest text-xs"
-                      onClick={() => setShowVoiceRoom(true)}
-                    >
-                      Odaya Katıl
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            )}
+            {/* Locker Room removed as requested */}
 
             <div className="space-y-4">
               <div className="flex items-center justify-between">
@@ -294,23 +275,27 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
                     <span className="animate-pulse w-2 h-2 rounded-full bg-white" /> Canlı Tribüne Katıl
                   </Button>
                 )}
-                <h3 className="font-bold text-lg flex items-center gap-2">
-                  <Target size={18} className="text-lime-primary" />
-                  Maç Tahmini
-                </h3>
-                <div className="central-card !p-4 space-y-3">
-                  <p className="text-sm font-bold text-text-primary/80">Sence maçı kim kazanır?</p>
-                  <div className="grid grid-cols-2 gap-3">
-                    <Button variant="outline" className="text-xs font-bold">{match.teamA.name}</Button>
-                    <Button variant="outline" className="text-xs font-bold">{match.teamB.name}</Button>
-                  </div>
-                  <div className="text-xs text-text-primary/40 text-center">142 kişi tahmin yaptı</div>
-                </div>
+                {isTeamSport && (
+                  <>
+                    <h3 className="font-bold text-lg flex items-center gap-2">
+                      <Target size={18} className="text-lime-primary" />
+                      Maç Tahmini
+                    </h3>
+                    <div className="central-card !p-4 space-y-3">
+                      <p className="text-sm font-bold text-text-primary/80">Sence maçı kim kazanır?</p>
+                      <div className="grid grid-cols-2 gap-3">
+                        <Button variant="outline" className="text-xs font-bold">{match.teamA.name}</Button>
+                        <Button variant="outline" className="text-xs font-bold">{match.teamB.name}</Button>
+                      </div>
+                      <div className="text-xs text-text-primary/40 text-center">142 kişi tahmin yaptı</div>
+                    </div>
+                  </>
+                )}
               </div>
             )}
 
             {/* Match Hero Voting (Finished or Live) */}
-            {(isLive || isFinished) && (
+            {(isLive || isFinished) && isTeamSport && (
               <div className="space-y-4">
                 {isFinished && (
                   <div className="bg-lime-primary/10 border border-lime-primary/30 p-4 rounded-xl flex items-start gap-3">
