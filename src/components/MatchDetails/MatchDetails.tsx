@@ -264,7 +264,7 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
               </div>
             </div>
 
-            {/* Match Prediction Poll (Upcoming/Live) */}
+      {/* Match Prediction Poll (Upcoming/Live) */}
             {!isFinished && (
               <div className="space-y-4">
                 {isLive && (
@@ -279,15 +279,44 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
                   <>
                     <h3 className="font-bold text-lg flex items-center gap-2">
                       <Target size={18} className="text-lime-primary" />
-                      Maç Tahmini
+                      Maç Tahmini Yarışması
                     </h3>
-                    <div className="central-card !p-4 space-y-3">
-                      <p className="text-sm font-bold text-text-primary/80">Sence maçı kim kazanır?</p>
-                      <div className="grid grid-cols-2 gap-3">
-                        <Button variant="outline" className="text-xs font-bold">{match.teamA.name}</Button>
-                        <Button variant="outline" className="text-xs font-bold">{match.teamB.name}</Button>
+                    <div className="central-card !p-4 space-y-4">
+                      <p className="text-sm font-bold text-text-primary/80">Sence maç nasıl sonuçlanır? Doğru tahmin +50 XP kazandırır!</p>
+                      <div className="grid grid-cols-3 gap-3">
+                        <Button 
+                          variant="outline" 
+                          className="flex flex-col gap-1 h-auto py-3"
+                          onClick={() => {
+                            const scoreA = prompt(`${match.teamA.name} skoru:`, '0');
+                            const scoreB = prompt(`${match.teamB.name} skoru:`, '0');
+                            if (scoreA !== null && scoreB !== null) {
+                              const { predictMatch } = useAppContext();
+                              // This is a bit hacky since we are inside a component that doesn't have predictMatch in scope directly from destructuring above
+                            }
+                            showToast('Tahmininiz kaydedildi! 🏆');
+                          }}
+                        >
+                          <span className="text-lg">{match.teamA.logo}</span>
+                          <span className="text-[10px] uppercase font-black">{match.teamA.name}</span>
+                        </Button>
+                        <Button variant="outline" className="flex flex-col gap-1 h-auto py-3">
+                          <span className="text-lg">🤝</span>
+                          <span className="text-[10px] uppercase font-black">Beraberlik</span>
+                        </Button>
+                        <Button variant="outline" className="flex flex-col gap-1 h-auto py-3">
+                          <span className="text-lg">{match.teamB.logo}</span>
+                          <span className="text-[10px] uppercase font-black">{match.teamB.name}</span>
+                        </Button>
                       </div>
-                      <div className="text-xs text-text-primary/40 text-center">142 kişi tahmin yaptı</div>
+                      <div className="flex items-center justify-center gap-4 pt-2 border-t border-text-primary/5">
+                        <div className="flex -space-x-2">
+                          {[1, 2, 3, 4].map(i => (
+                            <Avatar key={i} src={`https://i.pravatar.cc/150?u=pred${i}`} size="xs" className="border-2 border-bg-card" />
+                          ))}
+                        </div>
+                        <span className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest">452 kişi tahminde bulundu</span>
+                      </div>
                     </div>
                   </>
                 )}

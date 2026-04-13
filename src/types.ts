@@ -83,6 +83,15 @@ export interface User {
   extraDetails?: Record<string, any>;
   mateGroups?: MateGroup[];
   scoutStats?: ScoutStats;
+  healthData?: HealthData;
+  isSponsored?: boolean;
+}
+
+export interface HealthData {
+  steps: number;
+  calories: number;
+  activeMinutes: number;
+  lastSync: string;
 }
 
 export interface ScoutStats {
@@ -164,6 +173,7 @@ export interface Match {
   timestamp: string;
   image?: string;
   channel?: string;
+  predictions?: { userId: string; teamA: number; teamB: number }[];
 }
 
 export interface Court {
@@ -219,28 +229,21 @@ export interface Team {
   chemistryScore?: number; // 0-100
 }
 
-export const DEMO_TEAMS: Team[] = [
-  { id: 't1', name: 'FC Wolves', logo: '🐺', members: 24, wins: 45, points: 1200, xp: 8500, branch: 'Football', bio: 'Elite football club based in Istanbul.', chemistryScore: 92 },
-  { id: 't2', name: 'Berlin Ballers', logo: '🏀', members: 12, wins: 32, points: 850, xp: 6200, branch: 'Basketball', bio: 'Street basketball legends from Berlin.', chemistryScore: 78 },
-  { id: 't3', name: 'Ankara Aces', logo: '🎾', members: 8, wins: 15, points: 400, xp: 3100, branch: 'Tennis', bio: 'Professional tennis academy.', chemistryScore: 65 },
-  { id: 't4', name: 'London Lions', logo: '🦁', members: 20, wins: 28, points: 700, xp: 5500, branch: 'Football', bio: 'Strong football team from London.' },
-  { id: 't5', name: 'Tokyo Titans', logo: '⚔️', members: 15, wins: 20, points: 600, xp: 4800, branch: 'MMA', bio: 'Elite MMA fighters from Tokyo.' },
-  { id: 't6', name: 'Paris Pacers', logo: '🏃', members: 10, wins: 10, points: 300, xp: 2500, branch: 'Running', bio: 'Professional running club.' },
-  { id: 't7', name: 'Rome Raiders', logo: '🏐', members: 14, wins: 25, points: 750, xp: 5800, branch: 'Volleyball', bio: 'Volleyball team from Rome.' },
-  { id: 't8', name: 'Madrid Masters', logo: '🎾', members: 6, wins: 18, points: 500, xp: 4000, branch: 'Tennis', bio: 'Elite tennis masters.' },
-  { id: 't9', name: 'New York Nets', logo: '🏀', members: 11, wins: 30, points: 900, xp: 6500, branch: 'Basketball', bio: 'Urban basketball team.' },
-  { id: 't10', name: 'Sydney Sharks', logo: '🦈', members: 18, wins: 22, points: 650, xp: 5000, branch: 'Swimming', bio: 'Professional swimming club.' },
-  { id: 't11', name: 'Cairo Kings', logo: '👑', members: 22, wins: 26, points: 720, xp: 5600, branch: 'Football', bio: 'Football royalty from Cairo.' },
-  { id: 't12', name: 'Toronto Tigers', logo: '🐅', members: 13, wins: 19, points: 550, xp: 4200, branch: 'MMA', bio: 'Fierce MMA fighters.' },
-  { id: 't13', name: 'Dubai Dashers', logo: '⚡', members: 9, wins: 12, points: 350, xp: 2800, branch: 'Running', bio: 'Fast runners from Dubai.' },
-  { id: 't14', name: 'Rio Rebels', logo: '🏐', members: 16, wins: 24, points: 700, xp: 5400, branch: 'Volleyball', bio: 'Rebellious volleyball team.' },
-  { id: 't15', name: 'Moscow Meteors', logo: '☄️', members: 7, wins: 16, points: 450, xp: 3500, branch: 'Tennis', bio: 'Fast-paced tennis players.' },
-  { id: 't16', name: 'Seoul Stars', logo: '⭐', members: 12, wins: 28, points: 800, xp: 6000, branch: 'Basketball', bio: 'Star basketball players.' },
-  { id: 't17', name: 'Cape Town Currents', logo: '🌊', members: 19, wins: 21, points: 600, xp: 4600, branch: 'Swimming', bio: 'Swimming club from Cape Town.' },
-  { id: 't18', name: 'Mumbai Monarchs', logo: '🏰', members: 25, wins: 27, points: 750, xp: 5900, branch: 'Football', bio: 'Football monarchs from Mumbai.' },
-  { id: 't19', name: 'Chicago Champs', logo: '🏆', members: 14, wins: 35, points: 950, xp: 7000, branch: 'Basketball', bio: 'Championship basketball team.' },
-  { id: 't20', name: 'Athens Athletes', logo: '🏛️', members: 10, wins: 14, points: 400, xp: 3200, branch: 'Running', bio: 'Athletes from Athens.' },
-];
+export const DEMO_TEAMS: Team[] = Array.from({ length: 100 }).map((_, i) => {
+  const sport = ['Football', 'Cricket', 'Basketball', 'Hockey', 'Tennis', 'Volleyball', 'Table Tennis', 'Badminton', 'Baseball', 'Rugby', 'Golf', 'American Football', 'Athletics', 'Swimming', 'Fitness', 'Cycling', 'Amateur Football', 'Padel', 'Club Tennis', 'Street Basketball', 'Beach Volleyball', 'Club Badminton', 'Club Table Tennis', 'Squash', 'Handball', 'Boxing', 'Judo', 'Taekwondo', 'Karate', 'Wrestling', 'Weightlifting', 'Rowing', 'Canoeing', 'Sailing', 'Triathlon', 'Archery', 'Shooting', 'Skateboarding', 'Climbing', 'Surfing', 'Figure Skating', 'Speed Skating', 'Curling', 'Snowboarding', 'Alpine Skiing', 'Cross-country Skiing', 'MMA', 'Running', 'Other'][i % 49];
+  return {
+    id: `t${i + 1}`,
+    name: `${sport} Club ${i + 1}`,
+    logo: '🛡️',
+    members: 10 + (i % 15),
+    wins: i % 30,
+    points: i * 10,
+    xp: i * 100,
+    branch: sport as any,
+    bio: `Official ${sport} team.`,
+    chemistryScore: 50 + (i % 50)
+  };
+});
 
 export const DEMO_USERS: User[] = [
   {
@@ -1350,104 +1353,62 @@ export const DEMO_USERS: User[] = [
   }
 ];
 
-export const DEMO_POSTS: Post[] = [
-  { id: 'p1', userId: '1', type: 'post', content: 'Great training session today! Feeling stronger than ever. #football #training', media: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80', likes: 45, comments: 12, gifts: 5, reposts: 3, views: 1200, timestamp: '2h ago', storyShares: { count: 5, users: [{ id: '2', name: 'Ali Öztürk', avatar: 'https://i.pravatar.cc/150?u=ali' }, { id: '3', name: 'Sude Kaya', avatar: 'https://i.pravatar.cc/150?u=sude' }] }, repostedBy: ['2', '3', '4'] },
-  { id: 'p2', userId: '2', type: 'poll', content: 'Who is the GOAT of basketball?', pollOptions: [{ text: 'Michael Jordan', votes: 120 }, { text: 'LeBron James', votes: 95 }, { text: 'Kobe Bryant', votes: 80 }], likes: 230, comments: 45, gifts: 12, reposts: 15, views: 5400, timestamp: '5h ago', storyShares: { count: 12, users: [{ id: '1', name: 'Yusuf TEKMIL', avatar: 'https://i.pravatar.cc/150?u=yusuf' }, { id: '4', name: 'Can Yılmaz', avatar: 'https://i.pravatar.cc/150?u=can' }] }, repostedBy: ['1', '5', '6'] },
-  { id: 'p3', userId: '6', type: 'reel', content: 'Knockout training! 🥊', media: 'https://assets.mixkit.co/videos/preview/mixkit-boxer-training-with-a-punching-bag-in-a-gym-31224-large.mp4', likes: 1200, comments: 89, gifts: 45, reposts: 120, views: 15000, timestamp: '1d ago', storyShares: { count: 45, users: [{ id: '5', name: 'Zeynep Demir', avatar: 'https://i.pravatar.cc/150?u=zeynep' }, { id: '7', name: 'Burak Şahin', avatar: 'https://i.pravatar.cc/150?u=burak' }, { id: '8', name: 'Elif Çelik', avatar: 'https://i.pravatar.cc/150?u=elif' }] }, repostedBy: ['2', '3'] },
-  { id: 'p4', userId: '3', type: 'post', content: 'Tennis match was intense today! 🎾', media: 'https://images.unsplash.com/photo-1595435064212-c4818826d730?auto=format&fit=crop&w=800&q=80', likes: 30, comments: 5, gifts: 2, reposts: 1, views: 800, timestamp: '1d ago', storyShares: { count: 2, users: [{ id: '1', name: 'Yusuf TEKMIL', avatar: 'https://i.pravatar.cc/150?u=yusuf' }] }, repostedBy: ['4'] },
-  { id: 'p5', userId: '4', type: 'post', content: 'Swimming laps to clear my head. 🏊‍♂️', likes: 55, comments: 8, gifts: 3, reposts: 0, views: 1100, timestamp: '2d ago', storyShares: { count: 1, users: [{ id: '2', name: 'Ali Öztürk', avatar: 'https://i.pravatar.cc/150?u=ali' }] } },
-  { id: 'p6', userId: '5', type: 'post', content: 'Volleyball practice is tough but fun!', likes: 20, comments: 2, gifts: 1, reposts: 0, views: 400, timestamp: '2d ago', storyShares: { count: 0, users: [] } },
-  { id: 'p7', userId: '7', type: 'post', content: 'Morning run in the park. 🏃‍♀️', media: 'https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=800&q=80', likes: 75, comments: 10, gifts: 4, reposts: 2, views: 2200, timestamp: '3d ago', storyShares: { count: 8, users: [{ id: '3', name: 'Sude Kaya', avatar: 'https://i.pravatar.cc/150?u=sude' }, { id: '4', name: 'Can Yılmaz', avatar: 'https://i.pravatar.cc/150?u=can' }] }, repostedBy: ['1', '2'] },
-  { id: 'p8', userId: '8', type: 'post', content: 'Tactical analysis session. ⚽', likes: 90, comments: 15, gifts: 6, reposts: 5, views: 3100, timestamp: '3d ago', storyShares: { count: 15, users: [{ id: '1', name: 'Yusuf TEKMIL', avatar: 'https://i.pravatar.cc/150?u=yusuf' }, { id: '2', name: 'Ali Öztürk', avatar: 'https://i.pravatar.cc/150?u=ali' }] }, repostedBy: ['3', '4', '5'] },
-  { id: 'p9', userId: '1', type: 'post', content: 'New gear day! 👟', media: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80', likes: 150, comments: 25, gifts: 10, reposts: 8, views: 4500, timestamp: '4d ago', storyShares: { count: 22, users: [{ id: '5', name: 'Zeynep Demir', avatar: 'https://i.pravatar.cc/150?u=zeynep' }, { id: '6', name: 'Ahmet Yılmaz', avatar: 'https://i.pravatar.cc/150?u=ahmet' }] }, repostedBy: ['2', '7', '8'] },
-  { id: 'p10', userId: '2', type: 'post', content: 'Basketball court vibes. 🏀', media: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=800&q=80', likes: 200, comments: 30, gifts: 15, reposts: 12, views: 6000, timestamp: '4d ago', storyShares: { count: 35, users: [{ id: '7', name: 'Burak Şahin', avatar: 'https://i.pravatar.cc/150?u=burak' }, { id: '8', name: 'Elif Çelik', avatar: 'https://i.pravatar.cc/150?u=elif' }, { id: '3', name: 'Sude Kaya', avatar: 'https://i.pravatar.cc/150?u=sude' }] }, repostedBy: ['1', '4', '5', '6'] },
-  { id: 'p11', userId: '6', type: 'post', content: 'Recovery is key. 🧘‍♂️', likes: 110, comments: 12, gifts: 8, reposts: 2, views: 2800, timestamp: '5d ago', storyShares: { count: 4, users: [{ id: '1', name: 'Yusuf TEKMIL', avatar: 'https://i.pravatar.cc/150?u=yusuf' }] }, repostedBy: ['2'] },
-  { id: 'p12', userId: '3', type: 'post', content: 'Tournament preparation. 🎾', likes: 40, comments: 6, gifts: 3, reposts: 1, views: 950, timestamp: '5d ago', storyShares: { count: 3, users: [{ id: '2', name: 'Ali Öztürk', avatar: 'https://i.pravatar.cc/150?u=ali' }] }, repostedBy: ['1'] },
-  { id: 'p13', userId: '4', type: 'post', content: 'Water resistance training. 🏊‍♂️', likes: 65, comments: 9, gifts: 5, reposts: 3, views: 1600, timestamp: '6d ago', storyShares: { count: 7, users: [{ id: '5', name: 'Zeynep Demir', avatar: 'https://i.pravatar.cc/150?u=zeynep' }] }, repostedBy: ['1', '2'] },
-  { id: 'p14', userId: '5', type: 'post', content: 'Team bonding! 🏐', media: 'https://images.unsplash.com/photo-1592656094267-764a45160876?auto=format&fit=crop&w=800&q=80', likes: 35, comments: 4, gifts: 2, reposts: 0, views: 850, timestamp: '6d ago', storyShares: { count: 1, users: [{ id: '8', name: 'Elif Çelik', avatar: 'https://i.pravatar.cc/150?u=elif' }] } },
-  { id: 'p15', userId: '7', type: 'post', content: 'Marathon training update. 🏃‍♀️', likes: 85, comments: 11, gifts: 4, reposts: 4, views: 2400, timestamp: '7d ago', storyShares: { count: 9, users: [{ id: '1', name: 'Yusuf TEKMIL', avatar: 'https://i.pravatar.cc/150?u=yusuf' }, { id: '6', name: 'Ahmet Yılmaz', avatar: 'https://i.pravatar.cc/150?u=ahmet' }] }, repostedBy: ['2', '3'] },
-  { id: 'p16', userId: '8', type: 'post', content: 'Football strategy meeting. ⚽', likes: 95, comments: 18, gifts: 7, reposts: 6, views: 3200, timestamp: '7d ago', storyShares: { count: 14, users: [{ id: '3', name: 'Sude Kaya', avatar: 'https://i.pravatar.cc/150?u=sude' }, { id: '4', name: 'Can Yılmaz', avatar: 'https://i.pravatar.cc/150?u=can' }] }, repostedBy: ['1', '2', '5'] },
-  { id: 'p17', userId: '1', type: 'post', content: 'Hard work pays off. 🏆', likes: 300, comments: 50, gifts: 25, reposts: 45, views: 8500, timestamp: '1w ago', storyShares: { count: 55, users: [{ id: '2', name: 'Ali Öztürk', avatar: 'https://i.pravatar.cc/150?u=ali' }, { id: '5', name: 'Zeynep Demir', avatar: 'https://i.pravatar.cc/150?u=zeynep' }, { id: '7', name: 'Burak Şahin', avatar: 'https://i.pravatar.cc/150?u=burak' }] }, repostedBy: ['2', '3', '4', '5', '6'] },
-  { id: 'p18', userId: '2', type: 'post', content: 'Dunk contest practice. 🏀', media: 'https://images.unsplash.com/photo-1504450758481-7338eba7524a?auto=format&fit=crop&w=800&q=80', likes: 400, comments: 60, gifts: 35, reposts: 65, views: 12000, timestamp: '1w ago', storyShares: { count: 80, users: [{ id: '1', name: 'Yusuf TEKMIL', avatar: 'https://i.pravatar.cc/150?u=yusuf' }, { id: '3', name: 'Sude Kaya', avatar: 'https://i.pravatar.cc/150?u=sude' }, { id: '8', name: 'Elif Çelik', avatar: 'https://i.pravatar.cc/150?u=elif' }] }, repostedBy: ['1', '3', '4', '5', '6', '7'] },
-  { id: 'p19', userId: '6', type: 'post', content: 'Sparring session. 🥊', likes: 250, comments: 35, gifts: 20, reposts: 18, views: 7200, timestamp: '1w ago', storyShares: { count: 42, users: [{ id: '4', name: 'Can Yılmaz', avatar: 'https://i.pravatar.cc/150?u=can' }, { id: '5', name: 'Zeynep Demir', avatar: 'https://i.pravatar.cc/150?u=zeynep' }] }, repostedBy: ['1', '2'] },
-  { id: 'p20', userId: '3', type: 'post', content: 'Tennis court sunset. 🎾', media: 'https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=800&q=80', likes: 120, comments: 20, gifts: 10, reposts: 12, views: 3500, timestamp: '1w ago', storyShares: { count: 18, users: [{ id: '1', name: 'Yusuf TEKMIL', avatar: 'https://i.pravatar.cc/150?u=yusuf' }, { id: '7', name: 'Burak Şahin', avatar: 'https://i.pravatar.cc/150?u=burak' }] }, repostedBy: ['1', '2'] },
-  { id: 'p21', userId: '1', type: 'post', content: 'Padel is the new addiction! 🎾 #padel #sport', media: 'https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=800&q=80', likes: 88, comments: 14, gifts: 6, reposts: 4, views: 2100, timestamp: '1h ago', storyShares: { count: 12, users: [{ id: '2', name: 'Ali Öztürk', avatar: 'https://i.pravatar.cc/150?u=ali' }, { id: '8', name: 'Elif Çelik', avatar: 'https://i.pravatar.cc/150?u=elif' }] }, repostedBy: ['2', '3'] },
-  { id: 'p22', userId: '2', type: 'post', content: 'Cricket nets today. 🏏 #cricket #nets', media: 'https://images.unsplash.com/photo-1531415074968-036ba1b575da?auto=format&fit=crop&w=800&q=80', likes: 112, comments: 19, gifts: 9, reposts: 7, views: 3400, timestamp: '3h ago', storyShares: { count: 16, users: [{ id: '3', name: 'Sude Kaya', avatar: 'https://i.pravatar.cc/150?u=sude' }, { id: '6', name: 'Ahmet Yılmaz', avatar: 'https://i.pravatar.cc/150?u=ahmet' }] }, repostedBy: ['1', '4'] },
-  { id: 'p23', userId: '4', type: 'post', content: 'Morning laps at the pool. 🏊‍♂️ #swimming #fitness', media: 'https://images.unsplash.com/photo-1530541930197-ff16ac968b0e?auto=format&fit=crop&w=800&q=80', likes: 67, comments: 8, gifts: 4, reposts: 2, views: 1800, timestamp: '4h ago', storyShares: { count: 5, users: [{ id: '1', name: 'Yusuf TEKMIL', avatar: 'https://i.pravatar.cc/150?u=yusuf' }] }, repostedBy: ['1'] },
-  { id: 'p24', userId: '6', type: 'post', content: 'MMA sparring was tough! 🥊 #mma #training', media: 'https://images.unsplash.com/photo-1599058917212-d750089bc07e?auto=format&fit=crop&w=800&q=80', likes: 340, comments: 42, gifts: 28, reposts: 35, views: 9800, timestamp: '5h ago', storyShares: { count: 65, users: [{ id: '2', name: 'Ali Öztürk', avatar: 'https://i.pravatar.cc/150?u=ali' }, { id: '5', name: 'Zeynep Demir', avatar: 'https://i.pravatar.cc/150?u=zeynep' }, { id: '7', name: 'Burak Şahin', avatar: 'https://i.pravatar.cc/150?u=burak' }] }, repostedBy: ['1', '2', '3', '4', '5'] },
-  { id: 'p25', userId: '7', type: 'post', content: 'New PB on the 10k! 🏃‍♀️ #running #pb', media: 'https://images.unsplash.com/photo-1552674605-db6ffd4faceb?auto=format&fit=crop&w=800&q=80', likes: 156, comments: 22, gifts: 12, reposts: 18, views: 4200, timestamp: '6h ago', storyShares: { count: 24, users: [{ id: '3', name: 'Sude Kaya', avatar: 'https://i.pravatar.cc/150?u=sude' }, { id: '4', name: 'Can Yılmaz', avatar: 'https://i.pravatar.cc/150?u=can' }, { id: '8', name: 'Elif Çelik', avatar: 'https://i.pravatar.cc/150?u=elif' }] }, repostedBy: ['1', '2', '3'] },
-  { id: 'p26', userId: '1', type: 'reel', content: 'Yeni Padel Kortumuz Açıldı! 🎾 Muhteşem zemin ve ışıklandırma ile gece maçları bir başka. #padel #facility #sports', media: 'https://images.unsplash.com/photo-1554068865-24cecd4e34b8?auto=format&fit=crop&w=800&q=80', likes: 850, comments: 45, gifts: 15, reposts: 120, views: 12500, timestamp: 'Now', isMVP: true, repostedBy: ['2', '3', '4', '5'] },
-  { id: 'p27', userId: '3', type: 'post', content: 'Morning yoga session to start the day right. 🧘‍♀️ #yoga #wellness', media: 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=800&q=80', likes: 92, comments: 14, gifts: 5, reposts: 2, views: 1500, timestamp: '1h ago', repostedBy: ['1'] },
-  { id: 'p28', userId: '5', type: 'post', content: 'Beach volleyball tournament this weekend! Who is coming? 🏐🏖️', media: 'https://images.unsplash.com/photo-1612872087720-bb876e2e67d1?auto=format&fit=crop&w=800&q=80', likes: 210, comments: 35, gifts: 12, reposts: 25, views: 4200, timestamp: '3h ago', repostedBy: ['1', '2', '3'] },
-  { id: 'p29', userId: '8', type: 'post', content: 'Analyzing last night\'s match. Some great tactical moves! ⚽📈', media: 'https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=800&q=80', likes: 145, comments: 22, gifts: 8, reposts: 12, views: 3800, timestamp: '6h ago', repostedBy: ['1', '4'] },
-  { id: 'p30', userId: '2', type: 'post', content: 'Late night hoops. The grind never stops. 🏀🌙', media: 'https://images.unsplash.com/photo-1519861531473-9200262188bf?auto=format&fit=crop&w=800&q=80', likes: 178, comments: 28, gifts: 10, reposts: 15, views: 4500, timestamp: '8h ago', repostedBy: ['1', '3', '5'] },
-  { id: 'p31', userId: '4', type: 'post', content: 'New personal record in deadlift! 🏋️‍♂️ 200kg club! #gym #powerlifting', likes: 450, comments: 55, gifts: 30, reposts: 20, views: 8000, timestamp: '10h ago', repostedBy: ['1', '2', '6'] },
-  { id: 'p32', userId: '6', type: 'post', content: 'Boxing is 90% mental. 🧠🥊 #boxing #mindset', likes: 320, comments: 25, gifts: 15, reposts: 10, views: 5000, timestamp: '12h ago', repostedBy: ['3', '5'] },
-  { id: 'p33', userId: '7', type: 'post', content: 'Trail running in the mountains. The view is worth the climb! ⛰️🏃‍♀️', media: 'https://images.unsplash.com/photo-1538805060514-97d9cc17730c?auto=format&fit=crop&w=800&q=80', likes: 280, comments: 30, gifts: 12, reposts: 8, views: 4200, timestamp: '14h ago', repostedBy: ['1', '4'] },
-  { id: 'p34', userId: '1', type: 'post', content: 'Padel tournament finals tomorrow! Wish us luck. 🎾🏆', likes: 190, comments: 40, gifts: 20, reposts: 15, views: 3500, timestamp: '16h ago', repostedBy: ['2', '3', '5'] },
-  { id: 'p35', userId: '3', type: 'post', content: 'Tennis drills for better footwork. 🎾👟', media: 'https://images.unsplash.com/photo-1595435064212-c4818826d730?auto=format&fit=crop&w=800&q=80', likes: 110, comments: 15, gifts: 5, reposts: 4, views: 2000, timestamp: '18h ago', repostedBy: ['1', '6'] },
-  { id: 'p36', userId: '5', type: 'post', content: 'Volleyball team dinner! 🏐🍕 #teamwork', likes: 150, comments: 20, gifts: 8, reposts: 5, views: 2500, timestamp: '20h ago', repostedBy: ['2', '4'] },
-  { id: 'p37', userId: '8', type: 'post', content: 'Football scouting trip. Looking for the next star! ⚽👀', likes: 230, comments: 35, gifts: 15, reposts: 12, views: 4800, timestamp: '22h ago', repostedBy: ['1', '3', '7'] },
-  { id: 'p38', userId: '2', type: 'post', content: 'Basketball shooting practice. 1000 shots a day. 🏀🔥', likes: 310, comments: 45, gifts: 25, reposts: 18, views: 6200, timestamp: '1d ago', repostedBy: ['1', '4', '5'] },
-  { id: 'p39', userId: '4', type: 'post', content: 'Swimming technique analysis. Every second counts. 🏊‍♂️⏱️', likes: 140, comments: 18, gifts: 10, reposts: 6, views: 2800, timestamp: '1d ago', repostedBy: ['2', '6'] },
-  { id: 'p40', userId: '6', type: 'post', content: 'MMA conditioning is no joke. 🥊💦', likes: 420, comments: 50, gifts: 35, reposts: 25, views: 9500, timestamp: '1d ago', repostedBy: ['1', '3', '5', '7'] },
-  { id: 'p41', userId: '7', type: 'post', content: 'Running in the rain. No excuses! 🏃‍♀️🌧️', likes: 180, comments: 22, gifts: 12, reposts: 10, views: 3400, timestamp: '2d ago', repostedBy: ['1', '4'] },
-  { id: 'p42', userId: '1', type: 'post', content: 'Padel court maintenance. Keeping it pro! 🎾🧹', likes: 95, comments: 12, gifts: 5, reposts: 3, views: 1800, timestamp: '2d ago', repostedBy: ['2', '3'] },
-  { id: 'p43', userId: '3', type: 'post', content: 'Tennis racket restringing. Ready for the match! 🎾🧵', likes: 75, comments: 10, gifts: 4, reposts: 2, views: 1500, timestamp: '2d ago', repostedBy: ['1', '5'] },
-  { id: 'p44', userId: '5', type: 'post', content: 'Volleyball jump training. Reaching new heights! 🏐🚀', likes: 210, comments: 28, gifts: 15, reposts: 12, views: 4100, timestamp: '3d ago', repostedBy: ['2', '4', '6'] },
-  { id: 'p45', userId: '8', type: 'post', content: 'Football tactics board. Planning the win. ⚽📋', likes: 165, comments: 24, gifts: 12, reposts: 8, views: 3200, timestamp: '3d ago', repostedBy: ['1', '3', '7'] },
-  { id: 'p46', userId: '2', type: 'post', content: 'Basketball defensive drills. Defense wins championships! 🏀🛡️', likes: 280, comments: 38, gifts: 20, reposts: 14, views: 5500, timestamp: '3d ago', repostedBy: ['1', '4', '5'] },
-  { id: 'p47', userId: '4', type: 'post', content: 'Swimming recovery session. Ice baths are cold! 🏊‍♂️❄️', likes: 125, comments: 15, gifts: 8, reposts: 5, views: 2400, timestamp: '4d ago', repostedBy: ['2', '6'] },
-  { id: 'p48', userId: '6', type: 'post', content: 'MMA grappling session. Technique over strength. 🥊🥋', likes: 380, comments: 45, gifts: 30, reposts: 22, views: 8200, timestamp: '4d ago', repostedBy: ['1', '3', '5', '7'] },
-  { id: 'p49', userId: '7', type: 'post', content: 'Running nutrition. Fueling for the marathon. 🏃‍♀️🍌', likes: 155, comments: 20, gifts: 10, reposts: 7, views: 3100, timestamp: '4d ago', repostedBy: ['1', '4'] },
-  { id: 'p50', userId: '1', type: 'post', content: 'Padel community is growing! 🎾🤝 #padelfamily', likes: 240, comments: 32, gifts: 18, reposts: 12, views: 4500, timestamp: '5d ago', repostedBy: ['2', '3', '5', '6'] },
-];
+export const DEMO_POSTS: Post[] = Array.from({ length: 100 }).map((_, i) => {
+  const sport = ['Football', 'Cricket', 'Basketball', 'Hockey', 'Tennis', 'Volleyball', 'Table Tennis', 'Badminton', 'Baseball', 'Rugby', 'Golf', 'American Football', 'Athletics', 'Swimming', 'Fitness', 'Cycling', 'Amateur Football', 'Padel', 'Club Tennis', 'Street Basketball', 'Beach Volleyball', 'Club Badminton', 'Club Table Tennis', 'Squash', 'Handball', 'Boxing', 'Judo', 'Taekwondo', 'Karate', 'Wrestling', 'Weightlifting', 'Rowing', 'Canoeing', 'Sailing', 'Triathlon', 'Archery', 'Shooting', 'Skateboarding', 'Climbing', 'Surfing', 'Figure Skating', 'Speed Skating', 'Curling', 'Snowboarding', 'Alpine Skiing', 'Cross-country Skiing', 'MMA', 'Running', 'Other'][i % 49];
+  const isReel = i % 5 === 0;
+  return {
+    id: `p${i + 1}`,
+    userId: `${(i % 8) + 1}`,
+    type: isReel ? 'reel' : 'post',
+    content: `Amazing ${sport} action! 🏆 #sports #${sport.replace(/\s+/g, '').toLowerCase()}`,
+    media: isReel ? 'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4' : 'https://images.unsplash.com/photo-1518605368461-1e1252220a4c?auto=format&fit=crop&w=800&q=80',
+    likes: 10 + (i * 7) % 500,
+    comments: i % 50,
+    gifts: i % 20,
+    reposts: i % 30,
+    views: 100 + (i * 13) % 10000,
+    timestamp: `${(i % 24) + 1}h ago`,
+    repostedBy: i % 3 === 0 ? ['1', '2'] : []
+  };
+});
 
-export const DEMO_MATCHS: Match[] = [
-  { id: 'm1', sport: 'Football', teamA: { name: 'FC Wolves', logo: '🐺', score: 2 }, teamB: { name: 'Red Stars', logo: '⭐', score: 1 }, status: 'live', minute: 67, timestamp: 'Now', image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80', channel: 'beIN Sports 1' },
-  { id: 'm2', sport: 'Basketball', teamA: { name: 'Berlin Ballers', logo: '🏀', score: 88 }, teamB: { name: 'City Hoops', logo: '🏙️', score: 92 }, status: 'live', minute: 34, timestamp: 'Now', image: 'https://images.unsplash.com/photo-1504450758481-7338eba7524a?auto=format&fit=crop&w=800&q=80', channel: 'S Sport' },
-  { id: 'm3', sport: 'Tennis', teamA: { name: 'Ankara Aces', logo: '🎾', score: 1 }, teamB: { name: 'Izmir Nets', logo: '🕸️', score: 0 }, status: 'upcoming', timestamp: '18:00', image: 'https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?auto=format&fit=crop&w=800&q=80' },
-  { id: 'm4', sport: 'Cricket', teamA: { name: 'Mumbai Monarchs', logo: '🏰', score: 145 }, teamB: { name: 'Sydney Sharks', logo: '🦈', score: 142 }, status: 'finished', timestamp: 'Yesterday', image: 'https://images.unsplash.com/photo-1531415074968-036ba1b575da?auto=format&fit=crop&w=800&q=80' },
-  { id: 'm5', sport: 'Rugby', teamA: { name: 'London Lions', logo: '🦁', score: 12 }, teamB: { name: 'Paris Pacers', logo: '🏃', score: 15 }, status: 'finished', timestamp: 'Yesterday', image: 'https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=800&q=80' },
-  { id: 'm6', sport: 'American Football', teamA: { name: 'Chicago Champs', logo: '🏆', score: 24 }, teamB: { name: 'New York Nets', logo: '🏀', score: 21 }, status: 'finished', timestamp: '2 days ago', image: 'https://images.unsplash.com/photo-1566577739112-5180d4bf9390?auto=format&fit=crop&w=800&q=80' },
-  { id: 'm7', sport: 'Golf', teamA: { name: 'Tiger Woods', logo: '⛳', score: -4 }, teamB: { name: 'Rory McIlroy', logo: '⛳', score: -2 }, status: 'finished', timestamp: '3 days ago', image: 'https://images.unsplash.com/photo-1587174486073-ae5e5cff23aa?auto=format&fit=crop&w=800&q=80' },
-  { id: 'm8', sport: 'Boxing', teamA: { name: 'Mike Tyson', logo: '🥊', score: 0 }, teamB: { name: 'Evander Holyfield', logo: '🥊', score: 0 }, status: 'upcoming', timestamp: '22:00', image: 'https://images.unsplash.com/photo-1549719386-74dfcbf7dbed?auto=format&fit=crop&w=800&q=80' },
-  { id: 'm9', sport: 'Padel', teamA: { name: 'Padel Pro A', logo: '🎾', score: 2 }, teamB: { name: 'Padel Pro B', logo: '🎾', score: 1 }, status: 'live', minute: 45, timestamp: 'Now', image: 'https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=800&q=80' },
-  { id: 'm10', sport: 'Volleyball', teamA: { name: 'Rio Rebels', logo: '🏐', score: 2 }, teamB: { name: 'Moscow Meteors', logo: '☄️', score: 0 }, status: 'live', minute: 15, timestamp: 'Now', image: 'https://images.unsplash.com/photo-1592656094267-764a45160876?auto=format&fit=crop&w=800&q=80' },
-  { id: 'm11', sport: 'Football', teamA: { name: 'Mumbai Monarchs', logo: '🏰', score: 1 }, teamB: { name: 'Chicago Champs', logo: '🏆', score: 0 }, status: 'upcoming', timestamp: '15:00', image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80' },
-  { id: 'm12', sport: 'Basketball', teamA: { name: 'Athens Athletes', logo: '🏛️', score: 85 }, teamB: { name: 'FC Wolves', logo: '🐺', score: 89 }, status: 'upcoming', timestamp: '16:00', image: 'https://images.unsplash.com/photo-1504450758481-7338eba7524a?auto=format&fit=crop&w=800&q=80' },
-  { id: 'm13', sport: 'Tennis', teamA: { name: 'Berlin Ballers', logo: '🏀', score: 0 }, teamB: { name: 'Ankara Aces', logo: '🎾', score: 0 }, status: 'upcoming', timestamp: '17:00', image: 'https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?auto=format&fit=crop&w=800&q=80' },
-  { id: 'm14', sport: 'Football', teamA: { name: 'London Lions', logo: '🦁', score: 2 }, teamB: { name: 'Tokyo Titans', logo: '⚔️', score: 2 }, status: 'upcoming', timestamp: '19:00', image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80' },
-  { id: 'm15', sport: 'MMA', teamA: { name: 'Paris Pacers', logo: '🏃', score: 0 }, teamB: { name: 'Rome Raiders', logo: '🏐', score: 0 }, status: 'upcoming', timestamp: '20:00', image: 'https://images.unsplash.com/photo-1599058917212-d750089bc07e?auto=format&fit=crop&w=800&q=80' },
-  { id: 'm16', sport: 'Football', teamA: { name: 'Madrid Masters', logo: '🎾', score: 1 }, teamB: { name: 'New York Nets', logo: '🏀', score: 0 }, status: 'finished', timestamp: '3 days ago', image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80' },
-  { id: 'm17', sport: 'Basketball', teamA: { name: 'Sydney Sharks', logo: '🦈', score: 95 }, teamB: { name: 'Cairo Kings', logo: '👑', score: 90 }, status: 'finished', timestamp: '3 days ago', image: 'https://images.unsplash.com/photo-1504450758481-7338eba7524a?auto=format&fit=crop&w=800&q=80' },
-  { id: 'm18', sport: 'Tennis', teamA: { name: 'Toronto Tigers', logo: '🐅', score: 1 }, teamB: { name: 'Dubai Dashers', logo: '⚡', score: 2 }, status: 'finished', timestamp: '4 days ago', image: 'https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?auto=format&fit=crop&w=800&q=80' },
-  { id: 'm19', sport: 'Football', teamA: { name: 'Rio Rebels', logo: '🏐', score: 0 }, teamB: { name: 'Moscow Meteors', logo: '☄️', score: 1 }, status: 'upcoming', timestamp: '21:00', image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80' },
-  { id: 'm20', sport: 'MMA', teamA: { name: 'Seoul Stars', logo: '⭐', score: 0 }, teamB: { name: 'Cape Town Currents', logo: '🌊', score: 0 }, status: 'upcoming', timestamp: '22:00', image: 'https://images.unsplash.com/photo-1599058917212-d750089bc07e?auto=format&fit=crop&w=800&q=80' },
-];
+export const DEMO_MATCHS: Match[] = Array.from({ length: 100 }).map((_, i) => {
+  const sport = ['Football', 'Cricket', 'Basketball', 'Hockey', 'Tennis', 'Volleyball', 'Table Tennis', 'Badminton', 'Baseball', 'Rugby', 'Golf', 'American Football', 'Athletics', 'Swimming', 'Fitness', 'Cycling', 'Amateur Football', 'Padel', 'Club Tennis', 'Street Basketball', 'Beach Volleyball', 'Club Badminton', 'Club Table Tennis', 'Squash', 'Handball', 'Boxing', 'Judo', 'Taekwondo', 'Karate', 'Wrestling', 'Weightlifting', 'Rowing', 'Canoeing', 'Sailing', 'Triathlon', 'Archery', 'Shooting', 'Skateboarding', 'Climbing', 'Surfing', 'Figure Skating', 'Speed Skating', 'Curling', 'Snowboarding', 'Alpine Skiing', 'Cross-country Skiing', 'MMA', 'Running', 'Other'][i % 49];
+  const status = i % 3 === 0 ? 'live' : (i % 2 === 0 ? 'upcoming' : 'finished');
+  return {
+    id: `m${i + 1}`,
+    sport: sport as any,
+    teamA: { name: `${sport} Team A`, logo: '🛡️', score: i % 5 },
+    teamB: { name: `${sport} Team B`, logo: '⚔️', score: (i + 2) % 5 },
+    status: status as any,
+    minute: status === 'live' ? (i * 7) % 90 : undefined,
+    timestamp: status === 'live' ? 'Now' : (status === 'upcoming' ? 'Tomorrow' : 'Yesterday'),
+    image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80',
+    channel: i % 4 === 0 ? 'beIN Sports' : undefined
+  };
+});
 
-export const DEMO_COURTS: Court[] = [
-  { id: 'c1', name: 'NeonPitch Arena', location: 'İstanbul', lat: 41.0082, lng: 28.9784, price: 120, currency: 'VtC', rating: 4.8, image: 'https://images.unsplash.com/photo-1529900748604-07564a03e7a6?auto=format&fit=crop&w=800&q=80', occupancy: 45, sport: 'Football', description: 'Modern football pitch.', maxPlayers: 14, slotDuration: 45, pricePerPosition: 10, positions: { 'GK-A': { available: true }, 'CB-A': { available: false }, 'LB-A': { available: true }, 'RB-A': { available: true }, 'CM-A': { available: false }, 'LW-A': { available: true }, 'RW-A': { available: true }, 'ST-A': { available: true }, 'GK-B': { available: true }, 'CB-B': { available: true }, 'LB-B': { available: false }, 'RB-B': { available: true }, 'CM-B': { available: true }, 'LW-B': { available: true }, 'RW-B': { available: false }, 'ST-B': { available: true } } },
-  { id: 'c2', name: 'Hoops Haven', location: 'İstanbul', lat: 41.0122, lng: 28.9760, price: 100, currency: 'VtC', rating: 4.5, image: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=800&q=80', occupancy: 60, sport: 'Basketball', description: 'Indoor basketball court.', maxPlayers: 10, slotDuration: 45, pricePerPosition: 15, positions: { 'PG-A': { available: true }, 'SG-A': { available: false }, 'PF-A': { available: true }, 'PG-B': { available: true }, 'SG-B': { available: true }, 'PF-B': { available: false } } },
-  { id: 'c3', name: 'Ace Court', location: 'Ankara', lat: 39.9334, lng: 32.8597, price: 150, currency: 'VtC', rating: 4.9, image: 'https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?auto=format&fit=crop&w=800&q=80', occupancy: 30, sport: 'Tennis', description: 'Professional tennis court.', maxPlayers: 4, slotDuration: 45, pricePerPosition: 40, positions: { 'P1-A': { available: true }, 'P2-A': { available: false }, 'P1-B': { available: true }, 'P2-B': { available: true } } },
-  { id: 'c4', name: 'Padel Point', location: 'İzmir', lat: 38.4237, lng: 27.1428, price: 180, currency: 'VtC', rating: 4.7, image: 'https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=800&q=80', occupancy: 20, sport: 'Padel', description: 'Premium padel court.', maxPlayers: 4, slotDuration: 45, pricePerPosition: 45, positions: { 'P1-A': { available: true }, 'P2-A': { available: true }, 'P1-B': { available: true }, 'P2-B': { available: true } } },
-  { id: 'c5', name: 'Iron Gym', location: 'İstanbul', lat: 41.0082, lng: 28.9784, price: 50, currency: 'VtC', rating: 4.6, image: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=800&q=80', occupancy: 80, sport: 'Fitness', description: 'Fully equipped gym.', maxPlayers: 50, slotDuration: 45, pricePerPosition: 5, positions: { 'Bench': { available: true }, 'Rack': { available: false } } },
-  { id: 'c6', name: 'Aqua Center', location: 'Antalya', lat: 36.8969, lng: 30.7133, price: 80, currency: 'VtC', rating: 4.8, image: 'https://images.unsplash.com/photo-1530541930197-ff16ac968b0e?auto=format&fit=crop&w=800&q=80', occupancy: 40, sport: 'Swimming', description: 'Olympic pool.', maxPlayers: 10, slotDuration: 45, pricePerPosition: 10, positions: { 'LANE-1': { available: true }, 'LANE-2': { available: true }, 'LANE-3': { available: true }, 'LANE-4': { available: true }, 'LANE-5': { available: true }, 'LANE-6': { available: true } } },
-  { id: 'c7', name: 'Boxing Ring', location: 'Bursa', lat: 40.1885, lng: 29.0610, price: 120, currency: 'VtC', rating: 4.5, image: 'https://images.unsplash.com/photo-1549719386-74dfcbf7dbed?auto=format&fit=crop&w=800&q=80', occupancy: 10, sport: 'Boxing', description: 'Professional boxing ring.', maxPlayers: 2, slotDuration: 45, pricePerPosition: 60, positions: { 'RED': { available: true }, 'BLUE': { available: true } } },
-  { id: 'c8', name: 'Golf Greens', location: 'Muğla', lat: 37.0344, lng: 27.4305, price: 300, currency: 'VtC', rating: 4.9, image: 'https://images.unsplash.com/photo-1587174486073-ae5e5cff23aa?auto=format&fit=crop&w=800&q=80', occupancy: 15, sport: 'Golf', description: '18-hole golf course.', maxPlayers: 4, slotDuration: 45, pricePerPosition: 75, positions: { 'Tee1': { available: true } } },
-  { id: 'c9', name: 'Table Tennis Club', location: 'Eskişehir', lat: 39.7767, lng: 30.5206, price: 40, currency: 'VtC', rating: 4.4, image: 'https://images.unsplash.com/photo-1534158914592-062992fbe900?auto=format&fit=crop&w=800&q=80', occupancy: 25, sport: 'Table Tennis', description: 'Indoor table tennis.', maxPlayers: 4, slotDuration: 45, pricePerPosition: 10, positions: { 'P1': { available: true }, 'P2': { available: true } } },
-  { id: 'c10', name: 'Cricket Ground', location: 'London', lat: 51.5074, lng: -0.1278, price: 250, currency: 'VtC', rating: 4.7, image: 'https://images.unsplash.com/photo-1531415074968-036ba1b575da?auto=format&fit=crop&w=800&q=80', occupancy: 50, sport: 'Cricket', description: 'Historical cricket ground.', maxPlayers: 22, slotDuration: 45, pricePerPosition: 15, positions: { 'WK': { available: true }, 'SL': { available: true }, 'GU': { available: true }, 'CO': { available: true }, 'MI': { available: true }, 'BO': { available: true } } },
-  { id: 'c11', name: 'Cairo Pitch', location: 'Cairo', lat: 30.0444, lng: 31.2357, price: 110, currency: 'VtC', rating: 4.5, image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80', occupancy: 40, sport: 'Football', description: 'Outdoor football pitch.', maxPlayers: 14, slotDuration: 45, pricePerPosition: 10, positions: { 'GK-A': { available: true }, 'ST-A': { available: true }, 'GK-B': { available: true }, 'ST-B': { available: true } } },
-  { id: 'c12', name: 'Toronto Dojo', location: 'Toronto', lat: 43.6532, lng: -79.3832, price: 170, currency: 'VtC', rating: 4.6, image: 'https://images.unsplash.com/photo-1599058917212-d750089bc07e?auto=format&fit=crop&w=800&q=80', occupancy: 30, sport: 'MMA', description: 'MMA training center.', maxPlayers: 2, slotDuration: 45, pricePerPosition: 85, positions: { 'RED': { available: true }, 'BLUE': { available: true } } },
-  { id: 'c13', name: 'Dubai Track', location: 'Dubai', lat: 25.2048, lng: 55.2708, price: 100, currency: 'VtC', rating: 4.4, image: 'https://images.unsplash.com/photo-1552674605-db6ffd4faceb?auto=format&fit=crop&w=800&q=80', occupancy: 15, sport: 'Running', description: 'Athletic track.', maxPlayers: 20, slotDuration: 45, pricePerPosition: 5, positions: { 'Lane1': { available: true }, 'Lane2': { available: true } } },
-  { id: 'c14', name: 'Rio Court', location: 'Rio', lat: -22.9068, lng: -43.1729, price: 120, currency: 'VtC', rating: 4.3, image: 'https://images.unsplash.com/photo-1554068865-24ce3e1325fe?auto=format&fit=crop&w=800&q=80', occupancy: 30, sport: 'Volleyball', description: 'Indoor volleyball court.', maxPlayers: 12, slotDuration: 45, pricePerPosition: 10, positions: { 'LF-A': { available: true }, 'MF-A': { available: true }, 'LB-A': { available: true }, 'MB-A': { available: true }, 'LF-B': { available: true }, 'MF-B': { available: true }, 'LB-B': { available: true }, 'MB-B': { available: true } } },
-  { id: 'c15', name: 'Moscow Court', location: 'Moscow', lat: 55.7558, lng: 37.6173, price: 140, currency: 'VtC', rating: 4.5, image: 'https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?auto=format&fit=crop&w=800&q=80', occupancy: 20, sport: 'Tennis', description: 'Outdoor tennis court.', maxPlayers: 4, slotDuration: 45, pricePerPosition: 35, positions: { 'P1-A': { available: true }, 'P2-A': { available: true }, 'P1-B': { available: true }, 'P2-B': { available: true } } },
-  { id: 'c16', name: 'Seoul Court', location: 'Seoul', lat: 37.5665, lng: 126.9780, price: 150, currency: 'VtC', rating: 4.7, image: 'https://images.unsplash.com/photo-1504450758481-7338eba7524a?auto=format&fit=crop&w=800&q=80', occupancy: 50, sport: 'Basketball', description: 'Street basketball court.', maxPlayers: 10, slotDuration: 45, pricePerPosition: 15, positions: { 'PG-A': { available: true }, 'SG-A': { available: true }, 'PF-A': { available: true }, 'PG-B': { available: true }, 'SG-B': { available: true }, 'PF-B': { available: true } } },
-  { id: 'c17', name: 'Cape Town Pool', location: 'Cape Town', lat: -33.9249, lng: 18.4241, price: 130, currency: 'VtC', rating: 4.8, image: 'https://images.unsplash.com/photo-1530541930197-ff16ac968b0e?auto=format&fit=crop&w=800&q=80', occupancy: 40, sport: 'Swimming', description: 'Olympic swimming pool.', maxPlayers: 8, slotDuration: 45, pricePerPosition: 20, positions: { 'LANE-1': { available: true }, 'LANE-2': { available: true } } },
-  { id: 'c18', name: 'Mumbai Pitch', location: 'Mumbai', lat: 19.0760, lng: 72.8777, price: 100, currency: 'VtC', rating: 4.4, image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80', occupancy: 35, sport: 'Football', description: 'Outdoor football pitch.', maxPlayers: 14, slotDuration: 45, pricePerPosition: 10, positions: { 'GK-A': { available: true }, 'ST-A': { available: true }, 'GK-B': { available: true }, 'ST-B': { available: true } } },
-  { id: 'c19', name: 'Chicago Court', location: 'Chicago', lat: 41.8781, lng: -87.6298, price: 170, currency: 'VtC', rating: 4.8, image: 'https://images.unsplash.com/photo-1504450758481-7338eba7524a?auto=format&fit=crop&w=800&q=80', occupancy: 60, sport: 'Basketball', description: 'Street basketball court.', maxPlayers: 10, slotDuration: 45, pricePerPosition: 17, positions: { 'PG-A': { available: true }, 'SG-A': { available: true }, 'PF-A': { available: true }, 'PG-B': { available: true }, 'SG-B': { available: true }, 'PF-B': { available: true } } },
-  { id: 'c20', name: 'Athens Track', location: 'Athens', lat: 37.9838, lng: 23.7275, price: 80, currency: 'VtC', rating: 4.2, image: 'https://images.unsplash.com/photo-1552674605-db6ffd4faceb?auto=format&fit=crop&w=800&q=80', occupancy: 10, sport: 'Running', description: 'Athletic track.', maxPlayers: 20, slotDuration: 45, pricePerPosition: 4, positions: { 'Lane1': { available: true }, 'Lane2': { available: true } } },
-];
+export const DEMO_COURTS: Court[] = Array.from({ length: 100 }).map((_, i) => {
+  const sport = ['Football', 'Cricket', 'Basketball', 'Hockey', 'Tennis', 'Volleyball', 'Table Tennis', 'Badminton', 'Baseball', 'Rugby', 'Golf', 'American Football', 'Athletics', 'Swimming', 'Fitness', 'Cycling', 'Amateur Football', 'Padel', 'Club Tennis', 'Street Basketball', 'Beach Volleyball', 'Club Badminton', 'Club Table Tennis', 'Squash', 'Handball', 'Boxing', 'Judo', 'Taekwondo', 'Karate', 'Wrestling', 'Weightlifting', 'Rowing', 'Canoeing', 'Sailing', 'Triathlon', 'Archery', 'Shooting', 'Skateboarding', 'Climbing', 'Surfing', 'Figure Skating', 'Speed Skating', 'Curling', 'Snowboarding', 'Alpine Skiing', 'Cross-country Skiing', 'MMA', 'Running', 'Other'][i % 49];
+  return {
+    id: `c${i + 1}`,
+    name: `${sport} Arena ${i + 1}`,
+    location: ['İstanbul', 'Ankara', 'İzmir', 'Antalya', 'Bursa'][i % 5],
+    lat: 41.0082 + (i * 0.01),
+    lng: 28.9784 + (i * 0.01),
+    price: 50 + (i % 10) * 10,
+    currency: 'VtC',
+    rating: 4 + (i % 10) / 10,
+    image: 'https://images.unsplash.com/photo-1529900748604-07564a03e7a6?auto=format&fit=crop&w=800&q=80',
+    occupancy: (i * 5) % 100,
+    sport: sport as any,
+    description: `Premium ${sport} facility.`,
+    maxPlayers: 10 + (i % 10),
+    slotDuration: 45,
+    pricePerPosition: 10 + (i % 5),
+    positions: { 'P1': { available: true }, 'P2': { available: i % 2 === 0 } }
+  };
+});
 
 import tr from '@/locales/tr.json';
 import en from '@/locales/en.json';

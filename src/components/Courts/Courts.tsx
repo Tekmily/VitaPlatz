@@ -152,6 +152,15 @@ export const Courts: React.FC = () => {
               <Handshake size={16} />
               Arkadaş
             </Button>
+            <Button 
+              variant="secondary" 
+              size="sm" 
+              onClick={() => showToast('AR Saha Bulucu başlatılıyor... 📱')}
+              className="gap-2 bg-purple-500/10 text-purple-500 border-purple-500/20"
+            >
+              <Globe size={16} />
+              AR
+            </Button>
           </div>
         </div>
 

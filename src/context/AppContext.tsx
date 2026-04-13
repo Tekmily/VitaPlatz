@@ -100,6 +100,11 @@ interface AppContextType {
   getVideo: (query: string) => Promise<string | null>;
   getShortVideo: (query: string) => Promise<string | null>;
   getImage: (query: string) => Promise<string | null>;
+  
+  // Creative Features
+  predictMatch: (matchId: string, scoreA: number, scoreB: number) => void;
+  syncHealthData: () => void;
+  runScoutAnalysis: (mediaUrl: string) => Promise<void>;
 }
 
 const DEFAULT_SETTINGS: SettingsState = {
@@ -625,6 +630,61 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast('Akış güncellendi');
   };
 
+  const predictMatch = (matchId: string, scoreA: number, scoreB: number) => {
+    setMatches(prev => prev.map(m => {
+      if (m.id === matchId) {
+        const predictions = m.predictions || [];
+        const existingIdx = predictions.findIndex(p => p.userId === currentUser.id);
+        const newPrediction = { userId: currentUser.id, teamA: scoreA, teamB: scoreB };
+        
+        if (existingIdx > -1) {
+          const updated = [...predictions];
+          updated[existingIdx] = newPrediction;
+          return { ...m, predictions: updated };
+        }
+        return { ...m, predictions: [...predictions, newPrediction] };
+      }
+      return m;
+    }));
+    showToast('Tahmininiz kaydedildi! 🏆');
+    addXp(20);
+  };
+
+  const syncHealthData = () => {
+    const newData = {
+      steps: 8432 + Math.floor(Math.random() * 1000),
+      calories: 450 + Math.floor(Math.random() * 50),
+      activeMinutes: 45 + Math.floor(Math.random() * 10),
+      lastSync: new Date().toISOString()
+    };
+    updateCurrentUser({ healthData: newData });
+    showToast('Sağlık verileri senkronize edildi! +50 XP');
+    addXp(50);
+  };
+
+  const runScoutAnalysis = async (mediaUrl: string) => {
+    showToast('AI Scout Analizi başlatılıyor...');
+    setActiveOverlay('ai-scout');
+    
+    // Simulate analysis delay
+    await new Promise(resolve => setTimeout(resolve, 3000));
+    
+    const newStats = {
+      pace: 85 + Math.floor(Math.random() * 10),
+      shooting: 80 + Math.floor(Math.random() * 15),
+      passing: 75 + Math.floor(Math.random() * 20),
+      dribbling: 82 + Math.floor(Math.random() * 12),
+      defending: 50 + Math.floor(Math.random() * 30),
+      physical: 70 + Math.floor(Math.random() * 25),
+      overall: 0
+    };
+    newStats.overall = Math.round((newStats.pace + newStats.shooting + newStats.passing + newStats.dribbling + newStats.defending + newStats.physical) / 6);
+    
+    updateCurrentUser({ scoutStats: newStats });
+    showToast('Analiz tamamlandı! Profilin güncellendi.');
+    addXp(200);
+  };
+
   return (
     <AppContext.Provider value={{
       isAuthenticated, setIsAuthenticated,
@@ -665,7 +725,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       notifications, setNotifications, markNotificationAsRead, clearAllNotifications,
       pendingStoryMedia, setPendingStoryMedia,
       posts, setPosts, courts, setCourts, matches, setMatches, sportsData, setSportsData,
-      repostPost, likePost, togglePinPost, refreshFeed, getVideo, getShortVideo, getImage
+      repostPost, likePost, togglePinPost, refreshFeed, getVideo, getShortVideo, getImage,
+      predictMatch, syncHealthData, runScoutAnalysis
     }}>
       {children}
     </AppContext.Provider>

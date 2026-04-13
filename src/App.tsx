@@ -77,7 +77,7 @@ const AppContent: React.FC = () => {
   } = useAppContext();
   
   const isAdmin = currentUser.role === 'admin' || currentUser.role === 'owner';
-  const totalTabs = isAdmin ? 15 : 10; 
+  const totalTabs = isAdmin ? 14 : 10; 
 
   const profileUser = (activeProfileUserId || activeOverlay === 'settings') 
     ? (activeProfileUserId === currentUser.id || (!activeProfileUserId && activeOverlay === 'settings') 
@@ -145,12 +145,21 @@ const AppContent: React.FC = () => {
     <div className="app-main-container">
       <Sidebar />
       
+      {/* Floating Toggle Button */}
+      <button
+        onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
+        className="fixed top-1/2 -translate-y-1/2 z-50 w-8 h-16 bg-lime-primary/20 backdrop-blur-sm text-lime-primary border border-lime-primary/30 flex items-center justify-center rounded-r-xl shadow-lg hover:bg-lime-primary/40 transition-all"
+        style={{ left: isSidebarCollapsed ? '0' : '256px' }}
+      >
+        {isSidebarCollapsed ? '>' : '<'}
+      </button>
+
       <main className={cn(
         "flex-1 pb-20 md:pb-0 relative h-screen w-full overflow-hidden transition-all duration-300",
         isSidebarCollapsed ? "md:ml-0" : "md:ml-64"
       )}>
         {/* Topbar is hidden for Reels and Live to give full screen feel */}
-        {activeTab !== 15 && activeTab !== 3 && <Topbar />}
+        {activeTab !== 2 && activeTab !== 3 && <Topbar />}
         
         <div className={cn("h-full w-full", activeTab !== 2 && activeTab !== 3 ? 'pt-20' : '')}>
           <motion.div 
@@ -159,54 +168,74 @@ const AppContent: React.FC = () => {
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
           >
             <div className="min-w-full h-full overflow-y-auto no-scrollbar">
-              <Suspense fallback={<LoadingFallback />}>
-                <Feed />
-              </Suspense>
+              <div className="max-w-7xl mx-auto h-full">
+                <Suspense fallback={<LoadingFallback />}>
+                  <Feed />
+                </Suspense>
+              </div>
             </div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar">
-              <Suspense fallback={<LoadingFallback />}>
-                <Explore />
-              </Suspense>
+              <div className="max-w-7xl mx-auto h-full">
+                <Suspense fallback={<LoadingFallback />}>
+                  <Explore />
+                </Suspense>
+              </div>
             </div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar">
-              <Suspense fallback={<LoadingFallback />}>
-                <Reels />
-              </Suspense>
+              <div className="max-w-7xl mx-auto h-full">
+                <Suspense fallback={<LoadingFallback />}>
+                  <Reels />
+                </Suspense>
+              </div>
             </div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar">
-              <Suspense fallback={<LoadingFallback />}>
-                <Live />
-              </Suspense>
+              <div className="max-w-7xl mx-auto h-full">
+                <Suspense fallback={<LoadingFallback />}>
+                  <Live />
+                </Suspense>
+              </div>
             </div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar">
-              <Suspense fallback={<LoadingFallback />}>
-                <Matches />
-              </Suspense>
+              <div className="max-w-7xl mx-auto h-full">
+                <Suspense fallback={<LoadingFallback />}>
+                  <Matches />
+                </Suspense>
+              </div>
             </div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar">
-              <Suspense fallback={<LoadingFallback />}>
-                <Courts />
-              </Suspense>
+              <div className="max-w-7xl mx-auto h-full">
+                <Suspense fallback={<LoadingFallback />}>
+                  <Courts />
+                </Suspense>
+              </div>
             </div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar">
-              <Suspense fallback={<LoadingFallback />}>
-                <Teams />
-              </Suspense>
+              <div className="max-w-7xl mx-auto h-full">
+                <Suspense fallback={<LoadingFallback />}>
+                  <Teams />
+                </Suspense>
+              </div>
             </div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar">
-              <Suspense fallback={<LoadingFallback />}>
-                <FanHubs />
-              </Suspense>
+              <div className="max-w-7xl mx-auto h-full">
+                <Suspense fallback={<LoadingFallback />}>
+                  <FanHubs />
+                </Suspense>
+              </div>
             </div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar">
-              <Suspense fallback={<LoadingFallback />}>
-                <Leaderboard />
-              </Suspense>
+              <div className="max-w-7xl mx-auto h-full">
+                <Suspense fallback={<LoadingFallback />}>
+                  <Leaderboard />
+                </Suspense>
+              </div>
             </div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar">
-              <Suspense fallback={<LoadingFallback />}>
-                <Payment />
-              </Suspense>
+              <div className="max-w-7xl mx-auto h-full">
+                <Suspense fallback={<LoadingFallback />}>
+                  <Payment />
+                </Suspense>
+              </div>
             </div>
             {isAdmin && (
               <>

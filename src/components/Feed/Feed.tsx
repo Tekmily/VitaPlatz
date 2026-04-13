@@ -1,7 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Heart, MessageCircle, Share2, Bookmark, MoreHorizontal, PlusSquare, Gift, UserPlus, UserCheck, Eye, Activity, Brain, Flame, Zap, Target, Trophy, History, Repeat, Pin, PinOff, Sparkles, Bell, Send, Plus } from 'lucide-react';
-import { Post, DEMO_USERS, DEMO_POSTS } from '@/types';
+import { Heart, MessageCircle, Share2, Bookmark, MoreHorizontal, PlusSquare, Gift, UserPlus, UserCheck, Eye, Activity, Brain, Flame, Zap, Target, Trophy, History, Repeat, Pin, PinOff, Sparkles, Bell, Send, Plus, MapPin, Clock } from 'lucide-react';
+import { FlashCallsMarquee } from './FlashCallsMarquee';
+import { Post, DEMO_USERS, DEMO_POSTS, DEMO_COURTS } from '@/types';
 import { SPORT_ROLES } from '@/constants/roles';
 import { Avatar, Button } from '../ui/UI';
 import { StoryViewer } from '../StoryViewer/StoryViewer';
@@ -49,12 +50,6 @@ export const Feed: React.FC = () => {
     });
   }, [posts]);
 
-  const Row = ({ index, style }: { index: number, style: React.CSSProperties }) => (
-    <div style={style} className="p-1">
-      <PostCard post={sortedPosts[index]} />
-    </div>
-  );
-
   return (
     <div className="w-full h-full flex flex-col bg-background overflow-hidden">
       <AnimatePresence>
@@ -69,9 +64,9 @@ export const Feed: React.FC = () => {
 
       {/* Stories & Live Section */}
       <div className="w-full border-b border-white/5 bg-background/40 flex-shrink-0">
-        <div className="flex overflow-x-auto no-scrollbar p-4 gap-6 items-center">
+        <div className="flex overflow-x-auto no-scrollbar px-2 py-4 gap-6 items-center">
           {/* Create Story Button */}
-          <div className="flex flex-col items-center gap-2 shrink-0">
+          <div className="flex flex-col items-center gap-2 shrink-0 ml-2">
             <div 
               onClick={() => setActiveOverlay('story-create')}
               className="w-16 h-16 cut-corner border-2 border-dashed border-white/20 flex items-center justify-center cursor-pointer hover:border-lime-primary transition-all group bg-white/5"
@@ -133,11 +128,11 @@ export const Feed: React.FC = () => {
       </div>
 
       {/* Posts */}
-      <div className="flex-1 w-full overflow-y-auto p-4 custom-scrollbar">
+      <div className="flex-1 w-full overflow-y-auto custom-scrollbar">
         {sortedPosts.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4 pb-24 max-w-5xl mx-auto">
+          <div className="columns-1 md:columns-2 gap-4 w-full px-2 py-4 space-y-4">
             {sortedPosts.map((post) => (
-              <div key={post.id} className="h-fit">
+              <div key={post.id} className="break-inside-avoid">
                 <PostCard post={post} />
               </div>
             ))}

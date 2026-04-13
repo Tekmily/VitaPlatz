@@ -11,6 +11,7 @@ import { useAppContext, OverlayType } from '@/context/AppContext';
 import { LANGUAGES, DEMO_MATCHS } from '@/types';
 import { cn } from '@/lib/utils';
 import { Avatar, Button, Input } from '../ui/UI';
+import { LastMinuteDealsMarquee } from './LastMinuteDealsMarquee';
 
 export const Sidebar: React.FC = () => {
   const { activeTab, setActiveTab, language, currentUser, setActiveOverlay, activeOverlay, setActiveProfileUserId, showToast, isSidebarCollapsed, setIsSidebarCollapsed, logout, accentColor, t } = useAppContext();
@@ -30,7 +31,7 @@ export const Sidebar: React.FC = () => {
   ];
 
   const filteredMenuItems = isAdmin 
-    ? menuItems.filter(item => typeof item.id === 'number' && ![4, 5, 8, 9].includes(item.id)) 
+    ? menuItems.filter(item => typeof item.id === 'number' && ![3, 4, 7, 8].includes(item.id)) 
     : menuItems;
 
   const adminMenuItems = [
@@ -283,7 +284,14 @@ export const Topbar: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-4 ml-auto">
+        {/* Last Minute Deals Section */}
+        <div className="flex-1 px-4 hidden md:flex justify-end items-center mr-4">
+          <div className="max-w-[450px] w-full">
+            <LastMinuteDealsMarquee />
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 ml-auto justify-end shrink-0">
           <Button 
             variant="ghost" 
             size="icon" 
@@ -319,7 +327,7 @@ export const Topbar: React.FC = () => {
       >
         <div 
           className="absolute left-0 top-0 bottom-0 px-8 bg-lime-primary text-red-600 font-bold text-[10px] flex items-center z-20 shadow-[10px_0_20px_rgba(0,0,0,0.5)] cursor-pointer animate-fade"
-          onClick={() => setActiveTab(4)}
+          onClick={() => setActiveTab(3)}
         >
           LIVE
         </div>

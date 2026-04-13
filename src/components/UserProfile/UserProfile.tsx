@@ -1,7 +1,7 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { motion, useMotionValue, useTransform, useSpring } from 'motion/react';
 import { AnimatePresence } from 'motion/react';
-import { X, MapPin, Calendar, Trophy, Star, Shield, Activity, Settings as SettingsIcon, LogOut, Moon, Sun, Bell, Lock, PlayCircle, Brain, History, CreditCard, UserPlus, UserCheck, Copy, Trash2, PauseCircle, Handshake, Send, Edit2, Check, Heart, MessageCircle, Share2, Palette } from 'lucide-react';
+import { X, MapPin, Calendar, Trophy, Star, Shield, Activity, Settings as SettingsIcon, LogOut, Moon, Sun, Bell, Lock, PlayCircle, Brain, History, CreditCard, UserPlus, UserCheck, Copy, Trash2, PauseCircle, Handshake, Send, Edit2, Check, Heart, MessageCircle, Share2, Palette, Download, RefreshCcw, Flame, Zap, Clock } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Avatar, Button, Input, Textarea, Select, Toggle } from '../ui/UI';
 import { cn } from '@/lib/utils';
@@ -17,13 +17,13 @@ import { SPORT_ROLES } from '@/constants/roles';
 interface UserProfileProps {
   user: any;
   onClose: () => void;
-  initialTab?: 'posts' | 'saved' | 'admin' | 'settings' | 'history' | 'ai-scout' | 'bookings';
+  initialTab?: 'posts' | 'saved' | 'admin' | 'settings' | 'history' | 'ai-scout' | 'bookings' | 'health' | 'player-card';
 }
 
 export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onClose, initialTab = 'posts' }) => {
   const { showToast, currentUser, followUser, unfollowUser, t, logout, settings, updateSetting, language, setLanguage, accentColor, setAccentColor, setActiveOverlay, setActiveTab: setGlobalTab, updateCurrentUser, isSidebarCollapsed, activeProfileTab, setActiveProfileTab, bookings, cancelBooking, setActivePostId, createMateGroup, notifications, clearAllNotifications, markNotificationAsRead, posts } = useAppContext();
   const [user, setUser] = React.useState(initialUser);
-  const [activeTab, setActiveTab] = React.useState<'posts' | 'saved' | 'admin' | 'settings' | 'history' | 'ai-scout' | 'bookings' | 'mates' | 'notifications' | 'card'>(initialTab as any);
+  const [activeTab, setActiveTab] = React.useState<'posts' | 'saved' | 'admin' | 'settings' | 'history' | 'ai-scout' | 'bookings' | 'mates' | 'notifications' | 'card' | 'health' | 'player-card'>(initialTab as any);
   const [isEditing, setIsEditing] = React.useState(false);
   const [sportSearch, setSportSearch] = React.useState('');
   const [editData, setEditData] = React.useState({
@@ -619,7 +619,21 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                 style={activeTab === 'ai-scout' ? { color: accentColor, borderColor: accentColor } : {}}
                 onClick={() => { setActiveTab('ai-scout'); setActiveProfileTab('ai-scout'); }}
               >
-                AI Scout
+                AI Scout Analizi
+              </button>
+              <button 
+                className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'health' ? "border-current" : "border-transparent text-text-primary/40")}
+                style={activeTab === 'health' ? { color: accentColor, borderColor: accentColor } : {}}
+                onClick={() => { setActiveTab('health'); setActiveProfileTab('health'); }}
+              >
+                Sağlık & Performans
+              </button>
+              <button 
+                className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'player-card' ? "border-current" : "border-transparent text-text-primary/40")}
+                style={activeTab === 'player-card' ? { color: accentColor, borderColor: accentColor } : {}}
+                onClick={() => { setActiveTab('player-card'); setActiveProfileTab('player-card'); }}
+              >
+                Oyuncu Kartım
               </button>
               <button 
                 className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'notifications' ? "border-current" : "border-transparent text-text-primary/40")}
@@ -987,23 +1001,112 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
             ) : activeTab === 'ai-scout' ? (
               <div className="pb-20 space-y-8">
                 {displayUser.scoutStats && (
-                  <div className="flex flex-col items-center gap-6 py-8 bg-text-primary/5 rounded-3xl border border-text-primary/10">
-                    <h3 className="text-lg font-black uppercase tracking-widest flex items-center gap-2">
+                  <div className="flex flex-col items-center gap-6 py-8 bg-text-primary/5 rounded-3xl border border-text-primary/10 relative overflow-hidden">
+                    <div className="absolute inset-0 bg-gradient-to-b from-lime-primary/5 to-transparent pointer-events-none" />
+                    <h3 className="text-lg font-black uppercase tracking-widest flex items-center gap-2 relative z-10">
                       <Trophy size={20} className="text-yellow-500" />
                       Dijital Scout Kartın
                     </h3>
-                    <ScoutCard user={displayUser} stats={displayUser.scoutStats} variant={displayUser.scoutStats.overall >= 85 ? 'gold' : 'silver'} />
-                    <Button 
-                      variant="glass" 
-                      className="gap-2 border-white/10"
-                      onClick={() => showToast('Kart sosyal medyada paylaşıldı! 🚀')}
-                    >
-                      <Share2 size={16} /> Kartı Paylaş
-                    </Button>
+                    <div className="relative z-10 scale-110 sm:scale-125 my-8">
+                       <ScoutCard user={displayUser} stats={displayUser.scoutStats} variant={displayUser.scoutStats.overall >= 85 ? 'gold' : 'silver'} />
+                    </div>
+                    <div className="flex gap-3 relative z-10">
+                      <Button 
+                        variant="primary" 
+                        className="gap-2"
+                        onClick={() => showToast('Kart sosyal medyada paylaşıldı! 🚀')}
+                      >
+                        <Share2 size={16} /> Kartı Paylaş
+                      </Button>
+                      <Button 
+                        variant="secondary" 
+                        className="gap-2"
+                        onClick={() => setActiveTab('posts')}
+                      >
+                        Yeni Video Analiz Et
+                      </Button>
+                    </div>
                   </div>
                 )}
                 <div className="logo-style-card">
                   <AIScoutContent />
+                </div>
+              </div>
+            ) : activeTab === 'health' ? (
+              <div className="pb-20 space-y-6">
+                <div className="logo-style-card flex items-center justify-between p-6">
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 bg-lime-primary/10 rounded-2xl flex items-center justify-center text-lime-primary">
+                      <Activity size={24} />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-lg">Giyilebilir Teknoloji</h3>
+                      <p className="text-xs text-text-primary/40">Apple Health, Google Fit veya Garmin ile senkronize et</p>
+                    </div>
+                  </div>
+                  <Button 
+                    variant="primary" 
+                    className="gap-2"
+                    onClick={() => {
+                      const { syncHealthData } = useAppContext();
+                      syncHealthData?.();
+                    }}
+                  >
+                    <RefreshCcw size={16} /> Şimdi Senkronize Et
+                  </Button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="logo-style-card p-6 flex flex-col items-center text-center">
+                    <div className="w-10 h-10 bg-blue-500/10 rounded-xl flex items-center justify-center text-blue-500 mb-3">
+                      <Zap size={20} />
+                    </div>
+                    <div className="text-2xl font-black">{displayUser.healthData?.steps || 0}</div>
+                    <div className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest">Adım</div>
+                  </div>
+                  <div className="logo-style-card p-6 flex flex-col items-center text-center">
+                    <div className="w-10 h-10 bg-red-500/10 rounded-xl flex items-center justify-center text-red-500 mb-3">
+                      <Flame size={20} />
+                    </div>
+                    <div className="text-2xl font-black">{displayUser.healthData?.calories || 0}</div>
+                    <div className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest">Kalori</div>
+                  </div>
+                  <div className="logo-style-card p-6 flex flex-col items-center text-center">
+                    <div className="w-10 h-10 bg-lime-primary/10 rounded-xl flex items-center justify-center text-lime-primary mb-3">
+                      <Clock size={20} />
+                    </div>
+                    <div className="text-2xl font-black">{displayUser.healthData?.activeMinutes || 0}</div>
+                    <div className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest">Aktif Dakika</div>
+                  </div>
+                </div>
+
+                {displayUser.healthData?.lastSync && (
+                  <p className="text-center text-[10px] text-text-primary/40 italic">
+                    Son senkronizasyon: {new Date(displayUser.healthData.lastSync).toLocaleString()}
+                  </p>
+                )}
+              </div>
+            ) : activeTab === 'player-card' ? (
+              <div className="pb-20 flex flex-col items-center justify-center min-h-[400px] space-y-8">
+                <div className="relative group">
+                  <div className="absolute -inset-4 bg-lime-primary/20 blur-2xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <ScoutCard 
+                    user={displayUser} 
+                    stats={displayUser.scoutStats || { pace: 75, shooting: 70, passing: 80, dribbling: 75, defending: 60, physical: 70, overall: 72 }} 
+                    variant={displayUser.scoutStats?.overall && displayUser.scoutStats.overall >= 85 ? 'gold' : 'silver'} 
+                  />
+                </div>
+                <div className="flex flex-col items-center gap-4 text-center max-w-xs">
+                  <h3 className="font-black italic uppercase tracking-widest text-xl">Senin Dijital Kimliğin</h3>
+                  <p className="text-xs text-text-primary/60">Bu kart senin sahadaki performansını ve yeteneklerini temsil eder. Maçlar kazandıkça ve AI Scout analizleri yaptıkça gelişir.</p>
+                  <div className="flex gap-2 w-full">
+                    <Button variant="primary" className="flex-1 gap-2" onClick={() => showToast('Kart indiriliyor... 📥')}>
+                      <Download size={16} /> İndir
+                    </Button>
+                    <Button variant="secondary" className="flex-1 gap-2" onClick={() => showToast('Kart paylaşıldı! 🚀')}>
+                      <Share2 size={16} /> Paylaş
+                    </Button>
+                  </div>
                 </div>
               </div>
             ) : activeTab === 'admin' ? (
