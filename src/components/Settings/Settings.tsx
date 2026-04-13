@@ -113,7 +113,7 @@ export const Settings: React.FC = () => {
           </Section>
 
           <Section title={t('account')} icon={Accessibility}>
-            <div className="flex items-center justify-between logo-style-item">
+            <div className="flex items-center justify-between logo-style-item mb-4">
               <div>
                 <div className="font-medium">{t('account_history')}</div>
                 <div className="text-xs text-text-primary/40 mt-1">{t('account_history_desc')}</div>
@@ -127,6 +127,20 @@ export const Settings: React.FC = () => {
                 className="flex items-center gap-1 text-lime-primary font-bold hover:underline"
               >
                 {t('view')} <ChevronRight size={16} />
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between logo-style-item">
+              <div>
+                <div className="font-medium">Geri Bildirim & İstek</div>
+                <div className="text-xs text-text-primary/40 mt-1">Deneyimlerinizi ve geliştirme isteklerinizi paylaşın</div>
+              </div>
+              <button 
+                onClick={() => setActiveOverlay('feedback')}
+                className="flex items-center gap-1 font-bold hover:underline"
+                style={{ color: accentColor }}
+              >
+                Gönder <ChevronRight size={16} />
               </button>
             </div>
           </Section>

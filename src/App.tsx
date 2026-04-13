@@ -6,6 +6,7 @@ import { LoadingScreen } from './components/LoadingScreen/LoadingScreen';
 import { FeedSkeleton } from './components/Feed/FeedSkeleton';
 import { MatchesSkeleton } from './components/Matches/MatchesSkeleton';
 import { GridSkeleton } from './components/ui/GridSkeleton';
+import { Feedback } from './components/Feedback/Feedback';
 
 const Feed = lazy(() => import('./components/Feed/Feed').then(m => ({ default: m.Feed })));
 const Explore = lazy(() => import('./components/Explore/Explore').then(m => ({ default: m.Explore })));
@@ -280,6 +281,7 @@ const AppContent: React.FC = () => {
         {activeOverlay === 'admin-expenses' && isAdmin && <PlatzAdminExpenses />}
         {activeOverlay === 'admin-ads' && isAdmin && <PlatzAdminAds />}
         {activeOverlay === 'admin-reviews' && isAdmin && <PlatzAdminReviews />}
+        {activeOverlay === 'feedback' && <Feedback />}
         {profileUser && (
           <UserProfile 
             user={profileUser} 

@@ -14,9 +14,11 @@ export async function fetchImages(query: string, count: number = 3): Promise<str
       if (data.results && data.results.length > 0) {
         images = [...images, ...data.results.map((r: any) => r.urls.regular)];
       }
+    } else {
+      console.warn(`Unsplash API warning: ${resp.status}`);
     }
   } catch (e) {
-    console.error('Unsplash hatası:', e);
+    console.warn('Unsplash fetch failed, falling back...');
   }
 
   if (images.length >= count) return images.slice(0, count);
@@ -29,9 +31,11 @@ export async function fetchImages(query: string, count: number = 3): Promise<str
       if (data.hits && data.hits.length > 0) {
         images = [...images, ...data.hits.map((h: any) => h.largeImageURL)];
       }
+    } else {
+      console.warn(`Pixabay API warning: ${resp.status}`);
     }
   } catch (e) {
-    console.error('Pixabay hatası:', e);
+    console.warn('Pixabay fetch failed, falling back...');
   }
 
   if (images.length >= count) return images.slice(0, count);
@@ -46,9 +50,16 @@ export async function fetchImages(query: string, count: number = 3): Promise<str
       if (data.photos && data.photos.length > 0) {
         images = [...images, ...data.photos.map((p: any) => p.src.large)];
       }
+    } else {
+      console.warn(`Pexels API warning: ${resp.status}`);
     }
   } catch (e) {
-    console.error('Pexels hatası:', e);
+    console.warn('Pexels fetch failed, falling back...');
+  }
+
+  // Fallback to Picsum if not enough images
+  while (images.length < count) {
+    images.push(`https://picsum.photos/seed/${encodeURIComponent(query)}_${images.length}/800/600`);
   }
 
   return images.slice(0, count);
@@ -68,9 +79,11 @@ export async function fetchFirstImage(query: string): Promise<string | null> {
       if (data.results && data.results.length > 0) {
         return data.results[0].urls.regular; // fotoğrafın orta boy url'si
       }
+    } else {
+      console.warn(`Unsplash API warning: ${resp.status}`);
     }
   } catch (e) {
-    console.error('Unsplash hatası:', e);
+    console.warn('Unsplash fetch failed, falling back...');
   }
 
   // 2. Pixabay
@@ -81,9 +94,11 @@ export async function fetchFirstImage(query: string): Promise<string | null> {
       if (data.hits && data.hits.length > 0) {
         return data.hits[0].largeImageURL;
       }
+    } else {
+      console.warn(`Pixabay API warning: ${resp.status}`);
     }
   } catch (e) {
-    console.error('Pixabay hatası:', e);
+    console.warn('Pixabay fetch failed, falling back...');
   }
 
   // 3. Pexels
@@ -96,10 +111,13 @@ export async function fetchFirstImage(query: string): Promise<string | null> {
       if (data.photos && data.photos.length > 0) {
         return data.photos[0].src.large; // büyük boy url
       }
+    } else {
+      console.warn(`Pexels API warning: ${resp.status}`);
     }
   } catch (e) {
-    console.error('Pexels hatası:', e);
+    console.warn('Pexels fetch failed, falling back...');
   }
 
-  return null; // sonuç bulunamazsa
+  // Fallback to Picsum
+  return `https://picsum.photos/seed/${encodeURIComponent(query)}/800/600`;
 }

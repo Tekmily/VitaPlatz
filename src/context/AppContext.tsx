@@ -3,7 +3,7 @@ import { User, DEMO_USERS, SettingsState, LanguageCode, Booking, LANGUAGES, Spor
 import { getVideo, getShortVideo, getImage } from '@/services/videoService';
 import { SPORTS_DATA as INITIAL_SPORTS_DATA } from '@/constants';
 
-export type OverlayType = 'none' | 'profile' | 'inbox' | 'chat' | 'edit-profile' | 'userlist' | 'ai-scout' | 'newpost' | 'notifs' | 'settings' | 'messaging' | 'admin-refunds' | 'admin-payments' | 'admin-expenses' | 'admin-ads' | 'admin-reviews' | 'admin-transfer' | 'story-create' | 'reels-create' | 'live-stream' | 'create-menu';
+export type OverlayType = 'none' | 'profile' | 'inbox' | 'chat' | 'edit-profile' | 'userlist' | 'ai-scout' | 'newpost' | 'notifs' | 'settings' | 'messaging' | 'admin-refunds' | 'admin-payments' | 'admin-expenses' | 'admin-ads' | 'admin-reviews' | 'admin-transfer' | 'story-create' | 'reels-create' | 'live-stream' | 'create-menu' | 'feedback';
 type SheetType = 'none' | 'comments' | 'share' | 'gift' | 'match' | 'court';
 
 interface AppContextType {
