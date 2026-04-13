@@ -16,8 +16,9 @@ export async function getVideo(query: string): Promise<string | null> {
     );
     if (res.ok) {
       const data = await res.json();
-      if (data.videos?.length) {
-        return data.videos[0].video_files[0].link;
+      if (data.videos?.length && data.videos[0].video_files?.length) {
+        const sortedFiles = data.videos[0].video_files.sort((a: any, b: any) => b.width - a.width);
+        return sortedFiles[0].link;
       }
     } else {
       console.warn(`Pexels Video API warning: ${res.status}`);
@@ -35,7 +36,8 @@ export async function getVideo(query: string): Promise<string | null> {
       if (res.ok) {
         const data = await res.json();
         if (data.hits?.length) {
-          return data.hits[0].videos.medium.url;
+          const videos = data.hits[0].videos;
+          return videos.large?.url || videos.medium?.url || videos.small?.url;
         }
       } else {
         console.warn(`Pixabay Video API warning: ${res.status}`);
@@ -59,8 +61,9 @@ export async function getShortVideo(query: string): Promise<string | null> {
     );
     if (res.ok) {
       const data = await res.json();
-      if (data.videos?.length) {
-        return data.videos[0].video_files[0].link;
+      if (data.videos?.length && data.videos[0].video_files?.length) {
+        const sortedFiles = data.videos[0].video_files.sort((a: any, b: any) => b.width - a.width);
+        return sortedFiles[0].link;
       }
     } else {
       console.warn(`Pexels Short Video API warning: ${res.status}`);

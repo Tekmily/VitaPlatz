@@ -47,7 +47,7 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
   const [seeking, setSeeking] = useState(false);
   const [showControls, setShowControls] = useState(true);
   const [showSettings, setShowSettings] = useState(false);
-  const [quality, setQuality] = useState('1080p');
+  const [quality, setQuality] = useState('Auto');
   const [subtitles, setSubtitles] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   
@@ -114,7 +114,7 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
     return `${mm}:${ss}`;
   };
 
-  const qualities = ['1080p', '720p', '480p', '360p', 'Auto'];
+  const qualities = ['4K', '1440p', '1080p', '720p', '480p', '360p', 'Auto'];
 
   return (
     <div 

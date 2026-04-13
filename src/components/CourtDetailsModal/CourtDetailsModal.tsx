@@ -465,6 +465,11 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
         </div>
 
         <div className="p-6 overflow-y-auto no-scrollbar">
+          {/* Court Cover Photo */}
+          <div className="relative mb-6">
+            <img src={court.image} alt={court.name} className="w-full h-48 rounded-2xl object-cover border border-white/10" />
+          </div>
+
           {/* Court Header */}
           <div className="flex gap-4 mb-6">
             <img src={court.image} alt={court.name} className="w-24 h-24 rounded-xl object-cover border border-white/10" />

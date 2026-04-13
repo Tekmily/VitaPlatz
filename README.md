@@ -39,52 +39,76 @@ Uygulama, modern bir sosyal medya deneyimini spor odaklı özelliklerle birleşt
 
 ---
 
-## 📦 Kullanılan Bağımlılıklar (Dependencies) ve NPM Paketleri
+## ⚙️ Çalışma Mantığı ve Veri Akışı
 
-Proje, modern web teknolojileri ve React ekosistemi üzerine inşa edilmiştir.
+Uygulama, **React** tabanlı bir Single Page Application (SPA) mimarisiyle çalışır.
+
+1.  **Global State Yönetimi (`AppContext`):**
+    - Uygulamanın kalbi `src/context/AppContext.tsx` dosyasıdır.
+    - Kullanıcı oturum bilgileri, tema ayarları, dil tercihleri, aktif bildirimler ve tüm uygulama içi geçişler (overlay/sheet) burada tutulur.
+    - Tüm bileşenler, ihtiyaç duydukları verilere `useAppContext` hook'u ile erişir.
+
+2.  **Bileşen Yapısı ve Navigasyon:**
+    - `App.tsx`, uygulamanın ana giriş noktasıdır.
+    - `Sidebar`, `Topbar` ve `BottomNav` bileşenleri ile kullanıcı navigasyonu sağlanır.
+    - `activeOverlay` ve `activeSheet` state'leri, modal pencerelerin (Settings, Feedback, Profile, vb.) hangi sırada ve nasıl gösterileceğini kontrol eder.
+
+3.  **Veri Fetching ve API Entegrasyonu:**
+    - `src/services/` klasörü dış API'lerle (Pexels, Pixabay, vb.) iletişimi yönetir.
+    - `videoService.ts` ve `imageApi.ts`, medya içeriklerini çekerken hata yönetimi ve fallback (yedek) mekanizmalarını (API başarısız olursa Picsum'a yönlendirme) uygular.
+    - Veri istekleri `React.lazy` ve `Suspense` ile optimize edilerek, sadece ihtiyaç duyulan bileşenlerin yüklenmesi sağlanır.
+
+4.  **Performans ve Optimizasyon:**
+    - **Skeleton Screens:** Veri yüklenirken kullanıcıya boş ekran yerine iskelet yapılar (`FeedSkeleton`, `GridSkeleton`) gösterilerek algılanan performans artırılır.
+    - **Virtualization:** `react-window` ile uzun listeler sanallaştırılarak bellek kullanımı minimize edilir.
+    - **Memoization:** `React.memo` ile gereksiz bileşen render'ları engellenir.
+
+---
+
+## 📦 Kullanılan Bağımlılıklar (Dependencies) ve NPM Paketleri
 
 ### Temel Teknolojiler
 - **React (`^19.0.0`) & React DOM:** Kullanıcı arayüzü kütüphanesi.
 - **Vite (`^6.2.0`):** Hızlı geliştirme ve derleme aracı.
-- **TypeScript (`~5.8.2`):** Statik tip denetimi ile güvenli kod yazımı.
-- **Tailwind CSS (`^4.1.14`):** Utility-first CSS framework'ü ile hızlı ve tutarlı tasarım.
+- **TypeScript (`~5.8.2`):** Statik tip denetimi.
+- **Tailwind CSS (`^4.1.14`):** Utility-first CSS framework'ü.
 
 ### UI & Animasyon
-- **motion (`^12.23.24`) / framer-motion:** Akıcı ve karmaşık sayfa/bileşen animasyonları için.
-- **lucide-react (`^0.546.0`):** Modern ve özelleştirilebilir ikon seti.
-- **clsx (`^2.1.1`) & tailwind-merge (`^3.5.0`):** Dinamik CSS sınıflarını (class) güvenli bir şekilde birleştirmek için (`cn` utility fonksiyonunda kullanılır).
+- **motion (`^12.23.24`) / framer-motion:** Akıcı animasyonlar.
+- **lucide-react (`^0.546.0`):** İkon seti.
+- **clsx (`^2.1.1`) & tailwind-merge (`^3.5.0`):** Dinamik CSS sınıfları için.
 
 ### Harita ve Veri Görselleştirme
-- **leaflet (`^1.9.4`) & react-leaflet (`^5.0.0`):** Saha kiralama modülündeki etkileşimli harita görünümü için.
-- **recharts (`^3.8.1`):** Profil ve takım istatistiklerinin, admin paneli verilerinin grafiksel gösterimi için.
+- **leaflet (`^1.9.4`) & react-leaflet (`^5.0.0`):** Etkileşimli harita.
+- **recharts (`^3.8.1`):** Grafiksel veri gösterimi.
 
 ### Medya ve İçerik
-- **react-player (`^3.4.0`):** Reels ve normal video içeriklerinin oynatılması için.
-- **react-markdown (`^10.1.0`):** Zengin metin içeriklerinin (özellikle AI yanıtları veya uzun açıklamalar) render edilmesi için.
-- **screenfull (`^6.0.2`):** Video ve canlı yayınlarda tam ekran deneyimi için.
+- **react-player (`^3.4.0`):** Video oynatıcı.
+- **react-markdown (`^10.1.0`):** Markdown render.
+- **screenfull (`^6.0.2`):** Tam ekran modu.
 
 ### Veri Yönetimi ve Araçlar
-- **@tanstack/react-query (`^5.99.0`):** API istekleri, veri önbellekleme (caching) ve senkronizasyon için (gelecekteki backend entegrasyonuna hazırlık).
-- **date-fns (`^4.1.0`):** Tarih ve saat formatlama, hesaplama işlemleri için.
-- **lodash (`^4.18.1`):** Veri manipülasyonu ve yardımcı fonksiyonlar için.
-- **jsencrypt (`^3.5.4`):** Şifreleme işlemleri (özellikle ödeme ve cüzdan güvenliği simülasyonu) için.
+- **@tanstack/react-query (`^5.99.0`):** Veri önbellekleme ve senkronizasyon.
+- **date-fns (`^4.1.0`):** Tarih işlemleri.
+- **lodash (`^4.18.1`):** Yardımcı fonksiyonlar.
+- **jsencrypt (`^3.5.4`):** Şifreleme işlemleri.
 
 ### Performans Optimizasyonu
-- **react-window (`^2.2.7`) & react-virtualized-auto-sizer (`^2.0.3`):** Uzun listelerin (feed, leaderboard vb.) sadece ekranda görünen kısımlarını render ederek performansı artırmak (virtualization) için.
+- **react-window (`^2.2.7`) & react-virtualized-auto-sizer (`^2.0.3`):** Liste sanallaştırma.
 
 ### Backend (Geliştirme Ortamı)
-- **express (`^4.22.1`):** Geliştirme sunucusu ve API endpoint'leri için.
-- **tsx (`^4.21.0`):** TypeScript dosyalarını doğrudan çalıştırmak için.
-- **dotenv (`^17.2.3`):** Çevresel değişkenlerin (API anahtarları vb.) yönetimi için.
-- **@google/genai (`^1.29.0`):** Gemini AI entegrasyonu (AI Scout ve akıllı asistan özellikleri) için.
+- **express (`^4.22.1`):** Geliştirme sunucusu.
+- **tsx (`^4.21.0`):** TypeScript çalıştırma.
+- **dotenv (`^17.2.3`):** Çevresel değişken yönetimi.
+- **@google/genai (`^1.29.0`):** Gemini AI entegrasyonu.
 
 ---
 
 ## 🎨 Tasarım ve Mimari Kararlar
 
-1. **Context API:** Uygulamanın global state'i (kullanıcı oturumu, tema rengi, dil, bildirimler, sepet/rezervasyonlar) `AppContext` üzerinden yönetilir.
-2. **Code Splitting:** Performansı artırmak için ana sayfalar (`Feed`, `Explore`, `Matches`, `Courts` vb.) `React.lazy` ve `Suspense` kullanılarak sadece ihtiyaç duyulduğunda yüklenir.
-3. **Skeleton Loading:** Veri yüklenirken kullanıcı deneyimini iyileştirmek için özel iskelet ekranlar (Skeleton Screens) tasarlanmıştır.
-4. **Dinamik Tema (Accent Color):** Kullanıcılar profillerinden bir vurgu rengi seçebilir. Bu renk, CSS değişkenleri ve inline stiller aracılığıyla tüm uygulamaya anında yansır.
-5. **Responsive Tasarım:** Tailwind CSS kullanılarak mobil öncelikli (mobile-first) ve tüm ekran boyutlarına uyumlu bir yapı kurulmuştur. Mobil cihazlarda alt navigasyon barı, masaüstünde ise yan menü (sidebar) kullanılır.
-6. **Fallback Mekanizmaları:** Dış API'lere (Pexels, Pixabay) yapılan isteklerde hata oluşması durumunda uygulamanın çökmemesi için `picsum.photos` gibi güvenilir yedek (fallback) sistemler entegre edilmiştir.
+1. **Context API:** Global state yönetimi için merkezi yapı.
+2. **Code Splitting:** Performans için `React.lazy` ve `Suspense`.
+3. **Skeleton Loading:** Kullanıcı deneyimi için iskelet ekranlar.
+4. **Dinamik Tema:** Kullanıcı bazlı vurgu rengi (Accent Color) özelleştirmesi.
+5. **Responsive Tasarım:** Mobil öncelikli Tailwind CSS yapısı.
+6. **Fallback Mekanizmaları:** Dış API hatalarına karşı dayanıklılık.
