@@ -128,20 +128,24 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({ initialUser, allStorie
         {/* Header */}
         <div className="absolute top-8 left-4 right-4 z-50 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Avatar src={user.avatar} size="sm" />
-            <div>
-              <div className="text-sm font-bold text-text-primary flex items-center gap-2">
-                {user.username}
-                {user.isLive && <Badge variant="primary" className="bg-red-500 text-[8px] px-1 py-0 h-auto">LIVE</Badge>}
+            <div className="w-10 h-10 cut-corner p-[1px] bg-white/20">
+              <div className="w-full h-full cut-corner overflow-hidden">
+                <img src={user.avatar} alt={user.name} className="w-full h-full object-cover" />
               </div>
-              <div className="text-[10px] text-text-primary/60">2h ago</div>
+            </div>
+            <div>
+              <div className="text-sm font-bold text-white flex items-center gap-2 tracking-tight">
+                {user.username}
+                {user.isLive && <span className="bg-red-600 text-[8px] font-black px-1.5 py-0.5 rounded-sm shadow-lg">LIVE</span>}
+              </div>
+              <div className="text-[10px] text-white/60 font-medium">2h ago</div>
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <button className="p-2 hover:bg-text-primary/10 rounded-full transition-colors text-text-primary">
+            <button className="w-10 h-10 flex items-center justify-center hover:bg-white/10 rounded-full transition-colors text-white">
               <MoreVertical size={20} />
             </button>
-            <button onClick={onClose} className="p-2 hover:bg-text-primary/10 rounded-full transition-colors text-text-primary">
+            <button onClick={onClose} className="w-10 h-10 flex items-center justify-center hover:bg-white/10 rounded-full transition-colors text-white">
               <X size={24} />
             </button>
           </div>
@@ -172,42 +176,53 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({ initialUser, allStorie
           </div>
         </div>
 
-        {/* Interaction Sidebar (Now only Like and Comment) */}
+        {/* Interaction Sidebar */}
         <div className="absolute right-4 bottom-24 z-50 flex flex-col gap-6 items-center">
           <button 
             onClick={(e) => { e.stopPropagation(); setLiked(!liked); showToast(liked ? 'Unliked' : 'Liked!'); }} 
             className="flex flex-col items-center gap-1 group"
           >
-            <div className={cn("p-3 rounded-full backdrop-blur-md transition-all", liked ? "bg-red-500 text-text-primary" : "bg-text-primary/10 text-text-primary group-hover:bg-text-primary/20")}>
-              <Heart size={24} fill={liked ? 'currentColor' : 'none'} />
+            <div className={cn("w-12 h-12 cut-corner flex items-center justify-center backdrop-blur-md transition-all", liked ? "bg-red-500 text-white" : "bg-white/10 text-white group-hover:bg-white/20")}>
+              <Heart size={22} fill={liked ? 'currentColor' : 'none'} />
             </div>
-            <span className="text-[10px] font-bold text-text-primary shadow-sm">1.2K</span>
+            <span className="text-[10px] font-black text-white drop-shadow-md">1.2K</span>
           </button>
           
           <button 
             onClick={(e) => { e.stopPropagation(); setActiveSheet('comments'); }} 
             className="flex flex-col items-center gap-1 group"
           >
-            <div className="p-3 bg-text-primary/10 backdrop-blur-md rounded-full text-text-primary group-hover:bg-text-primary/20 transition-all">
-              <MessageCircle size={24} />
+            <div className="w-12 h-12 cut-corner bg-white/10 backdrop-blur-md flex items-center justify-center text-white group-hover:bg-white/20 transition-all">
+              <MessageCircle size={22} />
             </div>
-            <span className="text-[10px] font-bold text-text-primary shadow-sm">45</span>
+            <span className="text-[10px] font-black text-white drop-shadow-md">45</span>
+          </button>
+
+          <button 
+            onClick={(e) => { e.stopPropagation(); showToast('Shared!'); }} 
+            className="flex flex-col items-center gap-1 group"
+          >
+            <div className="w-12 h-12 cut-corner bg-white/10 backdrop-blur-md flex items-center justify-center text-white group-hover:bg-white/20 transition-all">
+              <Send size={20} />
+            </div>
           </button>
         </div>
 
         {/* Footer Interaction */}
         <div className="absolute bottom-8 left-4 right-4 z-50 flex items-center gap-2">
-          <div className="flex-1 bg-text-primary/10 backdrop-blur-md border border-text-primary/10 rounded-full px-4 py-3 flex items-center gap-2">
+          <div className="flex-1 bg-white/10 backdrop-blur-md border border-white/10 cut-corner px-4 py-3 flex items-center gap-2">
             <input 
-              className="bg-transparent border-none outline-none text-sm w-full text-text-primary placeholder:text-text-primary/40"
-              placeholder="Reply to story..."
+              className="bg-transparent border-none outline-none text-sm w-full text-white placeholder:text-white/40 font-medium"
+              placeholder="Mesaj gönder..."
               onClick={(e) => e.stopPropagation()}
             />
-            <button onClick={(e) => { e.stopPropagation(); showToast('Sent!'); }}>
-              <Send size={18} className="text-lime-primary" />
+            <button onClick={(e) => { e.stopPropagation(); showToast('Sent!'); }} className="text-lime-primary hover:scale-110 transition-transform">
+              <Send size={18} />
             </button>
           </div>
-          
+          <button className="w-12 h-12 cut-corner bg-white/10 backdrop-blur-md flex items-center justify-center text-white hover:bg-white/20 transition-all">
+            <Gift size={20} className="text-yellow-500" />
+          </button>
         </div>
       </div>
     </motion.div>

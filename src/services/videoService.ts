@@ -2,7 +2,7 @@
  * Video & Image Service for fetching sports-related media from Pexels and Pixabay.
  */
 
-const PEXELS_KEY = "vm17B5v2LvF9Q5n24LolqhbLx8nAOzpZoMeDesqcwgNGOn48YqwknBwN";
+const PEXELS_KEY = (import.meta as any).env.VITE_PEXELS_API_KEY || "vm17B5v2LvF9Q5n24LolqhbLx8nAOzpZoMeDesqcwgNGOn48YqwknBwN";
 const PIXABAY_KEY = (import.meta as any).env.VITE_PIXABAY_API_KEY || ""; // Use env if available, otherwise empty
 
 // =======================

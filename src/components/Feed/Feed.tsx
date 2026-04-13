@@ -67,10 +67,75 @@ export const Feed: React.FC = () => {
         )}
       </AnimatePresence>
 
+      {/* Stories & Live Section */}
+      <div className="w-full border-b border-white/5 bg-background/40 flex-shrink-0">
+        <div className="flex overflow-x-auto no-scrollbar p-4 gap-6 items-center">
+          {/* Create Story Button */}
+          <div className="flex flex-col items-center gap-2 shrink-0">
+            <div 
+              onClick={() => setActiveOverlay('story-create')}
+              className="w-16 h-16 cut-corner border-2 border-dashed border-white/20 flex items-center justify-center cursor-pointer hover:border-lime-primary transition-all group bg-white/5"
+            >
+              <div className="w-8 h-8 rounded-full bg-lime-primary/10 flex items-center justify-center group-hover:bg-lime-primary/20 transition-all">
+                <Plus size={20} className="text-lime-primary group-hover:scale-110 transition-all" />
+              </div>
+            </div>
+            <span className="text-[10px] font-bold text-white/40 uppercase tracking-widest">Senin</span>
+          </div>
+
+          {/* Live Users - Featured Style */}
+          {stories.filter(u => u.isLive).map((user) => (
+            <div key={user.id} className="flex flex-col items-center gap-2 shrink-0">
+              <div 
+                className="w-16 h-16 cut-corner p-[2px] bg-gradient-to-tr from-red-600 to-orange-500 cursor-pointer hover:scale-105 transition-transform relative group"
+                onClick={() => setSelectedStoryUser(user)}
+              >
+                <div className="w-full h-full cut-corner overflow-hidden border-2 border-background">
+                  <img 
+                    src={user.avatar} 
+                    alt={user.name}
+                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                    referrerPolicy="no-referrer"
+                  />
+                </div>
+                <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 bg-red-600 text-[8px] font-black text-white px-2 py-0.5 rounded-sm border border-background shadow-lg z-10">
+                  LIVE
+                </div>
+              </div>
+              <span className="text-[10px] font-bold text-red-500 uppercase tracking-widest truncate w-16 text-center">
+                {user.name.split(' ')[0]}
+              </span>
+            </div>
+          ))}
+
+          {/* Regular Stories */}
+          {stories.filter(u => !u.isLive).map((user) => (
+            <div key={user.id} className="flex flex-col items-center gap-2 shrink-0">
+              <div 
+                className="w-16 h-16 cut-corner p-[2px] bg-lime-primary cursor-pointer hover:scale-105 transition-transform relative group"
+                onClick={() => setSelectedStoryUser(user)}
+              >
+                <div className="w-full h-full cut-corner overflow-hidden border-2 border-background">
+                  <img 
+                    src={user.avatar} 
+                    alt={user.name}
+                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                    referrerPolicy="no-referrer"
+                  />
+                </div>
+              </div>
+              <span className="text-[10px] font-bold text-white/60 uppercase tracking-widest truncate w-16 text-center">
+                {user.name.split(' ')[0]}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+
       {/* Posts */}
       <div className="flex-1 w-full overflow-y-auto p-4 custom-scrollbar">
         {sortedPosts.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pb-24">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4 pb-24 max-w-5xl mx-auto">
             {sortedPosts.map((post) => (
               <div key={post.id} className="h-fit">
                 <PostCard post={post} />
