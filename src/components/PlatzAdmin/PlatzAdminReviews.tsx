@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 import { Button, Badge, Avatar } from '../ui/UI';
 
 export const PlatzAdminReviews: React.FC = () => {
-  const { showToast } = useAppContext();
+  const { showToast, accentColor } = useAppContext();
   const [filter, setFilter] = React.useState('all');
 
   const reviews = [
@@ -19,8 +19,8 @@ export const PlatzAdminReviews: React.FC = () => {
     <div className="h-full w-full flex flex-col">
       <div className="p-6 border-b border-text-primary/10 flex items-center justify-between bg-text-primary/5">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-lime-primary/20 rounded-xl flex items-center justify-center">
-            <Smile size={20} className="text-lime-primary" />
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: `${accentColor}33` }}>
+            <Smile size={20} style={{ color: accentColor }} />
           </div>
           <div>
             <h2 className="text-xl font-bold">Memnuniyet Raporları</h2>
@@ -33,7 +33,7 @@ export const PlatzAdminReviews: React.FC = () => {
         {/* Stats Summary */}
         <div className="grid grid-cols-1 md:grid-cols-4 xl:grid-cols-4 gap-4 mb-8">
           <div className="central-card !p-4 bg-text-primary/5 border-text-primary/10 text-center">
-            <div className="text-2xl font-black text-lime-primary">4.8</div>
+            <div className="text-2xl font-black" style={{ color: accentColor }}>4.8</div>
             <div className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest mt-1">Genel Puan</div>
           </div>
           <div className="central-card !p-4 bg-text-primary/5 border-text-primary/10 text-center">
@@ -45,7 +45,7 @@ export const PlatzAdminReviews: React.FC = () => {
             <div className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest mt-1">Yanıt Oranı</div>
           </div>
           <div className="central-card !p-4 bg-text-primary/5 border-text-primary/10 text-center">
-            <div className="text-2xl font-black text-lime-primary">82</div>
+            <div className="text-2xl font-black" style={{ color: accentColor }}>82</div>
             <div className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest mt-1">NPS Skoru</div>
           </div>
         </div>
@@ -53,7 +53,7 @@ export const PlatzAdminReviews: React.FC = () => {
         <div className="space-y-6">
           <div className="flex items-center justify-between mb-2">
             <h3 className="font-bold flex items-center gap-2 text-lg">
-              <MessageSquare className="text-lime-primary" size={18} /> 
+              <MessageSquare style={{ color: accentColor }} size={18} /> 
               Son Değerlendirmeler
             </h3>
             <div className="flex gap-2">
@@ -63,8 +63,9 @@ export const PlatzAdminReviews: React.FC = () => {
                   onClick={() => setFilter(f)}
                   className={cn(
                     "px-3 py-1 rounded-full text-[10px] font-bold border transition-all uppercase tracking-widest",
-                    filter === f ? "bg-lime-primary border-lime-primary text-black" : "bg-text-primary/5 border-text-primary/10 text-text-primary/40 hover:bg-text-primary/10"
+                    filter === f ? "text-black" : "bg-text-primary/5 border-text-primary/10 text-text-primary/40 hover:bg-text-primary/10"
                   )}
+                  style={filter === f ? { backgroundColor: accentColor, borderColor: accentColor } : {}}
                 >
                   {f === 'all' ? 'Tümü' : f === 'published' ? 'Yayında' : 'Raporlanan'}
                 </button>
@@ -87,7 +88,7 @@ export const PlatzAdminReviews: React.FC = () => {
                   </div>
                   <div className="flex gap-0.5">
                     {[...Array(5)].map((_, i) => (
-                      <Star key={i} size={12} fill={i < rev.rating ? '#D4FF00' : 'none'} className={i < rev.rating ? 'text-lime-primary' : 'text-text-primary/10'} />
+                      <Star key={i} size={12} fill={i < rev.rating ? accentColor : 'none'} style={{ color: i < rev.rating ? accentColor : 'var(--text-primary-10)' }} className={cn(i < rev.rating ? '' : 'text-text-primary/10')} />
                     ))}
                   </div>
                 </div>
@@ -115,7 +116,7 @@ export const PlatzAdminReviews: React.FC = () => {
           <div className="space-y-6">
             <div className="central-card !p-6 bg-text-primary/5 border-text-primary/5 rounded-3xl">
               <h3 className="font-bold mb-6 flex items-center gap-2 text-lg">
-                <TrendingUp className="text-lime-primary" size={18} /> 
+                <TrendingUp style={{ color: accentColor }} size={18} /> 
                 Puan Dağılımı
               </h3>
               <div className="space-y-4">
@@ -123,12 +124,12 @@ export const PlatzAdminReviews: React.FC = () => {
                   <div key={star} className="flex items-center gap-3">
                     <div className="flex items-center gap-1 w-8">
                       <span className="text-xs font-bold">{star}</span>
-                      <Star size={10} fill="#D4FF00" className="text-lime-primary" />
+                      <Star size={10} fill={accentColor} style={{ color: accentColor }} />
                     </div>
                     <div className="flex-1 h-1.5 bg-text-primary/5 rounded-full overflow-hidden">
                       <div 
-                        className="h-full bg-lime-primary rounded-full" 
-                        style={{ width: `${star === 5 ? 85 : star === 4 ? 12 : 1}%` }} 
+                        className="h-full rounded-full" 
+                        style={{ width: `${star === 5 ? 85 : star === 4 ? 12 : 1}%`, backgroundColor: accentColor }} 
                       />
                     </div>
                     <span className="text-[10px] text-text-primary/40 w-8 text-right">
@@ -141,8 +142,8 @@ export const PlatzAdminReviews: React.FC = () => {
 
             <div className="central-card !p-6 bg-text-primary/5 border-text-primary/5 rounded-3xl text-center">
               <div className="text-xs text-text-primary/40 mb-2 uppercase font-bold tracking-widest">Müşteri Memnuniyeti</div>
-              <div className="text-4xl font-black text-lime-primary">%96</div>
-              <div className="text-[10px] text-lime-primary mt-1 font-bold uppercase tracking-widest">Mükemmel Seviye</div>
+              <div className="text-4xl font-black" style={{ color: accentColor }}>%96</div>
+              <div className="text-[10px] mt-1 font-bold uppercase tracking-widest" style={{ color: accentColor }}>Mükemmel Seviye</div>
             </div>
           </div>
         </div>

@@ -62,8 +62,8 @@ export const Card: React.FC<React.HTMLAttributes<HTMLDivElement> & { cut?: boole
   </div>
 );
 
-export const Avatar: React.FC<{ src: string; size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'; isLive?: boolean; hasStory?: boolean; className?: string; cut?: boolean; roleEmoji?: string; roleName?: string }> = ({
-  src, size = 'md', isLive, hasStory, className, cut = true, roleEmoji, roleName
+export const Avatar: React.FC<{ src: string; size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'; isLive?: boolean; hasStory?: boolean; className?: string; cut?: boolean; roleEmoji?: string; roleName?: string; style?: React.CSSProperties }> = ({
+  src, size = 'md', isLive, hasStory, className, cut = true, roleEmoji, roleName, style
 }) => {
   const sizes = {
     xs: 'w-9 h-9',
@@ -74,7 +74,7 @@ export const Avatar: React.FC<{ src: string; size?: 'xs' | 'sm' | 'md' | 'lg' | 
   };
 
   return (
-    <div className={cn('relative inline-block shrink-0 bg-transparent border-none group', sizes[size], className)}>
+    <div className={cn('relative inline-block shrink-0 bg-transparent border-none group', sizes[size], className)} style={style}>
       {hasStory && (
         <div className={cn("absolute inset-0 -m-1 story-ring p-[2px]", cut ? "cut-corner-sm" : "rounded-full")}>
           <div className={cn("w-full h-full bg-transparent", cut ? "cut-corner-sm" : "rounded-full")} />
@@ -106,8 +106,8 @@ export const Avatar: React.FC<{ src: string; size?: 'xs' | 'sm' | 'md' | 'lg' | 
   );
 };
 
-export const Badge: React.FC<{ children: React.ReactNode; variant?: 'primary' | 'secondary' | 'outline' | 'danger' | 'black'; className?: string }> = ({ 
-  children, variant = 'primary', className 
+export const Badge: React.FC<{ children: React.ReactNode; variant?: 'primary' | 'secondary' | 'outline' | 'danger' | 'black'; className?: string; style?: React.CSSProperties }> = ({ 
+  children, variant = 'primary', className, style 
 }) => {
   const variants = {
     primary: 'badge-primary',
@@ -122,7 +122,7 @@ export const Badge: React.FC<{ children: React.ReactNode; variant?: 'primary' | 
       'badge-base',
       variants[variant],
       className
-    )}>
+    )} style={style}>
       {children}
     </span>
   );
@@ -196,3 +196,19 @@ export const Toggle: React.FC<{ checked: boolean; onChange: () => void; classNam
     )} />
   </button>
 );
+
+export const Skeleton: React.FC<{ className?: string; variant?: 'rect' | 'circle' | 'text' }> = ({ 
+  className, 
+  variant = 'rect' 
+}) => {
+  return (
+    <div 
+      className={cn(
+        "animate-pulse bg-text-primary/10",
+        variant === 'circle' ? 'rounded-full' : 'rounded-lg',
+        variant === 'text' ? 'h-4 w-full' : '',
+        className
+      )}
+    />
+  );
+};

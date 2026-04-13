@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Users, Trophy, Star, Shield, ChevronRight, Brain, UserPlus } from 'lucide-react';
+import { Users, Trophy, Star, Shield, ChevronRight, Brain, UserPlus, MapPin } from 'lucide-react';
 import { Button, Avatar } from '../ui/UI';
 import { SportBranch, DEMO_TEAMS, DEMO_USERS } from '@/types';
 import { SPORTS_DATA } from '@/constants';
@@ -55,8 +55,17 @@ export const Teams: React.FC = () => {
 };
 
 const TeamCard: React.FC<{ team: any; onClick: () => void }> = ({ team, onClick }) => {
-  const { showToast } = useAppContext();
+  const { showToast, getImage, accentColor } = useAppContext();
   const [isRequested, setIsRequested] = useState(false);
+  const [teamPhoto, setTeamPhoto] = useState<string | null>(null);
+
+  React.useEffect(() => {
+    const fetchPhoto = async () => {
+      const photo = await getImage(`${team.branch} team sports stadium`);
+      setTeamPhoto(photo);
+    };
+    fetchPhoto();
+  }, [team.branch, getImage]);
 
   const handleJoinClick = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -69,74 +78,133 @@ const TeamCard: React.FC<{ team: any; onClick: () => void }> = ({ team, onClick 
     }
   };
 
+  const chemistryScore = 70 + (team.id % 25);
+  const winRate = 60 + (team.id % 35);
+
+  const getEmoji = (branch: string) => {
+    switch(branch) {
+      case 'Football': return '⚽';
+      case 'Basketball': return '🏀';
+      case 'Tennis': return '🎾';
+      case 'Volleyball': return '🏐';
+      case 'Padel': return '🎾';
+      case 'Table Tennis': return '🏓';
+      default: return '🏆';
+    }
+  };
+
   return (
-    <div className="central-card group cursor-pointer" onClick={onClick}>
-      <div className="flex items-start justify-between mb-6 relative z-10">
-        <div className="flex items-center gap-4">
-          <div className="logo-container group-hover:scale-110">
+    <motion.div 
+      whileHover={{ y: -5 }}
+      className="relative group cursor-pointer overflow-hidden cut-corner-sm bg-bg-secondary border border-white/5 transition-all duration-500 shadow-xl flex flex-col h-full" 
+      style={{ '--hover-border': accentColor } as any}
+      onClick={onClick}
+    >
+      {/* Cover Photo Area */}
+      <div className="relative h-32 overflow-hidden">
+        <img 
+          src={teamPhoto || `https://picsum.photos/seed/${team.id}/400/200`} 
+          alt={team.name}
+          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+          referrerPolicy="no-referrer"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-bg-secondary to-transparent" />
+        
+        {/* Branch Tag with Emoji */}
+        <div className="absolute top-3 right-3 px-3 py-1 bg-black/60 backdrop-blur-md rounded-full border border-white/10 flex items-center gap-1.5">
+          <span className="text-xs">{getEmoji(team.branch)}</span>
+          <span className="text-[10px] font-black text-white uppercase tracking-widest">{team.branch}</span>
+        </div>
+
+        {/* Popularity Indicator */}
+        <div className="absolute top-3 left-3 flex items-center gap-1 px-2 py-0.5 backdrop-blur-md rounded-full border" style={{ backgroundColor: `${accentColor}33`, borderColor: `${accentColor}4d` }}>
+          <Star size={10} style={{ color: accentColor, fill: accentColor }} />
+          <span className="text-[9px] font-bold" style={{ color: accentColor }}>POPÜLER</span>
+        </div>
+      </div>
+
+      {/* Content Area */}
+      <div className="relative z-10 p-5 flex-1 flex flex-col">
+        {/* Logo and Name Section */}
+        <div className="flex items-start gap-4 mb-4 -mt-10">
+          <div className="w-16 h-16 cut-corner-sm bg-bg-card border-2 border-bg-secondary flex items-center justify-center text-4xl shadow-2xl group-hover:rotate-6 transition-transform relative z-20">
             {team.logo}
           </div>
-          <div>
-            <h3 className="font-bold text-xl">{team.name}</h3>
-            <div className="flex items-center gap-2 text-text-primary/40 text-xs mt-1">
-              <Shield size={12} className="text-lime-primary" />
-              {team.branch} Club
+          <div className="pt-10">
+            <h3 className="font-display font-bold text-xl text-white transition-colors leading-tight group-hover:text-lime-primary">{team.name}</h3>
+            <div className="flex items-center gap-1 text-[10px] text-text-primary/40 font-bold uppercase tracking-wider">
+              <MapPin size={10} />
+              {team.location || 'Istanbul, TR'}
             </div>
           </div>
         </div>
-        <Button variant="glass" size="icon" className="rounded-full">
-          <ChevronRight size={20} />
-        </Button>
-      </div>
 
-      <div className="grid grid-cols-3 gap-4 mb-6">
-        <div className="stats-box">
-          <div className="text-lg font-display text-lime-primary">{team.members}</div>
-          <div className="text-[8px] text-text-primary/40 uppercase tracking-widest">Members</div>
-        </div>
-        <div className="stats-box">
-          <div className="text-lg font-display text-lime-primary">{team.wins}</div>
-          <div className="text-[8px] text-text-primary/40 uppercase tracking-widest">Wins</div>
-        </div>
-        <div className="stats-box">
-          <div className="text-lg font-display text-lime-primary">{team.xp}</div>
-          <div className="text-[8px] text-text-primary/40 uppercase tracking-widest">XP</div>
-        </div>
-      </div>
-
-      <div className="mb-6 ai-scout-box">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-[10px] font-black text-lime-primary uppercase tracking-tighter flex items-center gap-1">
-            <Brain size={10} /> AI Scout Score
-          </span>
-          <span className="text-xs font-bold text-white">{(85 + team.id * 2)}/100</span>
-        </div>
-        <div className="w-full h-1 bg-white/10 rounded-full overflow-hidden">
-          <div className="h-full bg-lime-primary" style={{ width: `${85 + team.id * 2}%` }} />
-        </div>
-        <p className="text-[9px] text-text-primary/40 mt-2 italic">
-          "Bu takım hücum varyasyonlarında %{(90 - team.id)} başarı oranına sahip."
+        {/* Short Description */}
+        <p className="text-xs text-text-primary/60 line-clamp-2 mb-4 italic">
+          {team.bio || "Şehrin en dinamik takımı! Yeni yetenekler arıyoruz ve her hafta düzenli maçlar yapıyoruz."}
         </p>
-      </div>
 
-      <div className="flex items-center justify-between">
-        <div className="flex -space-x-2">
-          {[...Array(4)].map((_, i) => (
-            <Avatar key={i} src={`https://i.pravatar.cc/100?u=team${team.id}${i}`} size="sm" />
-          ))}
-          <div className="w-8 h-8 rounded-full glass border-2 border-black flex items-center justify-center text-[10px] font-bold">
-            +{team.members - 4}
+        {/* Stats Grid - Prominent Data */}
+        <div className="grid grid-cols-3 gap-2 mb-4">
+          <div className="bg-white/5 border border-white/5 p-2 rounded-xl text-center">
+            <div className="text-sm font-black" style={{ color: accentColor }}>{team.members}</div>
+            <div className="text-[8px] text-white/40 uppercase font-bold">Üye</div>
+          </div>
+          <div className="bg-white/5 border border-white/5 p-2 rounded-xl text-center">
+            <div className="text-sm font-black" style={{ color: accentColor }}>{team.wins}</div>
+            <div className="text-[8px] text-white/40 uppercase font-bold">Galibiyet</div>
+          </div>
+          <div className="bg-white/5 border border-white/5 p-2 rounded-xl text-center">
+            <div className="text-sm font-black" style={{ color: accentColor }}>{team.points}</div>
+            <div className="text-[8px] text-white/40 uppercase font-bold">Puan</div>
           </div>
         </div>
+
+        {/* Form and Followers */}
+        <div className="flex items-center justify-between mb-5 mt-auto">
+          <div className="flex flex-col gap-1">
+            <span className="text-[8px] text-white/40 uppercase font-bold">Son Form</span>
+            <div className="flex gap-1">
+              {['W', 'W', 'L', 'W', 'D'].map((res, i) => (
+                <div key={i} className={cn(
+                  "w-4 h-4 rounded-sm flex items-center justify-center text-[8px] font-bold",
+                  res === 'W' ? "bg-green-500 text-white" : res === 'L' ? "bg-red-500 text-white" : "bg-gray-500 text-white"
+                )}>
+                  {res}
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="flex flex-col items-end gap-1">
+            <span className="text-[8px] text-white/40 uppercase font-bold">Takipçi</span>
+            <div className="flex -space-x-2">
+              {[...Array(3)].map((_, i) => (
+                <Avatar key={i} src={`https://i.pravatar.cc/100?u=team${team.id}${i}`} size="xs" className="border-2 border-bg-secondary" />
+              ))}
+              <div className="w-6 h-6 rounded-full bg-bg-card border border-white/10 flex items-center justify-center text-[8px] font-bold text-white/60">
+                +12
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Action Button */}
         <Button 
-          variant={isRequested ? "warning" : "outline"} 
+          variant={isRequested ? "warning" : "primary"} 
           size="sm" 
-          className={cn("h-8 text-[10px] min-w-[100px]", isRequested ? "" : "card-action-btn")} 
+          className="w-full h-10 text-[10px] font-black uppercase tracking-widest shadow-lg"
+          style={!isRequested ? { boxShadow: `0 10px 15px -3px ${accentColor}1a` } : {}}
           onClick={handleJoinClick}
         >
-          {isRequested ? 'İstek Beklemede' : 'Join Team'}
+          {isRequested ? 'İstek Beklemede' : 'Takıma Katıl'}
         </Button>
       </div>
-    </div>
+
+      {/* Hover Decorative Glow */}
+      <div 
+        className="absolute -bottom-10 -right-10 w-32 h-32 blur-3xl opacity-0 group-hover:opacity-20 transition-opacity duration-500 rounded-full"
+        style={{ backgroundColor: accentColor }}
+      />
+    </motion.div>
   );
 };

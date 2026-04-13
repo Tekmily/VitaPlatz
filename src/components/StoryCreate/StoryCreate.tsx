@@ -6,7 +6,7 @@ import { useAppContext } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
 
 export const StoryCreate: React.FC = () => {
-  const { setActiveOverlay, showToast, setActiveTab, pendingStoryMedia, setPendingStoryMedia } = useAppContext();
+  const { setActiveOverlay, showToast, setActiveTab, pendingStoryMedia, setPendingStoryMedia, accentColor } = useAppContext();
   const [step, setStep] = useState<'hub' | 'select' | 'edit' | 'preview'>('hub');
   const [selectedMedia, setSelectedMedia] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -66,7 +66,8 @@ export const StoryCreate: React.FC = () => {
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.95 }}
-      className="fixed inset-0 z-[250] bg-bg-primary/60 backdrop-blur-3xl flex flex-col"
+      className="fixed inset-0 z-[250] backdrop-blur-3xl flex flex-col"
+      style={{ backgroundColor: `color-mix(in srgb, ${accentColor} 10%, var(--bg-primary))` }}
     >
       {/* Header */}
       <div className="p-6 flex items-center justify-between z-50">
@@ -79,7 +80,7 @@ export const StoryCreate: React.FC = () => {
 
       <div className="flex-1 relative flex flex-col items-center justify-center p-6">
         {step === 'hub' && (
-          <div className="w-full max-w-md space-y-4 bg-bg-card/60 backdrop-blur-3xl p-8 rounded-[2.5rem] border border-border-card shadow-2xl">
+          <div className="w-full max-w-md space-y-4 backdrop-blur-3xl p-8 rounded-[2.5rem] border border-border-card shadow-2xl" style={{ backgroundColor: `color-mix(in srgb, ${accentColor} 20%, var(--bg-card))` }}>
             {creativeOptions.map((opt, idx) => (
               <motion.button
                 key={opt.label}

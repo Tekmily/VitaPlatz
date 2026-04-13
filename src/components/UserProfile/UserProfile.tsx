@@ -144,6 +144,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
         exit={{ y: '100%' }}
         transition={{ type: "spring", damping: 25, stiffness: 200 }}
         className="modal-content w-full h-full"
+        style={{ backgroundColor: `color-mix(in srgb, ${accentColor} 20%, var(--bg-card))` }}
       >
         {/* Header Cover */}
         <div className="relative h-48 shrink-0 group">
@@ -247,7 +248,8 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                   {user.lookingForMates && user.lookingForMates.some(l => l.isEnabled) && (
                     <Button 
                       variant="primary"
-                      className="w-[30px] h-[30px] p-0 flex items-center justify-center shadow-lg bg-lime-primary text-black logo-style-button !rounded-full" 
+                      className="w-[30px] h-[30px] p-0 flex items-center justify-center shadow-lg logo-style-button !rounded-full" 
+                      style={{ backgroundColor: accentColor, boxShadow: `0 4px 10px ${accentColor}44` }}
                       onClick={() => showToast('Davet gönderildi!')}
                       title="Davet Et"
                     >
@@ -360,7 +362,8 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                           <Button 
                             variant="glass" 
                             size="icon" 
-                            className="w-[30px] h-[30px] cut-corner flex items-center justify-center p-0 bg-lime-primary text-black hover:bg-lime-primary/90 shadow-lg" 
+                            className="w-[30px] h-[30px] cut-corner flex items-center justify-center p-0 text-black shadow-lg" 
+                            style={{ backgroundColor: accentColor }}
                             onClick={() => setIsEditing(true)}
                           >
                             <Edit2 size={16} />
@@ -406,8 +409,9 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                             onClick={() => setEditData({...editData, sportRole: r.name})}
                             className={cn(
                               'flex items-center gap-2 p-2 rounded-lg cursor-pointer text-xs transition-colors',
-                              editData.sportRole === r.name ? 'bg-lime-primary text-black font-bold' : 'hover:bg-text-primary/5'
+                              editData.sportRole === r.name ? 'text-black font-bold' : 'hover:bg-text-primary/5'
                             )}
+                            style={editData.sportRole === r.name ? { backgroundColor: accentColor } : {}}
                           >
                             <span>{r.emoji}</span>
                             <span>{r.name}</span>
@@ -434,7 +438,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                   </div>
 
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between p-3 rounded-xl bg-lime-primary/10 border border-lime-primary/20">
+                    <div className="flex items-center justify-between p-3 rounded-xl border" style={{ backgroundColor: `${accentColor}1a`, borderColor: `${accentColor}33` }}>
                       <div>
                         <div className="text-xs font-bold text-text-primary">Saha Arkadaşı Arama</div>
                         <div className="text-[10px] text-text-primary/40">Hangi sporlarda takım arkadaşı aradığınızı seçin.</div>
@@ -459,8 +463,9 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                             }}
                             className={cn(
                               "flex flex-col items-center gap-2 p-3 rounded-xl border transition-all",
-                              isEnabled ? "bg-lime-primary border-lime-primary text-black" : "bg-text-primary/5 border-transparent text-text-primary/40"
+                              isEnabled ? "text-black" : "bg-text-primary/5 border-transparent text-text-primary/40"
                             )}
+                            style={isEnabled ? { backgroundColor: accentColor, borderColor: accentColor } : {}}
                           >
                             <span className="text-2xl">{sport.emoji}</span>
                             <span className="text-[10px] font-black uppercase tracking-tighter">{sport.name}</span>
@@ -480,7 +485,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                         {user.lookingForMates.filter(l => l.isEnabled).map(l => {
                           const sport = SPORTS_DATA.find(s => s.id === l.branch);
                           return (
-                            <span key={l.branch} className="flex items-center gap-1.5 bg-lime-primary/10 text-lime-primary px-2 py-1 rounded-lg border border-lime-primary/20">
+                            <span key={l.branch} className="flex items-center gap-1.5 px-2 py-1 rounded-lg border" style={{ backgroundColor: `${accentColor}1a`, color: accentColor, borderColor: `${accentColor}33` }}>
                               <UserPlus size={12} /> {sport?.emoji} {sport?.name} Arkadaşı Arıyor
                             </span>
                           );
@@ -518,8 +523,8 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                               { name: 'Arena Park', location: 'Kadıköy', icon: '🏟️' },
                               { name: 'City Pitch', location: 'Beşiktaş', icon: '⚽' }
                             ].map(court => (
-                              <div key={court.name} className="shrink-0 bg-white/5 border border-white/10 rounded-xl p-3 flex items-center gap-3 group hover:border-lime-primary/30 transition-all">
-                                <div className="w-10 h-10 bg-lime-primary/10 rounded-lg flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+                              <div key={court.name} className="shrink-0 bg-white/5 border border-white/10 rounded-xl p-3 flex items-center gap-3 group hover:border-accent transition-all" style={{ '--accent-color': accentColor } as any}>
+                                <div className="w-10 h-10 rounded-lg flex items-center justify-center text-xl group-hover:scale-110 transition-transform" style={{ backgroundColor: `${accentColor}1a` }}>
                                   {court.icon}
                                 </div>
                                 <div>
@@ -527,7 +532,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                                   <div className="text-[8px] text-text-primary/40 font-bold uppercase">{court.location}</div>
                                 </div>
                                 <div className="ml-2">
-                                  <Trophy size={14} className="text-lime-primary drop-shadow-[0_0_8px_rgba(163,230,53,0.4)]" />
+                                  <Trophy size={14} className="drop-shadow-lg" style={{ color: accentColor, filter: `drop-shadow(0 0 8px ${accentColor}66)` }} />
                                 </div>
                               </div>
                             ))}
@@ -707,7 +712,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                               <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-text-primary/10 rounded-full flex items-center justify-center border-2 border-bg-primary">
                                 {type === 'like' && <Heart size={16} className="text-red-500 fill-red-500" />}
                                 {type === 'comment' && <MessageCircle size={16} className="text-blue-500" />}
-                                {type === 'follow' && <UserPlus size={16} className="text-lime-primary" />}
+                                {type === 'follow' && <UserPlus size={16} style={{ color: accentColor }} />}
                                 {type === 'match' && <Trophy size={16} className="text-yellow-500" />}
                               </div>
                             </div>
@@ -717,7 +722,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                               </p>
                               <span className="text-xs text-text-primary/40">{notif.time}</span>
                             </div>
-                            {!notif.read && <div className="w-2 h-2 bg-lime-primary rounded-full mt-2" />}
+                            {!notif.read && <div className="w-2 h-2 rounded-full mt-2" style={{ backgroundColor: accentColor }} />}
                           </div>
                         ))}
                       </div>

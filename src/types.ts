@@ -70,7 +70,15 @@ export interface User {
   isVerified?: boolean;
   isLive?: boolean;
   selectedBranches?: SportBranch[];
-  lookingForMates?: { branch: SportBranch; isEnabled: boolean }[];
+  lookingForMates?: { 
+    branch: SportBranch; 
+    isEnabled: boolean;
+    preferences?: {
+      level: SkillLevel;
+      gender: string;
+      ageRange: string;
+    };
+  }[];
   hasStory?: boolean;
   VtCoinBalance: number; // Renamed from walletBalance
   transactions: Transaction[]; // Added
@@ -1350,18 +1358,53 @@ export const DEMO_USERS: User[] = [
     transactions: [],
     savedPosts: [],
     role: 'user'
-  }
+  },
+  ...Array.from({ length: 50 }).map((_, i) => {
+    const sport = ['Football', 'Basketball', 'Tennis', 'Volleyball', 'Padel', 'Table Tennis'][i % 6] as SportBranch;
+    return {
+      id: `mate-seeker-${i}`,
+      name: `Oyuncu ${i + 1}`,
+      username: `oyuncu${i + 1}`,
+      avatar: `https://i.pravatar.cc/150?u=mate-seeker-${i}`,
+      location: ['Istanbul', 'Ankara', 'Izmir', 'Antalya', 'Bursa'][i % 5],
+      branch: sport,
+      level: ['Beginner', 'Intermediate', 'Advanced', 'Professional'][i % 4] as any,
+      xp: 1000 + i * 10,
+      rank: 'GOLD I',
+      streak: 5,
+      followers: [],
+      following: [],
+      bio: `${sport} oynamayı seviyorum. Takım arkadaşı arıyorum!`,
+      VtCoinBalance: 500,
+      transactions: [],
+      savedPosts: [],
+      role: 'user',
+      lookingForMates: [
+        {
+          branch: sport,
+          isEnabled: true,
+          preferences: {
+            level: ['Beginner', 'Intermediate', 'Advanced', 'Professional'][i % 4] as any,
+            gender: 'Any',
+            ageRange: '18-35'
+          }
+        }
+      ]
+    } as User;
+  })
 ];
 
 export const DEMO_POSTS: Post[] = Array.from({ length: 100 }).map((_, i) => {
   const sport = ['Football', 'Cricket', 'Basketball', 'Hockey', 'Tennis', 'Volleyball', 'Table Tennis', 'Badminton', 'Baseball', 'Rugby', 'Golf', 'American Football', 'Athletics', 'Swimming', 'Fitness', 'Cycling', 'Amateur Football', 'Padel', 'Club Tennis', 'Street Basketball', 'Beach Volleyball', 'Club Badminton', 'Club Table Tennis', 'Squash', 'Handball', 'Boxing', 'Judo', 'Taekwondo', 'Karate', 'Wrestling', 'Weightlifting', 'Rowing', 'Canoeing', 'Sailing', 'Triathlon', 'Archery', 'Shooting', 'Skateboarding', 'Climbing', 'Surfing', 'Figure Skating', 'Speed Skating', 'Curling', 'Snowboarding', 'Alpine Skiing', 'Cross-country Skiing', 'MMA', 'Running', 'Other'][i % 49];
   const isReel = i % 5 === 0;
+  const isTextOnly = i % 4 === 0 && !isReel;
+  
   return {
     id: `p${i + 1}`,
     userId: `${(i % 8) + 1}`,
     type: isReel ? 'reel' : 'post',
-    content: `Amazing ${sport} action! 🏆 #sports #${sport.replace(/\s+/g, '').toLowerCase()}`,
-    media: isReel ? 'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4' : 'https://images.unsplash.com/photo-1518605368461-1e1252220a4c?auto=format&fit=crop&w=800&q=80',
+    content: isTextOnly ? `Bugün ${sport} antrenmanım harika geçti! Yeni taktikler denedik ve takım uyumumuz mükemmeldi. Yarınki maça hazırız! 💪🔥 #${sport.replace(/\s+/g, '').toLowerCase()} #training` : `Amazing ${sport} action! 🏆 #sports #${sport.replace(/\s+/g, '').toLowerCase()}`,
+    media: isTextOnly ? undefined : (isReel ? 'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4' : 'https://images.unsplash.com/photo-1518605368461-1e1252220a4c?auto=format&fit=crop&w=800&q=80'),
     likes: 10 + (i * 7) % 500,
     comments: i % 50,
     gifts: i % 20,

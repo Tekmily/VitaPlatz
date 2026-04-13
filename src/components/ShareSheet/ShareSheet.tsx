@@ -20,7 +20,7 @@ const RECENT_CONTACTS = [
 ];
 
 export const ShareSheet: React.FC = () => {
-  const { setActiveSheet, showToast, repostPost, activePostId, setActiveOverlay } = useAppContext();
+  const { setActiveSheet, showToast, repostPost, activePostId, setActiveOverlay, accentColor } = useAppContext();
 
   const handleRepost = () => {
     if (activePostId) {
@@ -45,6 +45,7 @@ export const ShareSheet: React.FC = () => {
         exit={{ y: '100%' }}
         transition={{ type: "spring", damping: 25, stiffness: 200 }}
         className="modal-content max-w-md"
+        style={{ backgroundColor: `color-mix(in srgb, ${accentColor} 20%, var(--bg-card))` }}
       >
         {/* Handle for mobile */}
         <div className="w-full flex justify-center pt-3 pb-1 sm:hidden">

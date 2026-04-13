@@ -5,7 +5,7 @@ import { useAppContext } from '@/context/AppContext';
 import { motion } from 'motion/react';
 
 export const PlatzAdminTransfer: React.FC = () => {
-  const { setActiveTab, showToast } = useAppContext();
+  const { setActiveTab, showToast, accentColor } = useAppContext();
 
   const transfers = [
     { id: 'tr1', user: { name: 'Ahmet Yılmaz', avatar: 'https://i.pravatar.cc/150?u=ahmet' }, amount: 1500, status: 'pending', date: '2024-03-20', bank: 'Ziraat Bankası', iban: 'TR12 0001 0001 2345 6789 0123 45' },
@@ -19,7 +19,7 @@ export const PlatzAdminTransfer: React.FC = () => {
         <div className="flex items-center gap-4">
           <div>
             <h2 className="text-xl font-bold flex items-center gap-2">
-              <ArrowRightLeft className="text-lime-primary" />
+              <ArrowRightLeft style={{ color: accentColor }} />
               Bankaya Transfer
             </h2>
             <p className="text-xs text-text-primary/40">Kullanıcıların VtCoin çekim taleplerini yönetin</p>
@@ -34,8 +34,8 @@ export const PlatzAdminTransfer: React.FC = () => {
 
       <div className="flex-1 overflow-y-auto p-6 space-y-4 max-w-7xl mx-auto w-full">
         <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-4 mb-8">
-          <div className="central-card !p-4 bg-lime-primary/10 border-lime-primary/20">
-            <div className="text-xs font-bold text-lime-primary uppercase mb-1">Bekleyen Transferler</div>
+          <div className="central-card !p-4" style={{ backgroundColor: `${accentColor}1a`, borderColor: `${accentColor}33` }}>
+            <div className="text-xs font-bold uppercase mb-1" style={{ color: accentColor }}>Bekleyen Transferler</div>
             <div className="text-3xl font-display">8</div>
           </div>
           <div className="central-card !p-4 bg-text-primary/5 border-text-primary/10">
@@ -44,7 +44,7 @@ export const PlatzAdminTransfer: React.FC = () => {
           </div>
           <div className="central-card !p-4 bg-text-primary/5 border-text-primary/10">
             <div className="text-xs font-bold text-text-primary/40 uppercase mb-1">Toplam Transfer Tutarı</div>
-            <div className="text-3xl font-display text-lime-primary">45,250 VtC</div>
+            <div className="text-3xl font-display" style={{ color: accentColor }}>45,250 VtC</div>
           </div>
         </div>
 
@@ -63,7 +63,7 @@ export const PlatzAdminTransfer: React.FC = () => {
                 <div className="text-[10px] text-text-primary/40 uppercase font-bold mb-2 tracking-widest">Banka Bilgileri</div>
                 <div className="bg-black/20 p-3 rounded-xl space-y-2">
                   <div className="text-xs flex items-center gap-2 font-bold">
-                    <Building2 size={14} className="text-lime-primary" />
+                    <Building2 size={14} style={{ color: accentColor }} />
                     {transfer.bank}
                   </div>
                   <div className="text-[10px] font-mono text-text-primary/60 break-all leading-relaxed text-justify">{transfer.iban}</div>
@@ -75,7 +75,7 @@ export const PlatzAdminTransfer: React.FC = () => {
                   <Badge variant={transfer.status === 'completed' ? 'primary' : 'secondary'} className="uppercase tracking-widest text-[8px]">
                     {transfer.status === 'completed' ? 'Tamamlandı' : 'Bekliyor'}
                   </Badge>
-                  <div className="text-xl font-black text-lime-primary">{transfer.amount} VtC</div>
+                  <div className="text-xl font-black" style={{ color: accentColor }}>{transfer.amount} VtC</div>
                 </div>
 
                 <div className="flex gap-2">

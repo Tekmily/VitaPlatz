@@ -1,7 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Heart, MessageCircle, Share2, Bookmark, MoreHorizontal, PlusSquare, Gift, UserPlus, UserCheck, Eye, Activity, Brain, Flame, Zap, Target, Trophy, History, Repeat, Pin, PinOff, Sparkles, Bell, Send, Plus, MapPin, Clock } from 'lucide-react';
-import { FlashCallsMarquee } from './FlashCallsMarquee';
 import { Post, DEMO_USERS, DEMO_POSTS, DEMO_COURTS } from '@/types';
 import { SPORT_ROLES } from '@/constants/roles';
 import { Avatar, Button } from '../ui/UI';
@@ -13,7 +12,7 @@ import { useAppContext } from '@/context/AppContext';
 
 export const Feed: React.FC = () => {
   const context = useAppContext();
-  const { showToast, setActiveTab, setActiveOverlay, activePostId, currentUser, posts, repostPost, togglePinPost, refreshFeed } = context;
+  const { showToast, setActiveTab, setActiveOverlay, activePostId, currentUser, posts, repostPost, togglePinPost, refreshFeed, accentColor } = context;
   const t = context.t;
   const [selectedStoryUser, setSelectedStoryUser] = React.useState<any | null>(null);
   const stories = DEMO_USERS.filter(u => u.hasStory || u.isLive);
@@ -69,10 +68,11 @@ export const Feed: React.FC = () => {
           <div className="flex flex-col items-center gap-2 shrink-0 ml-2">
             <div 
               onClick={() => setActiveOverlay('story-create')}
-              className="w-16 h-16 cut-corner border-2 border-dashed border-white/20 flex items-center justify-center cursor-pointer hover:border-lime-primary transition-all group bg-white/5"
+              className="w-16 h-16 cut-corner border-2 border-dashed border-white/20 flex items-center justify-center cursor-pointer transition-all group bg-white/5"
+              style={{ borderColor: `${accentColor}33` }}
             >
-              <div className="w-8 h-8 rounded-full bg-lime-primary/10 flex items-center justify-center group-hover:bg-lime-primary/20 transition-all">
-                <Plus size={20} className="text-lime-primary group-hover:scale-110 transition-all" />
+              <div className="w-8 h-8 rounded-full flex items-center justify-center transition-all" style={{ backgroundColor: `${accentColor}1a` }}>
+                <Plus size={20} style={{ color: accentColor }} className="group-hover:scale-110 transition-all" />
               </div>
             </div>
             <span className="text-[10px] font-bold text-white/40 uppercase tracking-widest">Senin</span>
@@ -91,6 +91,7 @@ export const Feed: React.FC = () => {
                     alt={user.name}
                     className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                     referrerPolicy="no-referrer"
+                    loading="lazy"
                   />
                 </div>
                 <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 bg-red-600 text-[8px] font-black text-white px-2 py-0.5 rounded-sm border border-background shadow-lg z-10">
@@ -107,7 +108,8 @@ export const Feed: React.FC = () => {
           {stories.filter(u => !u.isLive).map((user) => (
             <div key={user.id} className="flex flex-col items-center gap-2 shrink-0">
               <div 
-                className="w-16 h-16 cut-corner p-[2px] bg-lime-primary cursor-pointer hover:scale-105 transition-transform relative group"
+                className="w-16 h-16 cut-corner p-[2px] cursor-pointer hover:scale-105 transition-transform relative group"
+                style={{ backgroundColor: accentColor }}
                 onClick={() => setSelectedStoryUser(user)}
               >
                 <div className="w-full h-full cut-corner overflow-hidden border-2 border-background">
@@ -116,6 +118,7 @@ export const Feed: React.FC = () => {
                     alt={user.name}
                     className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                     referrerPolicy="no-referrer"
+                    loading="lazy"
                   />
                 </div>
               </div>
@@ -155,7 +158,7 @@ export const Feed: React.FC = () => {
   );
 };
 
-const PostCard: React.FC<{ post: Post }> = ({ post }) => {
+const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
   const { setActiveSheet, showToast, currentUser, followUser, unfollowUser, savePost, setActiveProfileUserId, setIsMessageWindowOpen, setPendingStoryMedia, setActiveOverlay, accentColor, t, repostPost, likePost, setActivePostId, togglePinPost } = useAppContext();
   const user = DEMO_USERS.find(u => u.id === post.userId) || DEMO_USERS[0];
   const roleInfo = SPORT_ROLES[user.branch]?.find(r => r.name === user.sportRole);
@@ -243,7 +246,7 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
             <div className="flex items-center gap-1">
               <span className="text-sm font-bold">{user.name}</span>
               {roleInfo && (
-                <span className="text-[10px] font-bold text-lime-primary ml-1 bg-lime-primary/10 px-1.5 py-0.5 rounded-full">
+                <span className="text-[10px] font-bold ml-1 px-1.5 py-0.5 rounded-full" style={{ color: accentColor, backgroundColor: `${accentColor}1a` }}>
                   {roleInfo.emoji} {user.sportRole}
                 </span>
               )}
@@ -260,8 +263,9 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
                   size="xs"
                   className={cn(
                     "ml-2 h-7 w-7 p-0 flex items-center justify-center",
-                    isFollowing ? "text-lime-primary border-lime-primary/30" : "text-text-primary/60"
+                    isFollowing ? "" : "text-text-primary/60"
                   )}
+                  style={isFollowing ? { color: accentColor, borderColor: `${accentColor}4d` } : {}}
                 >
                   {isFollowing ? <UserCheck size={14} /> : <UserPlus size={14} />}
                 </Button>
@@ -275,7 +279,8 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
             <Button 
               variant="ghost" 
               size="icon" 
-              className={cn("h-8 w-8", post.isPinned ? "text-lime-primary" : "text-text-primary/40")}
+              className={cn("h-8 w-8", post.isPinned ? "" : "text-text-primary/40")}
+              style={post.isPinned ? { color: accentColor } : {}}
               onClick={() => togglePinPost(post.id)}
             >
               {post.isPinned ? <PinOff size={18} /> : <Pin size={18} />}
@@ -331,7 +336,8 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
       <div className="px-4 pb-2 flex items-center gap-4">
         <span 
           onClick={() => setIsCommentsExpanded(!isCommentsExpanded)}
-          className={cn('inline-flex items-center gap-1.5 cursor-pointer transition-colors', isCommentsExpanded ? 'text-lime-primary' : 'text-text-primary/60 hover:text-lime-primary')}
+          className={cn('inline-flex items-center gap-1.5 cursor-pointer transition-colors', isCommentsExpanded ? '' : 'text-text-primary/60')}
+          style={isCommentsExpanded ? { color: accentColor } : {}}
         >
           <MessageCircle size={16} />
           <span className="text-xs font-bold">{post.comments} Yorum</span>
@@ -340,7 +346,8 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
         {post.storyShares && post.storyShares.count > 0 && (
           <span 
             onClick={() => setIsStorySharesExpanded(!isStorySharesExpanded)}
-            className={cn('inline-flex items-center gap-1.5 cursor-pointer transition-colors', isStorySharesExpanded ? 'text-lime-primary' : 'text-text-primary/60 hover:text-lime-primary')}
+            className={cn('inline-flex items-center gap-1.5 cursor-pointer transition-colors', isStorySharesExpanded ? '' : 'text-text-primary/60')}
+            style={isStorySharesExpanded ? { color: accentColor } : {}}
           >
             <History size={16} />
             <span className="text-xs font-bold">{post.storyShares.count} Paylaşım</span>
@@ -349,7 +356,8 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
 
         <span 
           onClick={() => setIsRepostsExpanded(!isRepostsExpanded)}
-          className={cn('inline-flex items-center gap-1.5 cursor-pointer transition-colors', isRepostsExpanded ? 'text-lime-primary' : 'text-text-primary/60 hover:text-lime-primary')}
+          className={cn('inline-flex items-center gap-1.5 cursor-pointer transition-colors', isRepostsExpanded ? '' : 'text-text-primary/60')}
+          style={isRepostsExpanded ? { color: accentColor } : {}}
         >
           <Repeat size={16} />
           <span className="text-xs font-bold">{post.reposts} Yeniden Paylaşım</span>
@@ -379,10 +387,10 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
                       <p className="text-[11px] text-text-primary/80 leading-tight">Harika bir içerik olmuş! Bu motivasyonla devam. 🚀</p>
                     </div>
                     <div className="flex items-center gap-4 px-2">
-                      <button className="text-[9px] font-bold text-text-primary/40 hover:text-lime-primary flex items-center gap-1">
+                      <button className="text-[9px] font-bold text-text-primary/40 flex items-center gap-1" style={{ color: 'inherit' }}>
                         <Heart size={10} /> {t('like')}
                       </button>
-                      <button className="text-[9px] font-bold text-text-primary/40 hover:text-lime-primary">
+                      <button className="text-[9px] font-bold text-text-primary/40">
                         {t('reply')}
                       </button>
                     </div>
@@ -390,7 +398,8 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
                 </div>
               ))}
               <button 
-                className="w-full py-2 text-[10px] text-lime-primary font-bold hover:underline bg-lime-primary/5 rounded-xl"
+                className="w-full py-2 text-[10px] font-bold hover:underline rounded-xl"
+                style={{ color: accentColor, backgroundColor: `${accentColor}0d` }}
                 onClick={() => setActiveSheet('comments')}
               >
                 {t('view_all_comments')}
@@ -458,7 +467,7 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
                     <div className="flex items-center gap-3">
                       <div className="relative">
                         <Avatar src={repostUser.avatar} size="sm" />
-                        <div className="absolute -bottom-1 -right-1 bg-lime-primary rounded-full p-0.5 border-2 border-black">
+                        <div className="absolute -bottom-1 -right-1 rounded-full p-0.5 border-2 border-black" style={{ backgroundColor: accentColor }}>
                           <Repeat size={8} className="text-black" />
                         </div>
                       </div>
@@ -470,7 +479,8 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
                     <Button 
                       variant="ghost" 
                       size="xs" 
-                      className="opacity-0 group-hover:opacity-100 h-7 px-3 text-[9px] font-bold uppercase tracking-widest border border-white/10 hover:bg-lime-primary hover:text-black hover:border-lime-primary transition-all" 
+                      className="opacity-0 group-hover:opacity-100 h-7 px-3 text-[9px] font-bold uppercase tracking-widest border border-white/10 transition-all hover:text-black" 
+                      style={{ '--hover-bg': accentColor } as any}
                       onClick={(e) => { e.stopPropagation(); setActiveProfileUserId(repostUser.id); }}
                     >
                       Profile Git
@@ -488,7 +498,8 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
           variant="ghost" 
           size="sm"
           onClick={() => likePost(post.id)}
-          className={cn('card-action-btn flex-1 sm:flex-none px-0 sm:px-3 h-8 sm:h-9', liked ? 'text-lime-primary' : '')}
+          className={cn('card-action-btn flex-1 sm:flex-none px-0 sm:px-3 h-8 sm:h-9', liked ? '' : '')}
+          style={liked ? { color: accentColor } : {}}
         >
           <Heart size={18} className="sm:w-5 sm:h-5" fill={liked ? 'currentColor' : 'none'} />
           <span className="text-[10px] sm:text-xs font-bold">{post.likes}</span>
@@ -527,7 +538,8 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
         <Button 
           variant="ghost"
           size="sm"
-          className={cn('card-icon-btn flex-1 sm:flex-none px-0 sm:px-3 h-8 sm:h-9', isSaved ? 'text-lime-primary' : '')} 
+          className={cn('card-icon-btn flex-1 sm:flex-none px-0 sm:px-3 h-8 sm:h-9', isSaved ? '' : '')} 
+          style={isSaved ? { color: accentColor } : {}}
           onClick={handleBookmark}
         >
           <Bookmark size={18} className="sm:w-5 sm:h-5" fill={isSaved ? 'currentColor' : 'none'} />
@@ -535,4 +547,4 @@ const PostCard: React.FC<{ post: Post }> = ({ post }) => {
       </div>
     </div>
   );
-};
+});

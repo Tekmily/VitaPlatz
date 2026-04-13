@@ -15,7 +15,7 @@ interface MatchDetailsProps {
 }
 
 export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) => {
-  const { showToast } = useAppContext();
+  const { showToast, accentColor } = useAppContext();
   const [showHighlightModal, setShowHighlightModal] = React.useState(false);
   const [showVoiceRoom, setShowVoiceRoom] = React.useState(false);
   const [mercenaryRequested, setMercenaryRequested] = React.useState(false);
@@ -53,6 +53,7 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
           exit={{ y: '100%' }}
           transition={{ type: "spring", damping: 25, stiffness: 200 }}
           className="modal-content max-w-2xl"
+          style={{ backgroundColor: `color-mix(in srgb, ${accentColor} 20%, var(--bg-card))` }}
         >
           {/* Handle for mobile */}
           <div className="w-full flex justify-center pt-3 pb-1 sm:hidden">
@@ -62,8 +63,8 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
           {/* Header with Actions */}
           <div className="p-5 sm:p-6 border-b border-text-primary/5 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-lime-primary/10 rounded-xl flex items-center justify-center border border-lime-primary/20">
-                <Trophy size={18} className="text-lime-primary" />
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center border" style={{ backgroundColor: `${accentColor}1a`, borderColor: `${accentColor}33` }}>
+                <Trophy size={18} style={{ color: accentColor }} />
               </div>
               <div>
                 <h2 className="text-base font-black tracking-tight uppercase italic">Maç Detayları</h2>
@@ -73,7 +74,8 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
             <div className="flex items-center gap-2">
               <button 
                 onClick={() => setShowHighlightModal(true)} 
-                className="w-8 h-8 bg-lime-primary/10 text-lime-primary hover:bg-lime-primary/20 rounded-lg flex items-center justify-center transition-all"
+                className="w-8 h-8 rounded-lg flex items-center justify-center transition-all hover:bg-accent"
+                style={{ backgroundColor: `${accentColor}1a`, color: accentColor, '--accent-hover': `${accentColor}33` } as any}
                 title="Öne Çıkanlar Oluştur"
               >
                 <Zap size={16} />
@@ -99,7 +101,7 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
               {/* Team A */}
               <div className="flex flex-col items-center gap-4 w-1/3 group cursor-pointer">
                 <div className="relative">
-                  <div className="absolute inset-0 bg-lime-primary/20 blur-2xl rounded-full group-hover:bg-lime-primary/40 transition-all" />
+                  <div className="absolute inset-0 blur-2xl rounded-full transition-all group-hover:opacity-100 opacity-50" style={{ backgroundColor: accentColor }} />
                   <div className="relative w-20 h-20 sm:w-24 sm:h-24 bg-white/5 backdrop-blur-xl rounded-full flex items-center justify-center text-4xl sm:text-5xl border border-white/10 shadow-xl transform group-hover:scale-110 transition-all">
                     {match.teamA.logo}
                   </div>
@@ -125,8 +127,8 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
                     <span className="text-xs font-black text-red-500 tracking-widest">{match.minute}'</span>
                   </div>
                 ) : isFinished ? (
-                  <div className="px-4 py-1.5 bg-lime-primary/20 border border-lime-primary/30 rounded-full">
-                    <span className="text-xs font-black text-lime-primary tracking-widest">MS</span>
+                  <div className="px-4 py-1.5 border rounded-full" style={{ backgroundColor: `${accentColor}33`, borderColor: `${accentColor}4d` }}>
+                    <span className="text-xs font-black tracking-widest" style={{ color: accentColor }}>MS</span>
                   </div>
                 ) : (
                   <div className="px-4 py-1.5 bg-text-primary/5 border border-text-primary/10 rounded-full">
@@ -150,7 +152,7 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
             {match.channel && (
               <div className="mt-8 flex justify-center">
                 <div className="px-4 py-2 bg-text-primary/5 backdrop-blur-md border border-text-primary/5 rounded-2xl flex items-center gap-3">
-                  <div className="w-2 h-2 rounded-full bg-lime-primary shadow-[0_0_8px_rgba(163,230,53,0.8)]" />
+                  <div className="w-2 h-2 rounded-full" style={{ backgroundColor: accentColor, boxShadow: `0 0 8px ${accentColor}` }} />
                   <span className="text-[10px] font-black text-text-primary/80 uppercase tracking-[0.2em]">{match.channel}</span>
                 </div>
               </div>
@@ -188,10 +190,10 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-bold text-lg flex items-center gap-2">
-                  <Activity size={18} className="text-lime-primary" />
+                  <Activity size={18} style={{ color: accentColor }} />
                   Maç İstatistikleri
                 </h3>
-                <button className="text-xs font-bold text-lime-primary hover:underline">Tümünü Gör</button>
+                <button className="text-xs font-bold hover:underline" style={{ color: accentColor }}>Tümünü Gör</button>
               </div>
                             <div className="grid gap-3">
                 {[
@@ -211,7 +213,8 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
                       <motion.div 
                         initial={{ width: 0 }}
                         animate={{ width: `${(stat.a / (stat.a + stat.b)) * 100}%` }}
-                        className="bg-lime-primary shadow-[0_0_10px_rgba(163,230,53,0.4)]" 
+                        className="shadow-lg"
+                        style={{ backgroundColor: accentColor, boxShadow: `0 0 10px ${accentColor}66` }}
                       />
                       <motion.div 
                         initial={{ width: 0 }}
@@ -227,7 +230,7 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
             {/* Venue & Info */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="central-card !p-5 flex items-center gap-4 group cursor-pointer">
-                <div className="w-12 h-12 bg-lime-primary/10 rounded-2xl flex items-center justify-center text-lime-primary group-hover:scale-110 transition-all">
+                <div className="w-12 h-12 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-all" style={{ backgroundColor: `${accentColor}1a`, color: accentColor }}>
                   <MapPin size={24} />
                 </div>
                 <div className="flex-1">
@@ -257,7 +260,7 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
                 referrerPolicy="no-referrer"
               />
               <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center gap-3">
-                <div className="w-14 h-14 bg-lime-primary rounded-full flex items-center justify-center text-black shadow-2xl transform group-hover:scale-110 transition-all">
+                <div className="w-14 h-14 rounded-full flex items-center justify-center text-black shadow-2xl transform group-hover:scale-110 transition-all" style={{ backgroundColor: accentColor }}>
                   <PlayCircle size={32} fill="currentColor" />
                 </div>
                 <span className="font-black text-sm uppercase tracking-[0.2em]">Özeti İzle</span>
@@ -278,7 +281,7 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
                 {isTeamSport && (
                   <>
                     <h3 className="font-bold text-lg flex items-center gap-2">
-                      <Target size={18} className="text-lime-primary" />
+                      <Target size={18} style={{ color: accentColor }} />
                       Maç Tahmini Yarışması
                     </h3>
                     <div className="central-card !p-4 space-y-4">
@@ -327,10 +330,10 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
             {(isLive || isFinished) && isTeamSport && (
               <div className="space-y-4">
                 {isFinished && (
-                  <div className="bg-lime-primary/10 border border-lime-primary/30 p-4 rounded-xl flex items-start gap-3">
-                    <Trophy size={20} className="text-lime-primary shrink-0 mt-0.5" />
+                  <div className="border p-4 rounded-xl flex items-start gap-3" style={{ backgroundColor: `${accentColor}1a`, borderColor: `${accentColor}4d` }}>
+                    <Trophy size={20} className="shrink-0 mt-0.5" style={{ color: accentColor }} />
                     <div>
-                      <h4 className="font-bold text-lime-primary text-sm">Maçın Adamını Seç!</h4>
+                      <h4 className="font-bold text-sm" style={{ color: accentColor }}>Maçın Adamını Seç!</h4>
                       <p className="text-xs text-text-primary/60 mt-1">MVP seçilen oyuncu profilinde kalıcı rozet ve VtCoin kazanacak.</p>
                     </div>
                   </div>
@@ -343,7 +346,7 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-bold text-lg flex items-center gap-2">
-                  <MessageSquare size={18} className="text-lime-primary" />
+                  <MessageSquare size={18} style={{ color: accentColor }} />
                   Yorumlar
                 </h3>
                 <span className="text-xs font-bold text-text-primary/40">12 Yorum</span>
@@ -370,8 +373,8 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
                        "NeonPitch Arena atmosferi her zamanki gibi harika! 🏟️🔥"}
                     </p>
                     <div className="flex items-center gap-4 pt-2 border-t border-text-primary/5">
-                      <button className="text-[10px] font-bold text-text-primary/40 hover:text-lime-primary transition-colors">Beğen</button>
-                      <button className="text-[10px] font-bold text-text-primary/40 hover:text-lime-primary transition-colors">Yanıtla</button>
+                      <button className="text-[10px] font-bold text-text-primary/40 transition-colors hover:text-accent" style={{ '--accent-color': accentColor } as any}>Beğen</button>
+                      <button className="text-[10px] font-bold text-text-primary/40 transition-colors hover:text-accent" style={{ '--accent-color': accentColor } as any}>Yanıtla</button>
                     </div>
                   </div>
                 ))}
@@ -381,9 +384,10 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
                 <input 
                   type="text" 
                   placeholder="Maç hakkında yorum yap..."
-                  className="w-full bg-text-primary/5 border border-text-primary/10 rounded-2xl px-4 py-3 text-sm focus:border-lime-primary outline-none transition-all"
+                  className="w-full bg-text-primary/5 border border-text-primary/10 rounded-2xl px-4 py-3 text-sm outline-none transition-all"
+                  style={{ '--focus-border': accentColor } as any}
                 />
-                <button className="absolute right-3 top-1/2 -translate-y-1/2 text-lime-primary font-bold text-xs uppercase tracking-widest">Gönder</button>
+                <button className="absolute right-3 top-1/2 -translate-y-1/2 font-bold text-xs uppercase tracking-widest" style={{ color: accentColor }}>Gönder</button>
               </div>
             </div>
           </div>

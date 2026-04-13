@@ -11,7 +11,7 @@ import { MatchDetails } from '../MatchDetails/MatchDetails';
 import { useAppContext } from '@/context/AppContext';
 
 export const Matches: React.FC = () => {
-  const { activeMatchId, setActiveMatchId, matches, sportsData } = useAppContext();
+  const { activeMatchId, setActiveMatchId, matches, sportsData, accentColor } = useAppContext();
   const [filter, setFilter] = useState<'all' | 'live' | 'upcoming' | 'finished'>('all');
   const [selectedSport, setSelectedSport] = useState<SportBranch | 'All'>('All');
   
@@ -28,9 +28,9 @@ export const Matches: React.FC = () => {
       {/* Stats Row */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <StatCard label="Live Matches" value="12" icon={Radio} color="text-red-500" />
-        <StatCard label="Today" value="45" icon={Calendar} color="text-lime-primary" />
-        <StatCard label="Active Clubs" value="128" icon={Activity} color="text-cyan-400" />
-        <StatCard label="Total Played" value="2.4K" icon={CheckCircle2} color="text-purple-500" />
+        <StatCard label="Today" value="45" icon={Calendar} color="" style={{ color: accentColor }} />
+        <StatCard label="Active Clubs" value="128" icon={Activity} color="" style={{ color: accentColor }} />
+        <StatCard label="Total Played" value="2.4K" icon={CheckCircle2} color="" style={{ color: accentColor }} />
       </div>
 
       <div className="flex items-center justify-between glass cut-corner p-4">
@@ -44,8 +44,9 @@ export const Matches: React.FC = () => {
               size="sm"
               className={cn(
                 "px-4 py-1 text-[10px] border transition-all", 
-                filter === f ? "border-lime-primary bg-text-primary/20" : "border-text-primary/10"
+                filter === f ? "bg-text-primary/20" : "border-text-primary/10"
               )}
+              style={filter === f ? { borderColor: accentColor } : {}}
             >
               {f}
             </Button>
@@ -94,9 +95,9 @@ export const Matches: React.FC = () => {
   );
 };
 
-const StatCard: React.FC<{ label: string; value: string; icon: any; color: string }> = ({ label, value, icon: Icon, color }) => (
+const StatCard: React.FC<{ label: string; value: string; icon: any; color?: string; style?: React.CSSProperties }> = ({ label, value, icon: Icon, color, style }) => (
   <div className="logo-style-card flex flex-col items-center justify-center text-center">
-    <Icon size={20} className={cn('mb-2', color)} />
+    <Icon size={20} className={cn('mb-2', color)} style={style} />
     <div className="text-xl font-display">{value}</div>
     <div className="text-[10px] text-text-primary/40 uppercase tracking-widest">{label}</div>
   </div>

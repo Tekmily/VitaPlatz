@@ -33,8 +33,9 @@ export const Leaderboard: React.FC = () => {
               size="sm"
               className={cn(
                 "px-6 py-2.5 text-[10px] rounded-xl transition-all",
-                filter === f ? "shadow-lg shadow-lime-primary/20" : "text-text-primary/40 hover:text-text-primary"
+                filter === f ? "shadow-lg" : "text-text-primary/40 hover:text-text-primary"
               )}
+              style={filter === f ? { boxShadow: `0 10px 20px ${accentColor}33` } : {}}
             >
               {f === 'xp' ? 'XP PUANI' : f === 'wins' ? 'GALİBİYET' : 'SERİ'}
             </Button>
@@ -63,12 +64,12 @@ export const Leaderboard: React.FC = () => {
         {/* 1st */}
         <div className="flex flex-col items-center gap-4 cursor-pointer group scale-110 -translate-y-4" onClick={() => setActiveProfileUserId(top3[0].id)}>
           <div className="relative">
-            <div className="absolute inset-0 bg-lime-primary/20 blur-3xl rounded-full group-hover:bg-lime-primary/40 transition-all" />
-            <Avatar src={top3[0].avatar} size="xl" className="relative z-10 shadow-[0_0_30px_rgba(163,230,53,0.3)]" />
+            <div className="absolute inset-0 blur-3xl rounded-full group-hover:bg-lime-primary/40 transition-all opacity-20" style={{ backgroundColor: accentColor }} />
+            <Avatar src={top3[0].avatar} size="xl" className="relative z-10 shadow-2xl" style={{ boxShadow: `0 0 30px ${accentColor}4d` } as any} />
             <div className="absolute -top-10 left-1/2 -translate-x-1/2 text-5xl drop-shadow-2xl animate-bounce-slow">👑</div>
           </div>
-          <div className="w-40 h-48 central-card bg-lime-primary/10 flex flex-col items-center justify-center group-hover:bg-lime-primary/20 transition-all px-2">
-            <span className="span-accent text-lime-primary mb-1">ŞAMPİYON</span>
+          <div className="w-40 h-48 central-card flex flex-col items-center justify-center group-hover:bg-lime-primary/20 transition-all px-2" style={{ backgroundColor: `${accentColor}1a` }}>
+            <span className="span-accent mb-1" style={{ color: accentColor }}>ŞAMPİYON</span>
             <span className="text-lg font-black mt-1 truncate w-full text-center">{top3[0].name}</span>
             <span className="text-xs font-black text-text-primary mt-2">{top3[0].xp} XP</span>
           </div>
@@ -107,14 +108,9 @@ export const Leaderboard: React.FC = () => {
               {user.isLive && <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-red-500 rounded-full border-2 border-bg-primary animate-pulse" />}
             </div>
             
-            <div>
-              <div className="text-base font-black group-hover:text-lime-primary transition-colors">{user.name}</div>
-              <div className="text-[10px] text-text-primary/40 font-bold uppercase tracking-widest mt-1">{user.branch} • {user.level}</div>
-            </div>
-            
-            <div className="stats-box !bg-transparent border-none w-full mt-2">
-              <div className="text-2xl font-black tracking-tighter text-lime-primary">{user.xp}</div>
-              <div className="text-[10px] text-text-primary/20 font-black uppercase tracking-widest">XP PUANI</div>
+            <div className="flex flex-col items-center">
+              <span className="text-sm font-black truncate w-full">{user.name}</span>
+              <span className="text-[10px] font-bold mt-1" style={{ color: accentColor }}>{user.xp} XP</span>
             </div>
           </motion.div>
         ))}

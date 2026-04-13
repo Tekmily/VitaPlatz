@@ -3,9 +3,10 @@ import { Megaphone, PieChart, TrendingUp, Users, Target, CheckCircle2, XCircle, 
 import { Button, Badge } from '../ui/UI';
 import { useAppContext } from '@/context/AppContext';
 import { motion } from 'motion/react';
+import { cn } from '@/lib/utils';
 
 export const PlatzAdminAds: React.FC = () => {
-  const { setActiveTab, showToast } = useAppContext();
+  const { setActiveTab, showToast, accentColor } = useAppContext();
 
   const campaigns = [
     { id: 'ad1', name: 'Bahar Turnuvası', status: 'active', reach: 12450, clicks: 850, budget: 5000, spent: 2450, ctr: '6.8%' },
@@ -19,7 +20,7 @@ export const PlatzAdminAds: React.FC = () => {
         <div className="flex items-center gap-4">
           <div>
             <h2 className="text-xl font-bold flex items-center gap-2">
-              <Megaphone className="text-lime-primary" />
+              <Megaphone style={{ color: accentColor }} />
               Reklam Yönetimi
             </h2>
             <p className="text-xs text-text-primary/40">Platform içi reklam ve kampanyaları yönetin</p>
@@ -36,7 +37,7 @@ export const PlatzAdminAds: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-4 xl:grid-cols-4 gap-4">
           <div className="central-card !p-4 bg-text-primary/5 border-text-primary/10">
             <div className="text-xs font-bold text-text-primary/40 uppercase mb-1">Toplam Erişim</div>
-            <div className="text-3xl font-display text-lime-primary">45.2K</div>
+            <div className="text-3xl font-display" style={{ color: accentColor }}>45.2K</div>
           </div>
           <div className="central-card !p-4 bg-text-primary/5 border-text-primary/10">
             <div className="text-xs font-bold text-text-primary/40 uppercase mb-1">Ort. CTR</div>
@@ -48,13 +49,13 @@ export const PlatzAdminAds: React.FC = () => {
           </div>
           <div className="central-card !p-4 bg-text-primary/5 border-text-primary/10">
             <div className="text-xs font-bold text-text-primary/40 uppercase mb-1">Harcanan Bütçe</div>
-            <div className="text-3xl font-display text-lime-primary">3,650 VtC</div>
+            <div className="text-3xl font-display" style={{ color: accentColor }}>3,650 VtC</div>
           </div>
         </div>
 
         <div className="space-y-6">
           <h3 className="font-bold flex items-center gap-2 text-lg">
-            <Target className="text-lime-primary" /> 
+            <Target style={{ color: accentColor }} /> 
             Aktif Kampanyalar
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -64,8 +65,10 @@ export const PlatzAdminAds: React.FC = () => {
                   <div className="flex items-center gap-3">
                     <div className={cn(
                       "w-10 h-10 rounded-xl flex items-center justify-center",
-                      ad.status === 'active' ? "bg-lime-primary/20 text-lime-primary" : "bg-text-primary/10 text-text-primary/40"
-                    )}>
+                      ad.status === 'active' ? "text-black" : "bg-text-primary/10 text-text-primary/40"
+                    )}
+                    style={ad.status === 'active' ? { backgroundColor: accentColor } : {}}
+                    >
                       <Megaphone size={20} />
                     </div>
                     <div>
@@ -93,7 +96,7 @@ export const PlatzAdminAds: React.FC = () => {
                   </div>
                   <div className="bg-black/20 p-2 rounded-lg">
                     <div className="text-[8px] text-text-primary/40 uppercase font-bold mb-1">Harcanan</div>
-                    <div className="text-sm font-display text-lime-primary">{ad.spent} VtC</div>
+                    <div className="text-sm font-display" style={{ color: accentColor }}>{ad.spent} VtC</div>
                   </div>
                 </div>
 
@@ -113,7 +116,7 @@ export const PlatzAdminAds: React.FC = () => {
 
         <div className="central-card !p-6 bg-text-primary/5 border-text-primary/10 h-fit">
           <h3 className="font-bold mb-6 flex items-center gap-2 text-lg">
-            <TrendingUp className="text-lime-primary" /> 
+            <TrendingUp style={{ color: accentColor }} /> 
             Reklam Analizi
           </h3>
           <div className="space-y-6">
@@ -123,7 +126,7 @@ export const PlatzAdminAds: React.FC = () => {
                 <span>%85</span>
               </div>
               <div className="h-1.5 bg-text-primary/5 rounded-full overflow-hidden">
-                <div className="h-full bg-lime-primary rounded-full" style={{ width: '85%' }} />
+                <div className="h-full rounded-full" style={{ width: '85%', backgroundColor: accentColor }} />
               </div>
             </div>
             <div className="space-y-2">
@@ -159,5 +162,3 @@ export const PlatzAdminAds: React.FC = () => {
     </div>
   );
 };
-
-const cn = (...classes: any[]) => classes.filter(Boolean).join(' ');

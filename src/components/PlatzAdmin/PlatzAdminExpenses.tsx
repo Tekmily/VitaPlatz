@@ -3,9 +3,10 @@ import { Calculator, DollarSign, TrendingDown, PieChart, CheckCircle2, XCircle, 
 import { Button, Badge } from '../ui/UI';
 import { useAppContext } from '@/context/AppContext';
 import { motion } from 'motion/react';
+import { cn } from '@/lib/utils';
 
 export const PlatzAdminExpenses: React.FC = () => {
-  const { setActiveTab, showToast } = useAppContext();
+  const { setActiveTab, showToast, accentColor } = useAppContext();
 
   const expenses = [
     { id: 'exp1', category: 'Bakım Onarım', amount: 4500, description: 'Kort 2 zemin yenileme', date: '2024-03-20', status: 'paid' },
@@ -20,7 +21,7 @@ export const PlatzAdminExpenses: React.FC = () => {
         <div className="flex items-center gap-4">
           <div>
             <h2 className="text-xl font-bold flex items-center gap-2">
-              <Calculator className="text-lime-primary" />
+              <Calculator style={{ color: accentColor }} />
               Gider Hesaplama
             </h2>
             <p className="text-xs text-text-primary/40">İşletme giderlerini ve maliyetleri yönetin</p>
@@ -41,7 +42,7 @@ export const PlatzAdminExpenses: React.FC = () => {
           </div>
           <div className="central-card !p-4 bg-text-primary/5 border-text-primary/10">
             <div className="text-xs font-bold text-text-primary/40 uppercase mb-1">Ödenen</div>
-            <div className="text-3xl font-display text-lime-primary">11,600 VtC</div>
+            <div className="text-3xl font-display" style={{ color: accentColor }}>11,600 VtC</div>
           </div>
           <div className="central-card !p-4 bg-text-primary/5 border-text-primary/10">
             <div className="text-xs font-bold text-text-primary/40 uppercase mb-1">Bekleyen</div>
@@ -51,7 +52,7 @@ export const PlatzAdminExpenses: React.FC = () => {
 
         <div className="space-y-6">
           <h3 className="font-bold flex items-center gap-2 text-lg">
-            <Calculator className="text-lime-primary" /> 
+            <Calculator style={{ color: accentColor }} /> 
             Gider Listesi
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -60,8 +61,10 @@ export const PlatzAdminExpenses: React.FC = () => {
                 <div className="flex items-center gap-4 mb-4">
                   <div className={cn(
                     "w-10 h-10 rounded-full flex items-center justify-center shrink-0",
-                    exp.status === 'paid' ? "bg-lime-primary/20 text-lime-primary" : "bg-yellow-500/20 text-yellow-500"
-                  )}>
+                    exp.status === 'paid' ? "text-black" : "bg-yellow-500/20 text-yellow-500"
+                  )}
+                  style={exp.status === 'paid' ? { backgroundColor: accentColor } : {}}
+                  >
                     {exp.status === 'paid' ? <CheckCircle2 size={20} /> : <AlertCircle size={20} />}
                   </div>
                   <div>
@@ -79,8 +82,10 @@ export const PlatzAdminExpenses: React.FC = () => {
                   <div className="flex items-center justify-between">
                     <div className={cn(
                       "text-[10px] uppercase font-bold px-2 py-0.5 rounded-full",
-                      exp.status === 'paid' ? "bg-lime-primary/10 text-lime-primary" : "bg-yellow-500/10 text-yellow-500"
-                    )}>
+                      exp.status === 'paid' ? "text-black" : "bg-yellow-500/10 text-yellow-500"
+                    )}
+                    style={exp.status === 'paid' ? { backgroundColor: accentColor } : {}}
+                    >
                       {exp.status === 'paid' ? 'Ödendi' : 'Bekliyor'}
                     </div>
                     <div className="text-xl font-black text-red-500">-{exp.amount} VtC</div>
@@ -103,5 +108,3 @@ export const PlatzAdminExpenses: React.FC = () => {
     </div>
   );
 };
-
-const cn = (...classes: any[]) => classes.filter(Boolean).join(' ');

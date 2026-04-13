@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import { Post } from '@/types';
 
 export const NewPostOverlay: React.FC = () => {
-  const { setActiveOverlay, showToast, currentUser, t, activePostId, posts, setPosts, setActivePostId } = useAppContext();
+  const { setActiveOverlay, showToast, currentUser, t, activePostId, posts, setPosts, setActivePostId, accentColor } = useAppContext();
   const [content, setContent] = useState('');
   const [selectedMusic, setSelectedMusic] = useState<string | null>(null);
   const [selectedEffect, setSelectedEffect] = useState<string | null>(null);
@@ -99,13 +99,14 @@ export const NewPostOverlay: React.FC = () => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="modal-overlay !bg-black/90 backdrop-blur-2xl"
+      className="modal-overlay backdrop-blur-2xl"
     >
       <motion.div
         initial={{ y: 100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: 100, opacity: 0 }}
-        className="modal-content max-w-2xl !bg-transparent !border-none shadow-none"
+        className="modal-content max-w-2xl !border-none shadow-none"
+        style={{ backgroundColor: `color-mix(in srgb, ${accentColor} 20%, var(--bg-card))` }}
       >
         <div className="relative p-6 md:p-10 space-y-8">
           {/* Header */}

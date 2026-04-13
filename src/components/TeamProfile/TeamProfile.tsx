@@ -1,6 +1,6 @@
 import React from 'react';
-import { motion } from 'motion/react';
-import { X, Shield, Users, Trophy, Star, MapPin, Calendar, MessageSquare, Heart } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
+import { X, Shield, Users, Trophy, Star, MapPin, Calendar, MessageSquare, Heart, ChevronRight, UserPlus } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Avatar, Button } from '../ui/UI';
 import { cn } from '@/lib/utils';
@@ -12,8 +12,8 @@ interface TeamProfileProps {
 }
 
 export const TeamProfile: React.FC<TeamProfileProps> = ({ team, onClose }) => {
-  const { showToast, currentUser } = useAppContext();
-  
+  const { showToast, currentUser, accentColor, t } = useAppContext();
+  const [activeTab, setActiveTab] = React.useState<'about' | 'photos' | 'members' | 'reviews' | 'followers'>('about');
   const [joinStatus, setJoinStatus] = React.useState(team.joinStatus || 'none');
 
   const handleJoinRequest = () => {
@@ -29,6 +29,14 @@ export const TeamProfile: React.FC<TeamProfileProps> = ({ team, onClose }) => {
     }
   };
 
+  const tabs = [
+    { id: 'about', label: 'Hakkında', icon: Shield },
+    { id: 'photos', label: 'Fotoğraflar', icon: MapPin }, // Using MapPin as placeholder for gallery if needed, but let's use something else
+    { id: 'members', label: 'Üyeler', icon: Users },
+    { id: 'reviews', label: 'Değerlendirmeler', icon: Star },
+    { id: 'followers', label: 'Takipçiler', icon: Heart },
+  ];
+
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -41,7 +49,8 @@ export const TeamProfile: React.FC<TeamProfileProps> = ({ team, onClose }) => {
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
         transition={{ type: "spring", damping: 25, stiffness: 200 }}
-        className="modal-content max-w-2xl h-[85vh] sm:h-[80vh]"
+        className="modal-content max-w-2xl h-[90vh] sm:h-[85vh] flex flex-col overflow-hidden"
+        style={{ backgroundColor: `color-mix(in srgb, ${accentColor} 30%, var(--bg-card))` }}
       >
         {/* Handle for mobile */}
         <div className="w-full flex justify-center pt-3 pb-1 sm:hidden absolute top-0 z-10">
@@ -49,171 +58,313 @@ export const TeamProfile: React.FC<TeamProfileProps> = ({ team, onClose }) => {
         </div>
 
         {/* Header Cover */}
-        <div className="relative h-48 shrink-0">
+        <div className="relative h-56 shrink-0">
           <img 
-            src={`https://images.unsplash.com/photo-1526232761682-d26e03ac148e?auto=format&fit=crop&w=1000&q=80`} 
+            src={`https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=80`} 
             alt="Cover" 
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-bg-primary to-transparent" />
-          <button 
-            onClick={onClose}
-            className="absolute top-4 right-4 w-8 h-8 bg-black/40 backdrop-blur-md hover:bg-black/60 rounded-full flex items-center justify-center transition-colors z-10"
-          >
-            <X size={18} />
-          </button>
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+          
+          <div className="absolute top-4 right-4 flex gap-2 z-20">
+            <button 
+              onClick={() => showToast('Paylaşıldı!')}
+              className="w-10 h-10 bg-white/10 backdrop-blur-md hover:bg-white/20 rounded-full flex items-center justify-center text-white transition-all"
+            >
+              <Heart size={20} />
+            </button>
+            <button 
+              onClick={onClose}
+              className="w-10 h-10 bg-white/10 backdrop-blur-md hover:bg-white/20 rounded-full flex items-center justify-center text-white transition-all"
+            >
+              <X size={20} />
+            </button>
+          </div>
+
+          {/* Profile Info Overlay */}
+          <div className="absolute bottom-0 left-0 w-full p-6 flex items-end gap-6">
+            <div className="w-28 h-28 cut-corner-sm bg-bg-card border-4 border-white/10 flex items-center justify-center text-6xl shadow-2xl relative z-10">
+              {team.logo}
+            </div>
+            <div className="flex-1 pb-2">
+              <h2 className="text-3xl font-display font-black text-white italic uppercase tracking-tighter leading-none mb-2">
+                {team.name}
+              </h2>
+              <div className="flex items-center gap-4 text-xs font-bold text-white/60 uppercase tracking-widest">
+                <span className="flex items-center gap-1.5"><MapPin size={12} style={{ color: accentColor }} /> {team.location || 'Istanbul, TR'}</span>
+                <span className="flex items-center gap-1.5"><Trophy size={12} className="text-orange-500" /> {team.wins} Galibiyet</span>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto no-scrollbar pb-safe">
-          <div className="px-6 relative -mt-12">
-            {/* Team Info */}
-            <div className="flex justify-between items-end mb-4">
-              <div className="w-24 h-24 glass rounded-3xl flex items-center justify-center text-5xl border-4 border-bg-primary bg-text-primary/10">
-                {team.logo}
-              </div>
-              <div className="flex gap-2">
-                <Button variant="outline" className="px-6" onClick={() => showToast('Takım takip ediliyor!')}>Follow</Button>
-                <Button 
-                  className={cn("px-6", joinStatus === 'joined' ? "bg-red-500 hover:bg-red-600" : joinStatus === 'pending' ? "bg-yellow-600" : "bg-lime-primary")} 
-                  onClick={handleJoinRequest}
-                >
-                  {joinStatus === 'joined' ? 'Takımdan Ayrıl' : joinStatus === 'pending' ? 'Beklemede (İptal et)' : 'Join Request'}
-                </Button>
-              </div>
+        {/* Action Bar */}
+        <div className="px-6 py-4 border-b border-white/5 flex items-center justify-between bg-black/20">
+          <div className="flex gap-4">
+            <div className="text-center">
+              <div className="text-lg font-black text-white leading-none">{team.members}</div>
+              <div className="text-[9px] font-bold text-white/40 uppercase tracking-widest">Üye</div>
             </div>
-
-            <div className="mb-6">
-              <h2 className="text-2xl font-bold flex items-center gap-2">
-                {team.name}
-                <Shield size={18} className="text-lime-primary" />
-              </h2>
-              <div className="flex items-center gap-4 text-sm text-text-primary/60 mt-2">
-                <span className="flex items-center gap-1"><MapPin size={14} /> Istanbul, TR</span>
-                <span className="flex items-center gap-1"><Calendar size={14} /> Est. 2023</span>
-              </div>
-              <p className="text-sm mt-4 text-text-primary/80 leading-relaxed max-w-lg">
-                {team.bio}
-              </p>
+            <div className="w-[1px] h-8 bg-white/10" />
+            <div className="text-center">
+              <div className="text-lg font-black text-white leading-none">1.2K</div>
+              <div className="text-[9px] font-bold text-white/40 uppercase tracking-widest">Takipçi</div>
             </div>
-
-            {/* Team Chemistry Meter */}
-            <div className="mb-8">
-              <TeamChemistryMeter team={team} size="md" />
+            <div className="w-[1px] h-8 bg-white/10" />
+            <div className="text-center">
+              <div className="text-lg font-black leading-none" style={{ color: accentColor }}>{team.points}</div>
+              <div className="text-[9px] font-bold text-white/40 uppercase tracking-widest">Puan</div>
             </div>
-
-            {/* Stats Grid */}
-            <div className="grid grid-cols-4 gap-4 mb-8">
-              <div className="logo-style-item text-center">
-                <div className="text-2xl font-display text-lime-primary">{team.members}</div>
-                <div className="text-[10px] text-text-primary/40 uppercase tracking-widest mt-1">Members</div>
-              </div>
-              <div className="logo-style-item text-center">
-                <div className="text-2xl font-display">{team.wins}</div>
-                <div className="text-[10px] text-text-primary/40 uppercase tracking-widest mt-1">Wins</div>
-              </div>
-              <div className="logo-style-item text-center">
-                <div className="text-2xl font-display">{team.points}</div>
-                <div className="text-[10px] text-text-primary/40 uppercase tracking-widest mt-1">Points</div>
-              </div>
-              <div className="logo-style-item text-center">
-                <div className="text-2xl font-display text-cyan-400">#{Math.floor(Math.random() * 10) + 1}</div>
-                <div className="text-[10px] text-text-primary/40 uppercase tracking-widest mt-1">Rank</div>
-              </div>
-            </div>
-
-            {/* Conditional Content */}
-            {joinStatus === 'joined' ? (
-              <>
-                {/* Roster */}
-                <div className="mb-8">
-                  <h3 className="font-bold mb-4 flex items-center gap-2"><Users size={18} /> Team Roster</h3>
-                  <div className="space-y-3">
-                    {[...Array(5)].map((_, i) => (
-                      <div key={i} className="flex items-center justify-between logo-style-item cursor-pointer hover:bg-text-primary/10 transition-colors" onClick={() => showToast('Oyuncu profili yakında!')}>
-                        <div className="flex items-center gap-3">
-                          <Avatar src={`https://i.pravatar.cc/150?u=player${team.id}${i}`} size="sm" />
-                          <div>
-                            <div className="text-sm font-bold flex items-center gap-1">
-                              Player Name {i + 1}
-                              {i === 0 && <Star size={12} className="text-yellow-400 fill-yellow-400" />}
-                            </div>
-                            <div className="text-[10px] text-text-primary/40">{i === 0 ? 'Captain' : 'Player'}</div>
-                          </div>
-                        </div>
-                        <div className="text-xs font-bold text-lime-primary">Lvl {Math.floor(Math.random() * 20) + 10}</div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Recent Matches */}
-                <div>
-                  <h3 className="font-bold mb-4 flex items-center gap-2"><Trophy size={18} /> Recent Matches</h3>
-                  <div className="space-y-3">
-                    {[...Array(3)].map((_, i) => (
-                      <div key={i} className="flex items-center justify-between logo-style-item cursor-pointer hover:bg-text-primary/10 transition-colors" onClick={() => showToast('Maç detayları yakında!')}>
-                        <div className="flex items-center gap-4">
-                          <div className="text-2xl">{team.logo}</div>
-                          <div className="text-xl font-display tracking-tighter">
-                            <span className={i === 0 ? "text-lime-primary" : ""}>{i === 0 ? 3 : 1}</span>
-                            <span className="mx-2 text-text-primary/40">-</span>
-                            <span>{i === 0 ? 1 : 2}</span>
-                          </div>
-                          <div className="text-2xl">🛡️</div>
-                        </div>
-                        <div className="text-[10px] text-text-primary/40 uppercase tracking-widest">
-                          {i === 0 ? 'Win' : 'Loss'}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Team Comments */}
-                <div className="mt-8">
-                  <h3 className="font-bold mb-4 flex items-center gap-2"><MessageSquare size={18} className="text-lime-primary" /> Team Wall</h3>
-                  <div className="space-y-4 max-h-[400px] overflow-y-auto no-scrollbar pr-2">
-                    {[1, 2].map(i => (
-                      <div key={i} className="logo-style-item space-y-3">
-                        <div className="flex justify-between items-start">
-                          <div className="flex items-center gap-3">
-                            <Avatar src={`https://i.pravatar.cc/150?u=teamuser${i}`} size="sm" />
-                            <div>
-                              <div className="text-xs font-bold">Üye {i}</div>
-                              <div className="text-[10px] text-text-primary/40">{i}g önce</div>
-                            </div>
-                          </div>
-                          <button className="text-text-primary/20 hover:text-red-500 transition-colors">
-                            <Heart size={14} />
-                          </button>
-                        </div>
-                        <p className="text-xs text-text-primary/80 leading-relaxed italic">
-                          {i === 1 ? "Haftalık antrenman programı belli oldu mu? Katılmak istiyorum." : 
-                           "Son maçtaki performansımız harikaydı, tüm takımı tebrik ederim! 🏆"}
-                        </p>
-                        <div className="flex items-center gap-4 pt-2 border-t border-text-primary/5">
-                          <button className="text-[10px] font-bold text-text-primary/40 hover:text-lime-primary transition-colors">Beğen</button>
-                          <button className="text-[10px] font-bold text-text-primary/40 hover:text-lime-primary transition-colors">Yanıtla</button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="relative mt-4">
-                    <input 
-                      type="text" 
-                      placeholder="Takım duvarına bir şeyler yaz..."
-                      className="w-full bg-text-primary/5 border border-text-primary/10 rounded-2xl px-4 py-3 text-sm focus:border-lime-primary outline-none transition-all"
-                    />
-                    <button className="absolute right-3 top-1/2 -translate-y-1/2 text-lime-primary font-bold text-xs uppercase tracking-widest">Paylaş</button>
-                  </div>
-                </div>
-              </>
-            ) : (
-              <div className="text-center text-text-primary/60 py-10">
-                <p>Takım aktivitelerini görmek için takıma katılın.</p>
-              </div>
-            )}
           </div>
+          <div className="flex gap-2">
+            <Button 
+              variant={joinStatus === 'joined' ? "warning" : "primary"} 
+              className="px-8 h-10 font-black uppercase italic tracking-tighter"
+              onClick={handleJoinRequest}
+            >
+              {joinStatus === 'joined' ? 'Takımdan Ayrıl' : joinStatus === 'pending' ? 'İstek Beklemede' : 'Takıma Katıl'}
+            </Button>
+          </div>
+        </div>
+
+        {/* Tabs Navigation */}
+        <div className="flex border-b border-white/5 px-4 bg-black/10 overflow-x-auto no-scrollbar">
+          {tabs.map(tab => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id as any)}
+              className={cn(
+                "px-4 py-4 text-[10px] font-black uppercase tracking-[0.2em] transition-all relative flex items-center gap-2 shrink-0",
+                activeTab === tab.id ? "" : "text-white/40 hover:text-white/60"
+              )}
+              style={activeTab === tab.id ? { color: accentColor } : {}}
+            >
+              <tab.icon size={14} />
+              {tab.label}
+              {activeTab === tab.id && (
+                <motion.div 
+                  layoutId="activeTab" 
+                  className="absolute bottom-0 left-0 w-full h-1" 
+                  style={{ backgroundColor: accentColor }}
+                />
+              )}
+            </button>
+          ))}
+        </div>
+
+        {/* Tab Content */}
+        <div className="flex-1 overflow-y-auto no-scrollbar p-6">
+          <AnimatePresence mode="wait">
+            {activeTab === 'about' && (
+              <motion.div
+                key="about"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                className="space-y-10"
+              >
+                {/* History & Mission */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-black uppercase italic tracking-tight flex items-center gap-2">
+                      <div className="w-1.5 h-6" style={{ backgroundColor: accentColor }} />
+                      Kulüp Tarihçesi
+                    </h3>
+                    <p className="text-sm text-white/70 leading-relaxed">
+                      2023 yılında bir grup spor tutkunu tarafından kurulan {team.name}, kısa sürede şehrin en prestijli topluluklarından biri haline geldi. Misyonumuz, her seviyeden sporcuyu bir araya getirerek profesyonel bir ortamda gelişimlerini desteklemektir.
+                    </p>
+                  </div>
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-black uppercase italic tracking-tight flex items-center gap-2">
+                      <div className="w-1.5 h-6 bg-orange-500" />
+                      Vizyon & Misyon
+                    </h3>
+                    <p className="text-sm text-white/70 leading-relaxed">
+                      Gelecek 5 yıl içerisinde ulusal turnuvalarda temsil edilen, kendi tesislerine sahip ve altyapıdan sporcu yetiştiren bir kulüp olma yolunda emin adımlarla ilerliyoruz.
+                    </p>
+                  </div>
+                </div>
+
+                {/* History Tree / Timeline */}
+                <div className="space-y-6">
+                  <h3 className="text-lg font-black uppercase italic tracking-tight flex items-center gap-2">
+                    <div className="w-1.5 h-6 bg-cyan-400" />
+                    Kulüp Tarih Ağacı
+                  </h3>
+                  <div className="relative pl-8 space-y-8 before:absolute before:left-3 before:top-2 before:bottom-2 before:w-[2px] before:bg-white/10">
+                    {[
+                      { year: '2023', title: 'Kulüp Kuruluşu', desc: '12 kurucu üye ile Istanbul\'da ilk adımlar atıldı.', icon: Shield, color: 'accent' },
+                      { year: '2024', title: 'İlk Şampiyonluk', desc: 'Yerel ligde namağlup şampiyonluk elde edildi.', icon: Trophy, color: 'text-orange-500' },
+                      { year: '2025', title: 'Kadro Genişlemesi', desc: 'Aktif üye sayısı 50\'ye ulaştı, 3 yeni branş eklendi.', icon: Users, color: 'text-cyan-400' },
+                      { year: '2026', title: 'Yönetim Değişimi', desc: 'Yeni yönetim kurulu ile profesyonelleşme süreci başladı.', icon: Star, color: 'text-purple-400' },
+                    ].map((item, idx) => (
+                      <div key={idx} className="relative">
+                        <div className={cn("absolute -left-[29px] top-1 w-6 h-6 rounded-full bg-bg-card border-2 border-white/10 flex items-center justify-center z-10 shadow-lg", item.color === 'accent' ? "" : item.color)} style={item.color === 'accent' ? { color: accentColor } : {}}>
+                          <item.icon size={12} />
+                        </div>
+                        <div className="bg-white/5 border border-white/5 p-4 rounded-2xl hover:bg-white/10 transition-all group">
+                          <div className="flex items-center justify-between mb-1">
+                            <span className={cn("text-xs font-black tracking-widest", item.color === 'accent' ? "" : item.color)} style={item.color === 'accent' ? { color: accentColor } : {}}>{item.year}</span>
+                            <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                              <ChevronRight size={14} />
+                            </div>
+                          </div>
+                          <h4 className="text-sm font-bold text-white mb-1">{item.title}</h4>
+                          <p className="text-xs text-white/40 leading-relaxed">{item.desc}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Management */}
+                <div className="space-y-6">
+                  <h3 className="text-lg font-black uppercase italic tracking-tight flex items-center gap-2">
+                    <div className="w-1.5 h-6 bg-purple-500" />
+                    Yönetim Kadrosu
+                  </h3>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                    {[
+                      { name: 'Ahmet Yılmaz', role: 'Başkan', avatar: 'https://i.pravatar.cc/150?u=admin1' },
+                      { name: 'Sude Kaya', role: 'Genel Sekreter', avatar: 'https://i.pravatar.cc/150?u=admin2' },
+                      { name: 'Can Özkan', role: 'Sportif Direktör', avatar: 'https://i.pravatar.cc/150?u=admin3' },
+                    ].map((admin, idx) => (
+                      <div key={idx} className="bg-white/5 border border-white/5 p-4 rounded-2xl flex flex-col items-center text-center gap-3">
+                        <Avatar src={admin.avatar} size="md" />
+                        <div>
+                          <div className="text-xs font-bold text-white">{admin.name}</div>
+                          <div className="text-[10px] text-white/40 uppercase tracking-widest font-bold">{admin.role}</div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </motion.div>
+            )}
+
+            {activeTab === 'photos' && (
+              <motion.div
+                key="photos"
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="grid grid-cols-2 sm:grid-cols-3 gap-3"
+              >
+                {Array.from({ length: 9 }).map((_, i) => (
+                  <div key={i} className="aspect-square rounded-2xl overflow-hidden border border-white/5 group relative cursor-pointer">
+                    <img 
+                      src={`https://picsum.photos/seed/team-gallery-${i}/400/400`} 
+                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                      alt="Gallery"
+                    />
+                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                      <Star size={24} className="text-white" />
+                    </div>
+                  </div>
+                ))}
+              </motion.div>
+            )}
+
+            {activeTab === 'members' && (
+              <motion.div
+                key="members"
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                className="space-y-3"
+              >
+                {[
+                  { name: 'Yusuf Tekmil', role: 'Kaptan', level: 'Pro', avatar: 'https://i.pravatar.cc/150?u=yusuf' },
+                  { name: 'Emre Can', role: 'Oyuncu', level: 'Adv', avatar: 'https://i.pravatar.cc/150?u=emre' },
+                  { name: 'Mert Demir', role: 'Oyuncu', level: 'Int', avatar: 'https://i.pravatar.cc/150?u=mert' },
+                  { name: 'Ali Vefa', role: 'Oyuncu', level: 'Pro', avatar: 'https://i.pravatar.cc/150?u=ali' },
+                  { name: 'Selin Su', role: 'Oyuncu', level: 'Adv', avatar: 'https://i.pravatar.cc/150?u=selin' },
+                ].map((member, idx) => (
+                  <div key={idx} className="flex items-center justify-between bg-white/5 border border-white/5 p-4 rounded-2xl hover:bg-white/10 transition-all cursor-pointer group">
+                    <div className="flex items-center gap-4">
+                      <Avatar src={member.avatar} size="md" />
+                      <div>
+                        <div className="text-sm font-bold text-white transition-colors group-hover:text-accent" style={{ '--accent-color': accentColor } as any}>{member.name}</div>
+                        <div className="text-[10px] text-white/40 uppercase tracking-widest font-bold">{member.role}</div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <div className="text-right">
+                        <div className="text-xs font-black" style={{ color: accentColor }}>{member.level}</div>
+                        <div className="text-[8px] text-white/40 uppercase font-bold">Seviye</div>
+                      </div>
+                      <ChevronRight size={16} className="text-white/20 group-hover:text-white transition-colors" />
+                    </div>
+                  </div>
+                ))}
+              </motion.div>
+            )}
+
+            {activeTab === 'reviews' && (
+              <motion.div
+                key="reviews"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="space-y-6"
+              >
+                {/* Rating Summary */}
+                <div className="bg-white/5 border border-white/5 p-6 rounded-3xl flex items-center justify-between">
+                  <div>
+                    <div className="text-5xl font-black text-white italic tracking-tighter">4.8</div>
+                    <div className="flex gap-1 my-2">
+                      {[...Array(5)].map((_, i) => <Star key={i} size={14} className={i < 4 ? "text-yellow-400 fill-yellow-400" : "text-white/20"} />)}
+                    </div>
+                    <div className="text-xs text-white/40 font-bold uppercase tracking-widest">128 Değerlendirme</div>
+                  </div>
+                  <Button variant="primary" size="sm" onClick={() => showToast('Yorum yapma yakında!')}>Yorum Yap</Button>
+                </div>
+
+                {/* Reviews List */}
+                <div className="space-y-4">
+                  {[
+                    { user: 'Kaan Demir', rating: 5, text: 'Harika bir topluluk, antrenmanlar çok verimli geçiyor.', time: '2 gün önce' },
+                    { user: 'Selin Yılmaz', rating: 4, text: 'Yönetim çok ilgili, sahalar her zaman hazır.', time: '1 hafta önce' },
+                  ].map((review, idx) => (
+                    <div key={idx} className="bg-white/5 border border-white/5 p-5 rounded-2xl space-y-3">
+                      <div className="flex justify-between items-start">
+                        <div className="flex items-center gap-3">
+                          <Avatar src={`https://i.pravatar.cc/150?u=rev${idx}`} size="sm" />
+                          <div>
+                            <div className="text-xs font-bold text-white">{review.user}</div>
+                            <div className="text-[10px] text-white/40">{review.time}</div>
+                          </div>
+                        </div>
+                        <div className="flex gap-0.5">
+                          {[...Array(5)].map((_, i) => <Star key={i} size={10} className={i < review.rating ? "text-yellow-400 fill-yellow-400" : "text-white/20"} />)}
+                        </div>
+                      </div>
+                      <p className="text-xs text-white/70 leading-relaxed italic">"{review.text}"</p>
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+
+            {activeTab === 'followers' && (
+              <motion.div
+                key="followers"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="grid grid-cols-2 gap-4"
+              >
+                {Array.from({ length: 10 }).map((_, i) => (
+                  <div key={i} className="bg-white/5 border border-white/5 p-4 rounded-2xl flex items-center gap-3 hover:bg-white/10 transition-all cursor-pointer group">
+                    <Avatar src={`https://i.pravatar.cc/150?u=follower${i}`} size="md" />
+                    <div className="flex-1 min-w-0">
+                      <div className="text-xs font-bold text-white truncate transition-colors group-hover:text-accent" style={{ '--accent-color': accentColor } as any}>Takipçi {i + 1}</div>
+                      <div className="text-[9px] text-white/40 uppercase tracking-widest font-bold">@user_{i}</div>
+                    </div>
+                    <Button variant="ghost" size="icon" className="w-8 h-8 rounded-full">
+                      <UserPlus size={14} className="text-white/40" />
+                    </Button>
+                  </div>
+                ))}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </motion.div>
     </motion.div>

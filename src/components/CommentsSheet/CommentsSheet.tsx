@@ -6,7 +6,7 @@ import { Avatar } from '../ui/UI';
 import { cn } from '@/lib/utils';
 
 export const CommentsSheet: React.FC = () => {
-  const { setActiveSheet, currentUser, t } = useAppContext();
+  const { setActiveSheet, currentUser, t, accentColor } = useAppContext();
   const [input, setInput] = useState('');
   const [comments, setComments] = useState([
     { id: 1, user: 'ahmet_y', text: 'Harika vuruş!', time: '2m ago', likes: 12, replies: [{ id: 101, user: 'yusuftekmil', text: 'Teşekkürler!', time: '1m ago' }] },
@@ -70,6 +70,7 @@ export const CommentsSheet: React.FC = () => {
         exit={{ y: '100%' }}
         transition={{ type: "spring", damping: 25, stiffness: 200 }}
         className="modal-content max-w-md h-[70vh] sm:h-[80vh]"
+        style={{ backgroundColor: `color-mix(in srgb, ${accentColor} 20%, var(--bg-card))` }}
       >
         {/* Handle for mobile */}
         <div className="w-full flex justify-center pt-3 pb-1 sm:hidden">

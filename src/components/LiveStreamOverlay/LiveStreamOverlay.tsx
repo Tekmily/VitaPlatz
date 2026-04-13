@@ -6,7 +6,7 @@ import { Button, Avatar } from '../ui/UI';
 import { cn } from '@/lib/utils';
 
 export const LiveStreamOverlay: React.FC = () => {
-  const { setActiveOverlay, showToast, currentUser } = useAppContext();
+  const { setActiveOverlay, showToast, currentUser, accentColor } = useAppContext();
   const [isStarting, setIsStarting] = useState(false);
   const [isLive, setIsLive] = useState(false);
   const [title, setTitle] = useState('');
@@ -56,7 +56,8 @@ export const LiveStreamOverlay: React.FC = () => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="modal-overlay !bg-black"
+      className="modal-overlay"
+      style={{ backgroundColor: `color-mix(in srgb, ${accentColor} 20%, #000)` }}
     >
       {/* Background Video Simulation */}
       <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/80 z-0">

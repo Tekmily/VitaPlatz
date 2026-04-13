@@ -7,7 +7,7 @@ import { formatCurrency, cn } from '@/lib/utils';
 import { processSecurePayment } from '@/services/paymentService';
 
 export const Payment: React.FC = () => {
-  const { currentUser, showToast, updateCurrentUser, setActiveTab } = useAppContext();
+  const { currentUser, showToast, updateCurrentUser, setActiveTab, accentColor } = useAppContext();
   const [filter, setFilter] = useState<'all' | 'purchase' | 'refund'>('all');
   const [showTopUp, setShowTopUp] = useState(false);
   const [showWithdraw, setShowWithdraw] = useState(false);
@@ -198,26 +198,27 @@ export const Payment: React.FC = () => {
     <div className="w-full py-8 px-4 md:px-8 space-y-12 pb-24">
       {/* Premium Wallet Header */}
       <div className="relative group">
-        <div className="absolute inset-0 bg-gradient-to-r from-lime-primary/20 to-cyan-500/20 blur-3xl rounded-[3rem] opacity-50 group-hover:opacity-80 transition-opacity" />
+        <div className="absolute inset-0 blur-3xl rounded-[3rem] opacity-50 group-hover:opacity-80 transition-opacity" style={{ background: `linear-gradient(to right, ${accentColor}33, #06b6d433)` }} />
         <div className="central-card !p-10 bg-text-primary/5 backdrop-blur-3xl border border-text-primary/10 overflow-hidden shadow-2xl">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-lime-primary/10 blur-[100px] -mr-32 -mt-32 rounded-full" />
+          <div className="absolute top-0 right-0 w-64 h-64 blur-[100px] -mr-32 -mt-32 rounded-full" style={{ backgroundColor: `${accentColor}1a` }} />
           
           <div className="flex flex-col md:flex-row justify-between items-center gap-8 relative z-10">
             <div className="text-center md:text-left">
               <div className="flex items-center justify-center md:justify-start gap-2 mb-2">
-                <div className="w-2 h-2 bg-lime-primary rounded-full animate-pulse" />
+                <div className="w-2 h-2 rounded-full animate-pulse" style={{ backgroundColor: accentColor }} />
                 <span className="text-[10px] text-text-primary/40 uppercase tracking-[0.3em] font-black">Güncel Bakiye</span>
               </div>
               <h2 className="text-6xl font-black tracking-tighter flex items-baseline gap-3">
                 {currentUser.VtCoinBalance}
-                <span className="text-2xl text-lime-primary font-display">VtC</span>
+                <span className="text-2xl font-display" style={{ color: accentColor }}>VtC</span>
               </h2>
               <p className="text-xs text-text-primary/20 mt-2 font-bold uppercase tracking-widest">Hesap No: VT-9928-1102</p>
             </div>
 
             <div className="flex flex-col sm:flex-row gap-4 w-full md:w-auto">
               <Button 
-                className="h-16 px-8 rounded-2xl gap-3 text-lg font-black shadow-xl shadow-lime-primary/20 hover:scale-105 active:scale-95 transition-all" 
+                className="h-16 px-8 rounded-2xl gap-3 text-lg font-black shadow-xl hover:scale-105 active:scale-95 transition-all" 
+                style={{ backgroundColor: accentColor, boxShadow: `0 10px 30px ${accentColor}33` }}
                 onClick={() => setShowTopUp(true)}
               >
                 <ArrowUpRight size={24} /> YÜKLE
@@ -239,7 +240,7 @@ export const Payment: React.FC = () => {
             exit={{ height: 0, opacity: 0 }}
             className="overflow-hidden"
           >
-            <div className="central-card !p-8 bg-text-primary/5 border-lime-primary/20 space-y-8">
+            <div className="central-card !p-8 bg-text-primary/5 space-y-8" style={{ borderColor: `${accentColor}33` }}>
               <div className="flex items-center justify-between">
                 <h3 className="text-xl font-black uppercase tracking-tighter">Bakiye Yükle</h3>
                 <button onClick={() => setShowTopUp(false)} className="text-text-primary/40 hover:text-text-primary"><X size={24} /></button>
@@ -255,8 +256,9 @@ export const Payment: React.FC = () => {
                       variant={topUpAmount === amount ? 'primary' : 'secondary'}
                       className={cn(
                         "py-4 rounded-xl font-black transition-all border h-auto",
-                        topUpAmount === amount ? "border-lime-primary shadow-lg shadow-lime-primary/20" : "bg-text-primary/5 text-text-primary border-text-primary/10 hover:bg-text-primary/10"
+                        topUpAmount === amount ? "shadow-lg" : "bg-text-primary/5 text-text-primary border-text-primary/10 hover:bg-text-primary/10"
                       )}
+                      style={topUpAmount === amount ? { backgroundColor: accentColor, borderColor: accentColor, boxShadow: `0 10px 20px ${accentColor}33` } : {}}
                     >
                       {amount} VtC
                     </Button>
@@ -274,7 +276,8 @@ export const Payment: React.FC = () => {
                     <Button 
                       variant="ghost" 
                       size="sm" 
-                      className="text-[10px] font-black uppercase tracking-widest text-lime-primary hover:bg-lime-primary/10"
+                      className="text-[10px] font-black uppercase tracking-widest hover:bg-accent"
+                      style={{ color: accentColor, '--accent-hover': `${accentColor}1a` } as any}
                       onClick={() => setCardDetails({ number: '4532 1122 3344 5566', expiry: '12/28', cvv: '123' })}
                     >
                       Kayıtlı Kartı Kullan
@@ -289,7 +292,8 @@ export const Payment: React.FC = () => {
                         maxLength={19}
                         value={cardDetails.number}
                         onChange={(e) => setCardDetails({ ...cardDetails, number: formatCardNumber(e.target.value) })}
-                        className="w-full h-12 bg-text-primary/5 border border-text-primary/10 rounded-xl px-4 text-sm focus:border-lime-primary outline-none transition-colors font-mono tracking-widest" 
+                        className="w-full h-12 bg-text-primary/5 border border-text-primary/10 rounded-xl px-4 text-sm outline-none transition-colors font-mono tracking-widest" 
+                        style={{ '--focus-border': accentColor } as any}
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-4">
@@ -301,7 +305,8 @@ export const Payment: React.FC = () => {
                           maxLength={5}
                           value={cardDetails.expiry}
                           onChange={(e) => setCardDetails({ ...cardDetails, expiry: formatExpiry(e.target.value) })}
-                          className="w-full h-12 bg-text-primary/5 border border-text-primary/10 rounded-xl px-4 text-sm focus:border-lime-primary outline-none transition-colors font-mono tracking-widest" 
+                          className="w-full h-12 bg-text-primary/5 border border-text-primary/10 rounded-xl px-4 text-sm outline-none transition-colors font-mono tracking-widest" 
+                          style={{ '--focus-border': accentColor } as any}
                         />
                       </div>
                       <div className="space-y-2">
@@ -312,15 +317,16 @@ export const Payment: React.FC = () => {
                           maxLength={3}
                           value={cardDetails.cvv}
                           onChange={(e) => setCardDetails({ ...cardDetails, cvv: e.target.value.replace(/[^0-9]/g, '') })}
-                          className="w-full h-12 bg-text-primary/5 border border-text-primary/10 rounded-xl px-4 text-sm focus:border-lime-primary outline-none transition-colors font-mono tracking-widest" 
+                          className="w-full h-12 bg-text-primary/5 border border-text-primary/10 rounded-xl px-4 text-sm outline-none transition-colors font-mono tracking-widest" 
+                          style={{ '--focus-border': accentColor } as any}
                         />
                       </div>
                     </div>
                   </div>
                   
-                  <div className="flex items-center gap-2 p-3 bg-lime-primary/10 rounded-xl border border-lime-primary/20">
-                    <Lock size={16} className="text-lime-primary shrink-0" />
-                    <p className="text-[9px] text-lime-primary leading-tight">
+                  <div className="flex items-center gap-2 p-3 rounded-xl border" style={{ backgroundColor: `${accentColor}1a`, borderColor: `${accentColor}33` }}>
+                    <Lock size={16} className="shrink-0" style={{ color: accentColor }} />
+                    <p className="text-[9px] leading-tight" style={{ color: accentColor }}>
                       Bilgileriniz 2048-bit RSA asimetrik şifreleme ile uçtan uca korunmaktadır.
                     </p>
                   </div>
@@ -355,7 +361,7 @@ export const Payment: React.FC = () => {
             exit={{ height: 0, opacity: 0 }}
             className="overflow-hidden"
           >
-            <div className="central-card !p-8 bg-text-primary/5 border-lime-primary/20 space-y-8">
+            <div className="central-card !p-8 bg-text-primary/5 space-y-8" style={{ borderColor: `${accentColor}33` }}>
               <div className="flex items-center justify-between">
                 <h3 className="text-xl font-black uppercase tracking-tighter">Para Çek</h3>
                 <button onClick={() => setShowWithdraw(false)} className="text-text-primary/40 hover:text-text-primary"><X size={24} /></button>
@@ -371,8 +377,9 @@ export const Payment: React.FC = () => {
                       variant={withdrawAmount === amount ? 'primary' : 'secondary'}
                       className={cn(
                         "py-4 rounded-xl font-black transition-all border h-auto",
-                        withdrawAmount === amount ? "border-lime-primary shadow-lg shadow-lime-primary/20" : "bg-text-primary/5 text-text-primary border-text-primary/10 hover:bg-text-primary/10"
+                        withdrawAmount === amount ? "shadow-lg" : "bg-text-primary/5 text-text-primary border-text-primary/10 hover:bg-text-primary/10"
                       )}
+                      style={withdrawAmount === amount ? { backgroundColor: accentColor, borderColor: accentColor, boxShadow: `0 10px 20px ${accentColor}33` } : {}}
                     >
                       {amount} VtC
                     </Button>
@@ -390,7 +397,8 @@ export const Payment: React.FC = () => {
                     <Button 
                       variant="ghost" 
                       size="sm" 
-                      className="text-[10px] font-black uppercase tracking-widest text-lime-primary hover:bg-lime-primary/10"
+                      className="text-[10px] font-black uppercase tracking-widest hover:bg-accent"
+                      style={{ color: accentColor, '--accent-hover': `${accentColor}1a` } as any}
                       onClick={() => setWithdrawCardDetails({ number: '4532 1122 3344 5566', expiry: '12/28', cvv: '123' })}
                     >
                       Kayıtlı Kartı Kullan
@@ -405,7 +413,8 @@ export const Payment: React.FC = () => {
                         maxLength={19}
                         value={withdrawCardDetails.number}
                         onChange={(e) => setWithdrawCardDetails({ ...withdrawCardDetails, number: formatCardNumber(e.target.value) })}
-                        className="w-full h-12 bg-text-primary/5 border border-text-primary/10 rounded-xl px-4 text-sm focus:border-lime-primary outline-none transition-colors font-mono tracking-widest" 
+                        className="w-full h-12 bg-text-primary/5 border border-text-primary/10 rounded-xl px-4 text-sm outline-none transition-colors font-mono tracking-widest" 
+                        style={{ '--focus-border': accentColor } as any}
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-4">
@@ -417,7 +426,8 @@ export const Payment: React.FC = () => {
                           maxLength={5}
                           value={withdrawCardDetails.expiry}
                           onChange={(e) => setWithdrawCardDetails({ ...withdrawCardDetails, expiry: formatExpiry(e.target.value) })}
-                          className="w-full h-12 bg-text-primary/5 border border-text-primary/10 rounded-xl px-4 text-sm focus:border-lime-primary outline-none transition-colors font-mono tracking-widest" 
+                          className="w-full h-12 bg-text-primary/5 border border-text-primary/10 rounded-xl px-4 text-sm outline-none transition-colors font-mono tracking-widest" 
+                          style={{ '--focus-border': accentColor } as any}
                         />
                       </div>
                       <div className="space-y-2">
@@ -428,15 +438,16 @@ export const Payment: React.FC = () => {
                           maxLength={3}
                           value={withdrawCardDetails.cvv}
                           onChange={(e) => setWithdrawCardDetails({ ...withdrawCardDetails, cvv: e.target.value.replace(/[^0-9]/g, '') })}
-                          className="w-full h-12 bg-text-primary/5 border border-text-primary/10 rounded-xl px-4 text-sm focus:border-lime-primary outline-none transition-colors font-mono tracking-widest" 
+                          className="w-full h-12 bg-text-primary/5 border border-text-primary/10 rounded-xl px-4 text-sm outline-none transition-colors font-mono tracking-widest" 
+                          style={{ '--focus-border': accentColor } as any}
                         />
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 p-3 bg-lime-primary/10 rounded-xl border border-lime-primary/20">
-                    <Lock size={16} className="text-lime-primary shrink-0" />
-                    <p className="text-[9px] text-lime-primary leading-tight">
+                  <div className="flex items-center gap-2 p-3 rounded-xl border" style={{ backgroundColor: `${accentColor}1a`, borderColor: `${accentColor}33` }}>
+                    <Lock size={16} className="shrink-0" style={{ color: accentColor }} />
+                    <p className="text-[9px] leading-tight" style={{ color: accentColor }}>
                       Bilgileriniz 2048-bit RSA asimetrik şifreleme ile uçtan uca korunmaktadır.
                     </p>
                   </div>
@@ -498,7 +509,7 @@ export const Payment: React.FC = () => {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-white/5 rounded-xl flex items-center justify-center border border-white/10">
-              <History size={20} className="text-lime-primary" />
+              <History size={20} style={{ color: accentColor }} />
             </div>
             <h3 className="font-black text-2xl tracking-tighter uppercase">Hesap Hareketleri</h3>
           </div>
@@ -512,8 +523,9 @@ export const Payment: React.FC = () => {
                 size="sm"
                 className={cn(
                   "px-6 py-2.5 text-[10px] rounded-xl transition-all",
-                  filter === t ? "shadow-lg shadow-lime-primary/20" : "text-text-primary/40 hover:text-text-primary"
+                  filter === t ? "shadow-lg" : "text-text-primary/40 hover:text-text-primary"
                 )}
+                style={filter === t ? { backgroundColor: accentColor, borderColor: accentColor, boxShadow: `0 10px 20px ${accentColor}33` } : {}}
               >
                 {t === 'all' ? 'HEPSİ' : t === 'purchase' ? 'HARCAMALAR' : 'İADELER'}
               </Button>
@@ -559,17 +571,17 @@ export const Payment: React.FC = () => {
 const PlanCard: React.FC<{ icon: any; name: string; price: string; features: string[]; active?: boolean }> = ({
   icon: Icon, name, price, features, active
 }) => {
-  const { showToast } = useAppContext();
+  const { showToast, accentColor } = useAppContext();
   return (
     <div className={cn(
       'central-card flex flex-col h-full transition-all duration-500 hover:scale-[1.02] border-text-primary/5', 
-      active ? 'bg-lime-primary/10 border-lime-primary/30 shadow-lg' : 'bg-text-primary/5 hover:bg-text-primary/10'
-    )}>
+      active ? 'shadow-lg' : 'bg-text-primary/5 hover:bg-text-primary/10'
+    )} style={active ? { backgroundColor: `${accentColor}1a`, borderColor: `${accentColor}4d` } : {}}>
       <div className="flex items-center gap-4 mb-4">
         <div className={cn(
           'w-10 h-10 rounded-xl flex items-center justify-center transition-transform group-hover:rotate-12', 
-          active ? 'bg-lime-primary text-black shadow-lg shadow-lime-primary/20' : 'bg-text-primary/5 text-text-primary/40'
-        )}>
+          active ? 'text-black shadow-lg' : 'bg-text-primary/5 text-text-primary/40'
+        )} style={active ? { backgroundColor: accentColor, boxShadow: `0 10px 20px ${accentColor}33` } : {}}>
           <Icon size={20} />
         </div>
         <div>
@@ -583,14 +595,15 @@ const PlanCard: React.FC<{ icon: any; name: string; price: string; features: str
       <ul className="space-y-2 mb-6 flex-1">
         {features.slice(0, 3).map((f, i) => (
           <li key={i} className="text-[10px] text-text-primary/60 flex items-center gap-2 font-medium">
-            <div className={cn("w-1 h-1 rounded-full", active ? "bg-lime-primary" : "bg-text-primary/20")} />
+            <div className="w-1 h-1 rounded-full" style={{ backgroundColor: active ? accentColor : 'rgba(var(--text-primary), 0.2)' }} />
             {f}
           </li>
         ))}
       </ul>
       <Button 
         variant={active ? 'primary' : 'secondary'} 
-        className={cn("w-full py-3 rounded-xl font-black uppercase tracking-widest text-[8px]", active ? "shadow-lg shadow-lime-primary/20" : "bg-text-primary/5 border-text-primary/10")} 
+        className={cn("w-full py-3 rounded-xl font-black uppercase tracking-widest text-[8px]", active ? "shadow-lg" : "bg-text-primary/5 border-text-primary/10")} 
+        style={active ? { backgroundColor: accentColor, boxShadow: `0 10px 20px ${accentColor}33` } : {}}
         onClick={() => showToast(`${name} planına geçildi!`)}
       >
         {active ? 'AKTİF' : 'SEÇ'}
@@ -602,36 +615,33 @@ const PlanCard: React.FC<{ icon: any; name: string; price: string; features: str
 const TransactionItem: React.FC<{ icon: string; name: string; date: string; amount: number; currency: string; id?: string; type?: string; timestamp?: string; status?: string }> = ({
   icon, name, date, amount, currency, id, type, timestamp, status
 }) => {
-  const { reportTransaction } = useAppContext();
+  const { reportTransaction, accentColor } = useAppContext();
   const isRefund = type === 'refund';
   const isPending = status === 'pending';
 
   return (
     <div className="central-card flex items-center justify-between !p-5 bg-text-primary/5 border border-text-primary/5 hover:bg-text-primary/10 transition-all group relative overflow-hidden">
-      {isRefund && <div className="absolute left-0 top-0 bottom-0 w-1 bg-lime-primary" />}
+      {isRefund && <div className="absolute left-0 top-0 bottom-0 w-1" style={{ backgroundColor: accentColor }} />}
       
       <div className="flex items-center gap-5 flex-1 min-w-0">
         <div className={cn(
           "w-14 h-14 rounded-2xl flex items-center justify-center text-2xl border transition-all",
-          isRefund ? "bg-lime-primary/10 border-lime-primary/20" : "bg-text-primary/5 border-text-primary/5"
-        )}>
+          isRefund ? "border-accent" : "bg-text-primary/5 border-text-primary/5"
+        )} style={isRefund ? { backgroundColor: `${accentColor}1a`, borderColor: `${accentColor}33` } : {}}>
           {icon}
         </div>
         <div className="min-w-0">
           <div className="text-sm font-bold flex items-center gap-3 truncate">
             {name}
             {isPending && <Badge variant="secondary" className="text-[8px] uppercase tracking-widest py-0.5 bg-yellow-500/10 text-yellow-500 border-yellow-500/20">BEKLİYOR</Badge>}
-            {isRefund && !isPending && <Badge variant="primary" className="text-[8px] uppercase tracking-widest py-0.5">İADE EDİLDİ</Badge>}
+            {isRefund && !isPending && <Badge variant="primary" className="text-[8px] uppercase tracking-widest py-0.5" style={{ backgroundColor: accentColor }}>İADE EDİLDİ</Badge>}
           </div>
           <div className="text-[10px] text-text-primary/40 uppercase tracking-widest font-bold mt-1">{date}</div>
         </div>
       </div>
 
       <div className="flex items-center gap-8">
-        <div className={cn(
-          'text-xl font-black tracking-tighter', 
-          isRefund ? 'text-lime-primary' : amount > 0 ? 'text-lime-primary' : 'text-text-primary'
-        )}>
+        <div className="text-xl font-black tracking-tighter" style={{ color: (isRefund || amount > 0) ? accentColor : 'inherit' }}>
           {isRefund || amount > 0 ? '+' : ''}{amount} <span className="text-xs font-display">{currency}</span>
         </div>
         

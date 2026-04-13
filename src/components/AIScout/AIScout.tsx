@@ -287,7 +287,7 @@ export const AIScoutContent: React.FC = () => {
 
       {showUploadModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-bg-primary border border-white/10 rounded-2xl p-6 w-full max-w-md">
+          <div className="border border-white/10 rounded-2xl p-6 w-full max-w-md" style={{ backgroundColor: `color-mix(in srgb, ${accentColor} 20%, var(--bg-card))` }}>
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-lg font-bold">Performans Verisi Yükle</h3>
               <button onClick={() => setShowUploadModal(false)}><X size={20} /></button>
@@ -502,7 +502,7 @@ export const AIScoutContent: React.FC = () => {
 
     {showReportModal && (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-        <div className="bg-bg-primary border border-white/10 rounded-2xl p-6 w-full max-w-md">
+        <div className="border border-white/10 rounded-2xl p-6 w-full max-w-md" style={{ backgroundColor: `color-mix(in srgb, ${accentColor} 20%, var(--bg-card))` }}>
           <div className="flex justify-between items-center mb-4">
             <h3 className="text-lg font-bold">Raporu Özelleştir</h3>
             <button onClick={() => setShowReportModal(false)}><X size={20} /></button>
@@ -529,7 +529,7 @@ export const AIScoutContent: React.FC = () => {
 };
 
 export const AIScout: React.FC = () => {
-  const { setActiveOverlay, showToast } = useAppContext();
+  const { setActiveOverlay, showToast, accentColor } = useAppContext();
 
   return (
     <motion.div
@@ -543,6 +543,7 @@ export const AIScout: React.FC = () => {
         animate={{ scale: 1, y: 0 }}
         exit={{ scale: 0.9, y: 20 }}
         className="modal-content w-full max-w-4xl my-8"
+        style={{ backgroundColor: `color-mix(in srgb, ${accentColor} 20%, var(--bg-card))` }}
       >
         {/* Header */}
         <div className="p-6 border-b border-text-primary/10 flex items-center justify-between sticky top-0 bg-bg-primary/80 backdrop-blur-md z-10">

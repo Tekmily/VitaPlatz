@@ -5,7 +5,7 @@ import { useAppContext } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
 
 export const CreateMenu: React.FC = () => {
-  const { setActiveOverlay, showToast } = useAppContext();
+  const { setActiveOverlay, showToast, accentColor } = useAppContext();
 
   const options = [
     { 
@@ -65,7 +65,7 @@ export const CreateMenu: React.FC = () => {
       </button>
 
       <div className="w-full max-w-2xl px-4 max-h-[90vh] overflow-y-auto no-scrollbar">
-        <div className="modal-content p-8 sm:p-12">
+        <div className="modal-content p-8 sm:p-12" style={{ backgroundColor: `color-mix(in srgb, ${accentColor} 20%, var(--bg-card))` }}>
           <div className="text-center mb-12">
             <motion.div
               initial={{ y: -20, opacity: 0 }}

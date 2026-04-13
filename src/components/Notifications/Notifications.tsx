@@ -13,7 +13,7 @@ const DEMO_NOTIFICATIONS = [
 ];
 
 export const Notifications: React.FC = () => {
-  const { activeOverlay, setActiveOverlay, setActiveTab, setActiveProfileUserId, setActivePostId, showToast, notifications, markNotificationAsRead, t } = useAppContext();
+  const { activeOverlay, setActiveOverlay, setActiveTab, setActiveProfileUserId, setActivePostId, showToast, notifications, markNotificationAsRead, t, accentColor } = useAppContext();
 
   if (activeOverlay !== 'notifs') return null;
 
@@ -46,7 +46,7 @@ export const Notifications: React.FC = () => {
     switch (type) {
       case 'like': return <Heart size={16} className="text-red-500 fill-red-500" />;
       case 'comment': return <MessageCircle size={16} className="text-blue-500" />;
-      case 'follow': return <UserPlus size={16} className="text-lime-primary" />;
+      case 'follow': return <UserPlus size={16} style={{ color: accentColor }} />;
       case 'match': return <Trophy size={16} className="text-yellow-500" />;
       default: return <Heart size={16} />;
     }
@@ -74,7 +74,8 @@ export const Notifications: React.FC = () => {
         initial={{ opacity: 0, x: 300 }}
         animate={{ opacity: 1, x: 0 }}
         exit={{ opacity: 0, x: 300 }}
-        className="fixed inset-y-0 right-0 z-50 w-full md:w-96 bg-bg-card/60 backdrop-blur-3xl border-l border-border-card flex flex-col shadow-2xl"
+        className="fixed inset-y-0 right-0 z-50 w-full md:w-96 backdrop-blur-3xl border-l border-border-card flex flex-col shadow-2xl"
+        style={{ backgroundColor: `color-mix(in srgb, ${accentColor} 20%, var(--bg-card))` }}
       >
         <div className="p-4 border-b border-text-primary/10 flex items-center justify-between bg-text-primary/5">
           <div className="flex items-center gap-2">
@@ -127,7 +128,7 @@ export const Notifications: React.FC = () => {
             (Object.entries(groupedNotifications) as [string, any[]][]).map(([type, group]) => (
               <div key={type} className="space-y-3">
                 <div className="flex items-center gap-2 px-2">
-                  <div className="w-1 h-4 bg-lime-primary rounded-full" />
+                  <div className="w-1 h-4 rounded-full" style={{ backgroundColor: accentColor }} />
                   <h3 className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest">{getGroupTitle(type)}</h3>
                   <span className="text-[10px] font-bold text-text-primary/20 ml-auto">{group.length}</span>
                 </div>
@@ -143,8 +144,9 @@ export const Notifications: React.FC = () => {
                         "flex items-start gap-3 p-3 rounded-2xl transition-all cursor-pointer border border-transparent", 
                         notif.read 
                           ? "hover:bg-text-primary/5 hover:border-text-primary/5" 
-                          : "bg-text-primary/5 hover:bg-text-primary/10 border-lime-primary/10"
+                          : "bg-text-primary/5 hover:bg-text-primary/10"
                       )}
+                      style={!notif.read ? { borderColor: `${accentColor}1a` } : {}}
                     >
                       <div className="relative">
                         <Avatar src={`https://i.pravatar.cc/150?u=${notif.user}`} size="md" className="ring-2 ring-bg-primary" />
@@ -159,7 +161,7 @@ export const Notifications: React.FC = () => {
                         </p>
                         <div className="flex items-center gap-2 mt-1">
                           <span className="text-[10px] font-bold text-text-primary/30">{notif.time}</span>
-                          {!notif.read && <span className="w-1.5 h-1.5 bg-lime-primary rounded-full" />}
+                          {!notif.read && <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: accentColor }} />}
                         </div>
                       </div>
                     </motion.div>

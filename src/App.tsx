@@ -2,6 +2,10 @@ import React, { useEffect, Suspense, lazy } from 'react';
 import { AppProvider, useAppContext } from './context/AppContext';
 import { Sidebar, Topbar, BottomNav } from './components/Navigation/Navigation';
 import { SidebarToggleButton } from './components/SidebarToggleButton/SidebarToggleButton';
+import { LoadingScreen } from './components/LoadingScreen/LoadingScreen';
+import { FeedSkeleton } from './components/Feed/FeedSkeleton';
+import { MatchesSkeleton } from './components/Matches/MatchesSkeleton';
+import { GridSkeleton } from './components/ui/GridSkeleton';
 
 const Feed = lazy(() => import('./components/Feed/Feed').then(m => ({ default: m.Feed })));
 const Explore = lazy(() => import('./components/Explore/Explore').then(m => ({ default: m.Explore })));
@@ -73,7 +77,9 @@ const AppContent: React.FC = () => {
     isSidebarCollapsed,
     setIsSidebarCollapsed,
     showToast,
-    courtViewMode
+    courtViewMode,
+    accentColor,
+    isAppLoading
   } = useAppContext();
   
   const isAdmin = currentUser.role === 'admin' || currentUser.role === 'owner';
@@ -125,6 +131,10 @@ const AppContent: React.FC = () => {
     disabled: isSwipeDisabled
   });
 
+  if (isAppLoading) {
+    return <LoadingScreen />;
+  }
+
   if (!isAuthenticated) {
     return <Auth />;
   }
@@ -142,20 +152,24 @@ const AppContent: React.FC = () => {
   }
 
   return (
-    <div className="app-main-container">
+    <div className="app-main-container" style={{ '--accent-color': accentColor } as any}>
       <Sidebar />
       
       {/* Floating Toggle Button */}
       <button
         onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-        className="fixed top-1/2 -translate-y-1/2 z-50 w-8 h-16 bg-lime-primary/20 backdrop-blur-sm text-lime-primary border border-lime-primary/30 flex items-center justify-center rounded-r-xl shadow-lg hover:bg-lime-primary/40 transition-all"
-        style={{ left: isSidebarCollapsed ? '0' : '256px' }}
+        className="fixed top-1/2 -translate-y-1/2 z-50 w-8 h-16 backdrop-blur-sm text-black border border-white/10 flex items-center justify-center rounded-r-xl shadow-lg hover:opacity-80 transition-all"
+        style={{ 
+          left: isSidebarCollapsed ? '0' : '256px',
+          backgroundColor: accentColor 
+        }}
       >
         {isSidebarCollapsed ? '>' : '<'}
       </button>
 
       <main className={cn(
-        "flex-1 pb-20 md:pb-0 relative h-screen w-full overflow-hidden transition-all duration-300",
+        "flex-1 relative h-screen w-full overflow-hidden transition-all duration-300",
+        activeTab !== 2 && activeTab !== 3 ? "pb-20 md:pb-0" : "",
         isSidebarCollapsed ? "md:ml-0" : "md:ml-64"
       )}>
         {/* Topbar is hidden for Reels and Live to give full screen feel */}
@@ -169,14 +183,14 @@ const AppContent: React.FC = () => {
           >
             <div className="min-w-full h-full overflow-y-auto no-scrollbar">
               <div className="max-w-7xl mx-auto h-full">
-                <Suspense fallback={<LoadingFallback />}>
+                <Suspense fallback={<FeedSkeleton />}>
                   <Feed />
                 </Suspense>
               </div>
             </div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar">
               <div className="max-w-7xl mx-auto h-full">
-                <Suspense fallback={<LoadingFallback />}>
+                <Suspense fallback={<GridSkeleton columns="grid-cols-1 md:grid-cols-2 lg:grid-cols-3" />}>
                   <Explore />
                 </Suspense>
               </div>
@@ -197,21 +211,21 @@ const AppContent: React.FC = () => {
             </div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar">
               <div className="max-w-7xl mx-auto h-full">
-                <Suspense fallback={<LoadingFallback />}>
+                <Suspense fallback={<MatchesSkeleton />}>
                   <Matches />
                 </Suspense>
               </div>
             </div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar">
               <div className="max-w-7xl mx-auto h-full">
-                <Suspense fallback={<LoadingFallback />}>
+                <Suspense fallback={<GridSkeleton columns="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4" />}>
                   <Courts />
                 </Suspense>
               </div>
             </div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar">
               <div className="max-w-7xl mx-auto h-full">
-                <Suspense fallback={<LoadingFallback />}>
+                <Suspense fallback={<GridSkeleton columns="grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" />}>
                   <Teams />
                 </Suspense>
               </div>

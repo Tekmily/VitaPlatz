@@ -3,9 +3,10 @@ import { CreditCard, DollarSign, TrendingUp, TrendingDown, Calendar, Search, Fil
 import { Button, Badge } from '../ui/UI';
 import { useAppContext } from '@/context/AppContext';
 import { motion } from 'motion/react';
+import { cn } from '@/lib/utils';
 
 export const PlatzAdminPayments: React.FC = () => {
-  const { setActiveTab, showToast } = useAppContext();
+  const { setActiveTab, showToast, accentColor } = useAppContext();
 
   const transactions = [
     { id: 'tx1', type: 'income', amount: 4500, description: 'Saha Rezervasyonu - Kort 1', date: '2024-03-20 14:30', status: 'completed' },
@@ -23,7 +24,7 @@ export const PlatzAdminPayments: React.FC = () => {
           </button>
           <div>
             <h2 className="text-xl font-bold flex items-center gap-2">
-              <CreditCard className="text-lime-primary" />
+              <CreditCard style={{ color: accentColor }} />
               Ödemeler Ekranı
             </h2>
             <p className="text-xs text-text-primary/40">Gelir ve gider hareketlerini takip edin</p>
@@ -40,11 +41,11 @@ export const PlatzAdminPayments: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div className="central-card !p-4 bg-text-primary/5 border-text-primary/10">
             <div className="text-xs font-bold text-text-primary/40 uppercase mb-1">Toplam Bakiye</div>
-            <div className="text-3xl font-display text-lime-primary">124,500 VtC</div>
+            <div className="text-3xl font-display" style={{ color: accentColor }}>124,500 VtC</div>
           </div>
-          <div className="central-card !p-4 bg-lime-primary/10 border-lime-primary/20">
-            <div className="text-xs font-bold text-lime-primary uppercase mb-1">Aylık Gelir</div>
-            <div className="text-3xl font-display">+45,200 VtC</div>
+          <div className="central-card !p-4" style={{ backgroundColor: `${accentColor}1a`, borderColor: `${accentColor}33` }}>
+            <div className="text-xs font-bold uppercase mb-1" style={{ color: accentColor }}>Aylık Gelir</div>
+            <div className="text-3xl font-display" style={{ color: accentColor }}>+45,200 VtC</div>
           </div>
           <div className="central-card !p-4 bg-red-500/10 border-red-500/20">
             <div className="text-xs font-bold text-red-500 uppercase mb-1">Aylık Gider</div>
@@ -71,8 +72,10 @@ export const PlatzAdminPayments: React.FC = () => {
                 <div className="flex items-center gap-4">
                   <div className={cn(
                     "w-10 h-10 rounded-full flex items-center justify-center",
-                    tx.type === 'income' ? "bg-lime-primary/20 text-lime-primary" : "bg-red-500/20 text-red-500"
-                  )}>
+                    tx.type === 'income' ? "text-black" : "bg-red-500/20 text-red-500"
+                  )}
+                  style={tx.type === 'income' ? { backgroundColor: accentColor } : {}}
+                  >
                     {tx.type === 'income' ? <TrendingUp size={20} /> : <TrendingDown size={20} />}
                   </div>
                   <div>
@@ -83,8 +86,10 @@ export const PlatzAdminPayments: React.FC = () => {
                 <div className="text-right">
                   <div className={cn(
                     "text-lg font-display",
-                    tx.type === 'income' ? "text-lime-primary" : "text-red-500"
-                  )}>
+                    tx.type === 'income' ? "" : "text-red-500"
+                  )}
+                  style={tx.type === 'income' ? { color: accentColor } : {}}
+                  >
                     {tx.type === 'income' ? '+' : '-'}{tx.amount} VtC
                   </div>
                   <div className="text-[10px] text-text-primary/20 uppercase font-bold">Tamamlandı</div>
@@ -97,5 +102,3 @@ export const PlatzAdminPayments: React.FC = () => {
     </div>
   );
 };
-
-const cn = (...classes: any[]) => classes.filter(Boolean).join(' ');

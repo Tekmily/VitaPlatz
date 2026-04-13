@@ -13,6 +13,7 @@ export const InsufficientBalanceModal: React.FC = () => {
     setActiveSheet,
     setActiveCourtId,
     setActiveTeamId,
+    accentColor,
     t
   } = useAppContext();
 
@@ -45,6 +46,7 @@ export const InsufficientBalanceModal: React.FC = () => {
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.9, opacity: 0 }}
         className="modal-content sm:rounded-[2.5rem] rounded-[2.5rem] w-full max-w-sm p-6 text-center"
+        style={{ backgroundColor: `color-mix(in srgb, ${accentColor} 20%, var(--bg-card))` }}
       >
         <div className="w-16 h-16 bg-red-500/20 text-red-500 rounded-full flex items-center justify-center mx-auto mb-4">
           <AlertCircle size={32} />

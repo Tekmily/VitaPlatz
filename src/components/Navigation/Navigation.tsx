@@ -55,7 +55,7 @@ export const Sidebar: React.FC = () => {
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
         >
-          <div className="w-[45px] h-[35px] bg-lime-primary cut-corner flex items-center justify-center font-display text-2xl text-black">
+          <div className="w-[45px] h-[35px] cut-corner flex items-center justify-center font-display text-2xl text-black" style={{ backgroundColor: accentColor }}>
             V
           </div>
           <div className="flex items-center gap-1">
@@ -128,7 +128,8 @@ export const Sidebar: React.FC = () => {
               </div>
               <button 
                 onClick={(e) => { e.stopPropagation(); setActiveTab(9); }}
-                className="text-[10px] font-bold text-lime-primary hover:underline flex items-center gap-1"
+                className="text-[10px] font-bold hover:underline flex items-center gap-1"
+                style={{ color: accentColor }}
               >
                 <CreditCard size={10} />
                 {currentUser.VtCoinBalance} VtCoin
@@ -152,7 +153,7 @@ export const Sidebar: React.FC = () => {
 };
 
 export const BottomNav: React.FC = () => {
-  const { activeTab, setActiveTab, setActiveOverlay, activeOverlay, currentUser, setActiveProfileUserId, activeProfileUserId, language, t } = useAppContext();
+  const { activeTab, setActiveTab, setActiveOverlay, activeOverlay, currentUser, setActiveProfileUserId, activeProfileUserId, language, t, accentColor } = useAppContext();
   
   const [showMore, setShowMore] = React.useState(false);
 
@@ -173,7 +174,10 @@ export const BottomNav: React.FC = () => {
   const hiddenItems = navItems.slice(4);
 
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 h-20 nav-glass flex items-center z-50 px-2 pb-safe">
+    <nav className={cn(
+      "md:hidden fixed bottom-0 left-0 right-0 h-20 nav-glass flex items-center z-50 px-2 pb-safe transition-transform duration-300",
+      (activeTab === 2 || activeTab === 3) ? "translate-y-full" : "translate-y-0"
+    )}>
       <div className="flex items-center justify-around h-full w-full p-0 m-0 relative">
         {/* Visible Navigation Items */}
         {visibleItems.map((item: any) => (
@@ -183,9 +187,10 @@ export const BottomNav: React.FC = () => {
             className={cn(
               'flex flex-col items-center justify-center transition-all shrink-0 relative group w-9 h-9 cut-corner bg-transparent cursor-pointer',
               (activeTab === item.id || activeOverlay === item.id)
-                ? 'bg-lime-primary text-black scale-110 shadow-md' 
+                ? 'text-black scale-110 shadow-md' 
                 : 'text-text-sidebar/50 hover:text-text-sidebar hover:bg-text-sidebar/10'
             )}
+            style={(activeTab === item.id || activeOverlay === item.id) ? { backgroundColor: accentColor } : {}}
           >
             <item.icon size={20} className="transition-transform" />
             {(activeTab === item.id || activeOverlay === item.id) && (
@@ -218,9 +223,12 @@ export const BottomNav: React.FC = () => {
                   className={cn(
                     "flex items-center gap-3 w-full p-2 text-sm transition-all rounded-lg",
                     (activeTab === item.id || activeOverlay === item.id)
-                      ? "text-lime-primary bg-lime-primary/10 font-bold"
-                      : "text-text-sidebar/80 hover:text-lime-primary hover:bg-text-sidebar/10"
+                      ? "font-bold"
+                      : "text-text-sidebar/80 hover:bg-text-sidebar/10"
                   )}
+                  style={(activeTab === item.id || activeOverlay === item.id) 
+                    ? { color: accentColor, backgroundColor: `${accentColor}1a` } 
+                    : { '--hover-color': accentColor } as any}
                 >
                   <item.icon size={16} />
                   {item.label}
@@ -236,8 +244,9 @@ export const BottomNav: React.FC = () => {
             onClick={() => setActiveProfileUserId(currentUser.id)}
             className={cn(
               "w-[50px] h-[50px] cut-corner border-2 shrink-0 transition-all flex items-center justify-center overflow-hidden hover:scale-110 active:scale-95",
-              activeProfileUserId === currentUser.id ? "border-lime-primary shadow-[0_0_20px_rgba(163,230,53,0.4)]" : "border-text-sidebar/10"
+              activeProfileUserId === currentUser.id ? "shadow-lg" : "border-text-sidebar/10"
             )}
+            style={activeProfileUserId === currentUser.id ? { borderColor: accentColor, boxShadow: `0 0 20px ${accentColor}66` } : {}}
           >
             <Avatar src={currentUser.avatar} size="md" cut={true} />
           </button>
@@ -247,7 +256,8 @@ export const BottomNav: React.FC = () => {
         <div className="fixed left-1/2 -translate-x-1/2 bottom-16 z-50">
           <button
             onClick={() => setActiveOverlay('create-menu')}
-            className="w-9 h-9 bg-lime-primary cut-corner shadow-[0_0_15px_rgba(163,230,53,0.6)] border-2 border-bg-primary active:scale-90 flex items-center justify-center"
+            className="w-9 h-9 cut-corner shadow-lg border-2 border-bg-primary active:scale-90 flex items-center justify-center"
+            style={{ backgroundColor: accentColor, boxShadow: `0 0 15px ${accentColor}66` }}
           >
             <PlusSquare size={18} className="text-black" />
           </button>
@@ -275,7 +285,7 @@ export const Topbar: React.FC = () => {
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
         >
-          <div className="w-[45px] h-[35px] bg-lime-primary cut-corner flex items-center justify-center font-display text-xl text-black shadow-[0_0_15px_rgba(163,230,53,0.3)]">
+          <div className="w-[45px] h-[35px] cut-corner flex items-center justify-center font-display text-xl text-black shadow-lg" style={{ backgroundColor: accentColor, boxShadow: `0 0 15px ${accentColor}4d` }}>
             V
           </div>
           <div className="flex items-baseline gap-0.5">
@@ -285,8 +295,8 @@ export const Topbar: React.FC = () => {
         </div>
 
         {/* Last Minute Deals Section */}
-        <div className="flex-1 px-4 hidden md:flex justify-end items-center mr-4">
-          <div className="max-w-[450px] w-full">
+        <div className="flex-1 px-2 md:px-4 flex justify-end items-center mr-2 md:mr-4 overflow-hidden">
+          <div className="w-full max-w-[200px] md:max-w-[450px]">
             <LastMinuteDealsMarquee />
           </div>
         </div>
@@ -295,7 +305,8 @@ export const Topbar: React.FC = () => {
           <Button 
             variant="ghost" 
             size="icon" 
-            className="relative w-9 h-9 cut-corner flex items-center justify-center p-0 bg-lime-primary text-black hover:bg-lime-primary/90" 
+            className="relative w-9 h-9 cut-corner flex items-center justify-center p-0 text-black" 
+            style={{ backgroundColor: accentColor }}
             onClick={() => setActiveOverlay('notifs')}
           >
             <Bell size={18} />
@@ -308,7 +319,8 @@ export const Topbar: React.FC = () => {
           <Button 
             variant="ghost" 
             size="icon" 
-            className="relative w-9 h-9 cut-corner flex items-center justify-center p-0 bg-lime-primary text-black hover:bg-lime-primary/90" 
+            className="relative w-9 h-9 cut-corner flex items-center justify-center p-0 text-black" 
+            style={{ backgroundColor: accentColor }}
             onClick={() => setIsMessageWindowOpen(true)}
           >
             <MessageSquare size={18} />
@@ -323,15 +335,17 @@ export const Topbar: React.FC = () => {
 
       {/* Live Ticker */}
       <div 
-        className="h-8 bg-lime-primary/5 border-t border-text-sidebar/10 overflow-hidden flex items-center relative"
+        className="h-8 border-t border-text-sidebar/10 overflow-hidden flex items-center relative"
+        style={{ backgroundColor: `${accentColor}0d` }}
       >
         <div 
-          className="absolute left-0 top-0 bottom-0 px-8 bg-lime-primary text-red-600 font-bold text-[10px] flex items-center z-20 shadow-[10px_0_20px_rgba(0,0,0,0.5)] cursor-pointer animate-fade"
+          className="absolute left-0 top-0 bottom-0 px-8 text-red-600 font-bold text-[10px] flex items-center z-20 cursor-pointer animate-fade"
+          style={{ backgroundColor: accentColor, boxShadow: `10px 0 20px rgba(0,0,0,0.5)` }}
           onClick={() => setActiveTab(3)}
         >
           LIVE
         </div>
-        <div className="absolute left-0 top-0 bottom-0 w-24 bg-gradient-to-r from-lime-primary to-transparent z-10 pointer-events-none" />
+        <div className="absolute left-0 top-0 bottom-0 w-24 z-10 pointer-events-none" style={{ background: `linear-gradient(to right, ${accentColor}, transparent)` }} />
         <motion.div 
           className="flex gap-8 whitespace-nowrap pl-24"
           animate={{ x: [0, -2000] }}
@@ -341,15 +355,16 @@ export const Topbar: React.FC = () => {
           {tickerMatches.map(m => (
             <div 
               key={m.id} 
-              className="flex items-center gap-3 text-[10px] font-bold cursor-pointer hover:text-lime-primary transition-colors group"
+              className="flex items-center gap-3 text-[10px] font-bold cursor-pointer transition-colors group"
               onClick={() => {
                 setActiveTab(4);
                 setActiveMatchId(m.id);
               }}
+              style={{ '--hover-color': accentColor } as any}
             >
-              <span className="text-lime-primary/80 uppercase tracking-widest">[{m.sport}]</span>
+              <span className="uppercase tracking-widest opacity-80" style={{ color: accentColor }}>[{m.sport}]</span>
               <span>{m.teamA.logo} {m.teamA.name}</span>
-              <span className={cn("transition-transform", m.status === 'live' ? "text-lime-primary group-hover:scale-110" : "text-text-sidebar/60")}>
+              <span className={cn("transition-transform", m.status === 'live' ? "group-hover:scale-110" : "text-text-sidebar/60")} style={m.status === 'live' ? { color: accentColor } : {}}>
                 {m.status === 'upcoming' ? 'VS' : `${m.teamA.score} - ${m.teamB.score}`}
               </span>
               <span>{m.teamB.name} {m.teamB.logo}</span>
@@ -363,15 +378,16 @@ export const Topbar: React.FC = () => {
           {tickerMatches.map(m => (
             <div 
               key={`${m.id}-dup`} 
-              className="flex items-center gap-3 text-[10px] font-bold cursor-pointer hover:text-lime-primary transition-colors group"
+              className="flex items-center gap-3 text-[10px] font-bold cursor-pointer transition-colors group"
               onClick={() => {
                 setActiveTab(4);
                 setActiveMatchId(m.id);
               }}
+              style={{ '--hover-color': accentColor } as any}
             >
-              <span className="text-lime-primary/80 uppercase tracking-widest">[{m.sport}]</span>
+              <span className="uppercase tracking-widest opacity-80" style={{ color: accentColor }}>[{m.sport}]</span>
               <span>{m.teamA.logo} {m.teamA.name}</span>
-              <span className={cn("transition-transform", m.status === 'live' ? "text-lime-primary group-hover:scale-110" : "text-text-sidebar/60")}>
+              <span className={cn("transition-transform", m.status === 'live' ? "group-hover:scale-110" : "text-text-sidebar/60")} style={m.status === 'live' ? { color: accentColor } : {}}>
                 {m.status === 'upcoming' ? 'VS' : `${m.teamA.score} - ${m.teamB.score}`}
               </span>
               <span>{m.teamB.name} {m.teamB.logo}</span>

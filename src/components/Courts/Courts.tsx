@@ -37,8 +37,16 @@ const SetViewOnClick: React.FC<{ coords: [number, number] }> = ({ coords }) => {
   return null;
 };
 
-const CourtCard: React.FC<{ court: Court; onBook: () => void; onDetail: () => void }> = ({ court, onBook, onDetail }) => (
-  <div className="central-card p-4 flex flex-col gap-3 group cursor-pointer" onClick={onDetail}>
+const CourtCard: React.FC<{ court: Court; onBook: () => void; onDetail: () => void; hasMissingPlayers?: boolean }> = ({ court, onBook, onDetail, hasMissingPlayers }) => {
+  const { accentColor } = useAppContext();
+  return (
+  <div className="central-card p-4 flex flex-col gap-3 group cursor-pointer relative" onClick={onDetail}>
+    {hasMissingPlayers && (
+      <div className="absolute -top-2 -left-2 bg-yellow-500 text-black text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded-lg z-10 shadow-lg flex items-center gap-1">
+        <div className="w-1.5 h-1.5 bg-black rounded-full animate-pulse" />
+        Eksik Kadro
+      </div>
+    )}
     <div className="relative aspect-video rounded-xl overflow-hidden">
       <img src={court.image} alt={court.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" referrerPolicy="no-referrer" />
       <div className="absolute top-2 right-2 bg-black/50 backdrop-blur-md px-2 py-1 rounded-lg text-white text-xs font-bold flex items-center gap-1">
@@ -52,7 +60,7 @@ const CourtCard: React.FC<{ court: Court; onBook: () => void; onDetail: () => vo
       </div>
     </div>
     <div className="flex items-center justify-between pt-2 border-t border-text-primary/10">
-      <div className="font-bold text-lime-primary">{formatCurrency(court.price)}</div>
+      <div className="font-bold" style={{ color: accentColor }}>{formatCurrency(court.price)}</div>
       <div className="flex gap-2">
         <Button size="xs" variant="secondary" onClick={(e) => { e.stopPropagation(); onDetail(); }}>Detay</Button>
         <Button size="xs" variant="primary" onClick={(e) => { e.stopPropagation(); onBook(); }}>Kirala</Button>
@@ -60,15 +68,27 @@ const CourtCard: React.FC<{ court: Court; onBook: () => void; onDetail: () => vo
     </div>
   </div>
 );
+};
 
 export const Courts: React.FC = () => {
-  const { showToast, t, activeCourtId, setActiveCourtId, setCourtModalMode, settings, courtViewMode, setCourtViewMode, setActiveProfileUserId, currentUser, addMateToGroup, courts } = useAppContext();
+  const { showToast, t, activeCourtId, setActiveCourtId, setCourtModalMode, settings, courtViewMode, setCourtViewMode, setActiveProfileUserId, currentUser, addMateToGroup, courts, accentColor } = useAppContext();
   const [mapType, setMapType] = useState<'vector' | 'satellite'>('vector');
+
+  // Fix Leaflet icon issue
+  const customIcon = L.divIcon({
+    className: 'custom-div-icon',
+    html: `<div class="w-8 h-8 rounded-full border-4 border-bg-primary shadow-[0_0_15px_rgba(163,230,53,0.5)] flex items-center justify-center transform -translate-x-1/2 -translate-y-1/2" style="background-color: ${accentColor}">
+            <div class="w-2 h-2 bg-black rounded-full"></div>
+          </div>`,
+    iconSize: [32, 32],
+    iconAnchor: [16, 16]
+  });
+
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [isCardsVisible, setIsCardsVisible] = useState(true);
   const [selectedSport, setSelectedSport] = useState<SportBranch | 'All'>('All');
   const [lookingForPlayers, setLookingForPlayers] = useState(false);
-  const [activeTab, setActiveTab] = useState<'list' | 'map' | 'players'>('list');
+  const [activeTab, setActiveTab] = useState<'list' | 'map' | 'players' | 'ar'>('list');
 
   const filteredCourts = courts.filter(c => {
     const sportMatch = selectedSport === 'All' || c.sport === selectedSport;
@@ -153,10 +173,10 @@ export const Courts: React.FC = () => {
               Arkadaş
             </Button>
             <Button 
-              variant="secondary" 
+              variant={activeTab === 'ar' ? 'primary' : 'secondary'} 
               size="sm" 
-              onClick={() => showToast('AR Saha Bulucu başlatılıyor... 📱')}
-              className="gap-2 bg-purple-500/10 text-purple-500 border-purple-500/20"
+              onClick={() => setActiveTab('ar')}
+              className={cn("gap-2", activeTab === 'ar' ? "bg-purple-500 text-white" : "bg-purple-500/10 text-purple-500 border-purple-500/20")}
             >
               <Globe size={16} />
               AR
@@ -172,9 +192,9 @@ export const Courts: React.FC = () => {
                 variant={lookingForPlayers ? 'primary' : 'secondary'}
                 size="xs"
                 onClick={() => setLookingForPlayers(!lookingForPlayers)}
-                className={cn("shrink-0 px-4 gap-2", lookingForPlayers ? "bg-red-500 text-white hover:bg-red-600" : "text-red-500 border-red-500/20 hover:bg-red-500/10")}
+                className={cn("shrink-0 px-4 gap-2", lookingForPlayers ? "bg-yellow-500 text-black hover:bg-yellow-600" : "text-yellow-500 border-yellow-500/20 hover:bg-yellow-500/10")}
               >
-                <div className={cn("w-2 h-2 rounded-full", lookingForPlayers ? "bg-white animate-pulse" : "bg-red-500 animate-pulse")} />
+                <div className={cn("w-2 h-2 rounded-full", lookingForPlayers ? "bg-black animate-pulse" : "bg-yellow-500 animate-pulse")} />
                 Eksik Kadro
               </Button>
               <div className="w-px h-6 bg-text-primary/10 shrink-0 self-center mx-1" />
@@ -240,7 +260,7 @@ export const Courts: React.FC = () => {
                         <div className="flex items-center justify-between">
                           <div className="flex flex-col">
                             <span className="text-[10px] text-text-primary/40 line-through">{formatCurrency(deal.price)}</span>
-                            <span className="font-black text-lime-primary">{formatCurrency(deal.price * (1 - deal.discount / 100))}</span>
+                            <span className="font-black" style={{ color: accentColor }}>{formatCurrency(deal.price * (1 - deal.discount / 100))}</span>
                           </div>
                           <Button size="xs" variant="primary" className="bg-red-500 text-white hover:bg-red-600" onClick={(e) => { e.stopPropagation(); setActiveCourtId(deal.id); setCourtModalMode('booking'); }}>
                             Hemen Kirala
@@ -253,20 +273,28 @@ export const Courts: React.FC = () => {
               )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 auto-rows-max">
-                {filteredCourts.map(court => (
-                  <CourtCard 
-                    key={court.id} 
-                    court={court} 
-                    onBook={() => {
-                      setActiveCourtId(court.id);
-                      setCourtModalMode('booking');
-                    }} 
-                    onDetail={() => {
-                      setActiveCourtId(court.id);
-                      setCourtModalMode('details');
-                    }}
-                  />
-                ))}
+                {filteredCourts.map(court => {
+                  const positions = Object.values(court.positions) as any[];
+                  const hasAvailable = positions.some(p => p.available);
+                  const hasTaken = positions.some(p => !p.available);
+                  const hasMissingPlayers = hasAvailable && hasTaken;
+
+                  return (
+                    <CourtCard 
+                      key={court.id} 
+                      court={court} 
+                      hasMissingPlayers={hasMissingPlayers}
+                      onBook={() => {
+                        setActiveCourtId(court.id);
+                        setCourtModalMode('booking');
+                      }} 
+                      onDetail={() => {
+                        setActiveCourtId(court.id);
+                        setCourtModalMode('details');
+                      }}
+                    />
+                  );
+                })}
               </div>
             </motion.div>
           ) : activeTab === 'map' ? (
@@ -317,6 +345,61 @@ export const Courts: React.FC = () => {
                   </MapContainer>
                 </div>
               )}
+            </motion.div>
+          ) : activeTab === 'ar' ? (
+            <motion.div 
+              key="ar"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="absolute inset-0 z-0 bg-black flex flex-col items-center justify-center overflow-hidden"
+            >
+              {/* Simulated Camera Feed */}
+              <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1579952363873-27f3bade9f55?q=80&w=1000&auto=format&fit=crop')] bg-cover bg-center opacity-50" />
+              
+              {/* AR UI Overlay */}
+              <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                <div className="w-64 h-64 border-2 rounded-3xl relative animate-pulse" style={{ borderColor: `${accentColor}80` }}>
+                  <div className="absolute -top-2 -left-2 w-6 h-6 border-t-4 border-l-4 rounded-tl-lg" style={{ borderColor: accentColor }} />
+                  <div className="absolute -top-2 -right-2 w-6 h-6 border-t-4 border-r-4 rounded-tr-lg" style={{ borderColor: accentColor }} />
+                  <div className="absolute -bottom-2 -left-2 w-6 h-6 border-b-4 border-l-4 rounded-bl-lg" style={{ borderColor: accentColor }} />
+                  <div className="absolute -bottom-2 -right-2 w-6 h-6 border-b-4 border-r-4 rounded-br-lg" style={{ borderColor: accentColor }} />
+                </div>
+                <div className="mt-8 text-center bg-black/50 backdrop-blur-md px-6 py-3 rounded-full border border-white/10">
+                  <div className="font-bold tracking-widest uppercase text-sm mb-1" style={{ color: accentColor }}>Çevrenizi Tarayın</div>
+                  <div className="text-white/60 text-xs">Yakındaki sahaları bulmak için telefonu hareket ettirin</div>
+                </div>
+              </div>
+
+              {/* Simulated AR Markers */}
+              {filteredCourts.slice(0, 3).map((court, index) => (
+                <motion.div
+                  key={`ar-marker-${court.id}`}
+                  className="absolute cursor-pointer pointer-events-auto"
+                  initial={{ opacity: 0, scale: 0 }}
+                  animate={{ 
+                    opacity: 1, 
+                    scale: 1,
+                    x: Math.sin(index * 2) * 100,
+                    y: Math.cos(index * 2) * 100
+                  }}
+                  transition={{ delay: 1 + index * 0.5, type: 'spring' }}
+                  onClick={() => {
+                    setActiveCourtId(court.id);
+                    setCourtModalMode('details');
+                  }}
+                >
+                  <div className="bg-black/80 backdrop-blur-md border p-3 rounded-xl flex flex-col items-center gap-2 shadow-[0_0_30px_rgba(163,230,53,0.2)]" style={{ borderColor: `${accentColor}4d` }}>
+                    <div className="w-12 h-12 rounded-full overflow-hidden border-2" style={{ borderColor: accentColor }}>
+                      <img src={court.image} alt={court.name} className="w-full h-full object-cover" />
+                    </div>
+                    <div className="text-center">
+                      <div className="text-white font-bold text-xs">{court.name}</div>
+                      <div className="text-[10px] font-black" style={{ color: accentColor }}>{(court as any).distance || '800'}m</div>
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
             </motion.div>
           ) : (
             <motion.div 

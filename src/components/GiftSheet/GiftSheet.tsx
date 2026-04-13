@@ -15,7 +15,7 @@ const GIFTS = [
 ];
 
 export const GiftSheet: React.FC = () => {
-  const { setActiveSheet, currentUser, addXp, showToast, deductVtCoin, t } = useAppContext();
+  const { setActiveSheet, currentUser, addXp, showToast, deductVtCoin, t, accentColor } = useAppContext();
 
   const handleSendGift = (gift: any) => {
     const success = deductVtCoin(gift.price, `Hediye Gönderimi: ${gift.name}`, 'withdrawal');
@@ -39,6 +39,7 @@ export const GiftSheet: React.FC = () => {
         exit={{ y: '100%' }}
         transition={{ type: "spring", damping: 25, stiffness: 200 }}
         className="modal-content max-w-md sm:rounded-[2.5rem] rounded-t-[2.5rem]"
+        style={{ backgroundColor: `color-mix(in srgb, ${accentColor} 20%, var(--bg-card))` }}
       >
         {/* Handle for mobile */}
         <div className="w-full flex justify-center pt-3 pb-1 sm:hidden">

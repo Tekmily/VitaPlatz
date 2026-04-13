@@ -6,7 +6,7 @@ import { Button, Avatar } from '../ui/UI';
 import { cn } from '@/lib/utils';
 
 export const ReelsCreationOverlay: React.FC = () => {
-  const { setActiveOverlay, showToast, currentUser } = useAppContext();
+  const { setActiveOverlay, showToast, currentUser, accentColor } = useAppContext();
   const [isRecording, setIsRecording] = useState(false);
   const [isFinished, setIsFinished] = useState(false);
   const [duration, setDuration] = useState(0);
@@ -47,9 +47,10 @@ export const ReelsCreationOverlay: React.FC = () => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="modal-overlay !bg-black"
+      className="modal-overlay"
+      style={{ backgroundColor: `color-mix(in srgb, ${accentColor} 20%, #000)` }}
     >
-      <div className="modal-content !bg-black/80 !border-white/10 p-0 h-full">
+      <div className="modal-content !border-white/10 p-0 h-full" style={{ backgroundColor: `color-mix(in srgb, ${accentColor} 20%, #000)` }}>
         {/* Camera Preview Simulation */}
         <div className="absolute inset-0 z-0">
           <img 

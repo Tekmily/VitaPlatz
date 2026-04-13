@@ -51,6 +51,7 @@ const PositionButton: React.FC<{
   onSelect: (pos: string) => void;
   selectedUser?: { name: string; avatar: string };
 }> = ({ pos, status, onSelect, selectedUser }) => {
+  const { accentColor } = useAppContext();
   const isDisabled = status === 'rented' || status === 'pending';
   
   return (
@@ -62,9 +63,10 @@ const PositionButton: React.FC<{
           "w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-[9px] sm:text-[10px] font-black transition-all border-2 shadow-xl transform active:scale-95",
           status === 'rented' && "bg-red-500/20 border-red-500/50 text-red-500 cursor-not-allowed",
           status === 'pending' && "bg-yellow-500/20 border-yellow-500/50 text-yellow-500 cursor-not-allowed animate-pulse",
-          status === 'selected' && "bg-lime-primary border-white text-black scale-110 z-10 shadow-lime-primary/40",
+          status === 'selected' && "border-white text-black scale-110 z-10",
           status === 'available' && "bg-emerald-500/20 border-emerald-500/50 text-emerald-400 hover:bg-emerald-500/30 hover:scale-105"
         )}
+        style={status === 'selected' ? { backgroundColor: accentColor, boxShadow: `0 0 20px ${accentColor}66` } : {}}
         title={pos}
       >
         {selectedUser ? (
@@ -90,6 +92,7 @@ const PositionPopover: React.FC<{
   currentSelection?: string;
   selectedPositions: { pos: string; userId: string }[];
 }> = ({ pos, onClose, onSelect, currentUser, currentSelection, selectedPositions }) => {
+  const { accentColor } = useAppContext();
   const [search, setSearch] = useState('');
   const [tab, setTab] = useState<'me' | 'groups' | 'friends'>('me');
   
@@ -109,14 +112,14 @@ const PositionPopover: React.FC<{
       className="absolute z-[100] bottom-full mb-4 left-1/2 -translate-x-1/2 w-72 bg-black/30 backdrop-blur-3xl border border-white/10 shadow-2xl overflow-hidden logo-style-card !p-0"
     >
       <div className="p-3 border-b border-white/10 flex items-center justify-between bg-white/5">
-        <span className="text-[10px] font-black uppercase tracking-widest text-lime-primary">{pos} {currentSelection ? 'DÜZENLE' : 'SEÇİMİ'}</span>
+        <span className="text-[10px] font-black uppercase tracking-widest" style={{ color: accentColor }}>{pos} {currentSelection ? 'DÜZENLE' : 'SEÇİMİ'}</span>
         <button onClick={onClose} className="text-white/40 hover:text-white transition-colors"><X size={14} /></button>
       </div>
       
       <div className="flex border-b border-white/10 bg-white/5">
-        <button onClick={() => setTab('me')} className={cn("flex-1 py-2.5 text-[9px] font-black uppercase tracking-widest transition-all", tab === 'me' ? "text-lime-primary bg-lime-primary/10" : "text-white/40 hover:bg-white/5")}>Kendim</button>
-        <button onClick={() => setTab('groups')} className={cn("flex-1 py-2.5 text-[9px] font-black uppercase tracking-widest transition-all", tab === 'groups' ? "text-lime-primary bg-lime-primary/10" : "text-white/40 hover:bg-white/5")}>Gruplar</button>
-        <button onClick={() => setTab('friends')} className={cn("flex-1 py-2.5 text-[9px] font-black uppercase tracking-widest transition-all", tab === 'friends' ? "text-lime-primary bg-lime-primary/10" : "text-white/40 hover:bg-white/5")}>Arkadaşlar</button>
+        <button onClick={() => setTab('me')} className={cn("flex-1 py-2.5 text-[9px] font-black uppercase tracking-widest transition-all", tab === 'me' ? "" : "text-white/40 hover:bg-white/5")} style={tab === 'me' ? { color: accentColor, backgroundColor: `${accentColor}1a` } : {}}>Kendim</button>
+        <button onClick={() => setTab('groups')} className={cn("flex-1 py-2.5 text-[9px] font-black uppercase tracking-widest transition-all", tab === 'groups' ? "" : "text-white/40 hover:bg-white/5")} style={tab === 'groups' ? { color: accentColor, backgroundColor: `${accentColor}1a` } : {}}>Gruplar</button>
+        <button onClick={() => setTab('friends')} className={cn("flex-1 py-2.5 text-[9px] font-black uppercase tracking-widest transition-all", tab === 'friends' ? "" : "text-white/40 hover:bg-white/5")} style={tab === 'friends' ? { color: accentColor, backgroundColor: `${accentColor}1a` } : {}}>Arkadaşlar</button>
       </div>
 
       <div className="p-2.5 space-y-2.5">
@@ -139,7 +142,7 @@ const PositionPopover: React.FC<{
               selectedUserIds.includes(currentUser.id) && currentSelection !== currentUser.id && "opacity-50 grayscale cursor-not-allowed"
             )}
           >
-            <img src={currentUser.avatar} className="w-8 h-8 rounded-full border-2 border-lime-primary/20 group-hover:border-lime-primary/50 transition-all" />
+            <img src={currentUser.avatar} className="w-8 h-8 rounded-full border-2 transition-all" style={{ borderColor: `${accentColor}33` }} />
             <div>
               <div className="text-[11px] font-black text-white uppercase tracking-tight">Kendim İçin Seç</div>
               <div className="text-[8px] text-white/40 uppercase font-black tracking-tighter">Pozisyonu sen dolduracaksın</div>
@@ -154,7 +157,8 @@ const PositionPopover: React.FC<{
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Arkadaş veya grup ara..."
-              className="w-full bg-white/5 border border-white/10 rounded-lg py-2 pl-9 pr-3 text-[10px] text-white outline-none focus:border-lime-primary/50 transition-all placeholder:text-white/10 font-bold"
+              className="w-full bg-white/5 border border-white/10 rounded-lg py-2 pl-9 pr-3 text-[10px] text-white outline-none transition-all placeholder:text-white/10 font-bold"
+              style={{ '--focus-border': accentColor } as any}
             />
           </div>
         )}
@@ -166,7 +170,7 @@ const PositionPopover: React.FC<{
               onClick={() => onSelect(friend.id)}
               className="w-full flex items-center gap-2.5 p-2 rounded-lg hover:bg-white/10 transition-all text-left border border-transparent hover:border-white/5 group"
             >
-              <img src={friend.avatar} className="w-7 h-7 rounded-full border border-white/10 group-hover:border-lime-primary/30 transition-all" />
+              <img src={friend.avatar} className="w-7 h-7 rounded-full border border-white/10 group-hover:border-accent transition-all" style={{ '--accent-color': accentColor } as any} />
               <div>
                 <div className="text-[10px] font-black text-white uppercase tracking-tight">{friend.name}</div>
                 <div className="text-[8px] text-white/40 font-black uppercase tracking-tighter">@{friend.username}</div>
@@ -176,7 +180,7 @@ const PositionPopover: React.FC<{
           
           {tab === 'groups' && mateGroups.map(group => (
             <div key={group.id} className="space-y-1 pt-2 first:pt-0">
-              <div className="text-[8px] font-black text-lime-primary/40 uppercase px-2 mb-0.5 tracking-widest">{group.name}</div>
+              <div className="text-[8px] font-black uppercase px-2 mb-0.5 tracking-widest" style={{ color: `${accentColor}66` }}>{group.name}</div>
               {DEMO_USERS.filter(u => group.userIds.includes(u.id)).map(member => {
                 const isAlreadySelected = selectedUserIds.includes(member.id) && currentSelection !== member.id;
                 return (
@@ -189,7 +193,7 @@ const PositionPopover: React.FC<{
                       isAlreadySelected && "opacity-50 grayscale cursor-not-allowed"
                     )}
                   >
-                    <img src={member.avatar} className="w-6 h-6 rounded-full border border-white/10 group-hover:border-lime-primary/30 transition-all" />
+                    <img src={member.avatar} className="w-6 h-6 rounded-full border border-white/10 group-hover:border-accent transition-all" style={{ '--accent-color': accentColor } as any} />
                     <div className="text-[9px] font-black text-white/80 uppercase tracking-tight">{member.name}</div>
                   </button>
                 );
@@ -213,7 +217,8 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
     activeBookingId,
     setActiveBookingId,
     updateBooking,
-    deductVtCoin
+    deductVtCoin,
+    accentColor
   } = useAppContext();
 
   const [mode, setMode] = useState<'details' | 'booking' | 'invite'>(initialMode);
@@ -424,6 +429,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
         exit={{ y: '100%' }}
         transition={{ type: "spring", damping: 25, stiffness: 200 }}
         className="modal-content max-w-lg"
+        style={{ backgroundColor: `color-mix(in srgb, ${accentColor} 20%, var(--bg-card))` }}
       >
         <div className="p-5 sm:p-6 border-b border-white/5 flex items-center justify-between">
           <h2 className="text-base font-black tracking-tight uppercase italic">
@@ -468,7 +474,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                 <MapPin size={14} /> {court.location}
               </div>
               <div className="flex items-center gap-2">
-                <div className="bg-lime-primary text-black px-2 py-0.5 rounded text-[10px] font-black">
+                <div className="text-black px-2 py-0.5 rounded text-[10px] font-black" style={{ backgroundColor: accentColor }}>
                   {court.sport.toUpperCase()}
                 </div>
                 <div className="flex items-center gap-1 text-yellow-400 text-xs font-bold">
@@ -486,8 +492,9 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                   onClick={() => setActiveTab('overview')}
                   className={cn(
                     "flex-1 py-3 text-xs font-black uppercase tracking-widest transition-all border-b-2",
-                    activeTab === 'overview' ? "border-lime-primary text-lime-primary" : "border-transparent text-text-primary/40"
+                    activeTab === 'overview' ? "" : "border-transparent text-text-primary/40"
                   )}
+                  style={activeTab === 'overview' ? { borderColor: accentColor, color: accentColor } : {}}
                 >
                   Genel Bakış
                 </button>
@@ -495,8 +502,9 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                   onClick={() => setActiveTab('reviews')}
                   className={cn(
                     "flex-1 py-3 text-xs font-black uppercase tracking-widest transition-all border-b-2",
-                    activeTab === 'reviews' ? "border-lime-primary text-lime-primary" : "border-transparent text-text-primary/40"
+                    activeTab === 'reviews' ? "" : "border-transparent text-text-primary/40"
                   )}
+                  style={activeTab === 'reviews' ? { borderColor: accentColor, color: accentColor } : {}}
                 >
                   Değerlendirmeler ({reviews.length})
                 </button>
@@ -504,8 +512,9 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                   onClick={() => setActiveTab('gallery')}
                   className={cn(
                     "flex-1 py-3 text-xs font-black uppercase tracking-widest transition-all border-b-2",
-                    activeTab === 'gallery' ? "border-lime-primary text-lime-primary" : "border-transparent text-text-primary/40"
+                    activeTab === 'gallery' ? "" : "border-transparent text-text-primary/40"
                   )}
+                  style={activeTab === 'gallery' ? { borderColor: accentColor, color: accentColor } : {}}
                 >
                   Galeri
                 </button>
@@ -528,25 +537,25 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                     </div>
 
                     {/* Court Conqueror Section */}
-                    <div className="logo-style-card !bg-lime-primary/5 border-lime-primary/20 p-4 relative overflow-hidden group">
+                    <div className="logo-style-card p-4 relative overflow-hidden group" style={{ backgroundColor: `${accentColor}0d`, borderColor: `${accentColor}33` }}>
                       <div className="absolute top-0 right-0 p-2 opacity-10 group-hover:opacity-20 transition-opacity">
-                        <Trophy size={64} className="text-lime-primary" />
+                        <Trophy size={64} style={{ color: accentColor }} />
                       </div>
                       <div className="relative z-10 flex items-center gap-4">
                         <div className="relative">
-                          <Avatar src="https://i.pravatar.cc/150?u=conqueror" size="lg" className="ring-4 ring-lime-primary shadow-[0_0_20px_rgba(163,230,53,0.4)]" />
-                          <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-lime-primary rounded-full flex items-center justify-center border-2 border-bg-card shadow-lg">
+                          <Avatar src="https://i.pravatar.cc/150?u=conqueror" size="lg" className="ring-4 shadow-lg" style={{ ringColor: accentColor, boxShadow: `0 0 20px ${accentColor}66` } as any} />
+                          <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full flex items-center justify-center border-2 border-bg-card shadow-lg" style={{ backgroundColor: accentColor }}>
                             <Trophy size={12} className="text-black" />
                           </div>
                         </div>
                         <div>
-                          <div className="text-[10px] font-black text-lime-primary uppercase tracking-[0.2em] mb-1">Saha Fatihi</div>
+                          <div className="text-[10px] font-black uppercase tracking-[0.2em] mb-1" style={{ color: accentColor }}>Saha Fatihi</div>
                           <div className="text-base font-black italic uppercase tracking-tight">Mert Hakan</div>
                           <div className="text-[10px] text-text-primary/40 font-bold uppercase tracking-widest">12 Galibiyet • 24 Maç</div>
                         </div>
                         <div className="ml-auto text-right">
                           <div className="text-[8px] font-black text-text-primary/40 uppercase tracking-widest mb-1">Fatih İndirimi</div>
-                          <div className="text-sm font-black text-lime-primary">-%15 VtC</div>
+                          <div className="text-sm font-black" style={{ color: accentColor }}>-%15 VtC</div>
                         </div>
                       </div>
                     </div>
@@ -558,7 +567,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                       </div>
                       <div className="logo-style-item">
                         <div className="text-[10px] text-text-primary/40 uppercase font-black mb-1">Doluluk</div>
-                        <div className="text-lg font-bold text-lime-primary">%{court.occupancy}</div>
+                        <div className="text-lg font-bold" style={{ color: accentColor }}>%{court.occupancy}</div>
                       </div>
                     </div>
 
@@ -602,7 +611,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                           className="w-full h-full object-cover opacity-50 grayscale group-hover:grayscale-0 transition-all duration-500"
                         />
                         <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40">
-                          <MapPin size={32} className="text-lime-primary mb-2 animate-bounce" />
+                          <MapPin size={32} className="mb-2 animate-bounce" style={{ color: accentColor }} />
                           <span className="text-xs font-bold text-white mb-4">{court.location}</span>
                           <Button variant="secondary" className="px-4 py-2 text-[10px] flex items-center gap-2">
                             <Navigation size={12} /> YOL TARİFİ AL
@@ -615,7 +624,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                       <div className="flex items-center justify-between">
                         <div>
                           <div className="text-[10px] text-text-primary/40 uppercase font-black">Saatlik Ücret</div>
-                          <div className="text-2xl font-display text-lime-primary">{court.price} {court.currency}</div>
+                          <div className="text-2xl font-display" style={{ color: accentColor }}>{court.price} {court.currency}</div>
                         </div>
                         <Button className="px-8 py-4" onClick={() => setMode('booking')}>
                           HEMEN KİRALA
@@ -654,7 +663,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                   >
                     {isLoadingGallery ? (
                       <div className="flex flex-col items-center justify-center py-12 text-text-primary/40">
-                        <div className="w-8 h-8 border-2 border-lime-primary border-t-transparent rounded-full animate-spin mb-4" />
+                        <div className="w-8 h-8 border-2 border-t-transparent rounded-full animate-spin mb-4" style={{ borderColor: accentColor }} />
                         <span className="text-xs font-bold uppercase tracking-widest">Fotoğraflar Yükleniyor...</span>
                       </div>
                     ) : galleryImages.length > 0 ? (
@@ -686,7 +695,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                     {/* Rating Summary */}
                     <div className="bg-white/5 p-6 rounded-3xl border border-white/5 flex items-center justify-between">
                       <div className="text-center">
-                        <div className="text-4xl font-black text-lime-primary">{court.rating}</div>
+                        <div className="text-4xl font-black" style={{ color: accentColor }}>{court.rating}</div>
                         <div className="flex gap-0.5 justify-center my-1">
                           {[...Array(5)].map((_, i) => (
                             <Star key={i} size={12} className={cn(i < Math.floor(court.rating) ? "fill-yellow-400 text-yellow-400" : "text-white/10")} />
@@ -709,7 +718,8 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                               <motion.div 
                                 initial={{ width: 0 }}
                                 animate={{ width: `${stat.val}%` }}
-                                className="h-full bg-lime-primary"
+                                className="h-full"
+                                style={{ backgroundColor: accentColor }}
                               />
                             </div>
                           </div>
@@ -739,12 +749,14 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                           value={newComment}
                           onChange={(e) => setNewComment(e.target.value)}
                           placeholder="Deneyiminizi paylaşın..."
-                          className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-sm min-h-[100px] focus:border-lime-primary outline-none transition-all resize-none"
+                          className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-sm min-h-[100px] outline-none transition-all resize-none"
+                          style={{ '--focus-border': accentColor } as any}
                         />
                         <button 
                           type="submit"
                           disabled={!newComment.trim()}
-                          className="absolute bottom-3 right-3 w-10 h-10 bg-lime-primary text-black rounded-xl flex items-center justify-center disabled:opacity-50 disabled:grayscale transition-all hover:scale-105 active:scale-95"
+                          className="absolute bottom-3 right-3 w-10 h-10 text-black rounded-xl flex items-center justify-center disabled:opacity-50 disabled:grayscale transition-all hover:scale-105 active:scale-95"
+                          style={{ backgroundColor: accentColor }}
                         >
                           <Send size={18} />
                         </button>
@@ -771,10 +783,10 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                           </div>
                           <p className="text-xs text-text-primary/80 leading-relaxed italic">"{review.comment}"</p>
                           <div className="flex items-center gap-4 pt-2 border-t border-white/5">
-                            <button className="flex items-center gap-1.5 text-[10px] font-bold text-text-primary/40 hover:text-lime-primary transition-colors">
+                            <button className="flex items-center gap-1.5 text-[10px] font-bold text-text-primary/40 transition-colors hover:text-accent" style={{ '--accent-color': accentColor } as any}>
                               <ThumbsUp size={12} /> {review.likes}
                             </button>
-                            <button className="flex items-center gap-1.5 text-[10px] font-bold text-text-primary/40 hover:text-lime-primary transition-colors">
+                            <button className="flex items-center gap-1.5 text-[10px] font-bold text-text-primary/40 transition-colors hover:text-accent" style={{ '--accent-color': accentColor } as any}>
                               <MessageSquare size={12} /> Yanıtla
                             </button>
                           </div>

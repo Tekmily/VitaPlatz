@@ -6,7 +6,7 @@ import { useAppContext } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
 
 export const PlatzAdminRefunds: React.FC = () => {
-  const { showToast } = useAppContext();
+  const { showToast, accentColor } = useAppContext();
 
   const refunds = [
     { id: 'ref1', user: { name: 'Ahmet Yılmaz', avatar: 'https://i.pravatar.cc/150?u=ahmet' }, amount: 450, reason: 'Saha ışıklandırma sorunu', status: 'pending', date: '2024-03-20' },
@@ -18,8 +18,8 @@ export const PlatzAdminRefunds: React.FC = () => {
     <div className="h-full w-full flex flex-col">
       <div className="p-6 border-b border-text-primary/10 flex items-center justify-between bg-text-primary/5">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-lime-primary/20 rounded-xl flex items-center justify-center">
-            <RefreshCcw size={20} className="text-lime-primary" />
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: `${accentColor}33` }}>
+            <RefreshCcw size={20} style={{ color: accentColor }} />
           </div>
           <div>
             <h2 className="text-xl font-bold">Para İade İnceleme</h2>
@@ -30,8 +30,8 @@ export const PlatzAdminRefunds: React.FC = () => {
 
       <div className="p-6 flex-1 overflow-y-auto no-scrollbar max-w-7xl mx-auto w-full">
         <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-4 mb-8">
-          <div className="central-card !p-4 bg-lime-primary/10 border-lime-primary/20 text-center">
-            <div className="text-2xl font-black text-lime-primary">12</div>
+          <div className="central-card !p-4 text-center" style={{ backgroundColor: `${accentColor}1a`, borderColor: `${accentColor}33` }}>
+            <div className="text-2xl font-black" style={{ color: accentColor }}>12</div>
             <div className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest mt-1">Bekleyen Talep</div>
           </div>
           <div className="central-card !p-4 bg-text-primary/5 border-text-primary/10 text-center">
@@ -39,7 +39,7 @@ export const PlatzAdminRefunds: React.FC = () => {
             <div className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest mt-1">Onaylanan</div>
           </div>
           <div className="central-card !p-4 bg-text-primary/5 border-text-primary/10 text-center">
-            <div className="text-2xl font-black text-lime-primary">14,250</div>
+            <div className="text-2xl font-black" style={{ color: accentColor }}>14,250</div>
             <div className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest mt-1">Toplam İade (VtC)</div>
           </div>
         </div>
@@ -67,7 +67,7 @@ export const PlatzAdminRefunds: React.FC = () => {
                   <Badge variant={refund.status === 'approved' ? 'primary' : 'secondary'} className="uppercase tracking-widest text-[8px]">
                     {refund.status === 'approved' ? 'Onaylandı' : 'Bekliyor'}
                   </Badge>
-                  <div className="text-xl font-black text-lime-primary">{refund.amount} VtC</div>
+                  <div className="text-xl font-black" style={{ color: accentColor }}>{refund.amount} VtC</div>
                 </div>
 
                 <div className="flex gap-2">

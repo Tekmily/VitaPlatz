@@ -87,6 +87,7 @@ interface AppContextType {
   setPendingStoryMedia: (media: string | null) => void;
   posts: Post[];
   setPosts: React.Dispatch<React.SetStateAction<Post[]>>;
+  isAppLoading: boolean;
   courts: Court[];
   setCourts: React.Dispatch<React.SetStateAction<Court[]>>;
   matches: Match[];
@@ -172,6 +173,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   ]);
 
   const [pendingStoryMedia, setPendingStoryMedia] = useState<string | null>(null);
+  const [isAppLoading, setIsAppLoading] = useState(true);
   const [posts, setPosts] = useState<Post[]>(DEMO_POSTS);
   const [courts, setCourts] = useState<Court[]>(DEMO_COURTS);
   const [matches, setMatches] = useState<Match[]>(DEMO_MATCHS);
@@ -232,6 +234,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         return sport;
       }));
       setSportsData(updatedSportsData);
+      setIsAppLoading(false);
     };
 
     hydrateAllMedia();
@@ -724,7 +727,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       chatList, setChatList,
       notifications, setNotifications, markNotificationAsRead, clearAllNotifications,
       pendingStoryMedia, setPendingStoryMedia,
-      posts, setPosts, courts, setCourts, matches, setMatches, sportsData, setSportsData,
+      posts, setPosts, isAppLoading, courts, setCourts, matches, setMatches, sportsData, setSportsData,
       repostPost, likePost, togglePinPost, refreshFeed, getVideo, getShortVideo, getImage,
       predictMatch, syncHealthData, runScoutAnalysis
     }}>
