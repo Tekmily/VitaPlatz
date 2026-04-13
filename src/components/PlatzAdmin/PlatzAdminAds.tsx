@@ -33,7 +33,7 @@ export const PlatzAdminAds: React.FC = () => {
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-7xl mx-auto w-full">
+      <div className="flex-1 overflow-y-auto p-6 space-y-6 w-full">
         <div className="grid grid-cols-1 md:grid-cols-4 xl:grid-cols-4 gap-4">
           <div className="central-card !p-4 bg-text-primary/5 border-text-primary/10">
             <div className="text-xs font-bold text-text-primary/40 uppercase mb-1">Toplam Erişim</div>

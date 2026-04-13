@@ -28,7 +28,7 @@ export const PlatzAdminRefunds: React.FC = () => {
         </div>
       </div>
 
-      <div className="p-6 flex-1 overflow-y-auto no-scrollbar max-w-7xl mx-auto w-full">
+      <div className="p-6 flex-1 overflow-y-auto no-scrollbar w-full">
         <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-4 mb-8">
           <div className="central-card !p-4 text-center" style={{ backgroundColor: `${accentColor}1a`, borderColor: `${accentColor}33` }}>
             <div className="text-2xl font-black" style={{ color: accentColor }}>12</div>

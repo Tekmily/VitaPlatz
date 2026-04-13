@@ -9,6 +9,7 @@ import { DEMO_POSTS, DEMO_COURTS, LanguageCode, LANGUAGES, Transaction, DEMO_USE
 import { AIScoutContent } from '../AIScout/AIScout';
 import { PlatzAdmin } from '../PlatzAdmin/PlatzAdmin';
 import { TrophyCabinet } from './TrophyCabinet';
+import { AccountHistoryModal } from './AccountHistoryModal';
 import { ScoutCard } from '../ScoutCard/ScoutCard';
 import { PlayerCard } from '../PlayerCard/PlayerCard';
 import { THEME_COLORS, SPORTS_DATA } from '@/constants';
@@ -42,6 +43,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
   const [followModalType, setFollowModalType] = React.useState<'followers' | 'following' | null>(null);
   const [cancellingBookingId, setCancellingBookingId] = React.useState<string | null>(null);
   const [showColorPicker, setShowColorPicker] = React.useState(false);
+  const [showHistoryModal, setShowHistoryModal] = React.useState(false);
 
   const isFollowing = currentUser.following.includes(user.id);
   const isOwnProfile = currentUser.id === user.id;
@@ -185,7 +187,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
           </Button>
 
           {/* Avatar Overlay */}
-          <div className="absolute -bottom-16 left-8 z-20">
+          <div className="absolute -bottom-4 left-8 z-20">
             <div className="relative group">
               <Avatar 
                 src={isEditing ? editData.avatar : editData.avatar} 
@@ -587,13 +589,6 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
               >
                 {t('posts')}
               </button>
-              <button 
-                className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'card' ? "border-current" : "border-transparent text-text-primary/40")}
-                style={activeTab === 'card' ? { color: accentColor, borderColor: accentColor } : {}}
-                onClick={() => { setActiveTab('card'); setActiveProfileTab('card'); }}
-              >
-                Oyuncu Kartı
-              </button>
               {isOwnProfile && (
                 <button 
                   className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'mates' ? "border-current" : "border-transparent text-text-primary/40")}
@@ -617,7 +612,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                 style={activeTab === 'saved' ? { color: accentColor, borderColor: accentColor } : {}}
                 onClick={() => { setActiveTab('saved'); setActiveProfileTab('saved'); }}
               >
-                {t('saved')}
+                Kaydedilenler
               </button>
               <button 
                 className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'ai-scout' ? "border-current" : "border-transparent text-text-primary/40")}
@@ -633,29 +628,8 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
               >
                 Sağlık & Performans
               </button>
-              <button 
-                className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'player-card' ? "border-current" : "border-transparent text-text-primary/40")}
-                style={activeTab === 'player-card' ? { color: accentColor, borderColor: accentColor } : {}}
-                onClick={() => { setActiveTab('player-card'); setActiveProfileTab('player-card'); }}
-              >
-                Oyuncu Kartım
-              </button>
-              <button 
-                className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'notifications' ? "border-current" : "border-transparent text-text-primary/40")}
-                style={activeTab === 'notifications' ? { color: accentColor, borderColor: accentColor } : {}}
-                onClick={() => { setActiveTab('notifications'); setActiveProfileTab('notifications'); }}
-              >
-                Bildirimler
-              </button>
               {isOwnProfile && (
                 <>
-                  <button 
-                    className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'history' ? "border-current" : "border-transparent text-text-primary/40")}
-                    style={activeTab === 'history' ? { color: accentColor, borderColor: accentColor } : {}}
-                    onClick={() => { setActiveTab('history'); setActiveProfileTab('history'); }}
-                  >
-                    Hesap Geçmişi
-                  </button>
                   {isManagementVisible && (
                     <button 
                       className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'admin' ? "border-current" : "border-transparent text-text-primary/40")}
@@ -857,12 +831,17 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                       variant="secondary" 
                       size="sm" 
                       className="cut-corner-sm"
-                      onClick={() => setActiveTab('history')}
+                      onClick={() => setShowHistoryModal(true)}
                     >
                       Görüntüle
                     </Button>
                   </div>
                   <div className="h-px bg-text-primary/10 my-4" />
+                  <AccountHistoryModal 
+                    isOpen={showHistoryModal} 
+                    onClose={() => setShowHistoryModal(false)} 
+                    transactions={user.transactions || []} 
+                  />
                   <Button 
                     variant="primary" 
                     className="w-full bg-red-500 hover:bg-red-600 text-text-primary gap-2 cut-corner"

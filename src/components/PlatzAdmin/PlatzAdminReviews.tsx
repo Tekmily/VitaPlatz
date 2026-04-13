@@ -29,7 +29,7 @@ export const PlatzAdminReviews: React.FC = () => {
         </div>
       </div>
 
-      <div className="p-6 flex-1 overflow-y-auto no-scrollbar max-w-7xl mx-auto w-full">
+      <div className="p-6 flex-1 overflow-y-auto no-scrollbar w-full">
         {/* Stats Summary */}
         <div className="grid grid-cols-1 md:grid-cols-4 xl:grid-cols-4 gap-4 mb-8">
           <div className="central-card !p-4 bg-text-primary/5 border-text-primary/10 text-center">

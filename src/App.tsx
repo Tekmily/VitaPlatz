@@ -8,40 +8,78 @@ import { MatchesSkeleton } from './components/Matches/MatchesSkeleton';
 import { GridSkeleton } from './components/ui/GridSkeleton';
 import { Feedback } from './components/Feedback/Feedback';
 
+// ... (importlar aynı kalacak)
+
+// Sadece ana ekran için kritik olanları bırak, diğerlerini dinamik yükle
 const Feed = lazy(() => import('./components/Feed/Feed').then(m => ({ default: m.Feed })));
 const Explore = lazy(() => import('./components/Explore/Explore').then(m => ({ default: m.Explore })));
-const Reels = lazy(() => import('./components/Reels/Reels').then(m => ({ default: m.Reels })));
-const Live = lazy(() => import('./components/Live/Live').then(m => ({ default: m.Live })));
-const Matches = lazy(() => import('./components/Matches/Matches').then(m => ({ default: m.Matches })));
-const Courts = lazy(() => import('./components/Courts/Courts').then(m => ({ default: m.Courts })));
-const Teams = lazy(() => import('./components/Teams/Teams').then(m => ({ default: m.Teams })));
-const FanHubs = lazy(() => import('./components/Teams/FanHubs').then(m => ({ default: m.FanHubs })));
-const Leaderboard = lazy(() => import('./components/Leaderboard/Leaderboard').then(m => ({ default: m.Leaderboard })));
-const Payment = lazy(() => import('./components/Payment/Payment').then(m => ({ default: m.Payment })));
 const Auth = lazy(() => import('./components/Auth/Auth').then(m => ({ default: m.Auth })));
-const AIScout = lazy(() => import('./components/AIScout/AIScout').then(m => ({ default: m.AIScout })));
-const Settings = lazy(() => import('./components/Settings/Settings').then(m => ({ default: m.Settings })));
-const Notifications = lazy(() => import('./components/Notifications/Notifications').then(m => ({ default: m.Notifications })));
-const UserProfile = lazy(() => import('./components/UserProfile/UserProfile').then(m => ({ default: m.UserProfile })));
-const NewPostOverlay = lazy(() => import('./components/NewPostOverlay/NewPostOverlay').then(m => ({ default: m.NewPostOverlay })));
-const MatchDetails = lazy(() => import('./components/MatchDetails/MatchDetails').then(m => ({ default: m.MatchDetails })));
-const CommentsSheet = lazy(() => import('./components/CommentsSheet/CommentsSheet').then(m => ({ default: m.CommentsSheet })));
-const ShareSheet = lazy(() => import('./components/ShareSheet/ShareSheet').then(m => ({ default: m.ShareSheet })));
-const GiftSheet = lazy(() => import('./components/GiftSheet/GiftSheet').then(m => ({ default: m.GiftSheet })));
-const MessageWindow = lazy(() => import('./components/MessageWindow/MessageWindow').then(m => ({ default: m.MessageWindow })));
-const CourtDetailsModal = lazy(() => import('./components/CourtDetailsModal/CourtDetailsModal').then(m => ({ default: m.CourtDetailsModal })));
-const TeamProfile = lazy(() => import('./components/TeamProfile/TeamProfile').then(m => ({ default: m.TeamProfile })));
-const InsufficientBalanceModal = lazy(() => import('./components/InsufficientBalanceModal/InsufficientBalanceModal').then(m => ({ default: m.InsufficientBalanceModal })));
-const PlatzAdminRefunds = lazy(() => import('./components/PlatzAdmin/PlatzAdminRefunds').then(m => ({ default: m.PlatzAdminRefunds })));
-const PlatzAdminTransfer = lazy(() => import('./components/PlatzAdmin/PlatzAdminTransfer').then(m => ({ default: m.PlatzAdminTransfer })));
-const PlatzAdminPayments = lazy(() => import('./components/PlatzAdmin/PlatzAdminPayments').then(m => ({ default: m.PlatzAdminPayments })));
-const PlatzAdminExpenses = lazy(() => import('./components/PlatzAdmin/PlatzAdminExpenses').then(m => ({ default: m.PlatzAdminExpenses })));
-const PlatzAdminAds = lazy(() => import('./components/PlatzAdmin/PlatzAdminAds').then(m => ({ default: m.PlatzAdminAds })));
-const PlatzAdminReviews = lazy(() => import('./components/PlatzAdmin/PlatzAdminReviews').then(m => ({ default: m.PlatzAdminReviews })));
-const StoryCreate = lazy(() => import('./components/StoryCreate/StoryCreate').then(m => ({ default: m.StoryCreate })));
-const CreateMenu = lazy(() => import('./components/CreateMenu/CreateMenu').then(m => ({ default: m.CreateMenu })));
-const LiveStreamOverlay = lazy(() => import('./components/LiveStreamOverlay/LiveStreamOverlay').then(m => ({ default: m.LiveStreamOverlay })));
-const ReelsCreationOverlay = lazy(() => import('./components/ReelsCreationOverlay/ReelsCreationOverlay').then(m => ({ default: m.ReelsCreationOverlay })));
+
+// Diğerlerini ihtiyaç anında yüklemek için fonksiyonlar
+const loadReels = () => import('./components/Reels/Reels').then(m => ({ default: m.Reels }));
+const loadLive = () => import('./components/Live/Live').then(m => ({ default: m.Live }));
+const loadMatches = () => import('./components/Matches/Matches').then(m => ({ default: m.Matches }));
+const loadCourts = () => import('./components/Courts/Courts').then(m => ({ default: m.Courts }));
+const loadTeams = () => import('./components/Teams/Teams').then(m => ({ default: m.Teams }));
+const loadFanHubs = () => import('./components/Teams/FanHubs').then(m => ({ default: m.FanHubs }));
+const loadLeaderboard = () => import('./components/Leaderboard/Leaderboard').then(m => ({ default: m.Leaderboard }));
+const loadPayment = () => import('./components/Payment/Payment').then(m => ({ default: m.Payment }));
+const loadAIScout = () => import('./components/AIScout/AIScout').then(m => ({ default: m.AIScout }));
+const loadSettings = () => import('./components/Settings/Settings').then(m => ({ default: m.Settings }));
+const loadNotifications = () => import('./components/Notifications/Notifications').then(m => ({ default: m.Notifications }));
+const loadUserProfile = () => import('./components/UserProfile/UserProfile').then(m => ({ default: m.UserProfile }));
+const loadNewPostOverlay = () => import('./components/NewPostOverlay/NewPostOverlay').then(m => ({ default: m.NewPostOverlay }));
+const loadMatchDetails = () => import('./components/MatchDetails/MatchDetails').then(m => ({ default: m.MatchDetails }));
+const loadCommentsSheet = () => import('./components/CommentsSheet/CommentsSheet').then(m => ({ default: m.CommentsSheet }));
+const loadShareSheet = () => import('./components/ShareSheet/ShareSheet').then(m => ({ default: m.ShareSheet }));
+const loadGiftSheet = () => import('./components/GiftSheet/GiftSheet').then(m => ({ default: m.GiftSheet }));
+const loadMessageWindow = () => import('./components/MessageWindow/MessageWindow').then(m => ({ default: m.MessageWindow }));
+const loadCourtDetailsModal = () => import('./components/CourtDetailsModal/CourtDetailsModal').then(m => ({ default: m.CourtDetailsModal }));
+const loadTeamProfile = () => import('./components/TeamProfile/TeamProfile').then(m => ({ default: m.TeamProfile }));
+const loadInsufficientBalanceModal = () => import('./components/InsufficientBalanceModal/InsufficientBalanceModal').then(m => ({ default: m.InsufficientBalanceModal }));
+const loadPlatzAdminRefunds = () => import('./components/PlatzAdmin/PlatzAdminRefunds').then(m => ({ default: m.PlatzAdminRefunds }));
+const loadPlatzAdminTransfer = () => import('./components/PlatzAdmin/PlatzAdminTransfer').then(m => ({ default: m.PlatzAdminTransfer }));
+const loadPlatzAdminPayments = () => import('./components/PlatzAdmin/PlatzAdminPayments').then(m => ({ default: m.PlatzAdminPayments }));
+const loadPlatzAdminExpenses = () => import('./components/PlatzAdmin/PlatzAdminExpenses').then(m => ({ default: m.PlatzAdminExpenses }));
+const loadPlatzAdminAds = () => import('./components/PlatzAdmin/PlatzAdminAds').then(m => ({ default: m.PlatzAdminAds }));
+const loadPlatzAdminReviews = () => import('./components/PlatzAdmin/PlatzAdminReviews').then(m => ({ default: m.PlatzAdminReviews }));
+const loadStoryCreate = () => import('./components/StoryCreate/StoryCreate').then(m => ({ default: m.StoryCreate }));
+const loadCreateMenu = () => import('./components/CreateMenu/CreateMenu').then(m => ({ default: m.CreateMenu }));
+const loadLiveStreamOverlay = () => import('./components/LiveStreamOverlay/LiveStreamOverlay').then(m => ({ default: m.LiveStreamOverlay }));
+const loadReelsCreationOverlay = () => import('./components/ReelsCreationOverlay/ReelsCreationOverlay').then(m => ({ default: m.ReelsCreationOverlay }));
+
+const Reels = lazy(loadReels);
+const Live = lazy(loadLive);
+const Matches = lazy(loadMatches);
+const Courts = lazy(loadCourts);
+const Teams = lazy(loadTeams);
+const FanHubs = lazy(loadFanHubs);
+const Leaderboard = lazy(loadLeaderboard);
+const Payment = lazy(loadPayment);
+const AIScout = lazy(loadAIScout);
+const Settings = lazy(loadSettings);
+const Notifications = lazy(loadNotifications);
+const UserProfile = lazy(loadUserProfile);
+const NewPostOverlay = lazy(loadNewPostOverlay);
+const MatchDetails = lazy(loadMatchDetails);
+const CommentsSheet = lazy(loadCommentsSheet);
+const ShareSheet = lazy(loadShareSheet);
+const GiftSheet = lazy(loadGiftSheet);
+const MessageWindow = lazy(loadMessageWindow);
+const CourtDetailsModal = lazy(loadCourtDetailsModal);
+const TeamProfile = lazy(loadTeamProfile);
+const InsufficientBalanceModal = lazy(loadInsufficientBalanceModal);
+const PlatzAdminRefunds = lazy(loadPlatzAdminRefunds);
+const PlatzAdminTransfer = lazy(loadPlatzAdminTransfer);
+const PlatzAdminPayments = lazy(loadPlatzAdminPayments);
+const PlatzAdminExpenses = lazy(loadPlatzAdminExpenses);
+const PlatzAdminAds = lazy(loadPlatzAdminAds);
+const PlatzAdminReviews = lazy(loadPlatzAdminReviews);
+const StoryCreate = lazy(loadStoryCreate);
+const CreateMenu = lazy(loadCreateMenu);
+const LiveStreamOverlay = lazy(loadLiveStreamOverlay);
+const ReelsCreationOverlay = lazy(loadReelsCreationOverlay);
+
 import { DEMO_USERS, DEMO_COURTS, DEMO_TEAMS, DEMO_MATCHS } from './types';
 import { useSwipe } from './hooks/useSwipe';
 import { motion, AnimatePresence } from 'motion/react';
@@ -159,7 +197,7 @@ const AppContent: React.FC = () => {
       {/* Floating Toggle Button */}
       <button
         onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-        className="fixed top-1/2 -translate-y-1/2 z-50 w-8 h-16 backdrop-blur-sm text-black border border-white/10 flex items-center justify-center rounded-r-xl shadow-lg hover:opacity-80 transition-all"
+        className="hidden md:flex fixed top-1/2 -translate-y-1/2 z-50 w-8 h-16 backdrop-blur-sm text-black border border-white/10 items-center justify-center rounded-r-xl shadow-lg hover:opacity-80 transition-all"
         style={{ 
           left: isSidebarCollapsed ? '0' : '256px',
           backgroundColor: accentColor 
@@ -183,63 +221,63 @@ const AppContent: React.FC = () => {
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
           >
             <div className="min-w-full h-full overflow-y-auto no-scrollbar">
-              <div className="max-w-7xl mx-auto h-full">
+              <div className="w-full h-full">
                 <Suspense fallback={<FeedSkeleton />}>
                   <Feed />
                 </Suspense>
               </div>
             </div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar">
-              <div className="max-w-7xl mx-auto h-full">
+              <div className="w-full h-full">
                 <Suspense fallback={<GridSkeleton columns="grid-cols-1 md:grid-cols-2 lg:grid-cols-3" />}>
                   <Explore />
                 </Suspense>
               </div>
             </div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar">
-              <div className="max-w-7xl mx-auto h-full">
+              <div className="w-full h-full">
                 <Suspense fallback={<LoadingFallback />}>
                   <Reels />
                 </Suspense>
               </div>
             </div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar">
-              <div className="max-w-7xl mx-auto h-full">
+              <div className="w-full h-full">
                 <Suspense fallback={<LoadingFallback />}>
                   <Live />
                 </Suspense>
               </div>
             </div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar">
-              <div className="max-w-7xl mx-auto h-full">
+              <div className="w-full h-full">
                 <Suspense fallback={<MatchesSkeleton />}>
                   <Matches />
                 </Suspense>
               </div>
             </div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar">
-              <div className="max-w-7xl mx-auto h-full">
+              <div className="w-full h-full">
                 <Suspense fallback={<GridSkeleton columns="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4" />}>
                   <Courts />
                 </Suspense>
               </div>
             </div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar">
-              <div className="max-w-7xl mx-auto h-full">
+              <div className="w-full h-full">
                 <Suspense fallback={<GridSkeleton columns="grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" />}>
                   <Teams />
                 </Suspense>
               </div>
             </div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar">
-              <div className="max-w-7xl mx-auto h-full">
+              <div className="w-full h-full">
                 <Suspense fallback={<LoadingFallback />}>
                   <FanHubs />
                 </Suspense>
               </div>
             </div>
             <div className="min-w-full h-full overflow-y-auto no-scrollbar">
-              <div className="max-w-7xl mx-auto h-full">
+              <div className="w-full h-full">
                 <Suspense fallback={<LoadingFallback />}>
                   <Leaderboard />
                 </Suspense>
