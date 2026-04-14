@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 (window as any)._VITA_U1 = 'U';
 (window as any)._VITA_K = 'K';
 import { User, DEMO_USERS, SettingsState, LanguageCode, Booking, LANGUAGES, SportBranch, MateGroup, Court, DEMO_COURTS, Post, DEMO_POSTS, Match, DEMO_MATCHS } from '@/types';
-import { getVideo, getShortVideo, getImage } from '@/services/videoService';
+import { getVideo, getShortVideo, getImage, getTeamLogo } from '@/services/videoService';
 import { SPORTS_DATA as INITIAL_SPORTS_DATA } from '@/constants';
 
 export type OverlayType = 'none' | 'profile' | 'inbox' | 'chat' | 'edit-profile' | 'userlist' | 'ai-scout' | 'newpost' | 'notifs' | 'settings' | 'messaging' | 'admin-refunds' | 'admin-payments' | 'admin-expenses' | 'admin-ads' | 'admin-reviews' | 'admin-transfer' | 'story-create' | 'reels-create' | 'live-stream' | 'create-menu' | 'feedback' | 'team-profile';
@@ -103,6 +103,7 @@ interface AppContextType {
   getVideo: (query: string) => Promise<string | null>;
   getShortVideo: (query: string) => Promise<string | null>;
   getImage: (query: string) => Promise<string | null>;
+  getTeamLogo: (teamName: string) => Promise<string | null>;
   
   // Creative Features
   predictMatch: (matchId: string, scoreA: number, scoreB: number) => void;
@@ -775,7 +776,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       notifications, setNotifications, markNotificationAsRead, clearAllNotifications,
       pendingStoryMedia, setPendingStoryMedia,
       posts, setPosts, isAppLoading, courts, setCourts, matches, setMatches, sportsData, setSportsData,
-      repostPost, likePost, togglePinPost, refreshFeed, getVideo, getShortVideo, getImage,
+      repostPost, likePost, togglePinPost, refreshFeed, getVideo, getShortVideo, getImage, getTeamLogo,
       predictMatch, syncHealthData, runScoutAnalysis,
       followTeam, unfollowTeam, requestTeamMembership, leaveTeamMembership
     }}>

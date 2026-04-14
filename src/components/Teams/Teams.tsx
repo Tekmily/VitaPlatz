@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Users, Trophy, Star, Shield, ChevronRight, Brain, UserPlus, MapPin } from 'lucide-react';
 import { Button, Avatar } from '../ui/UI';
+import { TeamLogo } from '../ui/TeamLogo';
 import { SportBranch, DEMO_TEAMS, DEMO_USERS } from '@/types';
 import { SPORTS_DATA } from '@/constants';
 import { useAppContext } from '@/context/AppContext';
@@ -74,11 +75,11 @@ const TeamCard: React.FC<{ team: any; onClick: () => void }> = ({ team, onClick 
   const [teamPhoto, setTeamPhoto] = useState<string | null>(null);
 
   React.useEffect(() => {
-    const fetchPhoto = async () => {
+    const fetchMedia = async () => {
       const photo = await getImage(`${team.branch} team sports stadium`);
       setTeamPhoto(photo);
     };
-    fetchPhoto();
+    fetchMedia();
   }, [team.branch, getImage]);
 
   const isFollowing = currentUser.followedTeams?.includes(team.id);
@@ -141,9 +142,12 @@ const TeamCard: React.FC<{ team: any; onClick: () => void }> = ({ team, onClick 
       <div className="relative z-10 p-5 flex-1 flex flex-col">
         {/* Logo and Name Section */}
         <div className="flex items-start gap-4 mb-4 -mt-10">
-          <div className="w-16 h-16 cut-corner-sm bg-bg-card border-2 border-bg-secondary flex items-center justify-center text-4xl shadow-2xl group-hover:rotate-6 transition-transform relative z-20">
-            {team.logo}
-          </div>
+          <TeamLogo 
+            teamName={team.name} 
+            fallbackLogo={team.logo} 
+            size="lg" 
+            className="border-bg-secondary group-hover:rotate-6 transition-transform relative z-20" 
+          />
           <div className="pt-10">
             <div className="flex items-center gap-1.5">
               <h3 className="font-display font-bold text-xl text-white transition-colors leading-tight group-hover:text-lime-primary">{team.name}</h3>
@@ -197,7 +201,7 @@ const TeamCard: React.FC<{ team: any; onClick: () => void }> = ({ team, onClick 
             </div>
           </div>
           <div className="flex flex-col items-end gap-1">
-            <span className="text-[8px] text-white/40 uppercase font-bold">Takipçi</span>
+            <span className="text-[8px] text-white/40 uppercase font-bold">Taraftar</span>
             <div className="flex -space-x-2">
               {[...Array(3)].map((_, i) => (
                 <Avatar key={i} src={`https://i.pravatar.cc/100?u=team${team.id}${i}`} size="xs" className="border-2 border-bg-secondary" />
@@ -217,7 +221,7 @@ const TeamCard: React.FC<{ team: any; onClick: () => void }> = ({ team, onClick 
           style={!isFollowing ? { backgroundColor: accentColor, boxShadow: `0 10px 15px -3px ${accentColor}33` } : {}}
           onClick={handleFollowClick}
         >
-          {isFollowing ? (team.isVerified ? 'Taraftarlıktan Çık' : 'Takibi Bırak') : (team.isVerified ? 'Taraftar Ol' : 'Takip Et')}
+          {isFollowing ? 'Taraftarlıktan Çık' : 'Taraftar Ol'}
         </Button>
       </div>
 

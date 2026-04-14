@@ -1,9 +1,10 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { motion, useMotionValue, useTransform, useSpring } from 'motion/react';
 import { AnimatePresence } from 'motion/react';
-import { X, MapPin, Calendar, Trophy, Star, Shield, Activity, Settings as SettingsIcon, LogOut, Moon, Sun, Bell, Lock, PlayCircle, Brain, History, CreditCard, UserPlus, UserCheck, Copy, Trash2, PauseCircle, Handshake, Send, Edit2, Check, Heart, MessageCircle, Share2, Palette, Download, RefreshCcw, Flame, Zap, Clock, Camera } from 'lucide-react';
+import { X, MapPin, Calendar, Trophy, Star, Shield, Activity, Settings as SettingsIcon, LogOut, Moon, Sun, Bell, Lock, PlayCircle, Brain, History, CreditCard, UserPlus, UserCheck, Copy, Trash2, PauseCircle, Handshake, Send, Edit2, Check, Heart, MessageCircle, Share2, Palette, Download, RefreshCcw, Flame, Zap, Clock, Camera, MessageSquare } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Avatar, Button, Input, Textarea, Select, Toggle } from '../ui/UI';
+import { TeamLogo } from '../ui/TeamLogo';
 import { cn } from '@/lib/utils';
 import { DEMO_POSTS, DEMO_COURTS, LanguageCode, LANGUAGES, Transaction, DEMO_USERS, DEMO_TEAMS } from '@/types';
 import { AIScoutContent } from '../AIScout/AIScout';
@@ -731,14 +732,14 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                 <div className="flex items-center justify-between">
                   <h3 className="text-lg font-bold flex items-center gap-2">
                     <Shield size={20} style={{ color: accentColor }} />
-                    Takip Edilen Takımlar
+                    Taraftarı Olduğun Takımlar
                   </h3>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   {DEMO_TEAMS.filter(t => (displayUser.followedTeams || []).includes(t.id)).map(team => (
                     <div 
                       key={team.id} 
-                      className="logo-style-card group cursor-pointer hover:border-accent transition-all"
+                      className="logo-style-card group cursor-pointer hover:border-[var(--accent-color)] transition-all"
                       style={{ '--accent-color': accentColor } as any}
                       onClick={() => {
                         setActiveTeamId(team.id);
@@ -746,9 +747,12 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                       }}
                     >
                       <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 cut-corner-sm bg-bg-card border border-white/10 flex items-center justify-center text-2xl group-hover:rotate-6 transition-transform">
-                          {team.logo}
-                        </div>
+                        <TeamLogo 
+                          teamName={team.name} 
+                          fallbackLogo={team.logo} 
+                          size="md" 
+                          className="group-hover:rotate-6 transition-transform" 
+                        />
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-1">
                             <h4 className="font-bold text-white truncate">{team.name}</h4>
@@ -770,7 +774,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                   {displayUser.followedTeams.length === 0 && (
                     <div className="col-span-full text-center py-20 logo-style-card">
                       <Shield size={48} className="mx-auto text-text-primary/10 mb-4" />
-                      <p className="text-text-primary/40 italic font-medium">Henüz bir takımı takip etmiyorsunuz.</p>
+                      <p className="text-text-primary/40 italic font-medium">Henüz bir takımın taraftarı değilsiniz.</p>
                     </div>
                   )}
                 </div>
@@ -891,6 +895,39 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                 <Section title="Gizlilik" icon={Lock}>
                   <ToggleRow label="Gizli Hesap" description="Sadece takipçilerin gönderilerini görebilir" checked={settings.privateAccount} onChange={() => updateSetting('privateAccount', !settings.privateAccount)} />
                   <ToggleRow label="Çevrimiçi Durumu" checked={settings.onlineStatus} onChange={() => updateSetting('onlineStatus', !settings.onlineStatus)} />
+                </Section>
+
+                <Section title="Destek & Geri Bildirim" icon={MessageSquare}>
+                  <div className="flex items-center justify-between logo-style-item">
+                    <div>
+                      <div className="font-medium">Geri Bildirim Gönder</div>
+                      <div className="text-xs text-text-primary/40 mt-1">Uygulama hakkındaki düşüncelerinizi paylaşın</div>
+                    </div>
+                    <Button 
+                      variant="primary" 
+                      size="sm" 
+                      className="cut-corner-sm px-6"
+                      style={{ backgroundColor: accentColor }}
+                      onClick={() => setActiveOverlay('feedback')}
+                    >
+                      GÖNDER
+                    </Button>
+                  </div>
+                  <div className="h-px bg-text-primary/10 my-4" />
+                  <div className="flex items-center justify-between logo-style-item">
+                    <div>
+                      <div className="font-medium">Yardım Merkezi</div>
+                      <div className="text-xs text-text-primary/40 mt-1">Sıkça sorulan sorular ve destek</div>
+                    </div>
+                    <Button 
+                      variant="secondary" 
+                      size="sm" 
+                      className="cut-corner-sm px-6"
+                      onClick={() => showToast('Yardım merkezi yakında!')}
+                    >
+                      AÇ
+                    </Button>
+                  </div>
                 </Section>
 
                 <Section title="Hesap" icon={SettingsIcon}>

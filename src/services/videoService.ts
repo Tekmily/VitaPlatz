@@ -142,3 +142,25 @@ export async function getImage(query: string): Promise<string | null> {
 export async function getVideoSmart(query = "stadium"): Promise<string | null> {
   return await getVideo(query);
 }
+
+/**
+ * Fetches team logo using TheSportsDB API
+ */
+export async function getTeamLogo(teamName: string): Promise<string | null> {
+  try {
+    const res = await fetch(
+      `https://www.thesportsdb.com/api/v1/json/3/searchteams.php?t=${encodeURIComponent(teamName)}`
+    );
+    if (res.ok) {
+      const data = await res.json();
+      if (data.teams && data.teams.length > 0) {
+        return data.teams[0].strTeamBadge;
+      }
+    }
+  } catch (error) {
+    console.warn(`Failed to fetch logo for team: ${teamName}`, error);
+  }
+  
+  // Fallback to a generic sports icon or initial-based logo if API fails
+  return `https://ui-avatars.com/api/?name=${encodeURIComponent(teamName)}&background=random&color=fff&size=128`;
+}

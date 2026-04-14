@@ -42,8 +42,12 @@ const CourtCard: React.FC<{ court: Court; onBook: () => void; onDetail: () => vo
   return (
   <div className="central-card p-4 flex flex-col gap-3 group cursor-pointer relative" onClick={onDetail}>
     {hasMissingPlayers && (
-      <div className="absolute -top-2 -left-2 bg-yellow-500 text-black text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded-lg z-10 shadow-lg flex items-center gap-1">
-        <div className="w-1.5 h-1.5 bg-black rounded-full animate-pulse" />
+      <div className="absolute -top-3 -left-3 bg-yellow-400 text-black text-[11px] font-black uppercase tracking-widest px-3 py-1.5 rounded-xl z-20 shadow-[0_0_20px_rgba(250,204,21,0.4)] flex items-center gap-2 border-2 border-black/10">
+        <motion.div 
+          animate={{ scale: [1, 1.4, 1] }}
+          transition={{ repeat: Infinity, duration: 1.5 }}
+          className="w-2 h-2 bg-black rounded-full" 
+        />
         Eksik Kadro
       </div>
     )}
@@ -193,9 +197,18 @@ export const Courts: React.FC = () => {
                 variant={lookingForPlayers ? 'primary' : 'secondary'}
                 size="xs"
                 onClick={() => setLookingForPlayers(!lookingForPlayers)}
-                className={cn("shrink-0 px-4 gap-2", lookingForPlayers ? "bg-yellow-500 text-black hover:bg-yellow-600" : "text-yellow-500 border-yellow-500/20 hover:bg-yellow-500/10")}
+                className={cn(
+                  "shrink-0 px-5 gap-2 h-10 font-black uppercase tracking-widest transition-all", 
+                  lookingForPlayers 
+                    ? "bg-yellow-400 text-black hover:bg-yellow-500 shadow-[0_0_15px_rgba(250,204,21,0.3)]" 
+                    : "text-yellow-400 border-yellow-400/30 hover:bg-yellow-400/10"
+                )}
               >
-                <div className={cn("w-2 h-2 rounded-full", lookingForPlayers ? "bg-black animate-pulse" : "bg-yellow-500 animate-pulse")} />
+                <motion.div 
+                  animate={lookingForPlayers ? { scale: [1, 1.3, 1] } : {}}
+                  transition={{ repeat: Infinity, duration: 2 }}
+                  className={cn("w-2 h-2 rounded-full", lookingForPlayers ? "bg-black" : "bg-yellow-400")} 
+                />
                 Eksik Kadro
               </Button>
               <div className="w-px h-6 bg-text-primary/10 shrink-0 self-center mx-1" />

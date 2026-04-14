@@ -1,8 +1,9 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Shield, Users, Trophy, Star, MapPin, Calendar, MessageSquare, Heart, ChevronRight, UserPlus } from 'lucide-react';
+import { X, Shield, Users, Trophy, Star, MapPin, Calendar, MessageSquare, Heart, ChevronRight, UserPlus, Camera } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Avatar, Button } from '../ui/UI';
+import { TeamLogo } from '../ui/TeamLogo';
 import { cn } from '@/lib/utils';
 import { TeamChemistryMeter } from '../TeamChemistry/TeamChemistryMeter';
 
@@ -15,7 +16,7 @@ export const TeamProfile: React.FC<TeamProfileProps> = ({ team, onClose }) => {
   const { showToast, currentUser, accentColor, t, requestTeamMembership, leaveTeamMembership, followTeam, unfollowTeam, setActiveProfileUserId, setActiveOverlay } = useAppContext();
   const [activeTab, setActiveTab] = React.useState<'about' | 'photos' | 'members' | 'reviews' | 'followers'>('about');
   
-  const membership = currentUser.teamMemberships.find(m => m.teamId === team.id);
+  const membership = currentUser.teamMemberships?.find(m => m.teamId === team.id);
   const isFollowing = currentUser.followedTeams?.includes(team.id);
 
   const handleJoinRequest = () => {
@@ -38,12 +39,24 @@ export const TeamProfile: React.FC<TeamProfileProps> = ({ team, onClose }) => {
     }
   };
 
+  const getEmoji = (branch: string) => {
+    switch(branch) {
+      case 'Football': return '⚽';
+      case 'Basketball': return '🏀';
+      case 'Tennis': return '🎾';
+      case 'Volleyball': return '🏐';
+      case 'Padel': return '🎾';
+      case 'Table Tennis': return '🏓';
+      default: return '🏆';
+    }
+  };
+
   const tabs = [
     { id: 'about', label: 'Hakkında', icon: Shield },
-    { id: 'photos', label: 'Fotoğraflar', icon: MapPin }, // Using MapPin as placeholder for gallery if needed, but let's use something else
+    { id: 'photos', label: 'Fotoğraflar', icon: Camera },
     { id: 'members', label: 'Üyeler', icon: Users },
     { id: 'reviews', label: 'Değerlendirmeler', icon: Star },
-    { id: 'followers', label: 'Takipçiler', icon: Heart },
+    { id: 'followers', label: 'Taraftarlar', icon: Users },
   ];
 
   return (
@@ -77,16 +90,6 @@ export const TeamProfile: React.FC<TeamProfileProps> = ({ team, onClose }) => {
           
           <div className="absolute top-4 right-4 flex gap-2 z-20">
             <button 
-              onClick={handleFollowToggle}
-              className={cn(
-                "w-10 h-10 backdrop-blur-md rounded-full flex items-center justify-center transition-all",
-                isFollowing ? "bg-red-500/20 text-red-500" : "bg-white/10 text-white hover:bg-white/20"
-              )}
-              style={isFollowing ? { borderColor: 'rgba(239, 68, 68, 0.3)', borderWidth: '1px' } : {}}
-            >
-              <Heart size={20} fill={isFollowing ? "currentColor" : "none"} />
-            </button>
-            <button 
               onClick={onClose}
               className="w-10 h-10 bg-white/10 backdrop-blur-md hover:bg-white/20 rounded-full flex items-center justify-center text-white transition-all"
             >
@@ -96,11 +99,15 @@ export const TeamProfile: React.FC<TeamProfileProps> = ({ team, onClose }) => {
 
           {/* Profile Info Overlay */}
           <div className="absolute bottom-0 left-0 w-full p-6 flex items-end gap-6">
-            <div className="w-28 h-28 cut-corner-sm bg-bg-card border-4 border-white/10 flex items-center justify-center text-6xl shadow-2xl relative z-10">
-              {team.logo}
-            </div>
+            <TeamLogo 
+              teamName={team.name} 
+              fallbackLogo={team.logo} 
+              size="xl" 
+              className="border-4 border-white/10 relative z-10" 
+            />
             <div className="flex-1 pb-2">
               <div className="flex items-center gap-2 mb-2">
+                <span className="text-2xl">{getEmoji(team.branch)}</span>
                 <h2 className="text-3xl font-display font-black text-white italic uppercase tracking-tighter leading-none">
                   {team.name}
                 </h2>
@@ -128,7 +135,7 @@ export const TeamProfile: React.FC<TeamProfileProps> = ({ team, onClose }) => {
             <div className="w-[1px] h-8 bg-white/10" />
             <div className="text-center">
               <div className="text-lg font-black text-white leading-none">1.2K</div>
-              <div className="text-[9px] font-bold text-white/40 uppercase tracking-widest">Takipçi</div>
+              <div className="text-[9px] font-bold text-white/40 uppercase tracking-widest">Taraftar</div>
             </div>
             <div className="w-[1px] h-8 bg-white/10" />
             <div className="text-center">
@@ -137,6 +144,14 @@ export const TeamProfile: React.FC<TeamProfileProps> = ({ team, onClose }) => {
             </div>
           </div>
           <div className="flex gap-2">
+            <Button 
+              variant={isFollowing ? "secondary" : "primary"} 
+              className="px-6 h-10 font-black uppercase italic tracking-tighter"
+              style={!isFollowing ? { backgroundColor: accentColor } : {}}
+              onClick={handleFollowToggle}
+            >
+              {isFollowing ? 'Taraftarlıktan Çık' : 'Taraftar Ol'}
+            </Button>
             <Button 
               variant={!membership ? "primary" : membership.status === 'pending' ? "warning" : "secondary"} 
               className={cn(
@@ -199,13 +214,7 @@ export const TeamProfile: React.FC<TeamProfileProps> = ({ team, onClose }) => {
                     </p>
                   </div>
                   <div className="space-y-4">
-                    <h3 className="text-lg font-black uppercase italic tracking-tight flex items-center gap-2">
-                      <div className="w-1.5 h-6 bg-orange-500" />
-                      Vizyon & Misyon
-                    </h3>
-                    <p className="text-sm text-white/70 leading-relaxed">
-                      Gelecek 5 yıl içerisinde ulusal turnuvalarda temsil edilen, kendi tesislerine sahip ve altyapıdan sporcu yetiştiren bir kulüp olma yolunda emin adımlarla ilerliyoruz.
-                    </p>
+                    <TeamChemistryMeter team={team} size="md" />
                   </div>
                 </div>
 
@@ -263,7 +272,7 @@ export const TeamProfile: React.FC<TeamProfileProps> = ({ team, onClose }) => {
                       >
                         <Avatar src={admin.avatar} size="md" className="group-hover:scale-110 transition-transform" />
                         <div>
-                          <div className="text-xs font-bold text-white group-hover:text-accent" style={{ '--accent-color': accentColor } as any}>{admin.name}</div>
+                          <div className="text-xs font-bold text-white transition-colors group-hover:text-[var(--accent-color)]" style={{ '--accent-color': accentColor } as any}>{admin.name}</div>
                           <div className="text-[10px] text-white/40 uppercase tracking-widest font-bold">{admin.role}</div>
                         </div>
                       </div>
@@ -320,7 +329,7 @@ export const TeamProfile: React.FC<TeamProfileProps> = ({ team, onClose }) => {
                     <div className="flex items-center gap-4">
                       <Avatar src={member.avatar} size="md" className="group-hover:scale-110 transition-transform" />
                       <div>
-                        <div className="text-sm font-bold text-white transition-colors group-hover:text-accent" style={{ '--accent-color': accentColor } as any}>{member.name}</div>
+                        <div className="text-sm font-bold text-white transition-colors group-hover:text-[var(--accent-color)]" style={{ '--accent-color': accentColor } as any}>{member.name}</div>
                         <div className="text-[10px] text-white/40 uppercase tracking-widest font-bold">{member.role}</div>
                       </div>
                     </div>
@@ -392,7 +401,7 @@ export const TeamProfile: React.FC<TeamProfileProps> = ({ team, onClose }) => {
                   <div key={i} className="bg-white/5 border border-white/5 p-4 rounded-2xl flex items-center gap-3 hover:bg-white/10 transition-all cursor-pointer group">
                     <Avatar src={`https://i.pravatar.cc/150?u=follower${i}`} size="md" />
                     <div className="flex-1 min-w-0">
-                      <div className="text-xs font-bold text-white truncate transition-colors group-hover:text-accent" style={{ '--accent-color': accentColor } as any}>Takipçi {i + 1}</div>
+                      <div className="text-xs font-bold text-white truncate transition-colors group-hover:text-[var(--accent-color)]" style={{ '--accent-color': accentColor } as any}>Taraftar {i + 1}</div>
                       <div className="text-[9px] text-white/40 uppercase tracking-widest font-bold">@user_{i}</div>
                     </div>
                     <Button variant="ghost" size="icon" className="w-8 h-8 rounded-full">
