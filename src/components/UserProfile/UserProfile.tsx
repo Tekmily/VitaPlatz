@@ -923,7 +923,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                       variant="secondary" 
                       size="sm" 
                       className="cut-corner-sm px-6"
-                      onClick={() => showToast('Yardım merkezi yakında!')}
+                      onClick={() => setActiveOverlay('help-center')}
                     >
                       AÇ
                     </Button>

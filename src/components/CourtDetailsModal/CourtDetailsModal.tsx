@@ -106,103 +106,109 @@ const PositionPopover: React.FC<{
   const mateGroups = currentUser.mateGroups || [];
 
   return (
-    <motion.div 
-      initial={{ opacity: 0, scale: 0.9, y: 10 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
-      className="absolute z-[100] bottom-full mb-4 left-1/2 -translate-x-1/2 w-72 bg-black/30 backdrop-blur-3xl border border-white/10 shadow-2xl overflow-hidden logo-style-card !p-0"
-    >
-      <div className="p-3 border-b border-white/10 flex items-center justify-between bg-white/5">
-        <span className="text-[10px] font-black uppercase tracking-widest" style={{ color: accentColor }}>{pos} {currentSelection ? 'DÜZENLE' : 'SEÇİMİ'}</span>
-        <button onClick={onClose} className="text-white/40 hover:text-white transition-colors"><X size={14} /></button>
-      </div>
-      
-      <div className="flex border-b border-white/10 bg-white/5">
-        <button onClick={() => setTab('me')} className={cn("flex-1 py-2.5 text-[9px] font-black uppercase tracking-widest transition-all", tab === 'me' ? "" : "text-white/40 hover:bg-white/5")} style={tab === 'me' ? { color: accentColor, backgroundColor: `${accentColor}1a` } : {}}>Kendim</button>
-        <button onClick={() => setTab('groups')} className={cn("flex-1 py-2.5 text-[9px] font-black uppercase tracking-widest transition-all", tab === 'groups' ? "" : "text-white/40 hover:bg-white/5")} style={tab === 'groups' ? { color: accentColor, backgroundColor: `${accentColor}1a` } : {}}>Gruplar</button>
-        <button onClick={() => setTab('friends')} className={cn("flex-1 py-2.5 text-[9px] font-black uppercase tracking-widest transition-all", tab === 'friends' ? "" : "text-white/40 hover:bg-white/5")} style={tab === 'friends' ? { color: accentColor, backgroundColor: `${accentColor}1a` } : {}}>Arkadaşlar</button>
-      </div>
-
-      <div className="p-2.5 space-y-2.5">
-        {currentSelection && (
-          <Button 
-            variant="secondary" 
-            className="w-full py-1.5 bg-red-500/20 text-red-500 border-red-500/30 hover:bg-red-500/30 text-[9px] h-8 font-black uppercase tracking-widest"
-            onClick={() => onSelect(null)}
-          >
-            SEÇİMİ İPTAL ET
-          </Button>
-        )}
-
-        {tab === 'me' && (
-          <button 
-            disabled={selectedUserIds.includes(currentUser.id) && currentSelection !== currentUser.id}
-            onClick={() => onSelect(currentUser.id)}
-            className={cn(
-              "w-full flex items-center gap-2.5 p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 transition-all text-left group",
-              selectedUserIds.includes(currentUser.id) && currentSelection !== currentUser.id && "opacity-50 grayscale cursor-not-allowed"
-            )}
-          >
-            <img src={currentUser.avatar} className="w-8 h-8 rounded-full border-2 transition-all" style={{ borderColor: `${accentColor}33` }} />
-            <div>
-              <div className="text-[11px] font-black text-white uppercase tracking-tight">Kendim İçin Seç</div>
-              <div className="text-[8px] text-white/40 uppercase font-black tracking-tighter">Pozisyonu sen dolduracaksın</div>
-            </div>
-          </button>
-        )}
-
-        {(tab === 'groups' || tab === 'friends') && (
-          <div className="relative">
-            <Search size={12} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/20" />
-            <input 
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Arkadaş veya grup ara..."
-              className="w-full bg-white/5 border border-white/10 rounded-lg py-2 pl-9 pr-3 text-[10px] text-white outline-none transition-all placeholder:text-white/10 font-bold"
-              style={{ '--focus-border': accentColor } as any}
-            />
+    <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+      <motion.div 
+        initial={{ opacity: 0, scale: 0.9, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.9, y: 20 }}
+        className="w-full max-w-[320px] bg-black/40 backdrop-blur-3xl border border-white/10 shadow-2xl overflow-hidden logo-style-card !p-0"
+      >
+        <div className="p-4 border-b border-white/10 flex items-center justify-between bg-white/5">
+          <div className="flex flex-col">
+            <span className="text-[10px] font-black uppercase tracking-widest" style={{ color: accentColor }}>{pos} {currentSelection ? 'DÜZENLE' : 'SEÇİMİ'}</span>
+            <span className="text-[8px] text-white/40 font-bold uppercase">Pozisyon için oyuncu belirle</span>
           </div>
-        )}
+          <button onClick={onClose} className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-white/40 hover:text-white transition-colors"><X size={16} /></button>
+        </div>
+        
+        <div className="flex border-b border-white/10 bg-white/5">
+          <button onClick={() => setTab('me')} className={cn("flex-1 py-3 text-[9px] font-black uppercase tracking-widest transition-all", tab === 'me' ? "" : "text-white/40 hover:bg-white/5")} style={tab === 'me' ? { color: accentColor, backgroundColor: `${accentColor}1a` } : {}}>Kendim</button>
+          <button onClick={() => setTab('groups')} className={cn("flex-1 py-3 text-[9px] font-black uppercase tracking-widest transition-all", tab === 'groups' ? "" : "text-white/40 hover:bg-white/5")} style={tab === 'groups' ? { color: accentColor, backgroundColor: `${accentColor}1a` } : {}}>Gruplar</button>
+          <button onClick={() => setTab('friends')} className={cn("flex-1 py-3 text-[9px] font-black uppercase tracking-widest transition-all", tab === 'friends' ? "" : "text-white/40 hover:bg-white/5")} style={tab === 'friends' ? { color: accentColor, backgroundColor: `${accentColor}1a` } : {}}>Arkadaşlar</button>
+        </div>
 
-        <div className="max-h-40 overflow-y-auto no-scrollbar space-y-1 pr-1">
-          {tab === 'friends' && friends.map(friend => (
-            <button 
-              key={friend.id}
-              onClick={() => onSelect(friend.id)}
-              className="w-full flex items-center gap-2.5 p-2 rounded-lg hover:bg-white/10 transition-all text-left border border-transparent hover:border-white/5 group"
+        <div className="p-4 space-y-4">
+          {currentSelection && (
+            <Button 
+              variant="secondary" 
+              className="w-full py-2 bg-red-500/20 text-red-500 border-red-500/30 hover:bg-red-500/30 text-[10px] h-10 font-black uppercase tracking-widest"
+              onClick={() => onSelect(null)}
             >
-              <img src={friend.avatar} className="w-7 h-7 rounded-full border border-white/10 group-hover:border-accent transition-all" style={{ '--accent-color': accentColor } as any} />
+              SEÇİMİ İPTAL ET
+            </Button>
+          )}
+
+          {tab === 'me' && (
+            <button 
+              disabled={selectedUserIds.includes(currentUser.id) && currentSelection !== currentUser.id}
+              onClick={() => onSelect(currentUser.id)}
+              className={cn(
+                "w-full flex items-center gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/5 transition-all text-left group",
+                selectedUserIds.includes(currentUser.id) && currentSelection !== currentUser.id && "opacity-50 grayscale cursor-not-allowed"
+              )}
+            >
+              <img src={currentUser.avatar} className="w-10 h-10 rounded-full border-2 transition-all" style={{ borderColor: `${accentColor}33` }} />
               <div>
-                <div className="text-[10px] font-black text-white uppercase tracking-tight">{friend.name}</div>
-                <div className="text-[8px] text-white/40 font-black uppercase tracking-tighter">@{friend.username}</div>
+                <div className="text-xs font-black text-white uppercase tracking-tight">Kendim İçin Seç</div>
+                <div className="text-[9px] text-white/40 uppercase font-black tracking-tighter">Pozisyonu sen dolduracaksın</div>
               </div>
             </button>
-          ))}
-          
-          {tab === 'groups' && mateGroups.map(group => (
-            <div key={group.id} className="space-y-1 pt-2 first:pt-0">
-              <div className="text-[8px] font-black uppercase px-2 mb-0.5 tracking-widest" style={{ color: `${accentColor}66` }}>{group.name}</div>
-              {DEMO_USERS.filter(u => group.userIds.includes(u.id)).map(member => {
-                const isAlreadySelected = selectedUserIds.includes(member.id) && currentSelection !== member.id;
-                return (
-                  <button 
-                    key={member.id}
-                    disabled={isAlreadySelected}
-                    onClick={() => onSelect(member.id)}
-                    className={cn(
-                      "w-full flex items-center gap-2.5 p-2 rounded-lg hover:bg-white/10 transition-all text-left border border-transparent hover:border-white/5 group",
-                      isAlreadySelected && "opacity-50 grayscale cursor-not-allowed"
-                    )}
-                  >
-                    <img src={member.avatar} className="w-6 h-6 rounded-full border border-white/10 group-hover:border-accent transition-all" style={{ '--accent-color': accentColor } as any} />
-                    <div className="text-[9px] font-black text-white/80 uppercase tracking-tight">{member.name}</div>
-                  </button>
-                );
-              })}
+          )}
+
+          {(tab === 'groups' || tab === 'friends') && (
+            <div className="relative">
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/20" />
+              <input 
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Arkadaş veya grup ara..."
+                className="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-10 pr-3 text-xs text-white outline-none transition-all placeholder:text-white/10 font-bold"
+                style={{ '--focus-border': accentColor } as any}
+              />
             </div>
-          ))}
+          )}
+
+          <div className="max-h-60 overflow-y-auto no-scrollbar space-y-1.5 pr-1">
+            {tab === 'friends' && friends.map(friend => (
+              <button 
+                key={friend.id}
+                onClick={() => onSelect(friend.id)}
+                className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-white/10 transition-all text-left border border-transparent hover:border-white/5 group"
+              >
+                <img src={friend.avatar} className="w-8 h-8 rounded-full border border-white/10 group-hover:border-accent transition-all" style={{ '--accent-color': accentColor } as any} />
+                <div>
+                  <div className="text-xs font-black text-white uppercase tracking-tight">{friend.name}</div>
+                  <div className="text-[9px] text-white/40 font-black uppercase tracking-tighter">@{friend.username}</div>
+                </div>
+              </button>
+            ))}
+            
+            {tab === 'groups' && mateGroups.map(group => (
+              <div key={group.id} className="space-y-1.5 pt-3 first:pt-0">
+                <div className="text-[9px] font-black uppercase px-2 mb-1 tracking-widest" style={{ color: `${accentColor}66` }}>{group.name}</div>
+                {DEMO_USERS.filter(u => group.userIds.includes(u.id)).map(member => {
+                  const isAlreadySelected = selectedUserIds.includes(member.id) && currentSelection !== member.id;
+                  return (
+                    <button 
+                      key={member.id}
+                      disabled={isAlreadySelected}
+                      onClick={() => onSelect(member.id)}
+                      className={cn(
+                        "w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-white/10 transition-all text-left border border-transparent hover:border-white/5 group",
+                        isAlreadySelected && "opacity-50 grayscale cursor-not-allowed"
+                      )}
+                    >
+                      <img src={member.avatar} className="w-7 h-7 rounded-full border border-white/10 group-hover:border-accent transition-all" style={{ '--accent-color': accentColor } as any} />
+                      <div className="text-xs font-black text-white/80 uppercase tracking-tight">{member.name}</div>
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
-    </motion.div>
+      </motion.div>
+    </div>
   );
 };
 

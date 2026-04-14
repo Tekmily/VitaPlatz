@@ -9,6 +9,7 @@ import { FeedSkeleton } from './components/Feed/FeedSkeleton';
 import { MatchesSkeleton } from './components/Matches/MatchesSkeleton';
 import { GridSkeleton } from './components/ui/GridSkeleton';
 import { Feedback } from './components/Feedback/Feedback';
+import { HelpCenter } from './components/HelpCenter/HelpCenter';
 
 // ... (importlar aynı kalacak)
 
@@ -322,6 +323,7 @@ const AppContent: React.FC = () => {
         {activeOverlay === 'admin-ads' && isAdmin && <PlatzAdminAds />}
         {activeOverlay === 'admin-reviews' && isAdmin && <PlatzAdminReviews />}
         {activeOverlay === 'feedback' && <Feedback />}
+        {activeOverlay === 'help-center' && <HelpCenter />}
         {profileUser && (
           <UserProfile 
             user={profileUser} 

@@ -53,6 +53,10 @@ const CourtCard: React.FC<{ court: Court; onBook: () => void; onDetail: () => vo
     )}
     <div className="relative aspect-video rounded-xl overflow-hidden">
       <img src={court.image} alt={court.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" referrerPolicy="no-referrer" />
+      <div className="absolute top-2 left-2 bg-black/50 backdrop-blur-md px-2 py-1 rounded-lg text-white text-[10px] font-black flex items-center gap-1.5 border border-white/10">
+        <span>{court.sport === 'Football' ? '⚽' : court.sport === 'Basketball' ? '🏀' : court.sport === 'Tennis' ? '🎾' : court.sport === 'Volleyball' ? '🏐' : court.sport === 'Padel' ? '🎾' : '🏆'}</span>
+        <span className="uppercase tracking-widest">{court.sport}</span>
+      </div>
       <div className="absolute top-2 right-2 bg-black/50 backdrop-blur-md px-2 py-1 rounded-lg text-white text-xs font-bold flex items-center gap-1">
         <Star size={12} className="text-yellow-400 fill-yellow-400" /> {court.rating}
       </div>
