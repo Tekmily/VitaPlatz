@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Search, TrendingUp, Grid, MapPin, Users, Heart, MessageCircle, X } from 'lucide-react';
 import { Avatar, Badge, Button } from '../ui/UI';
 import { cn } from '@/lib/utils';
@@ -16,6 +16,7 @@ export const Explore: React.FC = () => {
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [isLoadingVideo, setIsLoadingVideo] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
 
   const TRENDING_HASHTAGS = sportsData.slice(0, 12).map(s => `#${s.id.toLowerCase().replace(/\s+/g, '')}`);
 
@@ -95,15 +96,22 @@ export const Explore: React.FC = () => {
       </div>
 
       {/* Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 md:gap-4">
+      <div 
+        className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 md:gap-4"
+        style={{
+          maskImage: 'linear-gradient(to bottom, transparent, black 20px, black calc(100% - 20px), transparent)',
+          WebkitMaskImage: 'linear-gradient(to bottom, transparent, black 20px, black calc(100% - 20px), transparent)'
+        }}
+      >
         {sportsData.map((sport, i) => {
           const imgSrc = sport.image;
           return (
             <motion.div
               key={sport.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.02 }}
+              initial={shouldReduceMotion ? { opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' } : { opacity: 0, scale: 0.8, y: 50, filter: 'blur(10px)' }}
+              whileInView={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
+              viewport={{ once: false, margin: "-10% 0px -10% 0px" }}
+              transition={{ duration: shouldReduceMotion ? 0 : 0.5, type: "spring", bounce: 0.2 }}
               className={cn(
                 'explore-card aspect-square group',
                 i % 7 === 0 ? 'sm:col-span-2 sm:row-span-2' : ''

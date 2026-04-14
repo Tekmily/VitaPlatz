@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Wallet, CreditCard, ArrowUpRight, ArrowDownLeft, Zap, Trophy, Diamond, History, Clock, Search, Filter, RefreshCcw, CheckCircle2, AlertCircle, X, Lock } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Button, Badge } from '../ui/UI';
@@ -9,6 +9,7 @@ import { processSecurePayment } from '@/services/paymentService';
 export const Payment: React.FC = () => {
   const { currentUser, showToast, updateCurrentUser, setActiveTab, accentColor } = useAppContext();
   const [filter, setFilter] = useState<'all' | 'purchase' | 'refund'>('all');
+  const shouldReduceMotion = useReducedMotion();
   const [showTopUp, setShowTopUp] = useState(false);
   const [showWithdraw, setShowWithdraw] = useState(false);
   const [topUpAmount, setTopUpAmount] = useState<number | null>(null);
@@ -533,15 +534,22 @@ export const Payment: React.FC = () => {
           </div>
         </div>
 
-        <div className="space-y-3">
+        <div 
+          className="space-y-3"
+          style={{
+            maskImage: 'linear-gradient(to bottom, transparent, black 20px, black calc(100% - 20px), transparent)',
+            WebkitMaskImage: 'linear-gradient(to bottom, transparent, black 20px, black calc(100% - 20px), transparent)'
+          }}
+        >
           <AnimatePresence mode="popLayout">
             {filteredTransactions.map((t, i) => (
               <motion.div
                 key={t.id}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
+                initial={shouldReduceMotion ? { opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' } : { opacity: 0, scale: 0.8, y: 50, filter: 'blur(10px)' }}
+                whileInView={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
+                viewport={{ once: false, margin: "-10% 0px -10% 0px" }}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.5, type: "spring", bounce: 0.2 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ delay: i * 0.05 }}
               >
                 <TransactionItem 
                   {...t}

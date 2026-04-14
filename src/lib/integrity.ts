@@ -92,18 +92,27 @@ export const IntegritySystem = {
   },
 
   startBackgroundMonitor: () => {
-    // İlk kontrolü hemen yap
-    IntegritySystem.validate();
+    // requestIdleCallback polyfill
+    const runWhenIdle = (cb: () => void) => {
+      if ('requestIdleCallback' in window) {
+        (window as any).requestIdleCallback(cb);
+      } else {
+        setTimeout(cb, 1);
+      }
+    };
+
+    // İlk kontrolü tarayıcı boşta kaldığında yap
+    runWhenIdle(() => IntegritySystem.validate());
 
     // Arka planda her 30 saniyede bir sessizce kontrol etmeye devam et
     setInterval(() => {
-      IntegritySystem.validate();
+      runWhenIdle(() => IntegritySystem.validate());
     }, 30000);
 
     // Kullanıcı sekmeye geri döndüğünde (uygulama tekrar aktif olduğunda) kontrol et
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
-        IntegritySystem.validate();
+        runWhenIdle(() => IntegritySystem.validate());
       }
     });
   }

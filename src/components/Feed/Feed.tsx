@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Heart, MessageCircle, Share2, Bookmark, MoreHorizontal, PlusSquare, Gift, UserPlus, UserCheck, Eye, Activity, Brain, Flame, Zap, Target, Trophy, History, Repeat, Pin, PinOff, Sparkles, Bell, Send, Plus, MapPin, Clock } from 'lucide-react';
 import { Post, DEMO_USERS, DEMO_POSTS, DEMO_COURTS } from '@/types';
 import { SPORT_ROLES } from '@/constants/roles';
@@ -17,6 +17,7 @@ export const Feed: React.FC = () => {
   const [selectedStoryUser, setSelectedStoryUser] = React.useState<any | null>(null);
   const stories = DEMO_USERS.filter(u => u.hasStory || u.isLive);
   const listRef = useRef<any>(null);
+  const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
     if (activePostId) {
@@ -73,10 +74,10 @@ export const Feed: React.FC = () => {
           {/* Create Story Button */}
           <motion.div 
             className="flex flex-col items-center gap-2 shrink-0 ml-2"
-            initial={{ opacity: 0, scale: 0.5, filter: 'blur(4px)' }}
+            initial={shouldReduceMotion ? { opacity: 1, scale: 1, filter: 'blur(0px)' } : { opacity: 0, scale: 0.5, filter: 'blur(4px)' }}
             whileInView={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
             viewport={{ once: false, margin: "0px -20px 0px -20px" }}
-            transition={{ duration: 0.4, type: "spring", bounce: 0.3 }}
+            transition={{ duration: shouldReduceMotion ? 0 : 0.4, type: "spring", bounce: 0.3 }}
           >
             <div 
               onClick={() => setActiveOverlay('story-create')}
@@ -95,10 +96,10 @@ export const Feed: React.FC = () => {
             <motion.div 
               key={user.id} 
               className="flex flex-col items-center gap-2 shrink-0"
-              initial={{ opacity: 0, scale: 0.5, filter: 'blur(4px)' }}
+              initial={shouldReduceMotion ? { opacity: 1, scale: 1, filter: 'blur(0px)' } : { opacity: 0, scale: 0.5, filter: 'blur(4px)' }}
               whileInView={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
               viewport={{ once: false, margin: "0px -20px 0px -20px" }}
-              transition={{ duration: 0.4, type: "spring", bounce: 0.3 }}
+              transition={{ duration: shouldReduceMotion ? 0 : 0.4, type: "spring", bounce: 0.3 }}
             >
               <div 
                 className="w-16 h-16 cut-corner p-[2px] bg-gradient-to-tr from-red-600 to-orange-500 cursor-pointer hover:scale-105 transition-transform relative group"
@@ -128,10 +129,10 @@ export const Feed: React.FC = () => {
             <motion.div 
               key={user.id} 
               className="flex flex-col items-center gap-2 shrink-0"
-              initial={{ opacity: 0, scale: 0.5, filter: 'blur(4px)' }}
+              initial={shouldReduceMotion ? { opacity: 1, scale: 1, filter: 'blur(0px)' } : { opacity: 0, scale: 0.5, filter: 'blur(4px)' }}
               whileInView={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
               viewport={{ once: false, margin: "0px -20px 0px -20px" }}
-              transition={{ duration: 0.4, type: "spring", bounce: 0.3 }}
+              transition={{ duration: shouldReduceMotion ? 0 : 0.4, type: "spring", bounce: 0.3 }}
             >
               <div 
                 className="w-16 h-16 cut-corner p-[2px] cursor-pointer hover:scale-105 transition-transform relative group"
@@ -170,10 +171,11 @@ export const Feed: React.FC = () => {
               <motion.div 
                 key={post.id} 
                 className="break-inside-avoid mb-4"
-                initial={{ opacity: 0, scale: 0.8, y: 50, filter: 'blur(10px)' }}
+                style={{ contentVisibility: 'auto', containIntrinsicSize: '0 500px' }}
+                initial={shouldReduceMotion ? { opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' } : { opacity: 0, scale: 0.8, y: 50, filter: 'blur(10px)' }}
                 whileInView={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
                 viewport={{ once: false, margin: "-10% 0px -10% 0px" }}
-                transition={{ duration: 0.5, type: "spring", bounce: 0.2 }}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.5, type: "spring", bounce: 0.2 }}
               >
                 <PostCard post={post} />
               </motion.div>

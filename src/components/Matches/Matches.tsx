@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Radio, Calendar, CheckCircle2, ChevronRight, Activity } from 'lucide-react';
 import { DEMO_MATCHS, SportBranch } from '@/types';
 import { SPORTS_DATA } from '@/constants';
@@ -14,6 +14,7 @@ export const Matches: React.FC = () => {
   const { activeMatchId, setActiveMatchId, matches, sportsData, accentColor } = useAppContext();
   const [filter, setFilter] = useState<'all' | 'live' | 'upcoming' | 'finished'>('all');
   const [selectedSport, setSelectedSport] = useState<SportBranch | 'All'>('All');
+  const shouldReduceMotion = useReducedMotion();
   
   const selectedMatch = activeMatchId ? matches.find(m => m.id === activeMatchId) : null;
 
@@ -77,9 +78,23 @@ export const Matches: React.FC = () => {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+      <div 
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4"
+        style={{
+          maskImage: 'linear-gradient(to bottom, transparent, black 20px, black calc(100% - 20px), transparent)',
+          WebkitMaskImage: 'linear-gradient(to bottom, transparent, black 20px, black calc(100% - 20px), transparent)'
+        }}
+      >
         {filteredMatches.map(match => (
-          <MatchCard key={match.id} match={match} onClick={() => setActiveMatchId(match.id)} />
+          <motion.div
+            key={match.id}
+            initial={shouldReduceMotion ? { opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' } : { opacity: 0, scale: 0.8, y: 50, filter: 'blur(10px)' }}
+            whileInView={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
+            viewport={{ once: false, margin: "-10% 0px -10% 0px" }}
+            transition={{ duration: shouldReduceMotion ? 0 : 0.5, type: "spring", bounce: 0.2 }}
+          >
+            <MatchCard match={match} onClick={() => setActiveMatchId(match.id)} />
+          </motion.div>
         ))}
       </div>
 

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { MapPin, Star, Calendar, Clock, ChevronRight, Map as MapIcon, List, Navigation, Globe, ExternalLink, ChevronDown, ChevronUp, UserPlus, Users, Handshake, Zap } from 'lucide-react';
 import { DEMO_COURTS, Court, SportBranch, DEMO_USERS } from '@/types';
 import { SPORTS_DATA } from '@/constants';
@@ -73,6 +73,7 @@ const CourtCard: React.FC<{ court: Court; onBook: () => void; onDetail: () => vo
 export const Courts: React.FC = () => {
   const { showToast, t, activeCourtId, setActiveCourtId, setCourtModalMode, settings, courtViewMode, setCourtViewMode, setActiveProfileUserId, currentUser, addMateToGroup, courts, accentColor } = useAppContext();
   const [mapType, setMapType] = useState<'vector' | 'satellite'>('vector');
+  const shouldReduceMotion = useReducedMotion();
 
   // Fix Leaflet icon issue
   const customIcon = L.divIcon({
@@ -272,7 +273,13 @@ export const Courts: React.FC = () => {
                 </div>
               )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 auto-rows-max">
+              <div 
+                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 auto-rows-max"
+                style={{
+                  maskImage: 'linear-gradient(to bottom, transparent, black 20px, black calc(100% - 20px), transparent)',
+                  WebkitMaskImage: 'linear-gradient(to bottom, transparent, black 20px, black calc(100% - 20px), transparent)'
+                }}
+              >
                 {filteredCourts.map(court => {
                   const positions = Object.values(court.positions) as any[];
                   const hasAvailable = positions.some(p => p.available);
@@ -280,19 +287,26 @@ export const Courts: React.FC = () => {
                   const hasMissingPlayers = hasAvailable && hasTaken;
 
                   return (
-                    <CourtCard 
-                      key={court.id} 
-                      court={court} 
-                      hasMissingPlayers={hasMissingPlayers}
-                      onBook={() => {
-                        setActiveCourtId(court.id);
-                        setCourtModalMode('booking');
-                      }} 
-                      onDetail={() => {
-                        setActiveCourtId(court.id);
-                        setCourtModalMode('details');
-                      }}
-                    />
+                    <motion.div
+                      key={court.id}
+                      initial={shouldReduceMotion ? { opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' } : { opacity: 0, scale: 0.8, y: 50, filter: 'blur(10px)' }}
+                      whileInView={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
+                      viewport={{ once: false, margin: "-10% 0px -10% 0px" }}
+                      transition={{ duration: shouldReduceMotion ? 0 : 0.5, type: "spring", bounce: 0.2 }}
+                    >
+                      <CourtCard 
+                        court={court} 
+                        hasMissingPlayers={hasMissingPlayers}
+                        onBook={() => {
+                          setActiveCourtId(court.id);
+                          setCourtModalMode('booking');
+                        }} 
+                        onDetail={() => {
+                          setActiveCourtId(court.id);
+                          setCourtModalMode('details');
+                        }}
+                      />
+                    </motion.div>
                   );
                 })}
               </div>

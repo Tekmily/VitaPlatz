@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Trophy, ChevronRight } from 'lucide-react';
 import { DEMO_USERS } from '@/types';
 import { Avatar, Button } from '../ui/UI';
@@ -9,6 +9,7 @@ import { useAppContext } from '@/context/AppContext';
 export const Leaderboard: React.FC = () => {
   const { showToast, setActiveProfileUserId, accentColor } = useAppContext();
   const [filter, setFilter] = useState<'xp' | 'wins' | 'streak'>('xp');
+  const shouldReduceMotion = useReducedMotion();
   const sortedUsers = [...DEMO_USERS].sort((a, b) => b.xp - a.xp);
   const top3 = sortedUsers.slice(0, 3);
   const rest = sortedUsers.slice(3);
@@ -91,13 +92,20 @@ export const Leaderboard: React.FC = () => {
       </div>
 
       {/* List */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+      <div 
+        className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4"
+        style={{
+          maskImage: 'linear-gradient(to bottom, transparent, black 20px, black calc(100% - 20px), transparent)',
+          WebkitMaskImage: 'linear-gradient(to bottom, transparent, black 20px, black calc(100% - 20px), transparent)'
+        }}
+      >
         {rest.map((user, i) => (
           <motion.div 
             key={user.id}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.05 }}
+            initial={shouldReduceMotion ? { opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' } : { opacity: 0, scale: 0.8, y: 50, filter: 'blur(10px)' }}
+            whileInView={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
+            viewport={{ once: false, margin: "-10% 0px -10% 0px" }}
+            transition={{ duration: shouldReduceMotion ? 0 : 0.5, type: "spring", bounce: 0.2 }}
             className="flex flex-col items-center justify-center p-6 central-card group hover:bg-text-primary/10 transition-all cursor-pointer relative overflow-hidden text-center gap-4" 
             onClick={() => setActiveProfileUserId(user.id)}
           >

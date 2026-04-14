@@ -12,6 +12,7 @@ import { LANGUAGES, DEMO_MATCHS } from '@/types';
 import { cn } from '@/lib/utils';
 import { Avatar, Button, Input } from '../ui/UI';
 import { LastMinuteDealsMarquee } from './LastMinuteDealsMarquee';
+import { loadReels, loadLive, loadMatches, loadCourts, loadTeams, loadLeaderboard, loadPayment } from '@/App';
 
 export const Sidebar: React.FC = () => {
   const { activeTab, setActiveTab, language, currentUser, setActiveOverlay, activeOverlay, setActiveProfileUserId, showToast, isSidebarCollapsed, setIsSidebarCollapsed, logout, accentColor, t } = useAppContext();
@@ -20,14 +21,14 @@ export const Sidebar: React.FC = () => {
   const menuItems = [
     { icon: Home, label: t('feed'), id: 0 },
     { icon: Search, label: t('explore'), id: 1 },
-    { icon: PlaySquare, label: t('reels'), id: 2 },
-    { icon: Radio, label: t('live'), id: 3 },
-    { icon: Trophy, label: t('matches'), id: 4 },
-    { icon: MapPin, label: t('courts'), id: 5 },
-    { icon: Users, label: t('teams'), id: 6 },
+    { icon: PlaySquare, label: t('reels'), id: 2, preload: loadReels },
+    { icon: Radio, label: t('live'), id: 3, preload: loadLive },
+    { icon: Trophy, label: t('matches'), id: 4, preload: loadMatches },
+    { icon: MapPin, label: t('courts'), id: 5, preload: loadCourts },
+    { icon: Users, label: t('teams'), id: 6, preload: loadTeams },
     { icon: MessageSquare, label: 'Fan Hubları', id: 7 },
-    { icon: BarChart3, label: t('leaderboard'), id: 8 },
-    { icon: CreditCard, label: t('payment'), id: 9 },
+    { icon: BarChart3, label: t('leaderboard'), id: 8, preload: loadLeaderboard },
+    { icon: CreditCard, label: t('payment'), id: 9, preload: loadPayment },
   ];
 
   const filteredMenuItems = isAdmin 
@@ -69,6 +70,8 @@ export const Sidebar: React.FC = () => {
           <button
             key={item.id}
             onClick={() => item.isOverlay ? setActiveOverlay(item.id) : setActiveTab(item.id)}
+            onMouseEnter={() => item.preload && item.preload()}
+            onTouchStart={() => item.preload && item.preload()}
             className={cn(
               'nav-button',
               (activeTab === item.id || activeOverlay === item.id) ? 'nav-button-active' : 'nav-button-inactive'
@@ -160,14 +163,14 @@ export const BottomNav: React.FC = () => {
   const navItems = [
     { icon: Home, id: 0, label: t('feed') },
     { icon: Search, id: 1, label: t('explore') },
-    { icon: PlaySquare, id: 2, label: t('reels') },
-    { icon: Radio, id: 3, label: t('live') },
-    { icon: Trophy, id: 4, label: t('matches') },
-    { icon: MapPin, id: 5, label: t('courts') },
-    { icon: Users, id: 6, label: t('teams') },
+    { icon: PlaySquare, id: 2, label: t('reels'), preload: loadReels },
+    { icon: Radio, id: 3, label: t('live'), preload: loadLive },
+    { icon: Trophy, id: 4, label: t('matches'), preload: loadMatches },
+    { icon: MapPin, id: 5, label: t('courts'), preload: loadCourts },
+    { icon: Users, id: 6, label: t('teams'), preload: loadTeams },
     { icon: MessageSquare, id: 7, label: 'Fan Hubları' },
-    { icon: BarChart3, id: 8, label: t('leaderboard') },
-    { icon: CreditCard, id: 9, label: t('payment') },
+    { icon: BarChart3, id: 8, label: t('leaderboard'), preload: loadLeaderboard },
+    { icon: CreditCard, id: 9, label: t('payment'), preload: loadPayment },
   ];
 
   const visibleItems = navItems.slice(0, 4);
@@ -184,6 +187,8 @@ export const BottomNav: React.FC = () => {
           <button
             key={item.label}
             onClick={() => item.isOverlay ? setActiveOverlay(item.id) : setActiveTab(item.id)}
+            onMouseEnter={() => item.preload && item.preload()}
+            onTouchStart={() => item.preload && item.preload()}
             className={cn(
               'flex flex-col items-center justify-center transition-all shrink-0 relative group w-9 h-9 cut-corner bg-transparent cursor-pointer',
               (activeTab === item.id || activeOverlay === item.id)
@@ -220,6 +225,8 @@ export const BottomNav: React.FC = () => {
                     }
                     setShowMore(false); 
                   }}
+                  onMouseEnter={() => item.preload && item.preload()}
+                  onTouchStart={() => item.preload && item.preload()}
                   className={cn(
                     "flex items-center gap-3 w-full p-2 text-sm transition-all rounded-lg",
                     (activeTab === item.id || activeOverlay === item.id)

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Users, Trophy, Star, Shield, ChevronRight, Brain, UserPlus, MapPin } from 'lucide-react';
 import { Button, Avatar } from '../ui/UI';
 import { SportBranch, DEMO_TEAMS, DEMO_USERS } from '@/types';
@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 export const Teams: React.FC = () => {
   const { showToast, setActiveTeamId } = useAppContext();
   const [selectedSport, setSelectedSport] = useState<SportBranch | 'All'>('All');
+  const shouldReduceMotion = useReducedMotion();
 
   const filteredTeams = selectedSport === 'All' 
     ? DEMO_TEAMS 
@@ -45,9 +46,23 @@ export const Teams: React.FC = () => {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 px-4 md:px-8">
+      <div 
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 px-4 md:px-8"
+        style={{
+          maskImage: 'linear-gradient(to bottom, transparent, black 20px, black calc(100% - 20px), transparent)',
+          WebkitMaskImage: 'linear-gradient(to bottom, transparent, black 20px, black calc(100% - 20px), transparent)'
+        }}
+      >
         {filteredTeams.map(team => (
-          <TeamCard key={team.id} team={team} onClick={() => setActiveTeamId(team.id)} />
+          <motion.div
+            key={team.id}
+            initial={shouldReduceMotion ? { opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' } : { opacity: 0, scale: 0.8, y: 50, filter: 'blur(10px)' }}
+            whileInView={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
+            viewport={{ once: false, margin: "-10% 0px -10% 0px" }}
+            transition={{ duration: shouldReduceMotion ? 0 : 0.5, type: "spring", bounce: 0.2 }}
+          >
+            <TeamCard team={team} onClick={() => setActiveTeamId(team.id)} />
+          </motion.div>
         ))}
       </div>
     </div>

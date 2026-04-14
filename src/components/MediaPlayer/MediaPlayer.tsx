@@ -55,6 +55,32 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
+  // Akıllı Medya Yönetimi (Viewport Tabanlı Render)
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            if (autoPlay) setPlaying(true);
+          } else {
+            setPlaying(false); // Ekranda değilse durdur
+          }
+        });
+      },
+      { threshold: 0.5 } // %50'si göründüğünde tetikle
+    );
+
+    if (containerRef.current) {
+      observer.observe(containerRef.current);
+    }
+
+    return () => {
+      if (containerRef.current) {
+        observer.unobserve(containerRef.current);
+      }
+    };
+  }, [autoPlay]);
+
   useEffect(() => {
     const handleFullscreenChange = () => {
       setIsFullscreen(screenfull.isFullscreen);
