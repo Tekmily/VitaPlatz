@@ -63,9 +63,21 @@ export const Feed: React.FC = () => {
 
       {/* Stories & Live Section */}
       <div className="w-full border-b border-white/5 bg-background/40 flex-shrink-0">
-        <div className="flex overflow-x-auto no-scrollbar px-2 py-4 gap-6 items-center">
+        <div 
+          className="flex overflow-x-auto no-scrollbar px-2 py-4 gap-6 items-center"
+          style={{
+            maskImage: 'linear-gradient(to right, transparent, black 20px, black calc(100% - 20px), transparent)',
+            WebkitMaskImage: 'linear-gradient(to right, transparent, black 20px, black calc(100% - 20px), transparent)'
+          }}
+        >
           {/* Create Story Button */}
-          <div className="flex flex-col items-center gap-2 shrink-0 ml-2">
+          <motion.div 
+            className="flex flex-col items-center gap-2 shrink-0 ml-2"
+            initial={{ opacity: 0, scale: 0.5, filter: 'blur(4px)' }}
+            whileInView={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+            viewport={{ once: false, margin: "0px -20px 0px -20px" }}
+            transition={{ duration: 0.4, type: "spring", bounce: 0.3 }}
+          >
             <div 
               onClick={() => setActiveOverlay('story-create')}
               className="w-16 h-16 cut-corner border-2 border-dashed border-white/20 flex items-center justify-center cursor-pointer transition-all group bg-white/5"
@@ -76,11 +88,18 @@ export const Feed: React.FC = () => {
               </div>
             </div>
             <span className="text-[10px] font-bold text-white/40 uppercase tracking-widest">Senin</span>
-          </div>
+          </motion.div>
 
           {/* Live Users - Featured Style */}
           {stories.filter(u => u.isLive).map((user) => (
-            <div key={user.id} className="flex flex-col items-center gap-2 shrink-0">
+            <motion.div 
+              key={user.id} 
+              className="flex flex-col items-center gap-2 shrink-0"
+              initial={{ opacity: 0, scale: 0.5, filter: 'blur(4px)' }}
+              whileInView={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+              viewport={{ once: false, margin: "0px -20px 0px -20px" }}
+              transition={{ duration: 0.4, type: "spring", bounce: 0.3 }}
+            >
               <div 
                 className="w-16 h-16 cut-corner p-[2px] bg-gradient-to-tr from-red-600 to-orange-500 cursor-pointer hover:scale-105 transition-transform relative group"
                 onClick={() => setSelectedStoryUser(user)}
@@ -101,12 +120,19 @@ export const Feed: React.FC = () => {
               <span className="text-[10px] font-bold text-red-500 uppercase tracking-widest truncate w-16 text-center">
                 {user.name.split(' ')[0]}
               </span>
-            </div>
+            </motion.div>
           ))}
 
           {/* Regular Stories */}
           {stories.filter(u => !u.isLive).map((user) => (
-            <div key={user.id} className="flex flex-col items-center gap-2 shrink-0">
+            <motion.div 
+              key={user.id} 
+              className="flex flex-col items-center gap-2 shrink-0"
+              initial={{ opacity: 0, scale: 0.5, filter: 'blur(4px)' }}
+              whileInView={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+              viewport={{ once: false, margin: "0px -20px 0px -20px" }}
+              transition={{ duration: 0.4, type: "spring", bounce: 0.3 }}
+            >
               <div 
                 className="w-16 h-16 cut-corner p-[2px] cursor-pointer hover:scale-105 transition-transform relative group"
                 style={{ backgroundColor: accentColor }}
@@ -125,19 +151,32 @@ export const Feed: React.FC = () => {
               <span className="text-[10px] font-bold text-white/60 uppercase tracking-widest truncate w-16 text-center">
                 {user.name.split(' ')[0]}
               </span>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>
 
       {/* Posts */}
-      <div className="flex-1 w-full overflow-y-auto custom-scrollbar">
+      <div 
+        className="flex-1 w-full overflow-y-auto custom-scrollbar"
+        style={{
+          maskImage: 'linear-gradient(to bottom, transparent, black 20px, black calc(100% - 20px), transparent)',
+          WebkitMaskImage: 'linear-gradient(to bottom, transparent, black 20px, black calc(100% - 20px), transparent)'
+        }}
+      >
         {sortedPosts.length > 0 ? (
           <div className="columns-1 md:columns-2 gap-4 w-full px-2 py-4 space-y-4">
             {sortedPosts.map((post) => (
-              <div key={post.id} className="break-inside-avoid">
+              <motion.div 
+                key={post.id} 
+                className="break-inside-avoid mb-4"
+                initial={{ opacity: 0, scale: 0.8, y: 50, filter: 'blur(10px)' }}
+                whileInView={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
+                viewport={{ once: false, margin: "-10% 0px -10% 0px" }}
+                transition={{ duration: 0.5, type: "spring", bounce: 0.2 }}
+              >
                 <PostCard post={post} />
-              </div>
+              </motion.div>
             ))}
           </div>
         ) : (

@@ -1,3 +1,5 @@
+(window as any)._VITA_Y = 'Y';
+(window as any)._VITA_F = 'F';
 export const SPORTS_DATA = [
   { id: 'Football', name: 'Futbol', emoji: '⚽', image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80' },
   { id: 'Basketball', name: 'Basketbol', emoji: '🏀', image: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=800&q=80' },

@@ -1,3 +1,5 @@
+(window as any)._VITA_T = 'T';
+(window as any)._VITA_E = 'E';
 export type SportBranch = 
   | 'Football' | 'Cricket' | 'Basketball' | 'Hockey' | 'Tennis' | 'Volleyball' 
   | 'Table Tennis' | 'Badminton' | 'Baseball' | 'Rugby' | 'Golf' | 'American Football' 

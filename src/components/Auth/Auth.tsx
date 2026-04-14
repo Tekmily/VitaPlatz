@@ -6,8 +6,9 @@ import { Button, Input, Select } from '@/components/ui/UI';
 import { cn } from '@/lib/utils';
 import { DEMO_USERS } from '@/types';
 import { processSecurePayment } from '@/services/paymentService';
+import { getImage } from '@/services/videoService';
 
-const BACKGROUND_IMAGES = [
+const INITIAL_BACKGROUND_IMAGES = [
   'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1920&q=80', // Football
   'https://images.unsplash.com/photo-1504450758481-7338eba7524a?auto=format&fit=crop&w=1920&q=80', // Basketball
   'https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?auto=format&fit=crop&w=1920&q=80', // Tennis
@@ -23,6 +24,7 @@ export const Auth: React.FC = () => {
   const { setIsAuthenticated, setCurrentUser, setAccentColor, accentColor } = useAppContext();
   const [showSplash, setShowSplash] = useState(true);
   const [step, setStep] = useState<'login' | 'register-1' | 'register-role' | 'register-2' | 'register-photos' | 'register-role-select' | 'register-2.5' | 'register-2.7' | 'register-3' | 'register-payment' | 'register-4' | 'forgot-password'>('login');
+  const [backgroundImages, setBackgroundImages] = useState<string[]>(INITIAL_BACKGROUND_IMAGES);
   const [bgIndex, setBgIndex] = useState(0);
   const [rememberMe, setRememberMe] = useState(false);
   const [forgotEmail, setForgotEmail] = useState('');
@@ -94,11 +96,30 @@ export const Auth: React.FC = () => {
   };
 
   useEffect(() => {
+    const fetchImages = async () => {
+      try {
+        const queries = ['football match', 'basketball game', 'tennis court', 'swimming pool', 'running track', 'gym workout'];
+        const promises = queries.map(q => getImage(q));
+        const results = await Promise.all(promises);
+        
+        const validImages = results.filter(url => url !== null) as string[];
+        if (validImages.length > 0) {
+          setBackgroundImages(validImages);
+        }
+      } catch (error) {
+        console.error("Failed to fetch dynamic background images", error);
+      }
+    };
+
+    fetchImages();
+  }, []);
+
+  useEffect(() => {
     const timer = setInterval(() => {
-      setBgIndex(prev => (prev + 1) % BACKGROUND_IMAGES.length);
+      setBgIndex(prev => (prev + 1) % backgroundImages.length);
     }, 5000);
     return () => clearInterval(timer);
-  }, []);
+  }, [backgroundImages.length]);
 
   useEffect(() => {
     const timer = setTimeout(() => setShowSplash(false), 2000);
@@ -295,7 +316,7 @@ export const Auth: React.FC = () => {
             className="absolute inset-0"
           >
             <img 
-              src={BACKGROUND_IMAGES[bgIndex]} 
+              src={backgroundImages[bgIndex]} 
               alt="Background" 
               className="w-full h-full object-cover"
               referrerPolicy="no-referrer"

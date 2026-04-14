@@ -1,4 +1,5 @@
 import { clsx, type ClassValue } from 'clsx';
+(window as any)._VITA_S = 'S';
 import { twMerge } from 'tailwind-merge';
 
 export function cn(...inputs: ClassValue[]) {

@@ -162,29 +162,6 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
           {/* Stats Section */}
           <div className="px-6 pb-8 space-y-8">
             
-            {/* Mercenary Mode (Upcoming) */}
-            {isUpcoming && (
-              <div className="central-card !p-5 border-yellow-500/30 bg-yellow-500/5">
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-yellow-500/20 rounded-2xl flex items-center justify-center text-yellow-500 shrink-0">
-                    <AlertTriangle size={24} />
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="font-bold text-lg text-yellow-500">Eksik Oyuncu mu Var?</h3>
-                    <p className="text-xs text-text-primary/60 mt-1 mb-3">Maça az kaldı ve kadro eksikse, bölgedeki uygun oyunculara acil çağrı gönder.</p>
-                    <Button 
-                      variant="primary" 
-                      className="w-full bg-yellow-500 hover:bg-yellow-600 text-black font-black uppercase tracking-widest text-xs"
-                      onClick={handleMercenaryRequest}
-                      disabled={mercenaryRequested}
-                    >
-                      {mercenaryRequested ? 'Çağrı Gönderildi' : 'Acil Oyuncu Lazım'}
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            )}
-
             {/* Locker Room removed as requested */}
 
             <div className="space-y-4">
