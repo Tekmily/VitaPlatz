@@ -2,29 +2,49 @@ import React, { useState, useRef, useEffect } from 'react';
 import ReactPlayer from 'react-player';
 const Player = ReactPlayer as any;
 import { motion, AnimatePresence } from 'motion/react';
-import { Play, Pause, FastForward } from 'lucide-react';
+import { Play, Pause, FastForward, Maximize, Minimize, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import screenfull from 'screenfull';
 
 interface ReelsPlayerProps {
   url: string;
   autoPlay?: boolean;
   className?: string;
+  onClose?: () => void;
 }
 
 export const ReelsPlayer: React.FC<ReelsPlayerProps> = ({ 
   url, 
   autoPlay = true,
-  className = "absolute inset-0 w-full h-full"
+  className = "absolute inset-0 w-full h-full",
+  onClose
 }) => {
   const [playing, setPlaying] = useState(autoPlay);
   const [played, setPlayed] = useState(0);
+  const [ready, setReady] = useState(false);
   const [isFastForwarding, setIsFastForwarding] = useState(false);
   const [showUI, setShowUI] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   
   const playerRef = useRef<any>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const uiTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const pressTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const isLongPress = useRef(false);
+
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(screenfull.isFullscreen);
+    };
+    if (screenfull.isEnabled) {
+      screenfull.on('change', handleFullscreenChange);
+    }
+    return () => {
+      if (screenfull.isEnabled) {
+        screenfull.off('change', handleFullscreenChange);
+      }
+    };
+  }, []);
 
   const triggerUI = () => {
     setShowUI(true);
@@ -33,8 +53,26 @@ export const ReelsPlayer: React.FC<ReelsPlayerProps> = ({
   };
 
   const handleCenterClick = () => {
-    setPlaying(!playing);
-    triggerUI();
+    if (playerRef.current) {
+      setPlaying(!playing);
+      triggerUI();
+    }
+  };
+
+  const handleToggleFullscreen = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (screenfull.isEnabled && containerRef.current) {
+      screenfull.toggle(containerRef.current);
+    }
+  };
+
+  const handleClose = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (isFullscreen) {
+      screenfull.exit();
+    } else if (onClose) {
+      onClose();
+    }
   };
 
   const handleSideClick = () => {
@@ -74,16 +112,25 @@ export const ReelsPlayer: React.FC<ReelsPlayerProps> = ({
   const isUIVisible = showUI || !playing || isFastForwarding;
 
   return (
-    <div className={cn("bg-black overflow-hidden relative", className)}>
+    <div 
+      ref={containerRef}
+      className={cn("bg-black overflow-hidden relative", className, isFullscreen && "w-screen h-screen")}
+    >
       <div className="absolute inset-0 pointer-events-none">
         <Player
           ref={playerRef}
           url={url}
           width="100%"
           height="100%"
-          playing={playing}
+          playing={playing && ready}
           playbackRate={isFastForwarding ? 2 : 1}
           onProgress={handleProgress as any}
+          onReady={() => {
+            setReady(true);
+            // Ensure it starts playing if autoPlay is true
+            if (autoPlay) setPlaying(true);
+          }}
+          onError={(e: any) => console.warn("Video playback error:", e)}
           playsinline
           loop
           muted={true}
@@ -91,6 +138,7 @@ export const ReelsPlayer: React.FC<ReelsPlayerProps> = ({
           config={{
             file: {
               attributes: {
+                referrerPolicy: 'no-referrer',
                 style: { objectFit: 'cover', width: '100%', height: '100%' }
               }
             },
@@ -112,6 +160,22 @@ export const ReelsPlayer: React.FC<ReelsPlayerProps> = ({
           onPointerLeave={handleRightPointerUp}
           onClick={handleSideClick}
         />
+      </div>
+
+      {/* Top Controls */}
+      <div className="absolute top-6 right-6 z-30 flex flex-col gap-4">
+        <button 
+          onClick={handleClose}
+          className="w-10 h-10 rounded-full bg-black/40 backdrop-blur-md border border-white/10 flex items-center justify-center text-white hover:bg-black/60 transition-all"
+        >
+          <X size={20} />
+        </button>
+        <button 
+          onClick={handleToggleFullscreen}
+          className="w-10 h-10 rounded-full bg-black/40 backdrop-blur-md border border-white/10 flex items-center justify-center text-white hover:bg-black/60 transition-all"
+        >
+          {isFullscreen ? <Minimize size={20} /> : <Maximize size={20} />}
+        </button>
       </div>
 
       {/* Center Play/Pause Icon */}

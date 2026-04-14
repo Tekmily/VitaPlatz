@@ -147,7 +147,17 @@ export const NewPostOverlay: React.FC = () => {
 
                 {selectedVideo && (
                   <div className="mt-4 relative rounded-2xl overflow-hidden aspect-video border border-white/10">
-                    <video src={selectedVideo} className="w-full h-full object-cover" autoPlay muted loop playsInline />
+                    <video 
+                      {...({
+                        src: selectedVideo, 
+                        className: "w-full h-full object-cover", 
+                        autoPlay: true, 
+                        muted: true, 
+                        loop: true, 
+                        playsInline: true, 
+                        referrerPolicy: "no-referrer"
+                      } as any)}
+                    />
                     <button 
                       onClick={() => setSelectedVideo(null)}
                       className="absolute top-2 right-2 w-8 h-8 bg-black/60 rounded-full flex items-center justify-center text-white"

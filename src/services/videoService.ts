@@ -3,31 +3,13 @@
  */
 
 const PEXELS_KEY = (import.meta as any).env.VITE_PEXELS_API_KEY || "vm17B5v2LvF9Q5n24LolqhbLx8nAOzpZoMeDesqcwgNGOn48YqwknBwN";
-const PIXABAY_KEY = (import.meta as any).env.VITE_PIXABAY_API_KEY || ""; // Use env if available, otherwise empty
+const PIXABAY_KEY = (import.meta as any).env.VITE_PIXABAY_API_KEY || "48619609-af38b3f146887737c64c49670"; // Use env if available, otherwise use provided key
 
 // =======================
 // 🎬 VIDEO (NORMAL)
 // =======================
 export async function getVideo(query: string): Promise<string | null> {
-  try {
-    const res = await fetch(
-      `https://api.pexels.com/v1/videos/search?query=${encodeURIComponent(query)}&per_page=1`,
-      { headers: { Authorization: PEXELS_KEY } }
-    );
-    if (res.ok) {
-      const data = await res.json();
-      if (data.videos?.length && data.videos[0].video_files?.length) {
-        const sortedFiles = data.videos[0].video_files.sort((a: any, b: any) => b.width - a.width);
-        return sortedFiles[0].link;
-      }
-    } else {
-      console.warn(`Pexels Video API warning: ${res.status}`);
-    }
-  } catch (err) {
-    console.warn("Pexels Video fetch failed, falling back...");
-  }
-
-  // fallback to Pixabay
+  // Primary: Pixabay (as requested by user)
   if (PIXABAY_KEY) {
     try {
       const res = await fetch(
@@ -43,8 +25,25 @@ export async function getVideo(query: string): Promise<string | null> {
         console.warn(`Pixabay Video API warning: ${res.status}`);
       }
     } catch (err) {
-      console.warn("Pixabay Video fetch failed, falling back...");
+      console.warn("Pixabay Video fetch failed, falling back to Pexels...");
     }
+  }
+
+  // Fallback: Pexels
+  try {
+    const res = await fetch(
+      `https://api.pexels.com/v1/videos/search?query=${encodeURIComponent(query)}&per_page=1`,
+      { headers: { Authorization: PEXELS_KEY } }
+    );
+    if (res.ok) {
+      const data = await res.json();
+      if (data.videos?.length && data.videos[0].video_files?.length) {
+        const sortedFiles = data.videos[0].video_files.sort((a: any, b: any) => b.width - a.width);
+        return sortedFiles[0].link;
+      }
+    }
+  } catch (err) {
+    console.warn("Pexels Video fetch failed");
   }
 
   return null;
@@ -54,6 +53,26 @@ export async function getVideo(query: string): Promise<string | null> {
 // 📱 SHORT VIDEO (REELS)
 // =======================
 export async function getShortVideo(query: string): Promise<string | null> {
+  // Primary: Pixabay
+  if (PIXABAY_KEY) {
+    try {
+      const res = await fetch(
+        `https://pixabay.com/api/videos/?key=${PIXABAY_KEY}&q=${encodeURIComponent(query)}&video_type=film`
+      );
+      if (res.ok) {
+        const data = await res.json();
+        if (data.hits?.length) {
+          // Try to find a portrait-like video or just take the first one
+          const videos = data.hits[0].videos;
+          return videos.large?.url || videos.medium?.url || videos.small?.url;
+        }
+      }
+    } catch (err) {
+      console.warn("Pixabay Short Video fetch failed");
+    }
+  }
+
+  // Fallback: Pexels (better for portrait orientation)
   try {
     const res = await fetch(
       `https://api.pexels.com/v1/videos/search?query=${encodeURIComponent(query)}&orientation=portrait&per_page=1`,
@@ -65,14 +84,11 @@ export async function getShortVideo(query: string): Promise<string | null> {
         const sortedFiles = data.videos[0].video_files.sort((a: any, b: any) => b.width - a.width);
         return sortedFiles[0].link;
       }
-    } else {
-      console.warn(`Pexels Short Video API warning: ${res.status}`);
     }
   } catch (err) {
-    console.warn("Pexels Short Video fetch failed, falling back...");
+    console.warn("Pexels Short Video fetch failed");
   }
 
-  // fallback to normal video
   return await getVideo(query);
 }
 

@@ -280,10 +280,10 @@ export const Topbar: React.FC = () => {
   
   return (
     <header className={cn(
-      "fixed top-0 left-0 right-0 h-20 nav-glass text-text-sidebar flex flex-col z-40 transition-all duration-300",
+      "fixed top-0 left-0 right-0 h-24 nav-glass text-text-sidebar flex flex-col z-40 transition-all duration-300",
       isSidebarCollapsed ? "md:left-0" : "md:left-64"
     )}>
-      <div className="h-12 flex items-center justify-between px-2 md:px-4">
+      <div className="h-16 flex items-center justify-between px-4 md:px-6">
         {/* Mobile Logo */}
         <div 
           className="md:hidden flex items-center gap-1.5 cursor-pointer"

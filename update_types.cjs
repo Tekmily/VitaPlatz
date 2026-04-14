@@ -91,6 +91,7 @@ const generateTeams = () => {
     xp: i * 100,
     branch: sport as any,
     bio: \`Official \${sport} team.\`,
+    isVerified: i % 10 === 0,
     chemistryScore: 50 + (i % 50)
   };
 });`;

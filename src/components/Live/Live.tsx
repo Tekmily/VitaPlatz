@@ -56,7 +56,7 @@ const LiveItem: React.FC<{ live: any }> = ({ live }) => {
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
 
   const liveUser = live.user;
-  const isFollowing = currentUser.following.includes(liveUser.id);
+  const isFollowing = currentUser.following?.includes(liveUser.id);
 
   useEffect(() => {
     const fetchVideo = async () => {
@@ -94,12 +94,15 @@ const LiveItem: React.FC<{ live: any }> = ({ live }) => {
       <div className="absolute inset-0">
         {videoUrl ? (
           <video 
-            src={videoUrl} 
-            className="w-full h-full object-cover opacity-60"
-            autoPlay 
-            muted 
-            loop 
-            playsInline
+            {...({
+              src: videoUrl, 
+              className: "w-full h-full object-cover opacity-60",
+              autoPlay: true, 
+              muted: true, 
+              loop: true, 
+              playsInline: true,
+              referrerPolicy: "no-referrer"
+            } as any)}
           />
         ) : (
           <img 

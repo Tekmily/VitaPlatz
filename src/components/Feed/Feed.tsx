@@ -221,8 +221,8 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
   const [fireCount, setFireCount] = React.useState(fireCountBase);
   const [isFired, setIsFired] = React.useState(false);
 
-  const isFollowing = currentUser.following.includes(user.id);
-  const isSaved = currentUser.savedPosts.includes(post.id);
+  const isFollowing = currentUser.following?.includes(user.id);
+  const isSaved = currentUser.savedPosts?.includes(post.id);
   const isReposted = post.repostedBy?.includes(currentUser.id);
   const liked = post.likedBy?.includes(currentUser.id);
 
@@ -286,6 +286,9 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
           <div>
             <div className="flex items-center gap-1">
               <span className="text-sm font-bold">{user.name}</span>
+              <span className="text-[10px] font-bold ml-1 px-1.5 py-0.5 rounded-full" style={{ color: accentColor, backgroundColor: `${accentColor}1a` }}>
+                {SPORT_ROLES[user.branch]?.[0]?.emoji || '🏅'} {user.branch}
+              </span>
               {roleInfo && (
                 <span className="text-[10px] font-bold ml-1 px-1.5 py-0.5 rounded-full" style={{ color: accentColor, backgroundColor: `${accentColor}1a` }}>
                   {roleInfo.emoji} {user.sportRole}

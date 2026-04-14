@@ -12,20 +12,29 @@ interface TeamProfileProps {
 }
 
 export const TeamProfile: React.FC<TeamProfileProps> = ({ team, onClose }) => {
-  const { showToast, currentUser, accentColor, t } = useAppContext();
+  const { showToast, currentUser, accentColor, t, requestTeamMembership, leaveTeamMembership, followTeam, unfollowTeam, setActiveProfileUserId, setActiveOverlay } = useAppContext();
   const [activeTab, setActiveTab] = React.useState<'about' | 'photos' | 'members' | 'reviews' | 'followers'>('about');
-  const [joinStatus, setJoinStatus] = React.useState(team.joinStatus || 'none');
+  
+  const membership = currentUser.teamMemberships.find(m => m.teamId === team.id);
+  const isFollowing = currentUser.followedTeams?.includes(team.id);
 
   const handleJoinRequest = () => {
-    if (joinStatus === 'none') {
-      setJoinStatus('pending');
-      showToast('Katılma isteği gönderildi!');
-    } else if (joinStatus === 'pending') {
-      setJoinStatus('none');
-      showToast('Katılma isteği iptal edildi.');
-    } else if (joinStatus === 'joined') {
-      setJoinStatus('none');
-      showToast('Takımdan ayrıldınız.');
+    if (!membership) {
+      requestTeamMembership(team.id);
+    } else if (membership.status === 'pending') {
+      leaveTeamMembership(team.id);
+      showToast('Üyelik isteği iptal edildi');
+    } else if (membership.status === 'joined') {
+      leaveTeamMembership(team.id);
+      showToast('Takımdan ayrıldınız');
+    }
+  };
+
+  const handleFollowToggle = () => {
+    if (isFollowing) {
+      unfollowTeam(team.id);
+    } else {
+      followTeam(team.id);
     }
   };
 
@@ -68,10 +77,14 @@ export const TeamProfile: React.FC<TeamProfileProps> = ({ team, onClose }) => {
           
           <div className="absolute top-4 right-4 flex gap-2 z-20">
             <button 
-              onClick={() => showToast('Paylaşıldı!')}
-              className="w-10 h-10 bg-white/10 backdrop-blur-md hover:bg-white/20 rounded-full flex items-center justify-center text-white transition-all"
+              onClick={handleFollowToggle}
+              className={cn(
+                "w-10 h-10 backdrop-blur-md rounded-full flex items-center justify-center transition-all",
+                isFollowing ? "bg-red-500/20 text-red-500" : "bg-white/10 text-white hover:bg-white/20"
+              )}
+              style={isFollowing ? { borderColor: 'rgba(239, 68, 68, 0.3)', borderWidth: '1px' } : {}}
             >
-              <Heart size={20} />
+              <Heart size={20} fill={isFollowing ? "currentColor" : "none"} />
             </button>
             <button 
               onClick={onClose}
@@ -87,9 +100,16 @@ export const TeamProfile: React.FC<TeamProfileProps> = ({ team, onClose }) => {
               {team.logo}
             </div>
             <div className="flex-1 pb-2">
-              <h2 className="text-3xl font-display font-black text-white italic uppercase tracking-tighter leading-none mb-2">
-                {team.name}
-              </h2>
+              <div className="flex items-center gap-2 mb-2">
+                <h2 className="text-3xl font-display font-black text-white italic uppercase tracking-tighter leading-none">
+                  {team.name}
+                </h2>
+                {team.isVerified && (
+                  <div className="w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center text-[10px] text-white shadow-lg shadow-blue-500/20 shrink-0" title="Tanınmış Takım">
+                    ✓
+                  </div>
+                )}
+              </div>
               <div className="flex items-center gap-4 text-xs font-bold text-white/60 uppercase tracking-widest">
                 <span className="flex items-center gap-1.5"><MapPin size={12} style={{ color: accentColor }} /> {team.location || 'Istanbul, TR'}</span>
                 <span className="flex items-center gap-1.5"><Trophy size={12} className="text-orange-500" /> {team.wins} Galibiyet</span>
@@ -118,11 +138,15 @@ export const TeamProfile: React.FC<TeamProfileProps> = ({ team, onClose }) => {
           </div>
           <div className="flex gap-2">
             <Button 
-              variant={joinStatus === 'joined' ? "warning" : "primary"} 
-              className="px-8 h-10 font-black uppercase italic tracking-tighter"
+              variant={!membership ? "primary" : membership.status === 'pending' ? "warning" : "secondary"} 
+              className={cn(
+                "px-8 h-10 font-black uppercase italic tracking-tighter",
+                membership?.status === 'pending' ? "bg-yellow-500 text-black hover:bg-yellow-400" : ""
+              )}
+              style={!membership ? { backgroundColor: accentColor } : {}}
               onClick={handleJoinRequest}
             >
-              {joinStatus === 'joined' ? 'Takımdan Ayrıl' : joinStatus === 'pending' ? 'İstek Beklemede' : 'Takıma Katıl'}
+              {!membership ? 'Üye Ol' : membership.status === 'pending' ? 'İstek Gönderildi' : 'Üyelikten Çık'}
             </Button>
           </div>
         </div>
@@ -225,14 +249,21 @@ export const TeamProfile: React.FC<TeamProfileProps> = ({ team, onClose }) => {
                   </h3>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                     {[
-                      { name: 'Ahmet Yılmaz', role: 'Başkan', avatar: 'https://i.pravatar.cc/150?u=admin1' },
-                      { name: 'Sude Kaya', role: 'Genel Sekreter', avatar: 'https://i.pravatar.cc/150?u=admin2' },
-                      { name: 'Can Özkan', role: 'Sportif Direktör', avatar: 'https://i.pravatar.cc/150?u=admin3' },
+                      { id: '1', name: 'Ahmet Yılmaz', role: 'Başkan', avatar: 'https://i.pravatar.cc/150?u=admin1' },
+                      { id: '3', name: 'Sude Kaya', role: 'Genel Sekreter', avatar: 'https://i.pravatar.cc/150?u=admin2' },
+                      { id: '2', name: 'Can Özkan', role: 'Sportif Direktör', avatar: 'https://i.pravatar.cc/150?u=admin3' },
                     ].map((admin, idx) => (
-                      <div key={idx} className="bg-white/5 border border-white/5 p-4 rounded-2xl flex flex-col items-center text-center gap-3">
-                        <Avatar src={admin.avatar} size="md" />
+                      <div 
+                        key={idx} 
+                        className="bg-white/5 border border-white/5 p-4 rounded-2xl flex flex-col items-center text-center gap-3 cursor-pointer hover:bg-white/10 transition-all group"
+                        onClick={() => {
+                          setActiveProfileUserId(admin.id);
+                          setActiveOverlay('profile');
+                        }}
+                      >
+                        <Avatar src={admin.avatar} size="md" className="group-hover:scale-110 transition-transform" />
                         <div>
-                          <div className="text-xs font-bold text-white">{admin.name}</div>
+                          <div className="text-xs font-bold text-white group-hover:text-accent" style={{ '--accent-color': accentColor } as any}>{admin.name}</div>
                           <div className="text-[10px] text-white/40 uppercase tracking-widest font-bold">{admin.role}</div>
                         </div>
                       </div>
@@ -272,15 +303,22 @@ export const TeamProfile: React.FC<TeamProfileProps> = ({ team, onClose }) => {
                 className="space-y-3"
               >
                 {[
-                  { name: 'Yusuf Tekmil', role: 'Kaptan', level: 'Pro', avatar: 'https://i.pravatar.cc/150?u=yusuf' },
-                  { name: 'Emre Can', role: 'Oyuncu', level: 'Adv', avatar: 'https://i.pravatar.cc/150?u=emre' },
-                  { name: 'Mert Demir', role: 'Oyuncu', level: 'Int', avatar: 'https://i.pravatar.cc/150?u=mert' },
-                  { name: 'Ali Vefa', role: 'Oyuncu', level: 'Pro', avatar: 'https://i.pravatar.cc/150?u=ali' },
-                  { name: 'Selin Su', role: 'Oyuncu', level: 'Adv', avatar: 'https://i.pravatar.cc/150?u=selin' },
+                  { id: '1', name: 'Yusuf Tekmil', role: 'Kaptan', level: 'Pro', avatar: 'https://i.pravatar.cc/150?u=yusuf' },
+                  { id: '4', name: 'Emre Can', role: 'Oyuncu', level: 'Adv', avatar: 'https://i.pravatar.cc/150?u=emre' },
+                  { id: '6', name: 'Mert Demir', role: 'Oyuncu', level: 'Int', avatar: 'https://i.pravatar.cc/150?u=mert' },
+                  { id: '2', name: 'Ali Vefa', role: 'Oyuncu', level: 'Pro', avatar: 'https://i.pravatar.cc/150?u=ali' },
+                  { id: '3', name: 'Selin Su', role: 'Oyuncu', level: 'Adv', avatar: 'https://i.pravatar.cc/150?u=selin' },
                 ].map((member, idx) => (
-                  <div key={idx} className="flex items-center justify-between bg-white/5 border border-white/5 p-4 rounded-2xl hover:bg-white/10 transition-all cursor-pointer group">
+                  <div 
+                    key={idx} 
+                    className="flex items-center justify-between bg-white/5 border border-white/5 p-4 rounded-2xl hover:bg-white/10 transition-all cursor-pointer group"
+                    onClick={() => {
+                      setActiveProfileUserId(member.id);
+                      setActiveOverlay('profile');
+                    }}
+                  >
                     <div className="flex items-center gap-4">
-                      <Avatar src={member.avatar} size="md" />
+                      <Avatar src={member.avatar} size="md" className="group-hover:scale-110 transition-transform" />
                       <div>
                         <div className="text-sm font-bold text-white transition-colors group-hover:text-accent" style={{ '--accent-color': accentColor } as any}>{member.name}</div>
                         <div className="text-[10px] text-white/40 uppercase tracking-widest font-bold">{member.role}</div>

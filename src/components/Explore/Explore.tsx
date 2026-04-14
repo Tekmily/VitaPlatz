@@ -176,12 +176,15 @@ export const Explore: React.FC = () => {
                     </div>
                   ) : videoUrl ? (
                     <video 
-                      src={videoUrl} 
-                      className="w-full h-full object-contain" 
-                      autoPlay 
-                      muted 
-                      loop 
-                      playsInline 
+                      {...({
+                        src: videoUrl, 
+                        className: "w-full h-full object-contain", 
+                        autoPlay: true, 
+                        muted: true, 
+                        loop: true, 
+                        playsInline: true, 
+                        referrerPolicy: "no-referrer"
+                      } as any)}
                     />
                   ) : (
                     <img

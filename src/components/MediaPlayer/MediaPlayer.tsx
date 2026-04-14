@@ -40,10 +40,16 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
   autoPlay = false
 }) => {
   const [playing, setPlaying] = useState(autoPlay);
+  const playingRef = useRef(playing);
+
+  useEffect(() => {
+    playingRef.current = playing;
+  }, [playing]);
   const [muted, setMuted] = useState(true);
   const [volume, setVolume] = useState(0.8);
   const [played, setPlayed] = useState(0);
   const [duration, setDuration] = useState(0);
+  const [ready, setReady] = useState(false);
   const [seeking, setSeeking] = useState(false);
   const [showControls, setShowControls] = useState(true);
   const [showSettings, setShowSettings] = useState(false);
@@ -61,9 +67,9 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            if (autoPlay) setPlaying(true);
+            if (autoPlay && !playingRef.current && ready) setPlaying(true);
           } else {
-            setPlaying(false); // Ekranda değilse durdur
+            if (playingRef.current) setPlaying(false); // Ekranda değilse durdur
           }
         });
       },
@@ -79,7 +85,7 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
         observer.unobserve(containerRef.current);
       }
     };
-  }, [autoPlay]);
+  }, [autoPlay, ready]);
 
   useEffect(() => {
     const handleFullscreenChange = () => {
@@ -118,7 +124,12 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
   
   const handleSeekMouseUp = (e: any) => {
     setSeeking(false);
-    playerRef.current?.seekTo(parseFloat(e.target.value));
+    const player = playerRef.current?.getInternalPlayer ? playerRef.current.getInternalPlayer() : playerRef.current;
+    if (player && typeof player.seekTo === 'function') {
+      player.seekTo(parseFloat(e.target.value));
+    } else if (playerRef.current && typeof playerRef.current.seekTo === 'function') {
+      playerRef.current.seekTo(parseFloat(e.target.value));
+    }
   };
 
   const handleMouseMove = () => {
@@ -163,13 +174,20 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
         volume={volume}
         onProgress={handleProgress as any}
         onReady={() => {
+          setReady(true);
           if (playerRef.current) {
             setDuration(playerRef.current.getDuration());
           }
         }}
         style={{ position: 'absolute', top: 0, left: 0 }}
-        playsInline
+        playsinline
         config={{
+          file: {
+            attributes: {
+              referrerPolicy: 'no-referrer',
+              style: { objectFit: 'cover', width: '100%', height: '100%' }
+            }
+          },
           youtube: {
             playerVars: { 
               showinfo: 0, 

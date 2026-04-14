@@ -70,8 +70,7 @@ export const Teams: React.FC = () => {
 };
 
 const TeamCard: React.FC<{ team: any; onClick: () => void }> = ({ team, onClick }) => {
-  const { showToast, getImage, accentColor } = useAppContext();
-  const [isRequested, setIsRequested] = useState(false);
+  const { showToast, getImage, accentColor, currentUser, followTeam, unfollowTeam } = useAppContext();
   const [teamPhoto, setTeamPhoto] = useState<string | null>(null);
 
   React.useEffect(() => {
@@ -82,14 +81,14 @@ const TeamCard: React.FC<{ team: any; onClick: () => void }> = ({ team, onClick 
     fetchPhoto();
   }, [team.branch, getImage]);
 
-  const handleJoinClick = (e: React.MouseEvent) => {
+  const isFollowing = currentUser.followedTeams?.includes(team.id);
+
+  const handleFollowClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (isRequested) {
-      setIsRequested(false);
-      showToast('Katılma isteği iptal edildi');
+    if (isFollowing) {
+      unfollowTeam(team.id);
     } else {
-      setIsRequested(true);
-      showToast('Katılma isteği gönderildi');
+      followTeam(team.id);
     }
   };
 
@@ -146,7 +145,14 @@ const TeamCard: React.FC<{ team: any; onClick: () => void }> = ({ team, onClick 
             {team.logo}
           </div>
           <div className="pt-10">
-            <h3 className="font-display font-bold text-xl text-white transition-colors leading-tight group-hover:text-lime-primary">{team.name}</h3>
+            <div className="flex items-center gap-1.5">
+              <h3 className="font-display font-bold text-xl text-white transition-colors leading-tight group-hover:text-lime-primary">{team.name}</h3>
+              {team.isVerified && (
+                <div className="w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center text-[8px] text-white shadow-lg shadow-blue-500/20 shrink-0" title="Tanınmış Takım">
+                  ✓
+                </div>
+              )}
+            </div>
             <div className="flex items-center gap-1 text-[10px] text-text-primary/40 font-bold uppercase tracking-wider">
               <MapPin size={10} />
               {team.location || 'Istanbul, TR'}
@@ -205,13 +211,13 @@ const TeamCard: React.FC<{ team: any; onClick: () => void }> = ({ team, onClick 
 
         {/* Action Button */}
         <Button 
-          variant={isRequested ? "warning" : "primary"} 
+          variant={isFollowing ? "secondary" : "primary"} 
           size="sm" 
           className="w-full h-10 text-[10px] font-black uppercase tracking-widest shadow-lg"
-          style={!isRequested ? { boxShadow: `0 10px 15px -3px ${accentColor}1a` } : {}}
-          onClick={handleJoinClick}
+          style={!isFollowing ? { backgroundColor: accentColor, boxShadow: `0 10px 15px -3px ${accentColor}33` } : {}}
+          onClick={handleFollowClick}
         >
-          {isRequested ? 'İstek Beklemede' : 'Takıma Katıl'}
+          {isFollowing ? (team.isVerified ? 'Taraftarlıktan Çık' : 'Takibi Bırak') : (team.isVerified ? 'Taraftar Ol' : 'Takip Et')}
         </Button>
       </div>
 

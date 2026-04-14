@@ -95,6 +95,8 @@ export interface User {
   scoutStats?: ScoutStats;
   healthData?: HealthData;
   isSponsored?: boolean;
+  followedTeams?: string[];
+  teamMemberships?: { teamId: string; status: 'pending' | 'joined' }[];
 }
 
 export interface HealthData {
@@ -235,6 +237,7 @@ export interface Team {
   xp: number;
   branch: SportBranch;
   bio: string;
+  isVerified?: boolean;
   joinStatus?: 'none' | 'pending' | 'joined';
   chemistryScore?: number; // 0-100
 }
@@ -251,6 +254,7 @@ export const DEMO_TEAMS: Team[] = Array.from({ length: 100 }).map((_, i) => {
     xp: i * 100,
     branch: sport as any,
     bio: `Official ${sport} team.`,
+    isVerified: i % 10 === 0,
     chemistryScore: 50 + (i % 50)
   };
 });
@@ -276,7 +280,9 @@ export const DEMO_USERS: User[] = [
     savedPosts: [],
     role: 'admin',
     appRole: 'SuperAdmin',
-    panelType: 'SuperAdminPanel'
+    panelType: 'SuperAdminPanel',
+    followedTeams: [],
+    teamMemberships: []
   },
   {
     id: 'clubmanager',
@@ -298,7 +304,9 @@ export const DEMO_USERS: User[] = [
     savedPosts: [],
     role: 'owner',
     appRole: 'ClubManager',
-    panelType: 'BusinessAdminPanel'
+    panelType: 'BusinessAdminPanel',
+    followedTeams: [],
+    teamMemberships: []
   },
   {
     id: 'facilitymanager',
@@ -320,7 +328,9 @@ export const DEMO_USERS: User[] = [
     savedPosts: [],
     role: 'owner',
     appRole: 'FacilityManager',
-    panelType: 'BusinessAdminPanel'
+    panelType: 'BusinessAdminPanel',
+    followedTeams: [],
+    teamMemberships: []
   },
   {
     id: 'eventmanager',
@@ -342,7 +352,9 @@ export const DEMO_USERS: User[] = [
     savedPosts: [],
     role: 'owner',
     appRole: 'EventManager',
-    panelType: 'BusinessAdminPanel'
+    panelType: 'BusinessAdminPanel',
+    followedTeams: [],
+    teamMemberships: []
   },
   {
     id: 'sponsor',
@@ -364,7 +376,9 @@ export const DEMO_USERS: User[] = [
     savedPosts: [],
     role: 'owner',
     appRole: 'Sponsor',
-    panelType: 'BusinessAdminPanel'
+    panelType: 'BusinessAdminPanel',
+    followedTeams: [],
+    teamMemberships: []
   },
   {
     id: '1',
@@ -399,7 +413,9 @@ export const DEMO_USERS: User[] = [
       defending: 45,
       physical: 78,
       overall: 89
-    }
+    },
+    followedTeams: [],
+    teamMemberships: []
   },
   {
     id: '2',

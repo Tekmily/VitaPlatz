@@ -5,7 +5,7 @@ import { User, DEMO_USERS, SettingsState, LanguageCode, Booking, LANGUAGES, Spor
 import { getVideo, getShortVideo, getImage } from '@/services/videoService';
 import { SPORTS_DATA as INITIAL_SPORTS_DATA } from '@/constants';
 
-export type OverlayType = 'none' | 'profile' | 'inbox' | 'chat' | 'edit-profile' | 'userlist' | 'ai-scout' | 'newpost' | 'notifs' | 'settings' | 'messaging' | 'admin-refunds' | 'admin-payments' | 'admin-expenses' | 'admin-ads' | 'admin-reviews' | 'admin-transfer' | 'story-create' | 'reels-create' | 'live-stream' | 'create-menu' | 'feedback';
+export type OverlayType = 'none' | 'profile' | 'inbox' | 'chat' | 'edit-profile' | 'userlist' | 'ai-scout' | 'newpost' | 'notifs' | 'settings' | 'messaging' | 'admin-refunds' | 'admin-payments' | 'admin-expenses' | 'admin-ads' | 'admin-reviews' | 'admin-transfer' | 'story-create' | 'reels-create' | 'live-stream' | 'create-menu' | 'feedback' | 'team-profile';
 type SheetType = 'none' | 'comments' | 'share' | 'gift' | 'match' | 'court';
 
 interface AppContextType {
@@ -108,6 +108,10 @@ interface AppContextType {
   predictMatch: (matchId: string, scoreA: number, scoreB: number) => void;
   syncHealthData: () => void;
   runScoutAnalysis: (mediaUrl: string) => Promise<void>;
+  followTeam: (teamId: string) => void;
+  unfollowTeam: (teamId: string) => void;
+  requestTeamMembership: (teamId: string) => void;
+  leaveTeamMembership: (teamId: string) => void;
 }
 
 const DEFAULT_SETTINGS: SettingsState = {
@@ -122,7 +126,15 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [currentUser, setCurrentUser] = useState<User>(DEMO_USERS[0]);
+  const [currentUser, setCurrentUser] = useState<User>({
+    ...DEMO_USERS[0],
+    followedTeams: DEMO_USERS[0].followedTeams || [],
+    teamMemberships: DEMO_USERS[0].teamMemberships || [],
+    savedPosts: DEMO_USERS[0].savedPosts || [],
+    following: DEMO_USERS[0].following || [],
+    followers: DEMO_USERS[0].followers || []
+  });
+
   const [settings, setSettings] = useState<SettingsState>(DEFAULT_SETTINGS);
   const getInitialLanguage = (): LanguageCode => {
     try {
@@ -175,7 +187,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   ]);
 
   const [pendingStoryMedia, setPendingStoryMedia] = useState<string | null>(null);
-  const [isAppLoading, setIsAppLoading] = useState(true);
+  const [isAppLoading, setIsAppLoading] = useState(false);
   const [posts, setPosts] = useState<Post[]>(DEMO_POSTS);
   const [courts, setCourts] = useState<Court[]>(DEMO_COURTS);
   const [matches, setMatches] = useState<Match[]>(DEMO_MATCHS);
@@ -526,7 +538,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const updateCurrentUser = (data: Partial<User>) => {
-    setCurrentUser(prev => ({ ...prev, ...data }));
+    setCurrentUser(prev => ({ 
+      ...prev, 
+      ...data,
+      followedTeams: data.followedTeams || prev.followedTeams || [],
+      teamMemberships: data.teamMemberships || prev.teamMemberships || []
+    }));
   };
 
   const repostPost = (postId: string) => {
@@ -690,6 +707,34 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     addXp(200);
   };
 
+  const followTeam = (teamId: string) => {
+    if (currentUser.followedTeams.includes(teamId)) return;
+    updateCurrentUser({ followedTeams: [...currentUser.followedTeams, teamId] });
+    showToast('Takım takip edildi');
+  };
+
+  const unfollowTeam = (teamId: string) => {
+    updateCurrentUser({ followedTeams: currentUser.followedTeams.filter(id => id !== teamId) });
+    showToast('Takım takibi bırakıldı');
+  };
+
+  const requestTeamMembership = (teamId: string) => {
+    const existing = currentUser.teamMemberships.find(m => m.teamId === teamId);
+    if (existing) return;
+    
+    updateCurrentUser({ 
+      teamMemberships: [...currentUser.teamMemberships, { teamId, status: 'pending' }] 
+    });
+    showToast('Üyelik isteği gönderildi');
+  };
+
+  const leaveTeamMembership = (teamId: string) => {
+    updateCurrentUser({ 
+      teamMemberships: currentUser.teamMemberships.filter(m => m.teamId !== teamId) 
+    });
+    showToast('Üyelikten ayrılındı');
+  };
+
   return (
     <AppContext.Provider value={{
       isAuthenticated, setIsAuthenticated,
@@ -731,7 +776,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       pendingStoryMedia, setPendingStoryMedia,
       posts, setPosts, isAppLoading, courts, setCourts, matches, setMatches, sportsData, setSportsData,
       repostPost, likePost, togglePinPost, refreshFeed, getVideo, getShortVideo, getImage,
-      predictMatch, syncHealthData, runScoutAnalysis
+      predictMatch, syncHealthData, runScoutAnalysis,
+      followTeam, unfollowTeam, requestTeamMembership, leaveTeamMembership
     }}>
       {children}
     </AppContext.Provider>

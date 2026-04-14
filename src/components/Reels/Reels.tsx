@@ -18,7 +18,7 @@ import { useAppContext } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
 
 export const Reels: React.FC = () => {
-  const { showToast, currentUser, posts, likePost, setActiveSheet, setActivePostId } = useAppContext();
+  const { showToast, currentUser, posts, likePost, setActiveSheet, setActivePostId, setActiveTab } = useAppContext();
   const reels = posts.filter(p => p.type === 'reel');
 
   return (
@@ -33,6 +33,7 @@ export const Reels: React.FC = () => {
               url={reel.media || ''} 
               autoPlay={index === 0}
               className="absolute inset-0 w-full h-full"
+              onClose={() => setActiveTab(0)}
             />
 
             {/* Reels Sidebar */}

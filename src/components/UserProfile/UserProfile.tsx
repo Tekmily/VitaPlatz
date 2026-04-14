@@ -1,11 +1,11 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { motion, useMotionValue, useTransform, useSpring } from 'motion/react';
 import { AnimatePresence } from 'motion/react';
-import { X, MapPin, Calendar, Trophy, Star, Shield, Activity, Settings as SettingsIcon, LogOut, Moon, Sun, Bell, Lock, PlayCircle, Brain, History, CreditCard, UserPlus, UserCheck, Copy, Trash2, PauseCircle, Handshake, Send, Edit2, Check, Heart, MessageCircle, Share2, Palette, Download, RefreshCcw, Flame, Zap, Clock } from 'lucide-react';
+import { X, MapPin, Calendar, Trophy, Star, Shield, Activity, Settings as SettingsIcon, LogOut, Moon, Sun, Bell, Lock, PlayCircle, Brain, History, CreditCard, UserPlus, UserCheck, Copy, Trash2, PauseCircle, Handshake, Send, Edit2, Check, Heart, MessageCircle, Share2, Palette, Download, RefreshCcw, Flame, Zap, Clock, Camera } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Avatar, Button, Input, Textarea, Select, Toggle } from '../ui/UI';
 import { cn } from '@/lib/utils';
-import { DEMO_POSTS, DEMO_COURTS, LanguageCode, LANGUAGES, Transaction, DEMO_USERS } from '@/types';
+import { DEMO_POSTS, DEMO_COURTS, LanguageCode, LANGUAGES, Transaction, DEMO_USERS, DEMO_TEAMS } from '@/types';
 import { AIScoutContent } from '../AIScout/AIScout';
 import { PlatzAdmin } from '../PlatzAdmin/PlatzAdmin';
 import { TrophyCabinet } from './TrophyCabinet';
@@ -22,9 +22,9 @@ interface UserProfileProps {
 }
 
 export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onClose, initialTab = 'posts' }) => {
-  const { showToast, currentUser, followUser, unfollowUser, t, logout, settings, updateSetting, language, setLanguage, accentColor, setAccentColor, setActiveOverlay, setActiveTab: setGlobalTab, updateCurrentUser, isSidebarCollapsed, activeProfileTab, setActiveProfileTab, bookings, cancelBooking, setActivePostId, createMateGroup, notifications, clearAllNotifications, markNotificationAsRead, posts } = useAppContext();
+  const { showToast, currentUser, followUser, unfollowUser, t, logout, settings, updateSetting, language, setLanguage, accentColor, setAccentColor, setActiveOverlay, setActiveTab: setGlobalTab, updateCurrentUser, isSidebarCollapsed, activeProfileTab, setActiveProfileTab, bookings, cancelBooking, setActivePostId, createMateGroup, notifications, clearAllNotifications, markNotificationAsRead, posts, setActiveTeamId } = useAppContext();
   const [user, setUser] = React.useState(initialUser);
-  const [activeTab, setActiveTab] = React.useState<'posts' | 'saved' | 'admin' | 'settings' | 'history' | 'ai-scout' | 'bookings' | 'mates' | 'notifications' | 'card' | 'health' | 'player-card'>(initialTab as any);
+  const [activeTab, setActiveTab] = React.useState<'posts' | 'saved' | 'admin' | 'settings' | 'history' | 'ai-scout' | 'bookings' | 'mates' | 'notifications' | 'card' | 'health' | 'player-card' | 'followed-teams'>(initialTab as any);
   const [isEditing, setIsEditing] = React.useState(false);
   const [sportSearch, setSportSearch] = React.useState('');
   const [editData, setEditData] = React.useState({
@@ -45,7 +45,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
   const [showColorPicker, setShowColorPicker] = React.useState(false);
   const [showHistoryModal, setShowHistoryModal] = React.useState(false);
 
-  const isFollowing = currentUser.following.includes(user.id);
+  const isFollowing = currentUser.following?.includes(user.id);
   const isOwnProfile = currentUser.id === user.id;
   const displayUser = isOwnProfile ? currentUser : user;
   const isManagementVisible = isOwnProfile && (displayUser.role === 'admin' || displayUser.role === 'owner');
@@ -80,15 +80,15 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
     }
   };
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const avatarInputRef = useRef<HTMLInputElement>(null);
+  const coverInputRef = useRef<HTMLInputElement>(null);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>, type: 'avatar' | 'cover') => {
     const file = e.target.files?.[0];
     if (file) {
       const reader = new FileReader();
       reader.onloadend = () => {
         const result = reader.result as string;
-        const type = e.target.getAttribute('data-type');
         if (type === 'avatar') {
           setEditData({...editData, avatar: result});
           showToast('Profil fotoğrafı güncellendi!');
@@ -152,13 +152,13 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
         <div className="relative h-48 shrink-0 group">
           <input 
             type="file" 
-            ref={fileInputRef} 
+            ref={coverInputRef} 
             className="hidden" 
             accept="image/*" 
-            onChange={handleFileChange} 
+            onChange={(e) => handleFileChange(e, 'cover')} 
           />
           <img 
-            src={isEditing ? editData.cover : editData.cover} 
+            src={editData.cover} 
             className="w-full h-full object-cover" 
             alt="cover"
             referrerPolicy="no-referrer"
@@ -168,10 +168,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
           {isEditing && (
             <button 
               className="absolute inset-0 flex items-center justify-center bg-black/40 text-white font-black text-xs uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity"
-              onClick={() => {
-                fileInputRef.current?.setAttribute('data-type', 'cover');
-                fileInputRef.current?.click();
-              }}
+              onClick={() => coverInputRef.current?.click()}
             >
               Kapağı Değiştir
             </button>
@@ -189,8 +186,15 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
           {/* Avatar Overlay */}
           <div className="absolute -bottom-4 left-8 z-20">
             <div className="relative group">
+              <input 
+                type="file" 
+                ref={avatarInputRef} 
+                className="hidden" 
+                accept="image/*" 
+                onChange={(e) => handleFileChange(e, 'avatar')} 
+              />
               <Avatar 
-                src={isEditing ? editData.avatar : editData.avatar} 
+                src={editData.avatar} 
                 size="xl" 
                 cut={true}
                 className="w-32 h-32 border-none shadow-2xl" 
@@ -199,13 +203,16 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
               />
               {isEditing && (
                 <button 
-                  className="absolute inset-0 cut-corner bg-black/40 flex items-center justify-center text-[10px] font-black text-white uppercase tracking-tighter opacity-0 group-hover:opacity-100 transition-opacity"
-                  onClick={() => {
-                    fileInputRef.current?.setAttribute('data-type', 'avatar');
-                    fileInputRef.current?.click();
+                  className="absolute inset-0 cut-corner bg-black/60 backdrop-blur-sm flex flex-col items-center justify-center text-[10px] font-black text-white uppercase tracking-tighter transition-all hover:bg-black/80 z-30"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    avatarInputRef.current?.click();
                   }}
                 >
-                  Değiştir
+                  <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center mb-1">
+                    <Camera size={14} />
+                  </div>
+                  Fotoğrafı<br/>Değiştir
                 </button>
               )}
             </div>
@@ -229,14 +236,23 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                   <Button 
                     variant={isFollowing ? "secondary" : "primary"}
                     className={cn(
-                      "w-[30px] h-[30px] p-0 flex items-center justify-center shadow-lg logo-style-button !rounded-full", 
+                      "h-8 px-4 flex items-center justify-center shadow-lg logo-style-button cut-corner font-black text-[10px] uppercase tracking-widest", 
                       isFollowing ? "bg-red-500/20 text-red-500 border-red-500/30" : ""
                     )} 
                     style={!isFollowing ? { backgroundColor: accentColor, boxShadow: `0 4px 10px ${accentColor}44` } : {}}
                     onClick={handleFollow}
-                    title={isFollowing ? "Takibi Bırak" : "Takip Et"}
                   >
-                    {isFollowing ? <UserCheck size={14} /> : <UserPlus size={14} />}
+                    {isFollowing ? (
+                      <>
+                        <UserCheck size={14} className="mr-2" />
+                        Takibi Bırak
+                      </>
+                    ) : (
+                      <>
+                        <UserPlus size={14} className="mr-2" />
+                        Takip Et
+                      </>
+                    )}
                   </Button>
                   <Button 
                     variant="primary"
@@ -608,6 +624,13 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                 </button>
               )}
               <button 
+                className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'followed-teams' ? "border-current" : "border-transparent text-text-primary/40")}
+                style={activeTab === 'followed-teams' ? { color: accentColor, borderColor: accentColor } : {}}
+                onClick={() => { setActiveTab('followed-teams'); setActiveProfileTab('followed-teams' as any); }}
+              >
+                Takip Edilen Takımlar
+              </button>
+              <button 
                 className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'saved' ? "border-current" : "border-transparent text-text-primary/40")}
                 style={activeTab === 'saved' ? { color: accentColor, borderColor: accentColor } : {}}
                 onClick={() => { setActiveTab('saved'); setActiveProfileTab('saved'); }}
@@ -703,7 +726,56 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                     ))}
                   </div>
                 </div>
-              ) : activeTab === 'settings' ? (
+              ) : activeTab === 'followed-teams' ? (
+              <div className="space-y-6 pb-20">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-lg font-bold flex items-center gap-2">
+                    <Shield size={20} style={{ color: accentColor }} />
+                    Takip Edilen Takımlar
+                  </h3>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {DEMO_TEAMS.filter(t => (displayUser.followedTeams || []).includes(t.id)).map(team => (
+                    <div 
+                      key={team.id} 
+                      className="logo-style-card group cursor-pointer hover:border-accent transition-all"
+                      style={{ '--accent-color': accentColor } as any}
+                      onClick={() => {
+                        setActiveTeamId(team.id);
+                        setActiveOverlay('team-profile');
+                      }}
+                    >
+                      <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 cut-corner-sm bg-bg-card border border-white/10 flex items-center justify-center text-2xl group-hover:rotate-6 transition-transform">
+                          {team.logo}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-1">
+                            <h4 className="font-bold text-white truncate">{team.name}</h4>
+                            {team.isVerified && (
+                              <div className="w-3 h-3 bg-blue-500 rounded-full flex items-center justify-center text-[6px] text-white shrink-0">
+                                ✓
+                              </div>
+                            )}
+                          </div>
+                          <div className="text-[10px] text-white/40 uppercase font-black tracking-widest">{team.branch}</div>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-xs font-black" style={{ color: accentColor }}>{team.points}</div>
+                          <div className="text-[8px] text-white/40 uppercase font-bold">Puan</div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                  {displayUser.followedTeams.length === 0 && (
+                    <div className="col-span-full text-center py-20 logo-style-card">
+                      <Shield size={48} className="mx-auto text-text-primary/10 mb-4" />
+                      <p className="text-text-primary/40 italic font-medium">Henüz bir takımı takip etmiyorsunuz.</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : activeTab === 'settings' ? (
               <div className="space-y-6 pb-20">
                 <Section title="Görünüm & Dil" icon={Moon}>
                   <div className="mb-4">
@@ -1118,7 +1190,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
               </div>
             ) : (
               <div className="grid grid-cols-4 sm:grid-cols-5 gap-1">
-                {(activeTab === 'posts' ? posts.filter(p => p.userId === displayUser.id) : posts.filter(p => displayUser.savedPosts.includes(p.id))).map(post => (
+                {(activeTab === 'posts' ? posts.filter(p => p.userId === displayUser.id) : posts.filter(p => (displayUser.savedPosts || []).includes(p.id))).map(post => (
                   <div 
                     key={post.id} 
                     className="aspect-square bg-text-primary/5 flex items-center justify-center text-text-primary/20 relative overflow-hidden transition-transform duration-300 hover:scale-105 active:scale-[1.5] active:z-50 active:shadow-2xl cut-corner cursor-pointer origin-center"
@@ -1214,15 +1286,15 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                       size="sm" 
                       className={cn(
                         "text-[10px] font-bold px-4 py-1.5 transition-colors",
-                        currentUser.following.includes(followUser.id) 
+                        currentUser.following?.includes(followUser.id) 
                           ? "border-text-primary/20 text-text-primary/60 hover:bg-red-500/10 hover:text-red-500 hover:border-red-500/30" 
                           : "hover:text-black"
                       )}
-                      style={!currentUser.following.includes(followUser.id) ? { borderColor: `${accentColor}4d`, color: accentColor } : {}}
-                      onMouseEnter={(e) => { if (!currentUser.following.includes(followUser.id)) e.currentTarget.style.backgroundColor = accentColor; }}
-                      onMouseLeave={(e) => { if (!currentUser.following.includes(followUser.id)) e.currentTarget.style.backgroundColor = 'transparent'; }}
+                      style={!currentUser.following?.includes(followUser.id) ? { borderColor: `${accentColor}4d`, color: accentColor } : {}}
+                      onMouseEnter={(e) => { if (!currentUser.following?.includes(followUser.id)) e.currentTarget.style.backgroundColor = accentColor; }}
+                      onMouseLeave={(e) => { if (!currentUser.following?.includes(followUser.id)) e.currentTarget.style.backgroundColor = 'transparent'; }}
                     >
-                      {currentUser.following.includes(followUser.id) ? 'Takip Ediliyor' : 'Takip Et'}
+                      {currentUser.following?.includes(followUser.id) ? 'Takip Ediliyor' : 'Takip Et'}
                     </Button>
                   </div>
                 );
