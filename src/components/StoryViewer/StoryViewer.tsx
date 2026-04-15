@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { X, ChevronLeft, ChevronRight, Heart, MessageCircle, Send, Gift, MoreVertical, Share2, Zap } from 'lucide-react';
 import { Avatar, Button } from '../ui/UI';
 import { useAppContext } from '@/context/AppContext';
-import { cn } from '@/lib/utils';
+import { cn, formatNumber } from '@/lib/utils';
 
 interface StoryViewerProps {
   initialUser: any;
@@ -136,7 +136,14 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({ initialUser, allStorie
             <div>
               <div className="text-sm font-bold text-white flex items-center gap-2 tracking-tight">
                 {user.username}
-                {user.isLive && <span className="bg-red-600 text-[8px] font-black px-1.5 py-0.5 rounded-sm shadow-lg live-pulse">LIVE</span>}
+                {user.isLive && (
+                  <div className="flex items-center gap-1">
+                    <span className="bg-red-600 text-[8px] font-black px-1.5 py-0.5 rounded-sm shadow-lg live-pulse">LIVE</span>
+                    <span className="bg-black/50 text-[8px] font-bold px-1.5 py-0.5 rounded-sm text-white backdrop-blur-sm">
+                      {formatNumber(user.viewerCount || 0)}
+                    </span>
+                  </div>
+                )}
               </div>
               <div className="text-[10px] text-white/60 font-medium flex items-center gap-1">
                 2h ago • <span className="bg-white/10 px-1 rounded-sm text-white">

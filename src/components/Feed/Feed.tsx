@@ -123,8 +123,9 @@ export const Feed: React.FC = () => {
                   <div className="absolute -top-1 -right-1 bg-background rounded-full p-0.5 border border-white/10 z-20 text-[10px]">
                     {branchEmoji}
                   </div>
-                  <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 bg-red-600 text-[8px] font-black text-white px-2 py-0.5 rounded-sm border border-background shadow-lg z-10">
+                  <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 bg-red-600 text-[8px] font-black text-white px-2 py-0.5 rounded-sm border border-background shadow-lg z-10 flex items-center gap-1">
                     LIVE
+                    <span className="text-[8px] font-bold text-white/80">{formatNumber(user.viewerCount || 0)}</span>
                   </div>
                 </div>
                 <span className="text-[10px] font-bold text-red-500 uppercase tracking-widest truncate w-16 text-center">
