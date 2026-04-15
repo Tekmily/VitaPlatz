@@ -1,19 +1,31 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import { Menu } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
 
 export const SidebarToggleButton: React.FC = () => {
-  const { isSidebarCollapsed, setIsSidebarCollapsed } = useAppContext();
+  const { isSidebarCollapsed, setIsSidebarCollapsed, accentColor } = useAppContext();
 
   if (!isSidebarCollapsed) return null;
 
   return (
-    <button 
+    <motion.button 
+      initial={{ x: -20, opacity: 0 }}
+      animate={{ x: 0, opacity: 1 }}
+      whileHover={{ x: 4, scale: 1.05 }}
+      whileTap={{ scale: 0.95 }}
       onClick={() => setIsSidebarCollapsed(false)}
-      className="fixed left-0 top-1/2 -translate-y-1/2 z-50 w-4 h-20 flex items-center justify-center bg-bg-primary/40 backdrop-blur-md border-y border-r border-white/10 text-text-primary/40 rounded-r-lg hover:w-6 hover:bg-bg-primary/80 hover:text-text-primary transition-all duration-300 group shadow-2xl"
+      className="fixed left-0 top-1/2 -translate-y-1/2 z-[100] flex items-center gap-2 pl-3 pr-4 py-6 bg-bg-primary/20 backdrop-blur-xl border-y border-r border-white/10 text-white/40 rounded-r-3xl hover:text-white transition-all duration-500 group shadow-[20px_0_50px_rgba(0,0,0,0.3)]"
     >
-      <Menu size={14} />
-    </button>
+      <div 
+        className="w-1 h-8 rounded-full transition-all duration-500 group-hover:h-12" 
+        style={{ backgroundColor: accentColor }} 
+      />
+      <Menu size={20} className="transition-transform duration-500 group-hover:rotate-180" />
+      <span className="text-[10px] font-black uppercase tracking-[0.2em] vertical-text opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+        Menü
+      </span>
+    </motion.button>
   );
 };

@@ -217,7 +217,7 @@ export const Explore: React.FC = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-4 backdrop-blur-xl"
+              className="fixed inset-0 z-[100] flex items-center justify-center bg-bg-primary/95 p-4 backdrop-blur-xl"
               onClick={() => setSelectedSport(null)}
             >
               <button 
@@ -235,12 +235,13 @@ export const Explore: React.FC = () => {
                 onClick={(e) => e.stopPropagation()}
               >
                 {/* Media Section */}
-                <div className="flex-1 bg-black flex items-center justify-center min-h-[300px] relative">
+                <div className="flex-1 bg-bg-primary flex items-center justify-center min-h-[300px] relative">
                   {selectedSport.type === 'video' && selectedSport.videoUrl ? (
                     <div className="w-full h-full">
                       <MediaPlayer 
                         url={selectedSport.videoUrl} 
                         autoPlay 
+                        thumbnail={selectedSport.image}
                         title={selectedSport.title}
                         subtitle={`${selectedSport.sport.name} Highlights`}
                       />

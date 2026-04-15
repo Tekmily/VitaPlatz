@@ -110,6 +110,14 @@ interface AppContextType {
   getImage: (query: string) => Promise<string | null>;
   getTeamLogo: (teamName: string) => Promise<string | null>;
   
+  // Permissions
+  permissions: {
+    location: 'granted' | 'denied' | 'prompt';
+    camera: 'granted' | 'denied' | 'prompt';
+    notifications: 'granted' | 'denied' | 'prompt';
+  };
+  requestPermission: (type: 'location' | 'camera' | 'notifications') => Promise<boolean>;
+  
   // Creative Features
   predictMatch: (matchId: string, scoreA: number, scoreB: number) => void;
   syncHealthData: () => void;
@@ -198,6 +206,57 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   ]);
 
   const [pendingStoryMedia, setPendingStoryMedia] = useState<string | null>(null);
+  const [permissions, setPermissions] = useState<{
+    location: 'granted' | 'denied' | 'prompt';
+    camera: 'granted' | 'denied' | 'prompt';
+    notifications: 'granted' | 'denied' | 'prompt';
+  }>({
+    location: 'prompt',
+    camera: 'prompt',
+    notifications: 'prompt'
+  });
+
+  const requestPermission = async (type: 'location' | 'camera' | 'notifications'): Promise<boolean> => {
+    try {
+      if (type === 'location') {
+        return new Promise((resolve) => {
+          navigator.geolocation.getCurrentPosition(
+            () => {
+              setPermissions(prev => ({ ...prev, location: 'granted' }));
+              resolve(true);
+            },
+            () => {
+              setPermissions(prev => ({ ...prev, location: 'denied' }));
+              resolve(false);
+            }
+          );
+        });
+      } else if (type === 'camera') {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+          stream.getTracks().forEach(track => track.stop());
+          setPermissions(prev => ({ ...prev, camera: 'granted' }));
+          return true;
+        } catch {
+          setPermissions(prev => ({ ...prev, camera: 'denied' }));
+          return false;
+        }
+      } else if (type === 'notifications') {
+        if (!('Notification' in window)) {
+          setPermissions(prev => ({ ...prev, notifications: 'denied' }));
+          return false;
+        }
+        const result = await Notification.requestPermission();
+        setPermissions(prev => ({ ...prev, notifications: result as any }));
+        return result === 'granted';
+      }
+      return false;
+    } catch (err) {
+      console.error(`Permission request failed for ${type}:`, err);
+      return false;
+    }
+  };
+
   const [isAppLoading, setIsAppLoading] = useState(false);
   const [posts, setPosts] = useState<Post[]>(DEMO_POSTS);
   const [courts, setCourts] = useState<Court[]>(DEMO_COURTS);
@@ -549,7 +608,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const bookMultiplePositions = (newBookings: Booking[]) => {
     const totalPrice = newBookings.reduce((sum, b) => sum + b.price, 0);
     
-    // Check for conflicts for all positions
+    // Check if the user already has a booking for the same date and time
+    for (const newBooking of newBookings) {
+      const hasExistingBooking = bookings.some(b => 
+        b.userId === currentUser.id && 
+        b.date === newBooking.date && 
+        b.time === newBooking.time && 
+        b.status !== 'cancelled'
+      );
+
+      if (hasExistingBooking) {
+        showToast(`❗ ${currentUser.name.split(' ')[0]}, aynı gün ve saat için birden fazla kiralama yapamazsınız.`);
+        return;
+      }
+    }
+
+    // Check for conflicts for all positions (already taken by others)
     for (const booking of newBookings) {
       const isConflict = bookings.some(b => 
         b.courtId === booking.courtId && 
@@ -976,6 +1050,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       pendingStoryMedia, setPendingStoryMedia,
       posts, setPosts, isAppLoading, courts, setCourts, matches, setMatches, sportsData, setSportsData,
       repostPost, likePost, togglePinPost, refreshFeed, getVideo, getShortVideo, getImage, getTeamLogo,
+      permissions, requestPermission,
       predictMatch, syncHealthData, runScoutAnalysis,
       followTeam, unfollowTeam, requestTeamMembership, leaveTeamMembership,
       addUserReview, deleteUserReview,

@@ -2,9 +2,10 @@ import React, { useState, useRef, useEffect } from 'react';
 import ReactPlayer from 'react-player';
 const Player = ReactPlayer as any;
 import { motion, AnimatePresence } from 'motion/react';
-import { Play, Pause, FastForward, Maximize, Minimize, X } from 'lucide-react';
+import { Play, Pause, FastForward, Maximize, Minimize, X, AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import screenfull from 'screenfull';
+import { Button } from '../ui/UI';
 
 interface ReelsPlayerProps {
   url: string;
@@ -25,6 +26,7 @@ export const ReelsPlayer: React.FC<ReelsPlayerProps> = ({
   const [isFastForwarding, setIsFastForwarding] = useState(false);
   const [showUI, setShowUI] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   
   const playerRef = useRef<any>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -53,10 +55,9 @@ export const ReelsPlayer: React.FC<ReelsPlayerProps> = ({
   };
 
   const handleCenterClick = () => {
-    if (playerRef.current) {
-      setPlaying(!playing);
-      triggerUI();
-    }
+    if (error) return;
+    setPlaying(!playing);
+    triggerUI();
   };
 
   const handleToggleFullscreen = (e: React.MouseEvent) => {
@@ -117,36 +118,43 @@ export const ReelsPlayer: React.FC<ReelsPlayerProps> = ({
       className={cn("bg-black overflow-hidden relative", className, isFullscreen && "w-screen h-screen")}
     >
       <div className="absolute inset-0 pointer-events-none">
-        <Player
-          ref={playerRef}
-          url={url}
-          width="100%"
-          height="100%"
-          playing={playing && ready}
-          playbackRate={isFastForwarding ? 2 : 1}
-          onProgress={handleProgress as any}
-          onReady={() => {
-            setReady(true);
-            // Ensure it starts playing if autoPlay is true
-            if (autoPlay) setPlaying(true);
-          }}
-          onError={(e: any) => console.warn("Video playback error:", e)}
-          playsinline
-          loop
-          muted={true}
-          style={{ position: 'absolute', top: 0, left: 0 }}
-          config={{
-            file: {
-              attributes: {
-                referrerPolicy: 'no-referrer',
-                style: { objectFit: 'cover', width: '100%', height: '100%' }
+        {url ? (
+          <Player
+            ref={playerRef}
+            url={url}
+            width="100%"
+            height="100%"
+            playing={playing}
+            playbackRate={isFastForwarding ? 2 : 1}
+            onProgress={handleProgress as any}
+            onReady={() => {
+              setReady(true);
+              setError(null);
+              if (autoPlay) setPlaying(true);
+            }}
+            onError={(e: any) => {
+              console.error("ReelsPlayer Error:", e);
+              setError("Video yüklenemedi.");
+              setPlaying(false);
+            }}
+            playsinline
+            loop
+            muted={true}
+            style={{ position: 'absolute', top: 0, left: 0 }}
+            config={{
+              file: {
+                attributes: {
+                  style: { objectFit: 'cover', width: '100%', height: '100%' },
+                  controlsList: 'nodownload'
+                }
               }
-            },
-            youtube: {
-              playerVars: { controls: 0, showinfo: 0, modestbranding: 1, rel: 0 }
-            }
-          }}
-        />
+            }}
+          />
+        ) : (
+          <div className="absolute inset-0 flex items-center justify-center text-white/20">
+            <AlertCircle size={48} />
+          </div>
+        )}
       </div>
 
       {/* Interaction Layers */}
@@ -161,6 +169,31 @@ export const ReelsPlayer: React.FC<ReelsPlayerProps> = ({
           onClick={handleSideClick}
         />
       </div>
+
+      {/* Error Overlay */}
+      <AnimatePresence>
+        {error && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="absolute inset-0 z-[60] bg-black/60 backdrop-blur-md flex flex-col items-center justify-center p-8 text-center"
+          >
+            <AlertCircle size={32} className="text-red-500 mb-4" />
+            <p className="text-white text-xs font-bold uppercase tracking-widest mb-4">{error}</p>
+            <Button 
+              variant="secondary" 
+              size="xs" 
+              className="bg-white/10 text-white border-white/10"
+              onClick={() => {
+                setError(null);
+                setPlaying(true);
+              }}
+            >
+              TEKRAR DENE
+            </Button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Top Controls */}
       <div className="absolute top-6 right-6 z-30 flex flex-col gap-4">
@@ -180,7 +213,7 @@ export const ReelsPlayer: React.FC<ReelsPlayerProps> = ({
 
       {/* Center Play/Pause Icon */}
       <AnimatePresence>
-        {showUI && (
+        {showUI && !error && (
           <motion.div 
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}

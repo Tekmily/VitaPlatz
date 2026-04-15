@@ -92,6 +92,7 @@ import { SuperAdminPanel } from './components/AdminPanels/SuperAdmin/SuperAdminP
 import { BusinessAdminPanel } from './components/AdminPanels/BusinessAdminPanel';
 import { MediaPanel } from './components/AdminPanels/MediaPanel';
 import { Toast } from './components/Toast/Toast';
+import { PermissionPrompt } from './components/Permissions/PermissionPrompt';
 
 const LoadingFallback = () => <div className="h-full w-full flex items-center justify-center text-text-primary/20 font-black uppercase tracking-widest">Yükleniyor...</div>;
 
@@ -365,6 +366,7 @@ const AppContent: React.FC = () => {
       <Toast />
       <MessageWindow />
       <InsufficientBalanceModal />
+      <PermissionPrompt />
     </div>
   );
 };

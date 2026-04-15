@@ -20,9 +20,11 @@ import {
   Monitor,
   ChevronRight,
   Check,
-  Flame
+  Flame,
+  AlertCircle
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Button } from '../ui/UI';
 
 interface MediaPlayerProps {
   url: string;
@@ -40,11 +42,6 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
   autoPlay = false
 }) => {
   const [playing, setPlaying] = useState(autoPlay);
-  const playingRef = useRef(playing);
-
-  useEffect(() => {
-    playingRef.current = playing;
-  }, [playing]);
   const [muted, setMuted] = useState(true);
   const [volume, setVolume] = useState(0.8);
   const [played, setPlayed] = useState(0);
@@ -56,6 +53,7 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
   const [quality, setQuality] = useState('Auto');
   const [subtitles, setSubtitles] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   
   const playerRef = useRef<any>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -63,28 +61,27 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
 
   // Akıllı Medya Yönetimi (Viewport Tabanlı Render)
   useEffect(() => {
+    if (!containerRef.current) return;
+
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            if (autoPlay && !playingRef.current && ready) setPlaying(true);
+            // Ekrana girdiğinde autoplay aktifse ve henüz oynamıyorsa başlat
+            if (autoPlay && ready) {
+              setPlaying(true);
+            }
           } else {
-            if (playingRef.current) setPlaying(false); // Ekranda değilse durdur
+            // Ekrandan çıktığında durdur (performans için)
+            setPlaying(false);
           }
         });
       },
-      { threshold: 0.5 } // %50'si göründüğünde tetikle
+      { threshold: 0.3 }
     );
 
-    if (containerRef.current) {
-      observer.observe(containerRef.current);
-    }
-
-    return () => {
-      if (containerRef.current) {
-        observer.unobserve(containerRef.current);
-      }
-    };
+    observer.observe(containerRef.current);
+    return () => observer.disconnect();
   }, [autoPlay, ready]);
 
   useEffect(() => {
@@ -101,7 +98,11 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
     };
   }, []);
 
-  const handlePlayPause = () => setPlaying(!playing);
+  const handlePlayPause = () => {
+    if (error) return;
+    setPlaying(!playing);
+  };
+  
   const handleToggleMute = () => setMuted(!muted);
   
   const handleToggleFullscreen = () => {
@@ -124,11 +125,9 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
   
   const handleSeekMouseUp = (e: any) => {
     setSeeking(false);
-    const player = playerRef.current?.getInternalPlayer ? playerRef.current.getInternalPlayer() : playerRef.current;
+    const player = playerRef.current;
     if (player && typeof player.seekTo === 'function') {
       player.seekTo(parseFloat(e.target.value));
-    } else if (playerRef.current && typeof playerRef.current.seekTo === 'function') {
-      playerRef.current.seekTo(parseFloat(e.target.value));
     }
   };
 
@@ -141,6 +140,7 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
   };
 
   const formatTime = (seconds: number) => {
+    if (!seconds || isNaN(seconds)) return "0:00";
     const date = new Date(seconds * 1000);
     const hh = date.getUTCHours();
     const mm = date.getUTCMinutes();
@@ -164,48 +164,82 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
       onMouseMove={handleMouseMove}
       onMouseLeave={() => playing && !showSettings && setShowControls(false)}
     >
-      <Player
-        ref={playerRef}
-        url={url}
-        width="100%"
-        height="100%"
-        playing={playing}
-        muted={muted}
-        volume={volume}
-        onProgress={handleProgress as any}
-        onReady={() => {
-          setReady(true);
-          if (playerRef.current) {
-            setDuration(playerRef.current.getDuration());
-          }
-        }}
-        style={{ position: 'absolute', top: 0, left: 0 }}
-        playsinline
-        config={{
-          file: {
-            attributes: {
-              referrerPolicy: 'no-referrer',
-              style: { objectFit: 'cover', width: '100%', height: '100%' }
+      {url ? (
+        <Player
+          ref={playerRef}
+          url={url}
+          width="100%"
+          height="100%"
+          playing={playing}
+          muted={muted}
+          volume={volume}
+          onProgress={handleProgress as any}
+          onReady={() => {
+            setReady(true);
+            setError(null);
+            if (playerRef.current) {
+              setDuration(playerRef.current.getDuration());
             }
-          },
-          youtube: {
-            playerVars: { 
-              showinfo: 0, 
-              controls: 0, 
-              modestbranding: 1,
-              cc_load_policy: subtitles ? 1 : 0,
-              rel: 0
+          }}
+          onError={(e: any) => {
+            console.error("MediaPlayer Error:", e);
+            setError("Video yüklenemedi. Lütfen bağlantınızı kontrol edin.");
+            setPlaying(false);
+          }}
+          style={{ position: 'absolute', top: 0, left: 0 }}
+          playsinline
+          config={{
+            file: {
+              forceVideo: true,
+              attributes: {
+                style: { objectFit: 'cover', width: '100%', height: '100%' },
+                controlsList: 'nodownload',
+                poster: thumbnail
+              }
             }
-          } as any
-        }}
-      />
+          }}
+        />
+      ) : (
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/5 text-white/40">
+          <AlertCircle size={48} className="mb-4 opacity-20" />
+          <p className="text-sm font-bold uppercase tracking-widest">Video URL Bulunamadı</p>
+        </div>
+      )}
+
+      {/* Error Overlay */}
+      <AnimatePresence>
+        {error && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="absolute inset-0 z-[60] bg-black/80 backdrop-blur-md flex flex-col items-center justify-center p-8 text-center"
+          >
+            <div className="w-16 h-16 rounded-full bg-red-500/20 flex items-center justify-center mb-4">
+              <AlertCircle size={32} className="text-red-500" />
+            </div>
+            <h3 className="text-white font-black uppercase tracking-widest mb-2">Oynatma Hatası</h3>
+            <p className="text-white/60 text-xs max-w-[240px] leading-relaxed mb-6">{error}</p>
+            <Button 
+              variant="secondary" 
+              size="sm" 
+              className="bg-white/10 hover:bg-white/20 text-white border-white/10"
+              onClick={() => {
+                setError(null);
+                setPlaying(true);
+              }}
+            >
+              TEKRAR DENE
+            </Button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Overlay Gradient */}
       <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/40 pointer-events-none" />
 
       {/* AI Scout Highlights Overlay (Simulated) */}
       <AnimatePresence>
-        {played > 0.2 && played < 0.4 && (
+        {played > 0.2 && played < 0.4 && !error && (
           <motion.div 
             initial={{ x: -100, opacity: 0 }}
             animate={{ x: 20, opacity: 1 }}
@@ -314,7 +348,7 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
         onClick={handlePlayPause}
       >
         <AnimatePresence>
-          {!playing && (
+          {!playing && !error && (
             <motion.div
               initial={{ scale: 0.5, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}

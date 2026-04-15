@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
-import { MapPin, Star, Calendar, Clock, ChevronRight, Map as MapIcon, List, Navigation, Globe, ExternalLink, ChevronDown, ChevronUp, UserPlus, Users, Handshake, Zap } from 'lucide-react';
+import { MapPin, Star, Calendar, Clock, ChevronRight, Map as MapIcon, List, Navigation, Globe, ExternalLink, ChevronDown, ChevronUp, UserPlus, Users, Handshake, Zap, AlertCircle } from 'lucide-react';
 import { DEMO_COURTS, Court, SportBranch, DEMO_USERS } from '@/types';
 import { SPORTS_DATA } from '@/constants';
 import { Button, Avatar } from '../ui/UI';
@@ -78,8 +78,34 @@ const CourtCard: React.FC<{ court: Court; onBook: () => void; onDetail: () => vo
 );
 };
 
+const PermissionWarning: React.FC<{ type: 'location' | 'camera' | 'notifications'; message: string }> = ({ type, message }) => {
+  const { requestPermission } = useAppContext();
+  return (
+    <motion.div 
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="logo-style-card p-6 border-2 border-red-500/30 bg-red-500/5 flex flex-col items-center text-center gap-4 mb-6"
+    >
+      <div className="w-12 h-12 rounded-2xl bg-red-500/10 flex items-center justify-center text-red-500">
+        <AlertCircle size={24} />
+      </div>
+      <div>
+        <h4 className="font-bold text-lg mb-1">İzin Gerekli</h4>
+        <p className="text-sm text-text-primary/60 max-w-xs">{message}</p>
+      </div>
+      <Button 
+        variant="primary" 
+        className="bg-red-500 text-white hover:bg-red-600"
+        onClick={() => requestPermission(type)}
+      >
+        İzin Ver
+      </Button>
+    </motion.div>
+  );
+};
+
 export const Courts: React.FC = () => {
-  const { showToast, t, activeCourtId, setActiveCourtId, setCourtModalMode, settings, courtViewMode, setCourtViewMode, setActiveProfileUserId, currentUser, addMateToGroup, courts, accentColor } = useAppContext();
+  const { showToast, t, activeCourtId, setActiveCourtId, setCourtModalMode, settings, courtViewMode, setCourtViewMode, setActiveProfileUserId, currentUser, addMateToGroup, courts, accentColor, permissions } = useAppContext();
   const [mapType, setMapType] = useState<'vector' | 'satellite'>('vector');
   const shouldReduceMotion = useReducedMotion();
 
@@ -250,6 +276,12 @@ export const Courts: React.FC = () => {
               exit={{ opacity: 0, y: -20 }}
               className="absolute inset-0 overflow-y-auto no-scrollbar px-4 md:px-8 pb-24"
             >
+              {permissions.location === 'denied' && (
+                <PermissionWarning 
+                  type="location" 
+                  message="Size en yakın sahaları gösterebilmemiz için konum izni gereklidir." 
+                />
+              )}
               {/* Flash Deals Section */}
               {selectedSport === 'All' && !lookingForPlayers && (
                 <div className="mb-8">

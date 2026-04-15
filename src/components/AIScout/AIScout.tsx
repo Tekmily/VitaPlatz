@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { X, Brain, Activity, Target, Zap, Shield, Download, Mic, MicOff, Volume2, VolumeX, Play, Pause, TrendingUp, TrendingDown, ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import { X, Brain, Activity, Target, Zap, Shield, Download, Mic, MicOff, Volume2, VolumeX, Play, Pause, TrendingUp, TrendingDown, ArrowUpRight, ArrowDownRight, AlertCircle } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, AreaChart, Area, LineChart, Line, ComposedChart } from 'recharts';
 import { Button, Input, Badge, Avatar } from '../ui/UI';
@@ -36,8 +36,34 @@ const performanceData = [
   { name: 'Maç 6', score: 9.4, previous: 8.0, avg: 7.8 },
 ];
 
+const PermissionWarning: React.FC<{ type: 'location' | 'camera' | 'notifications'; message: string }> = ({ type, message }) => {
+  const { requestPermission } = useAppContext();
+  return (
+    <motion.div 
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="logo-style-card p-6 border-2 border-red-500/30 bg-red-500/5 flex flex-col items-center text-center gap-4"
+    >
+      <div className="w-12 h-12 rounded-2xl bg-red-500/10 flex items-center justify-center text-red-500">
+        <AlertCircle size={24} />
+      </div>
+      <div>
+        <h4 className="font-bold text-lg mb-1">İzin Gerekli</h4>
+        <p className="text-sm text-text-primary/60 max-w-xs">{message}</p>
+      </div>
+      <Button 
+        variant="primary" 
+        className="bg-red-500 text-white hover:bg-red-600"
+        onClick={() => requestPermission(type)}
+      >
+        İzin Ver
+      </Button>
+    </motion.div>
+  );
+};
+
 export const AIScoutContent: React.FC = () => {
-  const { accentColor, showToast } = useAppContext();
+  const { accentColor, showToast, permissions } = useAppContext();
   const [selectedSport, setSelectedSport] = React.useState<string>('Football');
   const [selectedLevel, setSelectedLevel] = React.useState<string>('Elite');
   
@@ -320,6 +346,12 @@ export const AIScoutContent: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
       {/* Left Column - Radar & Stats */}
       <div className="space-y-8">
+        {permissions.camera === 'denied' && (
+          <PermissionWarning 
+            type="camera" 
+            message="AI Scout analizleri ve sanal koç özelliği için kamera izni gereklidir." 
+          />
+        )}
         <div>
           <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
             <Target size={18} className="text-lime-primary" />

@@ -106,32 +106,32 @@ const PositionPopover: React.FC<{
   const mateGroups = currentUser.mateGroups || [];
 
   return (
-    <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div className="absolute inset-0 z-[200] flex items-center justify-center p-2 bg-black/60 backdrop-blur-md rounded-[18px]">
       <motion.div 
-        initial={{ opacity: 0, scale: 0.9, y: 20 }}
+        initial={{ opacity: 0, scale: 0.8, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.9, y: 20 }}
-        className="w-full max-w-[320px] bg-black/40 backdrop-blur-3xl border border-white/10 shadow-2xl overflow-hidden logo-style-card !p-0"
+        exit={{ opacity: 0, scale: 0.8, y: 10 }}
+        className="w-full max-w-[280px] bg-bg-primary/90 backdrop-blur-2xl border border-white/10 shadow-2xl overflow-hidden rounded-3xl !p-0"
       >
-        <div className="p-4 border-b border-white/10 flex items-center justify-between bg-white/5">
+        <div className="p-3 border-b border-white/10 flex items-center justify-between bg-white/5">
           <div className="flex flex-col">
-            <span className="text-[10px] font-black uppercase tracking-widest" style={{ color: accentColor }}>{pos} {currentSelection ? 'DÜZENLE' : 'SEÇİMİ'}</span>
-            <span className="text-[8px] text-white/40 font-bold uppercase">Pozisyon için oyuncu belirle</span>
+            <span className="text-[9px] font-black uppercase tracking-widest" style={{ color: accentColor }}>{pos} {currentSelection ? 'DÜZENLE' : 'SEÇİMİ'}</span>
+            <span className="text-[7px] text-white/40 font-bold uppercase">Oyuncu belirle</span>
           </div>
-          <button onClick={onClose} className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-white/40 hover:text-white transition-colors"><X size={16} /></button>
+          <button onClick={onClose} className="w-6 h-6 rounded-full bg-white/5 flex items-center justify-center text-white/40 hover:text-white transition-colors"><X size={14} /></button>
         </div>
         
         <div className="flex border-b border-white/10 bg-white/5">
-          <button onClick={() => setTab('me')} className={cn("flex-1 py-3 text-[9px] font-black uppercase tracking-widest transition-all", tab === 'me' ? "" : "text-white/40 hover:bg-white/5")} style={tab === 'me' ? { color: accentColor, backgroundColor: `${accentColor}1a` } : {}}>Kendim</button>
-          <button onClick={() => setTab('groups')} className={cn("flex-1 py-3 text-[9px] font-black uppercase tracking-widest transition-all", tab === 'groups' ? "" : "text-white/40 hover:bg-white/5")} style={tab === 'groups' ? { color: accentColor, backgroundColor: `${accentColor}1a` } : {}}>Gruplar</button>
-          <button onClick={() => setTab('friends')} className={cn("flex-1 py-3 text-[9px] font-black uppercase tracking-widest transition-all", tab === 'friends' ? "" : "text-white/40 hover:bg-white/5")} style={tab === 'friends' ? { color: accentColor, backgroundColor: `${accentColor}1a` } : {}}>Arkadaşlar</button>
+          <button onClick={() => setTab('me')} className={cn("flex-1 py-2 text-[8px] font-black uppercase tracking-widest transition-all", tab === 'me' ? "" : "text-white/40 hover:bg-white/5")} style={tab === 'me' ? { color: accentColor, backgroundColor: `${accentColor}1a` } : {}}>Kendim</button>
+          <button onClick={() => setTab('groups')} className={cn("flex-1 py-2 text-[8px] font-black uppercase tracking-widest transition-all", tab === 'groups' ? "" : "text-white/40 hover:bg-white/5")} style={tab === 'groups' ? { color: accentColor, backgroundColor: `${accentColor}1a` } : {}}>Gruplar</button>
+          <button onClick={() => setTab('friends')} className={cn("flex-1 py-2 text-[8px] font-black uppercase tracking-widest transition-all", tab === 'friends' ? "" : "text-white/40 hover:bg-white/5")} style={tab === 'friends' ? { color: accentColor, backgroundColor: `${accentColor}1a` } : {}}>Arkadaşlar</button>
         </div>
 
-        <div className="p-4 space-y-4">
+        <div className="p-3 space-y-3">
           {currentSelection && (
             <Button 
               variant="secondary" 
-              className="w-full py-2 bg-red-500/20 text-red-500 border-red-500/30 hover:bg-red-500/30 text-[10px] h-10 font-black uppercase tracking-widest"
+              className="w-full py-1.5 bg-red-500/20 text-red-500 border-red-500/30 hover:bg-red-500/30 text-[9px] h-8 font-black uppercase tracking-widest"
               onClick={() => onSelect(null)}
             >
               SEÇİMİ İPTAL ET
@@ -143,49 +143,49 @@ const PositionPopover: React.FC<{
               disabled={selectedUserIds.includes(currentUser.id) && currentSelection !== currentUser.id}
               onClick={() => onSelect(currentUser.id)}
               className={cn(
-                "w-full flex items-center gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/5 transition-all text-left group",
+                "w-full flex items-center gap-2 p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 transition-all text-left group",
                 selectedUserIds.includes(currentUser.id) && currentSelection !== currentUser.id && "opacity-50 grayscale cursor-not-allowed"
               )}
             >
-              <img src={currentUser.avatar} className="w-10 h-10 rounded-full border-2 transition-all" style={{ borderColor: `${accentColor}33` }} />
+              <img src={currentUser.avatar} className="w-8 h-8 rounded-full border-2 transition-all" style={{ borderColor: `${accentColor}33` }} />
               <div>
-                <div className="text-xs font-black text-white uppercase tracking-tight">Kendim İçin Seç</div>
-                <div className="text-[9px] text-white/40 uppercase font-black tracking-tighter">Pozisyonu sen dolduracaksın</div>
+                <div className="text-[10px] font-black text-white uppercase tracking-tight">Kendim İçin Seç</div>
+                <div className="text-[7px] text-white/40 uppercase font-black tracking-tighter">Pozisyonu sen dolduracaksın</div>
               </div>
             </button>
           )}
 
           {(tab === 'groups' || tab === 'friends') && (
             <div className="relative">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/20" />
+              <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-white/20" />
               <input 
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Arkadaş veya grup ara..."
-                className="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-10 pr-3 text-xs text-white outline-none transition-all placeholder:text-white/10 font-bold"
+                placeholder="Ara..."
+                className="w-full bg-white/5 border border-white/10 rounded-lg py-2 pl-8 pr-2 text-[10px] text-white outline-none transition-all placeholder:text-white/10 font-bold"
                 style={{ '--focus-border': accentColor } as any}
               />
             </div>
           )}
 
-          <div className="max-h-60 overflow-y-auto no-scrollbar space-y-1.5 pr-1">
+          <div className="max-h-40 overflow-y-auto no-scrollbar space-y-1 pr-1">
             {tab === 'friends' && friends.map(friend => (
               <button 
                 key={friend.id}
                 onClick={() => onSelect(friend.id)}
-                className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-white/10 transition-all text-left border border-transparent hover:border-white/5 group"
+                className="w-full flex items-center gap-2 p-2 rounded-lg hover:bg-white/10 transition-all text-left border border-transparent hover:border-white/5 group"
               >
-                <img src={friend.avatar} className="w-8 h-8 rounded-full border border-white/10 group-hover:border-accent transition-all" style={{ '--accent-color': accentColor } as any} />
+                <img src={friend.avatar} className="w-7 h-7 rounded-full border border-white/10 group-hover:border-accent transition-all" style={{ '--accent-color': accentColor } as any} />
                 <div>
-                  <div className="text-xs font-black text-white uppercase tracking-tight">{friend.name}</div>
-                  <div className="text-[9px] text-white/40 font-black uppercase tracking-tighter">@{friend.username}</div>
+                  <div className="text-[10px] font-black text-white uppercase tracking-tight">{friend.name}</div>
+                  <div className="text-[7px] text-white/40 font-black uppercase tracking-tighter">@{friend.username}</div>
                 </div>
               </button>
             ))}
             
             {tab === 'groups' && mateGroups.map(group => (
-              <div key={group.id} className="space-y-1.5 pt-3 first:pt-0">
-                <div className="text-[9px] font-black uppercase px-2 mb-1 tracking-widest" style={{ color: `${accentColor}66` }}>{group.name}</div>
+              <div key={group.id} className="space-y-1 pt-2 first:pt-0">
+                <div className="text-[8px] font-black uppercase px-1.5 mb-1 tracking-widest" style={{ color: `${accentColor}66` }}>{group.name}</div>
                 {DEMO_USERS.filter(u => group.userIds.includes(u.id)).map(member => {
                   const isAlreadySelected = selectedUserIds.includes(member.id) && currentSelection !== member.id;
                   return (
@@ -194,12 +194,12 @@ const PositionPopover: React.FC<{
                       disabled={isAlreadySelected}
                       onClick={() => onSelect(member.id)}
                       className={cn(
-                        "w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-white/10 transition-all text-left border border-transparent hover:border-white/5 group",
+                        "w-full flex items-center gap-2 p-2 rounded-lg hover:bg-white/10 transition-all text-left border border-transparent hover:border-white/5 group",
                         isAlreadySelected && "opacity-50 grayscale cursor-not-allowed"
                       )}
                     >
-                      <img src={member.avatar} className="w-7 h-7 rounded-full border border-white/10 group-hover:border-accent transition-all" style={{ '--accent-color': accentColor } as any} />
-                      <div className="text-xs font-black text-white/80 uppercase tracking-tight">{member.name}</div>
+                      <img src={member.avatar} className="w-6 h-6 rounded-full border border-white/10 group-hover:border-accent transition-all" style={{ '--accent-color': accentColor } as any} />
+                      <div className="text-[10px] font-black text-white/80 uppercase tracking-tight">{member.name}</div>
                     </button>
                   );
                 })}
@@ -372,6 +372,32 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
     setStep(3);
   };
 
+  const handlePositionSelect = (userId: string | null) => {
+    if (!popoverPos) return;
+    const pos = popoverPos;
+    
+    if (userId === null) {
+      setSelectedPositions(prev => prev.filter(p => p.pos !== pos));
+      setPopoverPos(null);
+      return;
+    }
+
+    // Enforce single selection per user
+    const alreadySelectedUser = selectedPositions.some(p => p.userId === userId && p.pos !== pos);
+    if (alreadySelectedUser) {
+      const userName = userId === currentUser.id ? 'Kendiniz' : (DEMO_USERS.find(u => u.id === userId)?.name || 'Bu kullanıcı');
+      showToast(`${userName} için zaten bir pozisyon seçtiniz.`);
+      return;
+    }
+
+    const price = court.pricePerPosition || (court.price / court.maxPlayers);
+    setSelectedPositions(prev => {
+      const filtered = prev.filter(p => p.pos !== pos);
+      return [...filtered, { pos, userId, price }];
+    });
+    setPopoverPos(null);
+  };
+
   const renderPositionButton = (pos: string) => {
     const status = getPositionStatus(pos);
     const selected = selectedPositions.find(p => p.pos === pos);
@@ -385,39 +411,6 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
           onSelect={(p) => setPopoverPos(p)} 
           selectedUser={selectedUser}
         />
-        <AnimatePresence>
-          {popoverPos === pos && (
-            <PositionPopover 
-              pos={pos} 
-              onClose={() => setPopoverPos(null)} 
-              currentUser={currentUser}
-              currentSelection={selected?.userId}
-              selectedPositions={selectedPositions}
-              onSelect={(userId) => {
-                if (userId === null) {
-                  setSelectedPositions(prev => prev.filter(p => p.pos !== pos));
-                  setPopoverPos(null);
-                  return;
-                }
-
-                // Enforce single selection per user
-                const alreadySelectedUser = selectedPositions.some(p => p.userId === userId && p.pos !== pos);
-                if (alreadySelectedUser) {
-                  const userName = userId === currentUser.id ? 'Kendiniz' : (DEMO_USERS.find(u => u.id === userId)?.name || 'Bu kullanıcı');
-                  showToast(`${userName} için zaten bir pozisyon seçtiniz.`);
-                  return;
-                }
-
-                const price = court.pricePerPosition || (court.price / court.maxPlayers);
-                setSelectedPositions(prev => {
-                  const filtered = prev.filter(p => p.pos !== pos);
-                  return [...filtered, { pos, userId, price }];
-                });
-                setPopoverPos(null);
-              }}
-            />
-          )}
-        </AnimatePresence>
       </div>
     );
   };
@@ -910,10 +903,17 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                         </div>
                       </div>
                       
-                      <div className="relative rounded-3xl border-4 border-white/5 shadow-2xl">
+                      <motion.div 
+                        animate={{ scale: popoverPos ? 1.05 : 1 }}
+                        className={cn(
+                          "relative rounded-3xl border-4 border-white/5 shadow-2xl transition-all duration-500",
+                          popoverPos && "z-50"
+                        )}
+                      >
                         {court.sport === 'Football' || court.sport === 'Amateur Football' || court.sport === 'American Football' || court.sport === 'Rugby' || court.sport === 'Handball' || court.sport === 'Hockey' ? (
                           <div className={cn(
-                            "aspect-[2/3] relative p-4 rounded-[22px] overflow-hidden",
+                            "aspect-[2/3] relative p-4 rounded-[22px]",
+                            !popoverPos && "overflow-hidden",
                             court.sport === 'Handball' ? "bg-[#1e40af]" : 
                             court.sport === 'Hockey' ? "bg-[#065f46]" : "bg-[#1a472a]"
                           )}>
@@ -968,7 +968,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                             </div>
                           </div>
                         ) : court.sport === 'Tennis' || court.sport === 'Club Tennis' || court.sport === 'Padel' ? (
-                          <div className={cn("aspect-[3/2] relative p-4 rounded-[22px] overflow-hidden", court.sport === 'Padel' ? "bg-[#1e3a8a]" : "bg-[#2c5e8b]")}>
+                          <div className={cn("aspect-[3/2] relative p-4 rounded-[22px]", !popoverPos && "overflow-hidden", court.sport === 'Padel' ? "bg-[#1e3a8a]" : "bg-[#2c5e8b]")}>
                             <div className="absolute inset-4 border-2 border-white/40 pointer-events-none" />
                             <div className="absolute inset-y-4 left-1/2 w-0.5 bg-white/40 -translate-x-1/2 pointer-events-none" />
                             <div className="absolute inset-x-4 top-1/2 h-0.5 bg-white/40 -translate-y-1/2 pointer-events-none" />
@@ -987,7 +987,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                             </div>
                           </div>
                         ) : court.sport === 'Basketball' || court.sport === 'Street Basketball' ? (
-                          <div className="aspect-[3/2] bg-[#8b4513] relative p-4 rounded-[22px] overflow-hidden">
+                          <div className={cn("aspect-[3/2] bg-[#8b4513] relative p-4 rounded-[22px]", !popoverPos && "overflow-hidden")}>
                             <div className="absolute inset-4 border-2 border-white/30 pointer-events-none" />
                             <div className="absolute inset-y-4 left-1/2 w-0.5 bg-white/30 -translate-x-1/2 pointer-events-none" />
                             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 border-2 border-white/30 rounded-full pointer-events-none" />
@@ -1008,7 +1008,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                             </div>
                           </div>
                         ) : court.sport === 'Volleyball' || court.sport === 'Beach Volleyball' ? (
-                          <div className="aspect-[3/2] bg-[#d97706] relative p-4 rounded-[22px] overflow-hidden">
+                          <div className={cn("aspect-[3/2] bg-[#d97706] relative p-4 rounded-[22px]", !popoverPos && "overflow-hidden")}>
                             <div className="absolute inset-4 border-2 border-white/40 pointer-events-none" />
                             <div className="absolute inset-y-4 left-1/2 w-1 bg-white/60 -translate-x-1/2 pointer-events-none shadow-[0_0_10px_rgba(255,255,255,0.5)]" />
                             <div className="absolute inset-x-4 top-1/2 h-0.5 bg-white/20 -translate-y-1/2 pointer-events-none" />
@@ -1085,7 +1085,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                             </div>
                           </div>
                         ) : court.sport === 'Baseball' ? (
-                          <div className="aspect-square bg-[#15803d] relative p-4 overflow-hidden rounded-[22px]">
+                          <div className={cn("aspect-square bg-[#15803d] relative p-4 rounded-[22px]", !popoverPos && "overflow-hidden")}>
                             <div className="absolute bottom-[-20%] left-1/2 -translate-x-1/2 w-[140%] aspect-square bg-[#92400e] rounded-full border-4 border-[#15803d] shadow-inner" />
                             <div className="absolute bottom-[10%] left-1/2 -translate-x-1/2 w-4 h-4 bg-white rotate-45 shadow-lg" />
                             <div className="absolute top-[40%] left-[15%] w-4 h-4 bg-white rotate-45 shadow-lg" />
@@ -1111,7 +1111,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                             </div>
                           </div>
                         ) : court.sport === 'Cricket' ? (
-                          <div className="aspect-square bg-[#15803d] relative p-4 rounded-full border-8 border-[#92400e]/20 overflow-hidden">
+                          <div className={cn("aspect-square bg-[#15803d] relative p-4 rounded-full border-8 border-[#92400e]/20", !popoverPos && "overflow-hidden")}>
                             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-48 bg-[#d97706]/40 border-2 border-white/20 rounded-sm" />
                             <div className="relative h-full flex flex-col justify-around items-center">
                               {renderPositionButton('WK')}
@@ -1127,7 +1127,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                             </div>
                           </div>
                         ) : court.sport === 'Swimming' ? (
-                          <div className="aspect-[2/1] bg-[#0ea5e9] relative p-2 flex flex-col justify-between rounded-[22px] overflow-hidden">
+                          <div className={cn("aspect-[2/1] bg-[#0ea5e9] relative p-2 flex flex-col justify-between rounded-[22px]", !popoverPos && "overflow-hidden")}>
                             {[1, 2, 3, 4, 5, 6].map(lane => (
                               <div key={lane} className="h-full border-b border-white/30 last:border-0 flex items-center justify-between px-4">
                                 <span className="text-[10px] font-black text-white/40">{lane}</span>
@@ -1148,7 +1148,19 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                             </div>
                           </div>
                         )}
-                      </div>
+                        <AnimatePresence>
+                          {popoverPos && (
+                            <PositionPopover 
+                              pos={popoverPos} 
+                              onClose={() => setPopoverPos(null)} 
+                              currentUser={currentUser}
+                              currentSelection={selectedPositions.find(p => p.pos === popoverPos)?.userId}
+                              selectedPositions={selectedPositions}
+                              onSelect={handlePositionSelect}
+                            />
+                          )}
+                        </AnimatePresence>
+                      </motion.div>
                     </div>
                   )}
 
