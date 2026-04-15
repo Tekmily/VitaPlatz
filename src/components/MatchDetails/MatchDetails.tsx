@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { X, Clock, MapPin, Users, Activity, Trophy, Share2, Bell, Star, ChevronRight, PlayCircle, MessageSquare, Heart, Zap, Target, AlertTriangle, Mic } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Match } from '@/types';
-import { cn } from '@/lib/utils';
+import { cn, formatNumber } from '@/lib/utils';
 import { Button, Avatar } from '../ui/UI';
 import { HighlightCreationModal } from './HighlightCreationModal';
 import { LiveVoiceRoom } from './LiveVoiceRoom';
@@ -15,7 +15,7 @@ interface MatchDetailsProps {
 }
 
 export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) => {
-  const { showToast, accentColor } = useAppContext();
+  const { showToast, accentColor, requestPermission, permissions } = useAppContext();
   const [showHighlightModal, setShowHighlightModal] = React.useState(false);
   const [showVoiceRoom, setShowVoiceRoom] = React.useState(false);
   const [mercenaryRequested, setMercenaryRequested] = React.useState(false);
@@ -223,7 +223,7 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
                 </div>
                 <div>
                   <div className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest mb-1">Seyirci</div>
-                  <div className="text-sm font-bold">1,240 / 1,500</div>
+                  <div className="text-sm font-bold">{formatNumber(1240)} / {formatNumber(1500)}</div>
                 </div>
               </div>
             </div>
@@ -295,7 +295,7 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
                             <Avatar key={i} src={`https://i.pravatar.cc/150?u=pred${i}`} size="xs" className="border-2 border-bg-card" />
                           ))}
                         </div>
-                        <span className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest">452 kişi tahminde bulundu</span>
+                        <span className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest">{formatNumber(452)} kişi tahminde bulundu</span>
                       </div>
                     </div>
                   </>
@@ -326,7 +326,7 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
                   <MessageSquare size={18} style={{ color: accentColor }} />
                   Yorumlar
                 </h3>
-                <span className="text-xs font-bold text-text-primary/40">12 Yorum</span>
+                <span className="text-xs font-bold text-text-primary/40">{formatNumber(12)} Yorum</span>
               </div>
               
               <div className="space-y-4 max-h-[400px] overflow-y-auto no-scrollbar pr-2">
@@ -375,7 +375,12 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
           <div className="p-6 border-t border-text-primary/5 bg-text-primary/5">
             <Button 
               className="w-full py-5 text-lg font-black uppercase tracking-widest rounded-2xl shadow-[0_10px_20px_rgba(163,230,53,0.2)]" 
-              onClick={() => showToast('Canlı yayına bağlanılıyor...')}
+              onClick={async () => {
+                if (permissions.notifications === 'prompt') {
+                  await requestPermission('notifications');
+                }
+                showToast('Canlı yayına bağlanılıyor...');
+              }}
             >
               CANLI YAYINI İZLE
             </Button>

@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { X, Calendar, Clock, MapPin, CreditCard, CheckCircle2, User, Star, Heart, Share2, MessageSquare, Map, Navigation, ThumbsUp, Send, Info, Copy, Image as ImageIcon, Search, Users, Brain, Trophy, Mic } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Court, DEMO_USERS, Booking } from '@/types';
-import { cn } from '@/lib/utils';
+import { formatCurrency, cn, formatNumber } from '@/lib/utils';
 import { Button, Input, Avatar } from '../ui/UI';
 import { fetchImages } from '@/services/imageApi';
 import { LiveVoiceRoom } from '../MatchDetails/LiveVoiceRoom';
@@ -510,7 +510,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                   )}
                   style={activeTab === 'reviews' ? { borderColor: accentColor, color: accentColor } : {}}
                 >
-                  Değerlendirmeler ({reviews.length})
+                  Değerlendirmeler ({formatNumber(reviews.length)})
                 </button>
                 <button 
                   onClick={() => setActiveTab('gallery')}
@@ -555,7 +555,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                         <div>
                           <div className="text-[10px] font-black uppercase tracking-[0.2em] mb-1" style={{ color: accentColor }}>Saha Fatihi</div>
                           <div className="text-base font-black italic uppercase tracking-tight">Mert Hakan</div>
-                          <div className="text-[10px] text-text-primary/40 font-bold uppercase tracking-widest">12 Galibiyet • 24 Maç</div>
+                          <div className="text-[10px] text-text-primary/40 font-bold uppercase tracking-widest">{formatNumber(12)} Galibiyet • {formatNumber(24)} Maç</div>
                         </div>
                         <div className="ml-auto text-right">
                           <div className="text-[8px] font-black text-text-primary/40 uppercase tracking-widest mb-1">Fatih İndirimi</div>
@@ -705,7 +705,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                             <Star key={i} size={12} className={cn(i < Math.floor(court.rating) ? "fill-yellow-400 text-yellow-400" : "text-white/10")} />
                           ))}
                         </div>
-                        <div className="text-[10px] text-text-primary/40 uppercase font-black">{reviews.length} Yorum</div>
+                        <div className="text-[10px] text-text-primary/40 uppercase font-black">{formatNumber(reviews.length)} Yorum</div>
                       </div>
                       <div className="flex-1 max-w-[180px] space-y-2">
                         {[
@@ -788,7 +788,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                           <p className="text-xs text-text-primary/80 leading-relaxed italic">"{review.comment}"</p>
                           <div className="flex items-center gap-4 pt-2 border-t border-white/5">
                             <button className="flex items-center gap-1.5 text-[10px] font-bold text-text-primary/40 transition-colors hover:text-accent" style={{ '--accent-color': accentColor } as any}>
-                              <ThumbsUp size={12} /> {review.likes}
+                              <ThumbsUp size={12} /> {formatNumber(review.likes)}
                             </button>
                             <button className="flex items-center gap-1.5 text-[10px] font-bold text-text-primary/40 transition-colors hover:text-accent" style={{ '--accent-color': accentColor } as any}>
                               <MessageSquare size={12} /> Yanıtla

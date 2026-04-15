@@ -162,7 +162,7 @@ export const AIScoutContent: React.FC = () => {
               setSelectedSport(e.target.value);
               showToast(`${e.target.value} analizi yükleniyor...`);
             }}
-            className="w-full bg-text-primary/5 border border-text-primary/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-lime-primary/50 transition-colors"
+            className="w-full bg-text-primary/5 border border-text-primary/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-primary/50 transition-colors"
           >
             <option value="Football">Futbol</option>
             <option value="Basketball">Basketbol</option>
@@ -181,7 +181,7 @@ export const AIScoutContent: React.FC = () => {
               setSelectedLevel(e.target.value);
               showToast(`${e.target.value} seviye analizi güncelleniyor...`);
             }}
-            className="w-full bg-text-primary/5 border border-text-primary/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-lime-primary/50 transition-colors"
+            className="w-full bg-text-primary/5 border border-text-primary/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-primary/50 transition-colors"
           >
             <option value="Beginner">Başlangıç</option>
             <option value="Intermediate">Orta</option>

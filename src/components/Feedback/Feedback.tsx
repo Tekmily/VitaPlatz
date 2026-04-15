@@ -54,7 +54,7 @@ export const Feedback: React.FC = () => {
         {/* Header */}
         <div className="p-6 border-b border-white/5 flex items-center justify-between bg-black/20">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-lime-primary/10 flex items-center justify-center text-lime-primary">
+            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
               <MessageSquare size={20} />
             </div>
             <div>
@@ -141,7 +141,7 @@ export const Feedback: React.FC = () => {
                     placeholder="Düşüncelerinizi buraya yazın..."
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    className="min-h-[120px] bg-white/5 border-white/10 focus:border-lime-primary/50"
+                    className="min-h-[120px] bg-white/5 border-white/10 focus:border-primary/50"
                     required
                   />
                 </div>
@@ -149,7 +149,7 @@ export const Feedback: React.FC = () => {
                 <Button
                   type="submit"
                   variant="primary"
-                  className="w-full h-14 font-black uppercase italic tracking-widest text-lg shadow-xl shadow-lime-primary/20"
+                  className="w-full h-14 font-black uppercase italic tracking-widest text-lg shadow-xl shadow-primary/20"
                   disabled={isSubmitting}
                 >
                   {isSubmitting ? (
@@ -183,8 +183,8 @@ export const Feedback: React.FC = () => {
         </div>
 
         {/* Decorative elements */}
-        <div className="absolute -bottom-20 -left-20 w-64 h-64 bg-lime-primary/5 blur-[100px] rounded-full pointer-events-none" />
-        <div className="absolute -top-20 -right-20 w-64 h-64 bg-lime-primary/5 blur-[100px] rounded-full pointer-events-none" />
+        <div className="absolute -bottom-20 -left-20 w-64 h-64 bg-primary/5 blur-[100px] rounded-full pointer-events-none" />
+        <div className="absolute -top-20 -right-20 w-64 h-64 bg-primary/5 blur-[100px] rounded-full pointer-events-none" />
       </motion.div>
     </motion.div>
   );

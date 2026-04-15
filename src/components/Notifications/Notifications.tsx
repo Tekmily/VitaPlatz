@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { X, Heart, MessageCircle, UserPlus, Trophy, Activity } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Avatar, Button, Badge } from '../ui/UI';
-import { cn } from '@/lib/utils';
+import { cn, formatNumber } from '@/lib/utils';
 
 const DEMO_NOTIFICATIONS = [
   { id: 1, type: 'like', user: 'Kaan Demir', text: 'gönderini beğendi.', time: '2d', read: false },
@@ -81,7 +81,7 @@ export const Notifications: React.FC = () => {
           <div className="flex items-center gap-2">
             <h2 className="text-lg font-bold">{t('notifications')}</h2>
             <Badge variant="primary" className="text-[10px] px-1.5 py-0.5">
-              {notifications.filter(n => !n.read).length}
+              {formatNumber(notifications.filter(n => !n.read).length)}
             </Badge>
           </div>
           <button 
@@ -130,7 +130,7 @@ export const Notifications: React.FC = () => {
                 <div className="flex items-center gap-2 px-2">
                   <div className="w-1 h-4 rounded-full" style={{ backgroundColor: accentColor }} />
                   <h3 className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest">{getGroupTitle(type)}</h3>
-                  <span className="text-[10px] font-bold text-text-primary/20 ml-auto">{group.length}</span>
+                  <span className="text-[10px] font-bold text-text-primary/20 ml-auto">{formatNumber(group.length)}</span>
                 </div>
                 <div className="space-y-2">
                   {group.map((notif) => (

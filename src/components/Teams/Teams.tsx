@@ -6,7 +6,7 @@ import { TeamLogo } from '../ui/TeamLogo';
 import { SportBranch, DEMO_TEAMS, DEMO_USERS } from '@/types';
 import { SPORTS_DATA } from '@/constants';
 import { useAppContext } from '@/context/AppContext';
-import { cn } from '@/lib/utils';
+import { cn, formatNumber } from '@/lib/utils';
 
 export const Teams: React.FC = () => {
   const { showToast, setActiveTeamId } = useAppContext();
@@ -172,15 +172,15 @@ const TeamCard: React.FC<{ team: any; onClick: () => void }> = ({ team, onClick 
         {/* Stats Grid - Prominent Data */}
         <div className="grid grid-cols-3 gap-2 mb-4">
           <div className="bg-white/5 border border-white/5 p-2 rounded-xl text-center">
-            <div className="text-sm font-black" style={{ color: accentColor }}>{team.members}</div>
+            <div className="text-sm font-black" style={{ color: accentColor }}>{formatNumber(team.members)}</div>
             <div className="text-[8px] text-white/40 uppercase font-bold">Üye</div>
           </div>
           <div className="bg-white/5 border border-white/5 p-2 rounded-xl text-center">
-            <div className="text-sm font-black" style={{ color: accentColor }}>{team.wins}</div>
+            <div className="text-sm font-black" style={{ color: accentColor }}>{formatNumber(team.wins)}</div>
             <div className="text-[8px] text-white/40 uppercase font-bold">Galibiyet</div>
           </div>
           <div className="bg-white/5 border border-white/5 p-2 rounded-xl text-center">
-            <div className="text-sm font-black" style={{ color: accentColor }}>{team.points}</div>
+            <div className="text-sm font-black" style={{ color: accentColor }}>{formatNumber(team.points)}</div>
             <div className="text-[8px] text-white/40 uppercase font-bold">Puan</div>
           </div>
         </div>

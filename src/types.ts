@@ -1495,11 +1495,11 @@ export const DEMO_POSTS: Post[] = Array.from({ length: 100 }).map((_, i) => {
     type: isReel ? 'reel' : 'post',
     content: isTextOnly ? `Bugün ${sport} antrenmanım harika geçti! Yeni taktikler denedik ve takım uyumumuz mükemmeldi. Yarınki maça hazırız! 💪🔥 #${sport.replace(/\s+/g, '').toLowerCase()} #training` : `Amazing ${sport} action! 🏆 #sports #${sport.replace(/\s+/g, '').toLowerCase()}`,
     media: isTextOnly ? undefined : (isReel ? 'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4' : 'https://images.unsplash.com/photo-1518605368461-1e1252220a4c?auto=format&fit=crop&w=800&q=80'),
-    likes: 10 + (i * 7) % 500,
-    comments: i % 50,
+    likes: 1000 + (i * 700) % 5000000,
+    comments: 100 + (i * 50) % 50000,
     gifts: i % 20,
-    reposts: i % 30,
-    views: 100 + (i * 13) % 10000,
+    reposts: 10 + (i * 30) % 30000,
+    views: 10000 + (i * 1300) % 100000000,
     timestamp: `${(i % 24) + 1}h ago`,
     repostedBy: i % 3 === 0 ? ['1', '2'] : []
   };

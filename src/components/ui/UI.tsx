@@ -96,7 +96,7 @@ export const Avatar: React.FC<{ src: string; size?: 'xs' | 'sm' | 'md' | 'lg' | 
       )}
       {roleEmoji && (
         <div 
-          className="absolute -bottom-1 -right-1 z-20 bg-bg-card border border-lime-primary/30 w-5 h-5 rounded-full flex items-center justify-center shadow-lg"
+          className="absolute -bottom-1 -right-1 z-20 bg-bg-card border border-primary/30 w-5 h-5 rounded-full flex items-center justify-center shadow-lg"
           title={roleName}
         >
           <span className="text-[10px] leading-none">{roleEmoji}</span>

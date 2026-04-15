@@ -7,8 +7,12 @@
   --font-display: "SF Pro Display", "Inter", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-lime-primary: #3B82F6; /* Vibrant Blue */
-  --color-lime-dark: #2563EB;
+  --color-primary: #3B82F6;
+  --color-primary-light: #60A5FA;
+  --color-primary-dark: #2563EB;
+  --color-primary-surface: #EFF6FF;
+  --color-primary-border: #BFDBFE;
+  --color-primary-glow: 59 130 246;
   
   --radius-cut: 16px; /* Rounded corners instead of cut */
   --radius-cuts: 12px;
@@ -40,17 +44,17 @@
     --cut-size-sm: 8px;
     --border-radius-default: 0px;
     
-    --btn-primary-bg: var(--color-lime-primary);
+    --btn-primary-bg: var(--color-primary);
     --btn-primary-text: #FFFFFF;
-    --btn-primary-hover: var(--color-lime-dark);
+    --btn-primary-hover: var(--color-primary-dark);
     
     --btn-secondary-bg: rgba(0, 0, 0, 0.05);
     --btn-secondary-text: var(--text-primary);
     --btn-secondary-hover: rgba(0, 0, 0, 0.1);
     
-    --btn-outline-border: var(--color-lime-primary);
-    --btn-outline-text: var(--color-lime-primary);
-    --btn-outline-hover-bg: var(--color-lime-primary);
+    --btn-outline-border: var(--color-primary);
+    --btn-outline-text: var(--color-primary);
+    --btn-outline-hover-bg: var(--color-primary);
     --btn-outline-hover-text: #FFFFFF;
 
     --btn-warning-bg: #FF3B30; /* Apple Red */
@@ -99,7 +103,7 @@
     @apply bg-bg-primary/60 backdrop-blur-3xl;
   }
   .app-main-container {
-    @apply flex min-h-screen bg-bg-primary/60 backdrop-blur-3xl text-text-primary selection:bg-lime-primary selection:text-black overflow-hidden w-full;
+    @apply flex min-h-screen bg-bg-primary/60 backdrop-blur-3xl text-text-primary selection:bg-primary selection:text-black overflow-hidden w-full;
   }
   .glass {
     @apply backdrop-blur-xl bg-bg-card border border-border-card shadow-sm;
@@ -109,10 +113,10 @@
   }
   .card-base::before {
     content: '';
-    @apply absolute top-0 right-0 w-32 h-32 bg-lime-primary/5 blur-[60px] -mr-16 -mt-16 rounded-full transition-opacity duration-500 opacity-0;
+    @apply absolute top-0 right-0 w-32 h-32 bg-primary/5 blur-[60px] -mr-16 -mt-16 rounded-full transition-opacity duration-500 opacity-0;
   }
   .card-base:hover {
-    @apply scale-[1.02] shadow-2xl shadow-lime-primary/10 border-lime-primary/30;
+    @apply scale-[1.02] shadow-2xl shadow-primary/10 border-primary/30;
   }
   .card-base:hover::before {
     @apply opacity-100;
@@ -136,16 +140,16 @@
     @apply bg-text-primary/5 cut-corner-sm p-6 border border-text-primary/10 backdrop-blur-md transition-all duration-300;
   }
   .logo-style-card:hover {
-    @apply bg-text-primary/10 border-lime-primary/40 shadow-2xl shadow-lime-primary/10;
+    @apply bg-text-primary/10 border-primary/40 shadow-2xl shadow-primary/10;
   }
   .logo-style-item {
     @apply bg-text-primary/5 cut-corner-sm p-4 border border-text-primary/5 transition-all duration-300;
   }
   .logo-style-item:hover {
-    @apply bg-text-primary/10 border-lime-primary/20;
+    @apply bg-text-primary/10 border-primary/20;
   }
   .logo-style-button {
-    @apply bg-lime-primary text-white cut-corner-sm font-medium tracking-normal transition-all hover:bg-lime-dark active:scale-95 flex items-center justify-center gap-2;
+    @apply bg-primary text-white cut-corner-sm font-medium tracking-normal transition-all hover:bg-primary-dark active:scale-95 flex items-center justify-center gap-2;
   }
   .post-action-btn {
     @apply flex items-center gap-1.5 transition-colors h-auto p-2 cut-corner-sm bg-text-primary/5 hover:bg-text-primary/10 text-text-primary/60 hover:text-text-primary;
@@ -154,7 +158,7 @@
     @apply flex items-center gap-1 transition-all h-9 px-2.5 md:h-10 md:px-4 md:gap-1.5 cut-corner-sm bg-text-primary/5 hover:bg-text-primary/10 text-text-primary/60 hover:text-text-primary active:scale-95 font-medium text-[10px] md:text-xs;
   }
   .card-action-btn-primary {
-    @apply flex items-center gap-1 transition-all h-9 px-2.5 md:h-10 md:px-4 md:gap-1.5 cut-corner-sm bg-lime-primary text-white hover:bg-lime-dark active:scale-95 font-medium text-[10px] md:text-xs;
+    @apply flex items-center gap-1 transition-all h-9 px-2.5 md:h-10 md:px-4 md:gap-1.5 cut-corner-sm bg-primary text-white hover:bg-primary-dark active:scale-95 font-medium text-[10px] md:text-xs;
   }
   .card-icon-btn {
     @apply flex items-center justify-center transition-all h-9 w-9 md:h-10 md:w-10 cut-corner-sm bg-text-primary/5 hover:bg-text-primary/10 text-text-primary/60 hover:text-text-primary active:scale-95;
@@ -261,13 +265,13 @@
   }
 
   .input-base {
-    @apply w-full bg-text-primary/5 px-4 py-3 text-text-primary outline-none focus:border-lime-primary transition-all cut-corner-sm;
+    @apply w-full bg-text-primary/5 px-4 py-3 text-text-primary outline-none focus:border-primary transition-all cut-corner-sm;
   }
   .textarea-base {
-    @apply w-full bg-text-primary/5 border border-text-primary/10 px-4 py-3 text-text-primary outline-none focus:border-lime-primary transition-all cut-corner-sm resize-none;
+    @apply w-full bg-text-primary/5 border border-text-primary/10 px-4 py-3 text-text-primary outline-none focus:border-primary transition-all cut-corner-sm resize-none;
   }
   .select-base {
-    @apply w-full bg-text-primary/5 border border-text-primary/10 cut-corner-sm p-3 text-text-primary outline-none appearance-none cursor-pointer focus:border-lime-primary transition-all;
+    @apply w-full bg-text-primary/5 border border-text-primary/10 cut-corner-sm p-3 text-text-primary outline-none appearance-none cursor-pointer focus:border-primary transition-all;
   }
 
   .toggle-base {
@@ -281,7 +285,7 @@
     @apply inline-flex items-center px-3 py-1 cut-corner-sm text-[10px] font-black uppercase tracking-widest;
   }
   .badge-primary {
-    @apply bg-lime-primary text-black;
+    @apply bg-primary text-white;
   }
   .badge-secondary {
     @apply bg-text-primary/10 dark:bg-text-primary/5 text-text-primary;
@@ -307,7 +311,7 @@
     @apply w-full flex items-center gap-4 px-4 py-3 transition-all cut-corner cursor-pointer;
   }
   .nav-button-active {
-    @apply bg-lime-primary text-black shadow-md;
+    @apply bg-primary text-white shadow-md;
   }
   .nav-button-inactive {
     @apply text-text-sidebar/60 hover:text-text-sidebar hover:bg-text-sidebar/5;
@@ -317,14 +321,14 @@
     @apply bg-text-primary/5 cut-corner p-4 border border-text-primary/5 transition-all duration-300;
   }
   .central-card:hover {
-    @apply bg-text-primary/10 border-lime-primary/30 shadow-lg shadow-lime-primary/5;
+    @apply bg-text-primary/10 border-primary/30 shadow-lg shadow-primary/5;
   }
 
   .explore-card {
     @apply relative overflow-hidden transition-all duration-300 cut-corner cursor-pointer border border-transparent;
   }
   .explore-card:hover {
-    @apply border-lime-primary/50 shadow-lg shadow-lime-primary/10 scale-[1.02];
+    @apply border-primary/50 shadow-lg shadow-primary/10 scale-[1.02];
   }
   .explore-card img {
     @apply w-full h-full object-cover transition-transform duration-500;
@@ -334,7 +338,7 @@
   }
 
   .stats-box {
-    @apply text-center bg-lime-primary/5 rounded-xl py-2 border border-lime-primary/10 transition-all hover:bg-lime-primary/10;
+    @apply text-center bg-primary/5 rounded-xl py-2 border border-primary/10 transition-all hover:bg-primary/10;
   }
 
   .ai-scout-box {

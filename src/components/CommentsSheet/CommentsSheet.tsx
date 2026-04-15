@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { X, Send } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Avatar } from '../ui/UI';
-import { cn } from '@/lib/utils';
+import { cn, formatNumber } from '@/lib/utils';
 
 export const CommentsSheet: React.FC = () => {
   const { setActiveSheet, currentUser, t, accentColor } = useAppContext();
@@ -100,9 +100,9 @@ export const CommentsSheet: React.FC = () => {
                   <p className="text-sm text-text-primary/80 mt-1">{comment.text}</p>
                   <div className="flex gap-4 mt-2 text-xs text-text-primary/40 font-bold">
                     <button onClick={() => setReplyingTo(comment.id)} className="hover:text-text-primary transition-colors">{t('reply')}</button>
-                    <button onClick={() => handleLikeComment(comment.id)} className={cn("hover:text-red-500 transition-colors", likedComments.includes(comment.id) && "text-red-500")}>{comment.likes} {t('likes')}</button>
+                    <button onClick={() => handleLikeComment(comment.id)} className={cn("hover:text-red-500 transition-colors", likedComments.includes(comment.id) && "text-red-500")} title={comment.likes.toString()}>{formatNumber(comment.likes)} {t('likes')}</button>
                     {comment.replies.length > 0 && (
-                      <button onClick={() => toggleExpand(comment.id)} className="hover:text-lime-primary transition-colors flex items-center gap-1">
+                      <button onClick={() => toggleExpand(comment.id)} className="hover:text-primary transition-colors flex items-center gap-1">
                         <div className="w-4 h-[1px] bg-text-primary/20" />
                         {expandedComments.includes(comment.id) ? t('hide_replies') : `${t('view')} ${comment.replies.length} ${t('replies')}`}
                       </button>
@@ -115,9 +115,9 @@ export const CommentsSheet: React.FC = () => {
                         value={replyInput}
                         onChange={e => setReplyInput(e.target.value)}
                         placeholder={`${t('reply_to')} ${comment.user}...`}
-                        className="flex-1 bg-text-primary/5 border border-text-primary/10 rounded-full px-3 py-1 text-xs text-text-primary outline-none focus:border-lime-primary"
+                        className="flex-1 bg-text-primary/5 border border-text-primary/10 rounded-full px-3 py-1 text-xs text-text-primary outline-none focus:border-primary"
                       />
-                      <button type="submit" className="text-lime-primary text-xs font-bold">{t('send')}</button>
+                      <button type="submit" className="text-primary text-xs font-bold">{t('send')}</button>
                     </form>
                   )}
                 </div>
@@ -162,12 +162,12 @@ export const CommentsSheet: React.FC = () => {
               value={input}
               onChange={e => setInput(e.target.value)}
               placeholder={t('add_comment')}
-              className="flex-1 bg-text-primary/5 border border-text-primary/10 rounded-full px-4 py-2 text-sm text-text-primary placeholder:text-text-primary/40 outline-none focus:border-lime-primary transition-colors"
+              className="flex-1 bg-text-primary/5 border border-text-primary/10 rounded-full px-4 py-2 text-sm text-text-primary placeholder:text-text-primary/40 outline-none focus:border-primary transition-colors"
             />
             <button 
               type="submit"
               disabled={!input.trim()}
-              className="w-10 h-10 bg-lime-primary rounded-full flex items-center justify-center text-black disabled:opacity-50 disabled:bg-text-primary/10 disabled:text-text-primary/40 transition-colors shrink-0"
+              className="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-black disabled:opacity-50 disabled:bg-text-primary/10 disabled:text-text-primary/40 transition-colors shrink-0"
             >
               <Send size={16} className="ml-1" />
             </button>

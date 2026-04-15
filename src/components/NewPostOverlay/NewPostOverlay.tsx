@@ -112,7 +112,7 @@ export const NewPostOverlay: React.FC = () => {
           {/* Header */}
           <div className="flex items-center justify-between">
             <div className="space-y-1">
-              <span className="text-[10px] font-black text-lime-primary uppercase tracking-[0.2em]">Yaratıcı Mod</span>
+              <span className="text-[10px] font-black text-primary uppercase tracking-[0.2em]">Yaratıcı Mod</span>
               <h2 className="text-5xl font-display font-black text-white italic uppercase tracking-tighter leading-none">
                 {originalPost ? 'Yeniden' : 'Yeni'} <span className="text-lime-primary">{originalPost ? 'Paylaş' : 'Paylaşım'}</span>
               </h2>
@@ -169,7 +169,7 @@ export const NewPostOverlay: React.FC = () => {
 
                 {isSearchingVideo && (
                   <div className="mt-4 p-4 bg-white/5 border border-white/10 rounded-2xl flex items-center justify-center gap-3">
-                    <div className="w-4 h-4 border-2 border-lime-primary border-t-transparent rounded-full animate-spin" />
+                    <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
                     <span className="text-xs font-bold text-white/60">Video aranıyor...</span>
                   </div>
                 )}
@@ -179,7 +179,7 @@ export const NewPostOverlay: React.FC = () => {
                   <input 
                     type="text"
                     placeholder="Video ara (örn: football, basketball)..."
-                    className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-sm text-white outline-none focus:border-lime-primary/50"
+                    className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-sm text-white outline-none focus:border-primary/50"
                     value={videoSearchQuery}
                     onChange={(e) => setVideoSearchQuery(e.target.value)}
                     onKeyPress={(e) => e.key === 'Enter' && handleVideoSearch()}
@@ -200,10 +200,10 @@ export const NewPostOverlay: React.FC = () => {
                 )}
 
                 {selectedMusic && (
-                  <div className="mt-4 p-3 bg-lime-primary/10 border border-lime-primary/20 rounded-xl flex items-center gap-3 animate-fade">
-                    <Music size={16} className="text-lime-primary" />
-                    <span className="text-xs font-bold text-lime-primary uppercase tracking-wider">{selectedMusic}</span>
-                    <button onClick={() => setSelectedMusic(null)} className="ml-auto text-lime-primary/40 hover:text-lime-primary">
+                  <div className="mt-4 p-3 bg-primary/10 border border-primary/20 rounded-xl flex items-center gap-3 animate-fade">
+                    <Music size={16} className="text-primary" />
+                    <span className="text-xs font-bold text-primary uppercase tracking-wider">{selectedMusic}</span>
+                    <button onClick={() => setSelectedMusic(null)} className="ml-auto text-primary/40 hover:text-primary">
                       <X size={14} />
                     </button>
                   </div>
@@ -253,7 +253,7 @@ export const NewPostOverlay: React.FC = () => {
                 <button 
                   disabled={!content.trim()}
                   onClick={handlePost}
-                  className="w-full py-6 bg-lime-primary text-black font-black text-2xl uppercase italic tracking-tighter rounded-2xl flex items-center justify-center gap-3 hover:bg-lime-dark transition-all hover:scale-[1.02] active:scale-95 shadow-[0_20px_40px_rgba(196,240,0,0.2)] disabled:opacity-50 disabled:scale-100 disabled:shadow-none group"
+                  className="w-full py-6 bg-primary text-black font-black text-2xl uppercase italic tracking-tighter rounded-2xl flex items-center justify-center gap-3 hover:bg-primary-dark transition-all hover:scale-[1.02] active:scale-95 shadow-[0_20px_40px_rgba(var(--color-primary-rgb),0.2)] disabled:opacity-50 disabled:scale-100 disabled:shadow-none group"
                 >
                   Paylaş <Send size={24} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
                 </button>

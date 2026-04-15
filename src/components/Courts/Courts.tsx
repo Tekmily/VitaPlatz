@@ -105,7 +105,7 @@ const PermissionWarning: React.FC<{ type: 'location' | 'camera' | 'notifications
 };
 
 export const Courts: React.FC = () => {
-  const { showToast, t, activeCourtId, setActiveCourtId, setCourtModalMode, settings, courtViewMode, setCourtViewMode, setActiveProfileUserId, currentUser, addMateToGroup, courts, accentColor, permissions } = useAppContext();
+  const { showToast, t, activeCourtId, setActiveCourtId, setCourtModalMode, settings, courtViewMode, setCourtViewMode, setActiveProfileUserId, currentUser, addMateToGroup, courts, accentColor, permissions, requestPermission } = useAppContext();
   const [mapType, setMapType] = useState<'vector' | 'satellite'>('vector');
   const shouldReduceMotion = useReducedMotion();
 
@@ -192,7 +192,22 @@ export const Courts: React.FC = () => {
             <Button 
               variant={activeTab === 'map' ? 'primary' : 'ghost'} 
               size="sm" 
-              onClick={() => { setActiveTab('map'); setCourtViewMode('map'); }}
+              onClick={async () => {
+                if (permissions.location === 'prompt') {
+                  const granted = await requestPermission('location');
+                  if (granted) {
+                    setActiveTab('map');
+                    setCourtViewMode('map');
+                  } else {
+                    showToast('Haritaları kullanabilmek için konum izni gereklidir.');
+                  }
+                } else if (permissions.location === 'denied') {
+                  showToast('Konum izni reddedildi. Ayarlardan açabilirsiniz.');
+                } else {
+                  setActiveTab('map');
+                  setCourtViewMode('map');
+                }
+              }}
               className="gap-2"
             >
               <MapIcon size={16} />
@@ -210,7 +225,20 @@ export const Courts: React.FC = () => {
             <Button 
               variant={activeTab === 'ar' ? 'primary' : 'secondary'} 
               size="sm" 
-              onClick={() => setActiveTab('ar')}
+              onClick={async () => {
+                if (permissions.camera === 'prompt') {
+                  const granted = await requestPermission('camera');
+                  if (granted) {
+                    setActiveTab('ar');
+                  } else {
+                    showToast('AR görünümünü kullanabilmek için kamera izni gereklidir.');
+                  }
+                } else if (permissions.camera === 'denied') {
+                  showToast('Kamera izni reddedildi. Ayarlardan açabilirsiniz.');
+                } else {
+                  setActiveTab('ar');
+                }
+              }}
               className={cn("gap-2", activeTab === 'ar' ? "bg-purple-500 text-white" : "bg-purple-500/10 text-purple-500 border-purple-500/20")}
             >
               <Globe size={16} />

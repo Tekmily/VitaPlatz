@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Search, TrendingUp, Grid, MapPin, Users, Heart, MessageCircle, X, Play, Image as ImageIcon, FileText, Filter, Send } from 'lucide-react';
 import { Avatar, Badge, Button } from '../ui/UI';
-import { cn } from '@/lib/utils';
+import { cn, formatNumber } from '@/lib/utils';
 import { useAppContext } from '@/context/AppContext';
 import { MediaPlayer } from '../MediaPlayer/MediaPlayer';
 import { ExplorePost } from '@/types';
@@ -197,10 +197,10 @@ export const Explore: React.FC = () => {
                 </div>
                 <div className="flex items-center gap-4">
                   <div className="flex items-center gap-1 text-xs font-bold text-white">
-                    <Heart size={14} className={cn(item.isLiked ? "text-red-500 fill-red-500" : "text-white")} /> {item.likes}
+                    <Heart size={14} className={cn(item.isLiked ? "text-red-500 fill-red-500" : "text-white")} /> {formatNumber(item.likes)}
                   </div>
                   <div className="flex items-center gap-1 text-xs font-bold text-white">
-                    <MessageCircle size={14} fill="white" /> {item.comments.length}
+                    <MessageCircle size={14} fill="white" /> {formatNumber(item.comments.length)}
                   </div>
                 </div>
               </div>
@@ -300,11 +300,11 @@ export const Explore: React.FC = () => {
                         className="flex items-center gap-2 transition-transform active:scale-90"
                       >
                         <Heart size={20} className={cn(selectedSport.isLiked ? "text-red-500 fill-red-500" : "text-text-primary/40")} />
-                        <span className="text-sm font-bold text-text-primary">{selectedSport.likes}</span>
+                        <span className="text-sm font-bold text-text-primary">{formatNumber(selectedSport.likes)}</span>
                       </button>
                       <div className="flex items-center gap-2 text-text-primary/40">
                         <MessageCircle size={20} className="text-lime-primary" />
-                        <span className="text-sm font-bold text-text-primary">{selectedSport.comments.length}</span>
+                        <span className="text-sm font-bold text-text-primary">{formatNumber(selectedSport.comments.length)}</span>
                       </div>
                     </div>
 

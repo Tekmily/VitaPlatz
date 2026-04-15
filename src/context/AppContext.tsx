@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { generatePalette } from '@/lib/colorUtils';
 (window as any)._VITA_U1 = 'U';
 (window as any)._VITA_K = 'K';
 import { User, DEMO_USERS, SettingsState, LanguageCode, Booking, LANGUAGES, SportBranch, MateGroup, Court, DEMO_COURTS, Post, DEMO_POSTS, Match, DEMO_MATCHS, UserReview, Message, Chat, MessageAction, ExplorePost, ExploreComment } from '@/types';
@@ -477,10 +478,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   useEffect(() => {
-    document.documentElement.style.setProperty('--color-lime-primary', accentColor);
-    const darker = accentColor === '#5ca815' ? '#84cc16' : accentColor; 
-    document.documentElement.style.setProperty('--color-lime-dark', darker);
-    document.documentElement.style.setProperty('--user-bg-color', accentColor);
+    const palette = generatePalette(accentColor);
+    const root = document.documentElement;
+    root.style.setProperty('--color-primary', palette.primary);
+    root.style.setProperty('--color-primary-light', palette.light);
+    root.style.setProperty('--color-primary-dark', palette.dark);
+    root.style.setProperty('--color-primary-surface', palette.surface);
+    root.style.setProperty('--color-primary-border', palette.border);
+    root.style.setProperty('--color-primary-glow', palette.glow);
+    root.style.setProperty('--user-bg-color', accentColor);
   }, [accentColor]);
 
   useEffect(() => {

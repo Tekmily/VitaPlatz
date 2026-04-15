@@ -5,7 +5,7 @@ import { X, MapPin, Calendar, Trophy, Star, Shield, Activity, Settings as Settin
 import { useAppContext } from '@/context/AppContext';
 import { Avatar, Button, Input, Textarea, Select, Toggle } from '../ui/UI';
 import { TeamLogo } from '../ui/TeamLogo';
-import { cn } from '@/lib/utils';
+import { cn, isVideoUrl, formatNumber } from '@/lib/utils';
 import { DEMO_POSTS, DEMO_COURTS, LanguageCode, LANGUAGES, Transaction, DEMO_USERS, DEMO_TEAMS } from '@/types';
 import { AIScoutContent } from '../AIScout/AIScout';
 import { PlatzAdmin } from '../PlatzAdmin/PlatzAdmin';
@@ -616,14 +616,14 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                   className="flex flex-col items-center cursor-pointer group"
                   onClick={() => setFollowModalType('followers')}
                 >
-                  <span className="text-2xl font-black transition-colors" style={{ color: followModalType === 'followers' ? accentColor : undefined }}>{displayUser.followers.length}</span>
+                  <span className="text-2xl font-black transition-colors" style={{ color: followModalType === 'followers' ? accentColor : undefined }}>{formatNumber(displayUser.followers.length)}</span>
                   <span className="text-[10px] text-text-primary/40 uppercase tracking-widest group-hover:text-text-primary transition-colors">Takipçi</span>
                 </div>
                 <div 
                   className="flex flex-col items-center cursor-pointer group"
                   onClick={() => setFollowModalType('following')}
                 >
-                  <span className="text-2xl font-black transition-colors" style={{ color: followModalType === 'following' ? accentColor : undefined }}>{displayUser.following.length}</span>
+                  <span className="text-2xl font-black transition-colors" style={{ color: followModalType === 'following' ? accentColor : undefined }}>{formatNumber(displayUser.following.length)}</span>
                   <span className="text-[10px] text-text-primary/40 uppercase tracking-widest group-hover:text-text-primary transition-colors">Takip</span>
                 </div>
               </div>
@@ -1223,7 +1223,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                 <div className="flex items-center justify-between">
                   <h3 className="text-lg font-black uppercase tracking-widest italic flex items-center gap-2">
                     <Star size={20} style={{ color: accentColor }} />
-                    Değerlendirmeler ({displayUser.reviews?.length || 0})
+                    Değerlendirmeler ({formatNumber(displayUser.reviews?.length || 0)})
                   </h3>
                   {!isOwnProfile && (
                     <Button 
@@ -1343,7 +1343,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                     <div key={group.id} className="p-4 bg-text-primary/5 rounded-xl">
                       <div className="font-bold">{group.name}</div>
                       <div className="text-xs text-text-primary/60">{group.branch}</div>
-                      <div className="text-xs mt-2">{group.userIds.length} arkadaş</div>
+                      <div className="text-xs mt-2">{formatNumber(group.userIds.length)} arkadaş</div>
                     </div>
                   ))}
                 </div>
@@ -1365,7 +1365,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                     {/* View Count Overlay */}
                     <div className="absolute top-1 right-1 logo-style-overlay px-1.5 py-0.5 gap-1">
                       <Activity size={8} style={{ color: accentColor }} />
-                      <span className="text-[8px] font-black text-white">{post.views || 0}</span>
+                      <span className="text-[8px] font-black text-white">{formatNumber(post.views || 0)}</span>
                     </div>
                   </div>
                 ))}

@@ -15,7 +15,7 @@ import { ReelsPlayer } from '../MediaPlayer/ReelsPlayer';
 import { DEMO_POSTS, DEMO_USERS } from '@/types';
 import { Avatar, Button } from '../ui/UI';
 import { useAppContext } from '@/context/AppContext';
-import { cn } from '@/lib/utils';
+import { cn, formatNumber } from '@/lib/utils';
 
 export const Reels: React.FC = () => {
   const { showToast, currentUser, posts, likePost, setActiveSheet, setActivePostId, setActiveTab } = useAppContext();
@@ -48,7 +48,7 @@ export const Reels: React.FC = () => {
                 >
                   <Heart size={28} fill={isLiked ? "currentColor" : "none"} />
                 </button>
-                <span className="text-[10px] font-bold text-white drop-shadow-md">{reel.likes}</span>
+                <span className="text-[10px] font-bold text-white drop-shadow-md" title={reel.likes.toString()}>{formatNumber(reel.likes)}</span>
               </div>
               
               <div className="flex flex-col items-center gap-1">
@@ -61,7 +61,7 @@ export const Reels: React.FC = () => {
                 >
                   <MessageCircle size={28} />
                 </button>
-                <span className="text-[10px] font-bold text-white drop-shadow-md">{reel.comments}</span>
+                <span className="text-[10px] font-bold text-white drop-shadow-md" title={reel.comments.toString()}>{formatNumber(reel.comments)}</span>
               </div>
 
               <div className="flex flex-col items-center gap-1">

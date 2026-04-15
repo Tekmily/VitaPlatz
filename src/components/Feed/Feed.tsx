@@ -7,7 +7,7 @@ import { Avatar, Button } from '../ui/UI';
 import { StoryViewer } from '../StoryViewer/StoryViewer';
 import { StoryShareOverlay } from '../StoryShareOverlay/StoryShareOverlay';
 import { MediaPlayer } from '../MediaPlayer/MediaPlayer';
-import { cn, isVideoUrl } from '@/lib/utils';
+import { cn, isVideoUrl, formatNumber } from '@/lib/utils';
 import { useAppContext } from '@/context/AppContext';
 
 export const Feed: React.FC = () => {
@@ -365,7 +365,7 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
               {/* View Count Overlay */}
               <div className="absolute top-3 right-3 logo-style-overlay px-2 py-1 z-10 gap-1.5">
                 <Activity size={12} style={{ color: accentColor }} />
-                <span className="text-[10px] font-black text-white">{post.views || 0}</span>
+                <span className="text-[10px] font-black text-white">{formatNumber(post.views || 0)}</span>
               </div>
             </div>
           )}
@@ -384,7 +384,7 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
           style={isCommentsExpanded ? { color: accentColor } : {}}
         >
           <MessageCircle size={16} />
-          <span className="text-xs font-bold">{post.comments} Yorum</span>
+          <span className="text-xs font-bold">{formatNumber(post.comments)} Yorum</span>
         </span>
 
         {post.storyShares && post.storyShares.count > 0 && (
@@ -394,7 +394,7 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
             style={isStorySharesExpanded ? { color: accentColor } : {}}
           >
             <History size={16} />
-            <span className="text-xs font-bold">{post.storyShares.count} Paylaşım</span>
+            <span className="text-xs font-bold">{formatNumber(post.storyShares.count)} Paylaşım</span>
           </span>
         )}
 
@@ -404,7 +404,7 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
           style={isRepostsExpanded ? { color: accentColor } : {}}
         >
           <Repeat size={16} />
-          <span className="text-xs font-bold">{post.reposts} Yeniden Paylaşım</span>
+          <span className="text-xs font-bold">{formatNumber(post.reposts)} Yeniden Paylaşım</span>
         </span>
       </div>
 
@@ -546,7 +546,7 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
           style={liked ? { color: accentColor } : {}}
         >
           <Heart size={18} className="sm:w-5 sm:h-5" fill={liked ? 'currentColor' : 'none'} />
-          <span className="text-[10px] sm:text-xs font-bold">{post.likes}</span>
+          <span className="text-[10px] sm:text-xs font-bold">{formatNumber(post.likes)}</span>
         </Button>
 
         <Button 

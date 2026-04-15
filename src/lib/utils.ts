@@ -14,8 +14,19 @@ export const formatCurrency = (amount: number, currency: string = 'EUR') => {
 };
 
 export const formatNumber = (num: number) => {
-  if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
-  if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+  if (num === undefined || num === null) return '0';
+  if (num >= 1000000000) {
+    const formatted = (num / 1000000000).toFixed(1);
+    return formatted.endsWith('.0') ? formatted.slice(0, -2) + 'B' : formatted + 'B';
+  }
+  if (num >= 1000000) {
+    const formatted = (num / 1000000).toFixed(1);
+    return formatted.endsWith('.0') ? formatted.slice(0, -2) + 'M' : formatted + 'M';
+  }
+  if (num >= 1000) {
+    const formatted = (num / 1000).toFixed(1);
+    return formatted.endsWith('.0') ? formatted.slice(0, -2) + 'K' : formatted + 'K';
+  }
   return num.toString();
 };
 
