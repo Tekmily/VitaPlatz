@@ -152,6 +152,25 @@ export const PermissionPrompt: React.FC = () => {
             >
               {status === 'prompt' ? 'İzin Ver' : 'Sonraki'}
             </Button>
+            
+            {/* Allow All Button */}
+            {step === 0 && (
+              <Button 
+                variant="secondary" 
+                className="w-full h-14 rounded-2xl font-black uppercase tracking-widest text-sm bg-white/5 hover:bg-white/10"
+                onClick={async () => {
+                  for (const s of steps) {
+                    if (permissions[s.id as keyof typeof permissions] === 'prompt') {
+                      await requestPermission(s.id as any);
+                    }
+                  }
+                  setShow(false);
+                }}
+              >
+                Tümüne İzin Ver
+              </Button>
+            )}
+
             <button 
               onClick={handleSkip}
               className="w-full py-4 text-xs font-bold text-text-primary/40 hover:text-text-primary transition-colors uppercase tracking-widest"

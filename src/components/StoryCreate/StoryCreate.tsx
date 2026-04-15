@@ -6,16 +6,28 @@ import { useAppContext } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
 
 export const StoryCreate: React.FC = () => {
-  const { setActiveOverlay, showToast, setActiveTab, pendingStoryMedia, setPendingStoryMedia, accentColor } = useAppContext();
-  const [step, setStep] = useState<'hub' | 'select' | 'edit' | 'preview'>('hub');
+  const { setActiveOverlay, showToast, setActiveTab, pendingStoryMedia, setPendingStoryMedia, accentColor, updateCurrentUser } = useAppContext();
+  const [step, setStep] = useState<'select' | 'edit' | 'preview'>('select');
   const [selectedMedia, setSelectedMedia] = useState<string | null>(null);
+  const [selectedBranch, setSelectedBranch] = useState<string>('Football');
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const branches = ['Football', 'Basketball', 'Tennis', 'Swimming', 'Running', 'MMA', 'Volleyball', 'Other'];
+  const branchEmojis: Record<string, string> = {
+    'Football': '⚽',
+    'Basketball': '🏀',
+    'Tennis': '🎾',
+    'Swimming': '🏊',
+    'Running': '🏃',
+    'MMA': '🥊',
+    'Volleyball': '🏐',
+    'Other': '🏅'
+  };
 
   React.useEffect(() => {
     if (pendingStoryMedia) {
       setSelectedMedia(pendingStoryMedia);
       setStep('edit');
-      // Clear it so it doesn't trigger again if we come back
       setPendingStoryMedia(null);
     }
   }, [pendingStoryMedia]);
@@ -30,36 +42,11 @@ export const StoryCreate: React.FC = () => {
   };
 
   const handlePublish = () => {
+    updateCurrentUser({ hasStory: true });
     showToast('Hikayeniz paylaşıldı!');
     setActiveOverlay('none');
   };
 
-  const creativeOptions = [
-    { 
-      icon: Radio, 
-      label: 'Canlı Yayınla', 
-      desc: 'Takipçilerinle gerçek zamanlı etkileşim kur',
-      color: 'text-red-500',
-      bg: 'bg-red-500/10',
-      action: () => { setActiveTab(3); setActiveOverlay('none'); }
-    },
-    { 
-      icon: PlaySquare, 
-      label: 'Reels Yarat', 
-      desc: 'Kısa ve eğlenceli videolar oluştur',
-      color: 'text-lime-primary',
-      bg: 'bg-lime-primary/10',
-      action: () => { setActiveTab(2); setActiveOverlay('none'); }
-    },
-    { 
-      icon: PlusSquare, 
-      label: 'Paylaşım Yap', 
-      desc: 'Yeni bir gönderi veya hikaye paylaş',
-      color: 'text-cyan-400',
-      bg: 'bg-cyan-400/10',
-      action: () => setStep('select')
-    }
-  ];
 
   return (
     <motion.div
@@ -79,30 +66,6 @@ export const StoryCreate: React.FC = () => {
       </div>
 
       <div className="flex-1 relative flex flex-col items-center justify-center p-6">
-        {step === 'hub' && (
-          <div className="w-full max-w-md space-y-4 backdrop-blur-3xl p-8 rounded-[2.5rem] border border-border-card shadow-2xl" style={{ backgroundColor: `color-mix(in srgb, ${accentColor} 20%, var(--bg-card))` }}>
-            {creativeOptions.map((opt, idx) => (
-              <motion.button
-                key={opt.label}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: idx * 0.1 }}
-                onClick={opt.action}
-                className="w-full p-6 rounded-[2rem] bg-white/5 border border-white/10 flex items-center gap-6 hover:bg-white/10 transition-all group active:scale-95"
-              >
-                <div className={cn("w-16 h-16 rounded-2xl flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform", opt.bg, opt.color)}>
-                  <opt.icon size={32} />
-                </div>
-                <div className="flex flex-col text-left">
-                  <span className="text-lg font-black text-text-primary">{opt.label}</span>
-                  <span className="text-xs text-text-primary/40 font-medium">{opt.desc}</span>
-                </div>
-                <ChevronRight size={20} className="ml-auto text-text-primary/20 group-hover:text-lime-primary transition-colors" />
-              </motion.button>
-            ))}
-          </div>
-        )}
-
         {step === 'select' && (
           <div className="flex flex-col items-center gap-8 w-full max-w-md">
             <div className="grid grid-cols-2 gap-4 w-full">
@@ -125,7 +88,7 @@ export const StoryCreate: React.FC = () => {
                 <span className="font-bold text-sm">Galeri</span>
               </button>
             </div>
-            <Button variant="ghost" className="text-text-primary/40" onClick={() => setStep('hub')}>Geri Dön</Button>
+            <Button variant="ghost" className="text-text-primary/40" onClick={() => setActiveOverlay('none')}>Vazgeç</Button>
             <input 
               type="file" 
               ref={fileInputRef} 
@@ -146,6 +109,24 @@ export const StoryCreate: React.FC = () => {
               <EditTool icon={<Music size={20} />} label="Müzik" />
               <EditTool icon={<Sticker size={20} />} label="Çıkartma" />
               <EditTool icon={<Sparkles size={20} />} label="Efekt" />
+            </div>
+
+            {/* Branch Selector */}
+            <div className="absolute top-8 left-4 right-4 z-50">
+              <div className="flex gap-2 overflow-x-auto no-scrollbar">
+                {branches.map(branch => (
+                  <button
+                    key={branch}
+                    onClick={() => setSelectedBranch(branch)}
+                    className={cn(
+                      "px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all",
+                      selectedBranch === branch ? "bg-lime-primary text-black" : "bg-black/40 text-white backdrop-blur-sm"
+                    )}
+                  >
+                    {branchEmojis[branch]} {branch}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div className="absolute bottom-8 left-4 right-4 flex gap-3">

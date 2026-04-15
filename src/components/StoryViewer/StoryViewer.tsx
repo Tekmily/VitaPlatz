@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, ChevronLeft, ChevronRight, Heart, MessageCircle, Send, Gift, MoreVertical, Share2 } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight, Heart, MessageCircle, Send, Gift, MoreVertical, Share2, Zap } from 'lucide-react';
 import { Avatar, Button } from '../ui/UI';
 import { useAppContext } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
@@ -114,9 +114,9 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({ initialUser, allStorie
         {/* Progress Bars */}
         <div className="absolute top-4 left-4 right-4 z-50 flex gap-1">
           {stories.map((_, index) => (
-            <div key={index} className="flex-1 h-1 bg-text-primary/20 rounded-full overflow-hidden">
+            <div key={index} className="story-progress-bar">
               <div 
-                className="h-full bg-white transition-all duration-50"
+                className="story-progress-fill"
                 style={{ 
                   width: index === currentStoryIndex ? `${progress}%` : index < currentStoryIndex ? '100%' : '0%' 
                 }}
@@ -136,9 +136,13 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({ initialUser, allStorie
             <div>
               <div className="text-sm font-bold text-white flex items-center gap-2 tracking-tight">
                 {user.username}
-                {user.isLive && <span className="bg-red-600 text-[8px] font-black px-1.5 py-0.5 rounded-sm shadow-lg">LIVE</span>}
+                {user.isLive && <span className="bg-red-600 text-[8px] font-black px-1.5 py-0.5 rounded-sm shadow-lg live-pulse">LIVE</span>}
               </div>
-              <div className="text-[10px] text-white/60 font-medium">2h ago</div>
+              <div className="text-[10px] text-white/60 font-medium flex items-center gap-1">
+                2h ago • <span className="bg-white/10 px-1 rounded-sm text-white">
+                  {user.branch === 'Football' ? '⚽' : user.branch === 'Basketball' ? '🏀' : user.branch === 'Tennis' ? '🎾' : user.branch === 'Swimming' ? '🏊' : user.branch === 'Running' ? '🏃' : user.branch === 'MMA' ? '🥊' : user.branch === 'Volleyball' ? '🏐' : '🏅'} {user.branch}
+                </span>
+              </div>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -153,22 +157,21 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({ initialUser, allStorie
 
         {/* Content */}
         <div className="w-full h-full relative flex items-center justify-center overflow-hidden">
-          {/* Blurred Background Reflection */}
-          <div 
-            className="absolute inset-0 z-0 bg-cover bg-center blur-2xl opacity-60 scale-110"
-            style={{ backgroundImage: `url(${stories[currentStoryIndex].url})` }}
-          />
-          {/* Frosted Glass Overlay */}
-          <div className="absolute inset-0 z-0 bg-black/40 backdrop-blur-md" />
-
           {/* Main Image */}
           <img 
             src={stories[currentStoryIndex].url} 
             alt="Story" 
-            className="w-full h-full object-contain relative z-10 drop-shadow-2xl"
+            className="w-full h-full object-cover relative z-10"
             referrerPolicy="no-referrer"
           />
           
+          {/* AI Scout Data Overlay */}
+          <div className="absolute top-24 left-4 z-30 bg-black/40 backdrop-blur-md p-3 cut-corner-sm border border-white/10 text-white">
+            <div className="text-[10px] font-bold uppercase tracking-widest text-lime-primary">AI Scout Analizi</div>
+            <div className="text-xs font-medium">Hız: 32 km/s</div>
+            <div className="text-xs font-medium">Nabız: 160 BPM</div>
+          </div>
+
           {/* Navigation Areas */}
           <div className="absolute inset-0 flex z-20">
             <div className="flex-1 cursor-pointer" onClick={handlePrev} />
@@ -185,7 +188,6 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({ initialUser, allStorie
             <div className={cn("w-12 h-12 cut-corner flex items-center justify-center backdrop-blur-md transition-all", liked ? "bg-red-500 text-white" : "bg-white/10 text-white group-hover:bg-white/20")}>
               <Heart size={22} fill={liked ? 'currentColor' : 'none'} />
             </div>
-            <span className="text-[10px] font-black text-white drop-shadow-md">1.2K</span>
           </button>
           
           <button 
@@ -195,16 +197,13 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({ initialUser, allStorie
             <div className="w-12 h-12 cut-corner bg-white/10 backdrop-blur-md flex items-center justify-center text-white group-hover:bg-white/20 transition-all">
               <MessageCircle size={22} />
             </div>
-            <span className="text-[10px] font-black text-white drop-shadow-md">45</span>
           </button>
 
           <button 
-            onClick={(e) => { e.stopPropagation(); showToast('Shared!'); }} 
-            className="flex flex-col items-center gap-1 group"
+            className="w-12 h-12 cut-corner bg-lime-primary/20 border border-lime-primary backdrop-blur-md flex items-center justify-center text-lime-primary hover:bg-lime-primary/40 transition-all"
+            onClick={() => showToast('Challenge Sent! 🚀')}
           >
-            <div className="w-12 h-12 cut-corner bg-white/10 backdrop-blur-md flex items-center justify-center text-white group-hover:bg-white/20 transition-all">
-              <Send size={20} />
-            </div>
+            <Zap size={22} />
           </button>
         </div>
 

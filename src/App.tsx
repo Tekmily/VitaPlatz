@@ -201,13 +201,13 @@ const AppContent: React.FC = () => {
       {/* Floating Toggle Button */}
       <button
         onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-        className="hidden md:flex fixed top-1/2 -translate-y-1/2 z-50 w-8 h-16 backdrop-blur-sm text-black border border-white/10 items-center justify-center rounded-r-xl shadow-lg hover:opacity-80 transition-all"
+        className="hidden md:flex fixed top-1/2 -translate-y-1/2 z-50 w-8 h-16 backdrop-blur-xl bg-white/10 border border-white/20 text-white items-center justify-center shadow-2xl hover:bg-white/20 transition-all duration-300"
         style={{ 
           left: isSidebarCollapsed ? '0' : '256px',
-          backgroundColor: accentColor 
+          clipPath: 'polygon(0% 0%, 85% 0%, 100% 15%, 100% 85%, 85% 100%, 0% 100%)'
         }}
       >
-        {isSidebarCollapsed ? '>' : '<'}
+        {isSidebarCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
       </button>
 
       <main className={cn(

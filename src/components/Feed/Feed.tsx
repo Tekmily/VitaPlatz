@@ -12,7 +12,7 @@ import { useAppContext } from '@/context/AppContext';
 
 export const Feed: React.FC = () => {
   const context = useAppContext();
-  const { showToast, setActiveTab, setActiveOverlay, activePostId, currentUser, posts, repostPost, togglePinPost, refreshFeed, accentColor } = context;
+  const { showToast, setActiveTab, setActiveOverlay, activePostId, currentUser, posts, repostPost, togglePinPost, refreshFeed, accentColor, setPendingStoryMedia } = context;
   const t = context.t;
   const [selectedStoryUser, setSelectedStoryUser] = React.useState<any | null>(null);
   const stories = DEMO_USERS.filter(u => u.hasStory || u.isLive);
@@ -80,7 +80,10 @@ export const Feed: React.FC = () => {
             transition={{ duration: shouldReduceMotion ? 0 : 0.4, type: "spring", bounce: 0.3 }}
           >
             <div 
-              onClick={() => setActiveOverlay('story-create')}
+              onClick={() => {
+                setPendingStoryMedia(null);
+                setActiveOverlay('story-create');
+              }}
               className="w-16 h-16 cut-corner border-2 border-dashed border-white/20 flex items-center justify-center cursor-pointer transition-all group bg-white/5"
               style={{ borderColor: `${accentColor}33` }}
             >
@@ -92,68 +95,82 @@ export const Feed: React.FC = () => {
           </motion.div>
 
           {/* Live Users - Featured Style */}
-          {stories.filter(u => u.isLive).map((user) => (
-            <motion.div 
-              key={user.id} 
-              className="flex flex-col items-center gap-2 shrink-0"
-              initial={shouldReduceMotion ? { opacity: 1, scale: 1, filter: 'blur(0px)' } : { opacity: 0, scale: 0.5, filter: 'blur(4px)' }}
-              whileInView={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-              viewport={{ once: false, margin: "0px -20px 0px -20px" }}
-              transition={{ duration: shouldReduceMotion ? 0 : 0.4, type: "spring", bounce: 0.3 }}
-            >
-              <div 
-                className="w-16 h-16 cut-corner p-[2px] bg-gradient-to-tr from-red-600 to-orange-500 cursor-pointer hover:scale-105 transition-transform relative group"
-                onClick={() => setSelectedStoryUser(user)}
+          {stories.filter(u => u.isLive).map((user) => {
+            const branchEmoji = SPORT_ROLES[user.branch]?.[0]?.emoji || '🏅';
+            return (
+              <motion.div 
+                key={user.id} 
+                className="flex flex-col items-center gap-2 shrink-0"
+                initial={shouldReduceMotion ? { opacity: 1, scale: 1, filter: 'blur(0px)' } : { opacity: 0, scale: 0.5, filter: 'blur(4px)' }}
+                whileInView={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+                viewport={{ once: false, margin: "0px -20px 0px -20px" }}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.4, type: "spring", bounce: 0.3 }}
               >
-                <div className="w-full h-full cut-corner overflow-hidden border-2 border-background">
-                  <img 
-                    src={user.avatar} 
-                    alt={user.name}
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                    referrerPolicy="no-referrer"
-                    loading="lazy"
-                  />
+                <div 
+                  className="w-16 h-16 cut-corner p-[2px] bg-gradient-to-tr from-red-600 to-orange-500 cursor-pointer hover:scale-105 transition-transform relative group live-pulse"
+                  onClick={() => setSelectedStoryUser(user)}
+                >
+                  <div className="w-full h-full cut-corner overflow-hidden border-2 border-background">
+                    <img 
+                      src={user.avatar} 
+                      alt={user.name}
+                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                      referrerPolicy="no-referrer"
+                      loading="lazy"
+                    />
+                  </div>
+                  {/* Branch Badge */}
+                  <div className="absolute -top-1 -right-1 bg-background rounded-full p-0.5 border border-white/10 z-20 text-[10px]">
+                    {branchEmoji}
+                  </div>
+                  <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 bg-red-600 text-[8px] font-black text-white px-2 py-0.5 rounded-sm border border-background shadow-lg z-10">
+                    LIVE
+                  </div>
                 </div>
-                <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 bg-red-600 text-[8px] font-black text-white px-2 py-0.5 rounded-sm border border-background shadow-lg z-10">
-                  LIVE
-                </div>
-              </div>
-              <span className="text-[10px] font-bold text-red-500 uppercase tracking-widest truncate w-16 text-center">
-                {user.name.split(' ')[0]}
-              </span>
-            </motion.div>
-          ))}
+                <span className="text-[10px] font-bold text-red-500 uppercase tracking-widest truncate w-16 text-center">
+                  {user.name.split(' ')[0]}
+                </span>
+              </motion.div>
+            );
+          })}
 
           {/* Regular Stories */}
-          {stories.filter(u => !u.isLive).map((user) => (
-            <motion.div 
-              key={user.id} 
-              className="flex flex-col items-center gap-2 shrink-0"
-              initial={shouldReduceMotion ? { opacity: 1, scale: 1, filter: 'blur(0px)' } : { opacity: 0, scale: 0.5, filter: 'blur(4px)' }}
-              whileInView={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-              viewport={{ once: false, margin: "0px -20px 0px -20px" }}
-              transition={{ duration: shouldReduceMotion ? 0 : 0.4, type: "spring", bounce: 0.3 }}
-            >
-              <div 
-                className="w-16 h-16 cut-corner p-[2px] cursor-pointer hover:scale-105 transition-transform relative group"
-                style={{ backgroundColor: accentColor }}
-                onClick={() => setSelectedStoryUser(user)}
+          {stories.filter(u => !u.isLive).map((user) => {
+            const branchEmoji = SPORT_ROLES[user.branch]?.[0]?.emoji || '🏅';
+            return (
+              <motion.div 
+                key={user.id} 
+                className="flex flex-col items-center gap-2 shrink-0"
+                initial={shouldReduceMotion ? { opacity: 1, scale: 1, filter: 'blur(0px)' } : { opacity: 0, scale: 0.5, filter: 'blur(4px)' }}
+                whileInView={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+                viewport={{ once: false, margin: "0px -20px 0px -20px" }}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.4, type: "spring", bounce: 0.3 }}
               >
-                <div className="w-full h-full cut-corner overflow-hidden border-2 border-background">
-                  <img 
-                    src={user.avatar} 
-                    alt={user.name}
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                    referrerPolicy="no-referrer"
-                    loading="lazy"
-                  />
+                <div 
+                  className="w-16 h-16 cut-corner p-[2px] cursor-pointer hover:scale-105 transition-transform relative group"
+                  style={{ backgroundColor: accentColor }}
+                  onClick={() => setSelectedStoryUser(user)}
+                >
+                  <div className="w-full h-full cut-corner overflow-hidden border-2 border-background">
+                    <img 
+                      src={user.avatar} 
+                      alt={user.name}
+                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                      referrerPolicy="no-referrer"
+                      loading="lazy"
+                    />
+                  </div>
+                  {/* Branch Badge */}
+                  <div className="absolute -bottom-1 -right-1 bg-background rounded-full p-0.5 border border-white/10 z-20 text-[10px]">
+                    {branchEmoji}
+                  </div>
                 </div>
-              </div>
-              <span className="text-[10px] font-bold text-white/60 uppercase tracking-widest truncate w-16 text-center">
-                {user.name.split(' ')[0]}
-              </span>
-            </motion.div>
-          ))}
+                <span className="text-[10px] font-bold text-white/60 uppercase tracking-widest truncate w-16 text-center">
+                  {user.name.split(' ')[0]}
+                </span>
+              </motion.div>
+            );
+          })}
         </div>
       </div>
 
