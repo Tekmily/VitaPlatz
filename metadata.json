@@ -1,6 +1,6 @@
 {
   "name": "VitaPlatz - Elite Sports Social Network",
-  "description": "Elite sports social network and court booking platform with real-time scores, reels, and AI scouting.",
+  "description": "Elite sports social network and court booking platform with real-time scores, reels, AI scouting, and advanced interactive messaging features like tactical boards and AI scout integration.",
   "requestFramePermissions": [
     "camera",
     "microphone",

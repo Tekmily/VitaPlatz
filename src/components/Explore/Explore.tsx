@@ -1,43 +1,38 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
-import { Search, TrendingUp, Grid, MapPin, Users, Heart, MessageCircle, X } from 'lucide-react';
+import { Search, TrendingUp, Grid, MapPin, Users, Heart, MessageCircle, X, Play, Image as ImageIcon, FileText, Filter, Send } from 'lucide-react';
 import { Avatar, Badge, Button } from '../ui/UI';
 import { cn } from '@/lib/utils';
 import { useAppContext } from '@/context/AppContext';
+import { MediaPlayer } from '../MediaPlayer/MediaPlayer';
+import { ExplorePost } from '@/types';
 
 import { SPORTS_DATA } from '@/constants';
 
 const TRENDING_HASHTAGS = SPORTS_DATA.slice(0, 12).map(s => `#${s.id.toLowerCase().replace(/\s+/g, '')}`);
 
 export const Explore: React.FC = () => {
-  const { showToast, t, getVideo, sportsData } = useAppContext();
-  const [selectedSport, setSelectedSport] = useState<any | null>(null);
+  const { showToast, t, getVideo, sportsData, explorePosts, likeExplorePost, addExploreComment } = useAppContext();
+  const [selectedSport, setSelectedSport] = useState<ExplorePost | null>(null);
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
-  const [videoUrl, setVideoUrl] = useState<string | null>(null);
-  const [isLoadingVideo, setIsLoadingVideo] = useState(false);
+  const [contentType, setContentType] = useState<'all' | 'video' | 'photo' | 'text'>('all');
+  const [commentText, setCommentText] = useState('');
   const shouldReduceMotion = useReducedMotion();
 
-  const TRENDING_HASHTAGS = sportsData.slice(0, 12).map(s => `#${s.id.toLowerCase().replace(/\s+/g, '')}`);
+  const filteredItems = explorePosts.filter(item => {
+    const matchesTag = !selectedTag || `#${item.sport.id.toLowerCase().replace(/\s+/g, '')}` === selectedTag;
+    const matchesType = contentType === 'all' || item.type === contentType;
+    return matchesTag && matchesType;
+  });
 
+  // Update selectedSport when explorePosts changes (to reflect new comments/likes)
   useEffect(() => {
     if (selectedSport) {
-      const fetchVideo = async () => {
-        setIsLoadingVideo(true);
-        const url = await getVideo(selectedSport.name);
-        setVideoUrl(url);
-        setIsLoadingVideo(false);
-      };
-      fetchVideo();
-    } else {
-      setVideoUrl(null);
+      const updated = explorePosts.find(p => p.id === selectedSport.id);
+      if (updated) setSelectedSport(updated);
     }
-  }, [selectedSport, getVideo]);
-
-  // Filter logic for demo
-  const filteredImages = selectedTag 
-    ? [...Array(12)].filter((_, i) => i % 2 === 0) // Just a demo filter
-    : [...Array(12)];
+  }, [explorePosts, selectedSport?.id]);
 
   return (
     <div className="w-full py-4 space-y-6 px-4 md:px-8 relative">
@@ -63,36 +58,80 @@ export const Explore: React.FC = () => {
       </div>
 
       {/* Trending */}
-      <div className="flex gap-2 overflow-x-auto no-scrollbar" style={{ touchAction: 'pan-y' }} data-swipe-ignore="true">
-        <Button 
-          variant="ghost"
-          size="sm"
-          className={cn(
-            "shrink-0 px-6 py-3 text-[11px] font-bold uppercase tracking-widest cut-corner transition-colors",
-            selectedTag === null 
-              ? "bg-lime-primary text-black hover:bg-lime-primary/90" 
-              : "bg-black/5 hover:bg-black/10 text-text-primary"
-          )}
-          onClick={() => setSelectedTag(null)}
-        >
-          {t('all')}
-        </Button>
-        {TRENDING_HASHTAGS.map(tag => (
+      <div className="space-y-4">
+        <div className="flex gap-2 overflow-x-auto no-scrollbar" style={{ touchAction: 'pan-y' }} data-swipe-ignore="true">
           <Button 
-            key={tag} 
             variant="ghost"
             size="sm"
             className={cn(
               "shrink-0 px-6 py-3 text-[11px] font-bold uppercase tracking-widest cut-corner transition-colors",
-              selectedTag === tag 
+              selectedTag === null 
                 ? "bg-lime-primary text-black hover:bg-lime-primary/90" 
                 : "bg-black/5 hover:bg-black/10 text-text-primary"
             )}
-            onClick={() => setSelectedTag(tag)}
+            onClick={() => setSelectedTag(null)}
           >
-            {tag}
+            {t('all')}
           </Button>
-        ))}
+          {TRENDING_HASHTAGS.map(tag => (
+            <Button 
+              key={tag} 
+              variant="ghost"
+              size="sm"
+              className={cn(
+                "shrink-0 px-6 py-3 text-[11px] font-bold uppercase tracking-widest cut-corner transition-colors",
+                selectedTag === tag 
+                  ? "bg-lime-primary text-black hover:bg-lime-primary/90" 
+                  : "bg-black/5 hover:bg-black/10 text-text-primary"
+              )}
+              onClick={() => setSelectedTag(tag)}
+            >
+              {tag}
+            </Button>
+          ))}
+        </div>
+
+        {/* Content Type Filters */}
+        <div className="flex gap-2 items-center">
+          <div className="flex bg-black/5 p-1 rounded-xl">
+            <button 
+              onClick={() => setContentType('all')}
+              className={cn(
+                "px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2",
+                contentType === 'all' ? "bg-white shadow-sm text-black" : "text-text-primary/40 hover:text-text-primary/60"
+              )}
+            >
+              <Grid size={14} /> Hepsi
+            </button>
+            <button 
+              onClick={() => setContentType('video')}
+              className={cn(
+                "px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2",
+                contentType === 'video' ? "bg-white shadow-sm text-black" : "text-text-primary/40 hover:text-text-primary/60"
+              )}
+            >
+              <Play size={14} /> Videolar
+            </button>
+            <button 
+              onClick={() => setContentType('photo')}
+              className={cn(
+                "px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2",
+                contentType === 'photo' ? "bg-white shadow-sm text-black" : "text-text-primary/40 hover:text-text-primary/60"
+              )}
+            >
+              <ImageIcon size={14} /> Fotoğraflar
+            </button>
+            <button 
+              onClick={() => setContentType('text')}
+              className={cn(
+                "px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2",
+                contentType === 'text' ? "bg-white shadow-sm text-black" : "text-text-primary/40 hover:text-text-primary/60"
+              )}
+            >
+              <FileText size={14} /> Metinler
+            </button>
+          </div>
+        </div>
       </div>
 
       {/* Grid */}
@@ -103,37 +142,65 @@ export const Explore: React.FC = () => {
           WebkitMaskImage: 'linear-gradient(to bottom, transparent, black 20px, black calc(100% - 20px), transparent)'
         }}
       >
-        {sportsData.map((sport, i) => {
-          const imgSrc = sport.image;
+        {filteredItems.map((item, i) => {
           return (
             <motion.div
-              key={sport.id}
+              key={item.id}
               initial={shouldReduceMotion ? { opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' } : { opacity: 0, scale: 0.8, y: 50, filter: 'blur(10px)' }}
               whileInView={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
               viewport={{ once: false, margin: "-10% 0px -10% 0px" }}
               transition={{ duration: shouldReduceMotion ? 0 : 0.5, type: "spring", bounce: 0.2 }}
               className={cn(
-                'explore-card aspect-square group',
+                'explore-card aspect-square group relative overflow-hidden bg-white/5',
                 i % 7 === 0 ? 'sm:col-span-2 sm:row-span-2' : ''
               )}
-              onClick={() => setSelectedSport(sport)}
+              onClick={() => setSelectedSport(item)}
             >
-              <img 
-                src={imgSrc} 
-                alt={sport.name} 
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover"
-              />
+              {item.type === 'text' ? (
+                <div className="w-full h-full relative">
+                  {item.image && (
+                    <img 
+                      src={item.image} 
+                      alt={item.title} 
+                      referrerPolicy="no-referrer"
+                      className="absolute inset-0 w-full h-full object-cover opacity-40 group-hover:opacity-60 transition-opacity"
+                    />
+                  )}
+                  <div className="absolute inset-0 p-6 flex flex-col justify-center items-center text-center bg-gradient-to-br from-lime-primary/20 to-black/60">
+                    <FileText size={32} className="text-lime-primary mb-4 opacity-80" />
+                    <p className="text-xs font-bold leading-relaxed line-clamp-4 text-white drop-shadow-md">
+                      {item.content}
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <img 
+                  src={item.image} 
+                  alt={item.title} 
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+              )}
+
+              {/* Type Indicator */}
+              <div className="absolute top-3 right-3 z-10">
+                <div className="w-8 h-8 rounded-full bg-black/60 backdrop-blur-md flex items-center justify-center text-white border border-white/10">
+                  {item.type === 'video' && <Play size={14} fill="white" />}
+                  {item.type === 'photo' && <ImageIcon size={14} />}
+                  {item.type === 'text' && <FileText size={14} />}
+                </div>
+              </div>
+
               <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2">
                 <div className="text-xs font-black uppercase tracking-[0.2em] text-lime-primary drop-shadow-lg">
-                  {sport.name}
+                  {item.sport.name}
                 </div>
                 <div className="flex items-center gap-4">
                   <div className="flex items-center gap-1 text-xs font-bold text-white">
-                    <Heart size={14} fill="white" /> {Math.floor(Math.random() * 1000)}
+                    <Heart size={14} className={cn(item.isLiked ? "text-red-500 fill-red-500" : "text-white")} /> {item.likes}
                   </div>
                   <div className="flex items-center gap-1 text-xs font-bold text-white">
-                    <MessageCircle size={14} fill="white" /> {Math.floor(Math.random() * 100)}
+                    <MessageCircle size={14} fill="white" /> {item.comments.length}
                   </div>
                 </div>
               </div>
@@ -164,32 +231,42 @@ export const Explore: React.FC = () => {
                 initial={{ scale: 0.9, y: 40, opacity: 0 }}
                 animate={{ scale: 1, y: 0, opacity: 1 }}
                 exit={{ scale: 0.9, y: 40, opacity: 0 }}
-                className="relative max-w-5xl w-full flex flex-col md:flex-row items-stretch bg-black/40 cut-corner overflow-hidden border border-white/10 shadow-2xl"
+                className="relative max-w-5xl w-full flex flex-col md:flex-row items-stretch bg-bg-primary cut-corner overflow-hidden border border-white/10 shadow-2xl"
                 onClick={(e) => e.stopPropagation()}
               >
                 {/* Media Section */}
                 <div className="flex-1 bg-black flex items-center justify-center min-h-[300px] relative">
-                  {isLoadingVideo ? (
-                    <div className="flex flex-col items-center gap-4">
-                      <div className="w-12 h-12 border-4 border-lime-primary border-t-transparent rounded-full animate-spin" />
-                      <span className="text-xs font-black text-white/40 uppercase tracking-widest">Video Yükleniyor...</span>
+                  {selectedSport.type === 'video' && selectedSport.videoUrl ? (
+                    <div className="w-full h-full">
+                      <MediaPlayer 
+                        url={selectedSport.videoUrl} 
+                        autoPlay 
+                        title={selectedSport.title}
+                        subtitle={`${selectedSport.sport.name} Highlights`}
+                      />
                     </div>
-                  ) : videoUrl ? (
-                    <video 
-                      {...({
-                        src: videoUrl, 
-                        className: "w-full h-full object-contain", 
-                        autoPlay: true, 
-                        muted: true, 
-                        loop: true, 
-                        playsInline: true, 
-                        referrerPolicy: "no-referrer"
-                      } as any)}
-                    />
+                  ) : selectedSport.type === 'text' ? (
+                    <div className="w-full h-full relative flex flex-col justify-center p-12 overflow-hidden">
+                      {selectedSport.image && (
+                        <img 
+                          src={selectedSport.image} 
+                          alt="" 
+                          className="absolute inset-0 w-full h-full object-cover opacity-20 blur-sm"
+                          referrerPolicy="no-referrer"
+                        />
+                      )}
+                      <div className="relative z-10">
+                        <FileText size={48} className="text-lime-primary mb-6" />
+                        <h3 className="text-2xl font-black uppercase tracking-widest mb-4 italic">{selectedSport.title}</h3>
+                        <p className="text-lg text-white/80 leading-relaxed italic">
+                          {selectedSport.content}
+                        </p>
+                      </div>
+                    </div>
                   ) : (
                     <img
                       src={selectedSport.image}
-                      alt={selectedSport.name}
+                      alt={selectedSport.title}
                       className="w-full h-full object-contain"
                       referrerPolicy="no-referrer"
                     />
@@ -197,54 +274,82 @@ export const Explore: React.FC = () => {
                 </div>
 
                 {/* Info Section */}
-                <div className="w-full md:w-80 p-8 flex flex-col bg-white/5 backdrop-blur-md border-l border-white/10">
+                <div className="w-full md:w-80 p-8 flex flex-col bg-bg-primary backdrop-blur-md border-l border-white/10">
                   <div className="flex items-center gap-3 mb-6">
-                    <Avatar src="https://i.pravatar.cc/150?u=explore" size="md" />
+                    <Avatar src={`https://i.pravatar.cc/150?u=${selectedSport.sport.id}`} size="md" />
                     <div>
-                      <div className="text-sm font-bold text-white">{selectedSport.name} Uzmanı</div>
+                      <div className="text-sm font-bold text-text-primary">{selectedSport.sport.name} Uzmanı</div>
                       <div className="text-[10px] text-lime-primary font-bold uppercase tracking-widest">PRO ATHLETE</div>
                     </div>
                   </div>
 
-                  <div className="flex-1 space-y-4">
-                    <Badge variant="black" className="uppercase tracking-widest text-[10px] py-1 px-3">
-                      {selectedTag || '#sport'}
+                  <div className="flex-1 space-y-4 overflow-hidden flex flex-col">
+                    <Badge variant="black" className="uppercase tracking-widest text-[10px] py-1 px-3 w-fit">
+                      {selectedTag || `#${selectedSport.sport.id.toLowerCase().replace(/\s+/g, '')}`}
                     </Badge>
-                    <p className="text-sm text-white/70 leading-relaxed italic">
-                      "Bu harika anı keşfet ekranında görüntülüyorsunuz. Sporun her anı değerli ve paylaşılmaya değer."
+                    <p className="text-sm text-text-primary/70 leading-relaxed italic">
+                      {selectedSport.type === 'text' 
+                        ? "Bu analiz yazısı sporun geleceğine ışık tutuyor." 
+                        : "Bu harika anı keşfet ekranında görüntülüyorsunuz. Sporun her anı değerli ve paylaşılmaya değer."}
                     </p>
                     
                     <div className="flex items-center gap-6 pt-4 border-t border-white/5">
-                      <div className="flex items-center gap-2 text-white/60">
-                        <Heart size={20} className="text-red-500 fill-red-500" />
-                        <span className="text-sm font-bold">1.2k</span>
-                      </div>
-                      <div className="flex items-center gap-2 text-white/60">
+                      <button 
+                        onClick={() => likeExplorePost(selectedSport.id)}
+                        className="flex items-center gap-2 transition-transform active:scale-90"
+                      >
+                        <Heart size={20} className={cn(selectedSport.isLiked ? "text-red-500 fill-red-500" : "text-text-primary/40")} />
+                        <span className="text-sm font-bold text-text-primary">{selectedSport.likes}</span>
+                      </button>
+                      <div className="flex items-center gap-2 text-text-primary/40">
                         <MessageCircle size={20} className="text-lime-primary" />
-                        <span className="text-sm font-bold">84</span>
+                        <span className="text-sm font-bold text-text-primary">{selectedSport.comments.length}</span>
                       </div>
                     </div>
-                  </div>
 
-                  {/* Comments Section - Third Div */}
-                  <div className="mt-6 flex-1 overflow-hidden flex flex-col">
-                    <h4 className="text-[10px] font-black uppercase tracking-widest text-white/40 mb-3">Yorumlar</h4>
-                    <div className="flex-1 overflow-y-auto no-scrollbar space-y-3 pr-2">
-                      {[
-                        { user: 'pro_player', text: 'Harika bir kare! 🔥' },
-                        { user: 'coach_x', text: 'Teknik mükemmel görünüyor.' },
-                        { user: 'fan_01', text: 'Nerede burası?' },
-                        { user: 'athlete_life', text: 'Motivasyon kaynağı 👏' },
-                        { user: 'sport_news', text: 'Yarınki maçta başarılar!' },
-                      ].map((comment, idx) => (
-                        <div key={idx} className="flex gap-2 items-start">
-                          <Avatar src={`https://i.pravatar.cc/150?u=${comment.user}`} size="xs" />
-                          <div className="flex-1">
-                            <div className="text-[10px] font-bold text-white">{comment.user}</div>
-                            <div className="text-[11px] text-white/60 leading-tight">{comment.text}</div>
+                    {/* Comments Section */}
+                    <div className="mt-6 flex-1 overflow-hidden flex flex-col">
+                      <h4 className="text-[10px] font-black uppercase tracking-widest text-text-primary/40 mb-3">Yorumlar</h4>
+                      <div className="flex-1 overflow-y-auto no-scrollbar space-y-3 pr-2 mb-4">
+                        {selectedSport.comments.map((comment, idx) => (
+                          <div key={comment.id} className="flex gap-2 items-start">
+                            <Avatar src={`https://i.pravatar.cc/150?u=${comment.userId}`} size="xs" />
+                            <div className="flex-1">
+                              <div className="text-[10px] font-bold text-text-primary">{comment.userName}</div>
+                              <div className="text-[11px] text-text-primary/60 leading-tight">{comment.text}</div>
+                            </div>
                           </div>
-                        </div>
-                      ))}
+                        ))}
+                      </div>
+
+                      {/* Comment Input */}
+                      <div className="flex items-center gap-2 bg-black/5 rounded-xl p-1 pl-3 border border-white/5">
+                        <input 
+                          type="text" 
+                          value={commentText}
+                          onChange={(e) => setCommentText(e.target.value)}
+                          placeholder="Yorum yap..."
+                          className="flex-1 bg-transparent border-none outline-none text-[10px] text-text-primary"
+                          onKeyPress={(e) => {
+                            if (e.key === 'Enter' && commentText.trim()) {
+                              addExploreComment(selectedSport.id, commentText);
+                              setCommentText('');
+                            }
+                          }}
+                        />
+                        <Button 
+                          size="icon" 
+                          className="w-7 h-7 rounded-lg bg-lime-primary text-black"
+                          onClick={() => {
+                            if (commentText.trim()) {
+                              addExploreComment(selectedSport.id, commentText);
+                              setCommentText('');
+                            }
+                          }}
+                        >
+                          <Send size={12} />
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 </div>

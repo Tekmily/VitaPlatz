@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 (window as any)._VITA_U1 = 'U';
 (window as any)._VITA_K = 'K';
-import { User, DEMO_USERS, SettingsState, LanguageCode, Booking, LANGUAGES, SportBranch, MateGroup, Court, DEMO_COURTS, Post, DEMO_POSTS, Match, DEMO_MATCHS, UserReview } from '@/types';
+import { User, DEMO_USERS, SettingsState, LanguageCode, Booking, LANGUAGES, SportBranch, MateGroup, Court, DEMO_COURTS, Post, DEMO_POSTS, Match, DEMO_MATCHS, UserReview, Message, Chat, MessageAction, ExplorePost, ExploreComment } from '@/types';
 import { getVideo, getShortVideo, getImage, getTeamLogo } from '@/services/videoService';
 import { SPORTS_DATA as INITIAL_SPORTS_DATA } from '@/constants';
 import { calculateTrustScore, filterProfanity } from '@/lib/trustUtils';
@@ -58,8 +58,8 @@ interface AppContextType {
   isMessageWindowOpen: boolean;
   setIsMessageWindowOpen: (isOpen: boolean) => void;
   bookings: Booking[];
-  messages: any[];
-  sendMessage: (text: string, sender?: string, receiverId?: string, action?: any) => void;
+  messages: Message[];
+  sendMessage: (text: string, sender?: string, receiverId?: string | number, action?: MessageAction, type?: Message['type'], audioFilter?: Message['audioFilter']) => void;
   bookCourt: (booking: Booking) => void;
   bookMultiplePositions: (bookings: Booking[]) => void;
   cancelBooking: (bookingId: string) => void;
@@ -80,8 +80,8 @@ interface AppContextType {
   setActiveProfileTab: (tab: string) => void;
   courtViewMode: 'list' | 'map';
   setCourtViewMode: (mode: 'list' | 'map') => void;
-  chatList: any[];
-  setChatList: React.Dispatch<React.SetStateAction<any[]>>;
+  chatList: Chat[];
+  setChatList: React.Dispatch<React.SetStateAction<Chat[]>>;
   notifications: any[];
   setNotifications: React.Dispatch<React.SetStateAction<any[]>>;
   markNotificationAsRead: (id: number) => void;
@@ -97,6 +97,10 @@ interface AppContextType {
   setMatches: React.Dispatch<React.SetStateAction<Match[]>>;
   sportsData: any[];
   setSportsData: React.Dispatch<React.SetStateAction<any[]>>;
+  explorePosts: ExplorePost[];
+  setExplorePosts: React.Dispatch<React.SetStateAction<ExplorePost[]>>;
+  likeExplorePost: (postId: string) => void;
+  addExploreComment: (postId: string, text: string) => void;
   repostPost: (postId: string) => void;
   likePost: (postId: string) => void;
   togglePinPost: (postId: string) => void;
@@ -116,6 +120,9 @@ interface AppContextType {
   leaveTeamMembership: (teamId: string) => void;
   addUserReview: (review: Omit<UserReview, 'id' | 'timestamp'>) => void;
   deleteUserReview: (reviewId: string) => void;
+  createAutomaticMatchGroup: (matchId: string, courtId: string, userIds: string[]) => void;
+  sendChallenge: (receiverId: string, challengeType: '1v1' | 'skill') => void;
+  updateMessageAction: (messageId: string, action: MessageAction) => void;
 }
 
 const DEFAULT_SETTINGS: SettingsState = {
@@ -170,17 +177,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [activeProfileUserId, setActiveProfileUserId] = useState<string | null>(null);
   const [isMessageWindowOpen, setIsMessageWindowOpen] = useState(false);
   const [bookings, setBookings] = useState<Booking[]>([]);
-  const [messages, setMessages] = useState<any[]>([]);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [showInsufficientBalancePrompt, setShowInsufficientBalancePrompt] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [activeProfileTab, setActiveProfileTab] = useState('posts');
   const [courtViewMode, setCourtViewMode] = useState<'list' | 'map'>('list');
-  const [chatList, setChatList] = useState([
+  const [chatList, setChatList] = useState<Chat[]>([
     { id: 1, name: 'Futbol Grubu', type: 'group', lastMsg: 'Ali: Maç ne zaman?', time: '2m', unread: 3, avatar: '⚽' },
-    { id: 2, name: 'Ali Öztürk', type: 'direct', lastMsg: 'Tamamdır, görüşürüz.', time: '15m', unread: 0, avatar: 'https://i.pravatar.cc/150?u=ali' },
+    { id: 2, name: 'Ali Öztürk', type: 'direct', lastMsg: 'Tamamdır, görüşürüz.', time: '15m', unread: 0, avatar: 'https://i.pravatar.cc/150?u=ali', trustScore: 92 },
     { id: 3, name: 'Tenis Kulübü', type: 'group', lastMsg: 'Hoca: Yarın ders var.', time: '1h', unread: 1, avatar: '🎾' },
-    { id: 4, name: 'Sude Kaya', type: 'direct', lastMsg: 'Saha kiralandı mı?', time: '2h', unread: 0, avatar: 'https://i.pravatar.cc/150?u=sude' },
+    { id: 4, name: 'Sude Kaya', type: 'direct', lastMsg: 'Saha kiralandı mı?', time: '2h', unread: 0, avatar: 'https://i.pravatar.cc/150?u=sude', trustScore: 45 },
   ]);
 
   const [notifications, setNotifications] = useState([
@@ -196,6 +203,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [courts, setCourts] = useState<Court[]>(DEMO_COURTS);
   const [matches, setMatches] = useState<Match[]>(DEMO_MATCHS);
   const [sportsData, setSportsData] = useState<any[]>(INITIAL_SPORTS_DATA);
+  const [explorePosts, setExplorePosts] = useState<ExplorePost[]>([]);
 
   // Hydrate all demo data with smart media on mount
   useEffect(() => {
@@ -252,6 +260,63 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         return sport;
       }));
       setSportsData(updatedSportsData);
+
+      // Generate and Hydrate Explore Posts
+      const initialExplore = INITIAL_SPORTS_DATA.flatMap((sport, idx) => {
+        const items: ExplorePost[] = [];
+        items.push({
+          id: `${sport.id}-photo`,
+          type: 'photo',
+          sport: sport,
+          image: sport.image,
+          title: `${sport.name} Anı`,
+          likes: Math.floor(Math.random() * 1000),
+          comments: [
+            { id: '1', userId: 'u1', userName: 'pro_player', text: 'Harika bir kare! 🔥', timestamp: new Date().toISOString() },
+            { id: '2', userId: 'u2', userName: 'coach_x', text: 'Teknik mükemmel görünüyor.', timestamp: new Date().toISOString() }
+          ]
+        });
+        if (idx % 2 === 0) {
+          items.push({
+            id: `${sport.id}-video`,
+            type: 'video',
+            sport: sport,
+            image: sport.image,
+            title: `${sport.name} Highlights`,
+            likes: Math.floor(Math.random() * 5000),
+            comments: [
+              { id: '3', userId: 'u3', userName: 'fan_01', text: 'Nerede burası?', timestamp: new Date().toISOString() }
+            ]
+          });
+        }
+        if (idx % 3 === 0) {
+          items.push({
+            id: `${sport.id}-text`,
+            type: 'text',
+            sport: sport,
+            content: `${sport.name} hakkında yeni bir makale: Sporun geleceği ve teknoloji entegrasyonu üzerine derin bir analiz.`,
+            title: `${sport.name} Analizi`,
+            likes: Math.floor(Math.random() * 500),
+            comments: [
+              { id: '4', userId: 'u4', userName: 'athlete_life', text: 'Motivasyon kaynağı 👏', timestamp: new Date().toISOString() }
+            ]
+          });
+        }
+        return items;
+      });
+
+      const hydratedExplore = await Promise.all(initialExplore.map(async (item) => {
+        if (item.type === 'video') {
+          const video = await getShortVideo(`${item.sport.name} highlights`);
+          if (video) return { ...item, videoUrl: video };
+        } else if (item.type === 'text') {
+          const img = await getImage(`${item.sport.name} sports abstract background`);
+          if (img) return { ...item, image: img };
+        }
+        return item;
+      }));
+      setExplorePosts(hydratedExplore);
+
       setIsAppLoading(false);
     };
 
@@ -266,13 +331,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setNotifications([]);
   };
 
-  const sendMessage = (text: string, sender: string = 'System', receiverId?: string, action?: any) => {
-    const newMessage = {
+  const sendMessage = (text: string, sender: string = 'System', receiverId?: string | number, action?: MessageAction, type: Message['type'] = 'text', audioFilter: Message['audioFilter'] = 'none') => {
+    const newMessage: Message = {
       id: Math.random().toString(36).substr(2, 9),
       text,
       sender,
-      receiverId,
+      receiverId: receiverId?.toString(),
       action,
+      type,
+      audioFilter,
       timestamp: new Date().toISOString(),
       isRead: false
     };
@@ -297,9 +364,57 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       });
     }
 
+    // AI Scout Integration
+    if (text.toLowerCase().includes('@scout')) {
+      setTimeout(() => {
+        let scoutResponse = "AI Scout burada! Size nasıl yardımcı olabilirim?";
+        if (text.toLowerCase().includes('analiz')) {
+          scoutResponse = "Rakip takımın son 3 maçtaki gol ortalaması 1.8. Defans hattında sol kanat zayıf görünüyor.";
+        } else if (text.toLowerCase().includes('diziliş')) {
+          scoutResponse = "Mevcut kadronuz için en verimli diziliş 4-3-3 Ofansif olarak görünüyor.";
+        }
+        
+        sendMessage(scoutResponse, 'AI Scout', receiverId, undefined, 'scout');
+      }, 1500);
+    }
+
     if (!receiverId) {
       showToast(`Yeni mesaj: ${text.substring(0, 30)}...`);
     }
+  };
+
+  const createAutomaticMatchGroup = (matchId: string, courtId: string, userIds: string[]) => {
+    const court = courts.find(c => c.id === courtId);
+    const newChat: Chat = {
+      id: `match-group-${matchId}`,
+      name: `${court?.name || 'Maç'} Grubu`,
+      type: 'match',
+      lastMsg: 'Sistem: Maç grubu oluşturuldu. Hadi toplanalım!',
+      time: 'Şimdi',
+      unread: 1,
+      avatar: '🏟️',
+      isTemporary: true,
+      matchId
+    };
+    setChatList(prev => [newChat, ...prev]);
+    sendMessage('Maç grubu oluşturuldu. Hadi toplanalım!', 'Sistem', newChat.id);
+  };
+
+  const sendChallenge = (receiverId: string, challengeType: '1v1' | 'skill') => {
+    const receiver = DEMO_USERS.find(u => u.id === receiverId);
+    if (!receiver) return;
+
+    sendMessage(
+      `${currentUser.name} sana ${challengeType === '1v1' ? '1v1 Maç' : 'Yetenek Yarışması'} teklif etti!`,
+      currentUser.name,
+      receiverId,
+      { type: 'challenge', challengeType, branch: currentUser.branch, status: 'pending' }
+    );
+    showToast('Meydan okuma gönderildi! ⚔️');
+  };
+
+  const updateMessageAction = (messageId: string, action: MessageAction) => {
+    setMessages(prev => prev.map(m => m.id === messageId ? { ...m, action } : m));
   };
 
   useEffect(() => {
@@ -548,6 +663,41 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       followedTeams: data.followedTeams || prev.followedTeams || [],
       teamMemberships: data.teamMemberships || prev.teamMemberships || []
     }));
+  };
+
+  const likeExplorePost = (postId: string) => {
+    setExplorePosts(prev => prev.map(post => {
+      if (post.id === postId) {
+        const isLiked = !post.isLiked;
+        return {
+          ...post,
+          isLiked,
+          likes: isLiked ? post.likes + 1 : post.likes - 1
+        };
+      }
+      return post;
+    }));
+  };
+
+  const addExploreComment = (postId: string, text: string) => {
+    if (!text.trim()) return;
+    const newComment: ExploreComment = {
+      id: Math.random().toString(36).substr(2, 9),
+      userId: currentUser.id,
+      userName: currentUser.name,
+      text: filterProfanity(text),
+      timestamp: new Date().toISOString()
+    };
+    setExplorePosts(prev => prev.map(post => {
+      if (post.id === postId) {
+        return {
+          ...post,
+          comments: [...post.comments, newComment]
+        };
+      }
+      return post;
+    }));
+    showToast('Yorumunuz eklendi');
   };
 
   const repostPost = (postId: string) => {
@@ -828,7 +978,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       repostPost, likePost, togglePinPost, refreshFeed, getVideo, getShortVideo, getImage, getTeamLogo,
       predictMatch, syncHealthData, runScoutAnalysis,
       followTeam, unfollowTeam, requestTeamMembership, leaveTeamMembership,
-      addUserReview, deleteUserReview
+      addUserReview, deleteUserReview,
+      explorePosts, setExplorePosts, likeExplorePost, addExploreComment,
+      createAutomaticMatchGroup, sendChallenge, updateMessageAction
     }}>
       {children}
     </AppContext.Provider>

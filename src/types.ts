@@ -101,6 +101,58 @@ export interface User {
   reviews?: UserReview[];
 }
 
+export interface Message {
+  id: string;
+  text: string;
+  sender: string;
+  receiverId?: string;
+  timestamp: string;
+  isRead: boolean;
+  action?: MessageAction;
+  type?: 'text' | 'voice' | 'system' | 'scout';
+  audioFilter?: 'none' | 'stadium' | 'fans' | 'referee';
+}
+
+export type MessageAction = 
+  | { type: 'change-position'; bookingId: string; courtId: string; oldPosition: string; oldPrice: number }
+  | { type: 'match-invite'; matchId: string; courtId: string; time: string }
+  | { type: 'challenge'; challengeType: '1v1' | 'skill'; branch: SportBranch; status: 'pending' | 'accepted' | 'declined' }
+  | { type: 'poll'; pollType: 'mvp' | 'fairplay'; options: { userId: string; name: string; votes: number }[]; status: 'active' | 'finished' }
+  | { type: 'tactical-board'; boardData: any };
+
+export interface Chat {
+  id: string | number;
+  name: string;
+  type: 'direct' | 'group' | 'match';
+  lastMsg: string;
+  time: string;
+  unread: number;
+  avatar: string;
+  isTemporary?: boolean;
+  matchId?: string;
+  trustScore?: number;
+}
+export interface ExploreComment {
+  id: string;
+  userId: string;
+  userName: string;
+  text: string;
+  timestamp: string;
+}
+
+export interface ExplorePost {
+  id: string;
+  type: 'photo' | 'video' | 'text';
+  sport: any;
+  image?: string;
+  videoUrl?: string;
+  content?: string;
+  title: string;
+  likes: number;
+  comments: ExploreComment[];
+  isLiked?: boolean;
+}
+
 export interface UserReview {
   id: string;
   reviewerId: string;

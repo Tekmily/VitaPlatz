@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { MessageCircle, X, Send, Users, User, Search, MoreVertical, Phone, Video, Image as ImageIcon, Smile, Mic, MicOff, VideoOff, PhoneOff, Maximize2, Minimize2, Check, CheckCheck } from 'lucide-react';
+import { MessageCircle, X, Send, Users, User, Search, MoreVertical, Phone, Video, Image as ImageIcon, Smile, Mic, MicOff, VideoOff, PhoneOff, Maximize2, Minimize2, Check, CheckCheck, Brain, Shield, Zap, Trophy, Layout, Share2, MapPin, Volume2 } from 'lucide-react';
 import { Button, Avatar, Badge } from '../ui/UI';
 import { cn } from '@/lib/utils';
 import { useAppContext } from '@/context/AppContext';
 import { motion, AnimatePresence } from 'motion/react';
+import { Message, MessageAction } from '@/types';
 
 const CallScreen: React.FC<{ chat: any; onEnd: () => void; isVideo?: boolean }> = ({ chat, onEnd, isVideo }) => {
   const [isMuted, setIsMuted] = useState(false);
@@ -116,6 +117,73 @@ const CallScreen: React.FC<{ chat: any; onEnd: () => void; isVideo?: boolean }> 
   );
 };
 
+const TacticalBoard: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+  const [players, setPlayers] = useState([
+    { id: 1, x: 50, y: 80, name: 'GK' },
+    { id: 2, x: 20, y: 60, name: 'LB' },
+    { id: 3, x: 40, y: 65, name: 'CB' },
+    { id: 4, x: 60, y: 65, name: 'CB' },
+    { id: 5, x: 80, y: 60, name: 'RB' },
+    { id: 6, x: 30, y: 40, name: 'CM' },
+    { id: 7, x: 50, y: 45, name: 'CM' },
+    { id: 8, x: 70, y: 40, name: 'CM' },
+    { id: 9, x: 20, y: 20, name: 'LW' },
+    { id: 10, x: 50, y: 15, name: 'ST' },
+    { id: 11, x: 80, y: 20, name: 'RW' },
+  ]);
+
+  const handleDrag = (id: number, e: React.MouseEvent) => {
+    const rect = (e.currentTarget.parentElement as HTMLElement).getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    setPlayers(prev => prev.map(p => p.id === id ? { ...p, x: Math.max(0, Math.min(100, x)), y: Math.max(0, Math.min(100, y)) } : p));
+  };
+
+  return (
+    <motion.div 
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: 20 }}
+      className="absolute inset-0 z-[120] bg-black/90 backdrop-blur-xl flex flex-col p-4"
+    >
+      <div className="flex justify-between items-center mb-4">
+        <h3 className="text-xs font-black italic uppercase tracking-widest text-lime-primary flex items-center gap-2">
+          <Layout size={14} /> TAKTİK TAHTASI
+        </h3>
+        <button onClick={onClose} className="text-white/40 hover:text-white"><X size={20} /></button>
+      </div>
+
+      <div className="flex-1 relative bg-green-900/40 rounded-2xl border-2 border-white/10 overflow-hidden mb-4">
+        {/* Pitch Lines */}
+        <div className="absolute inset-4 border border-white/20 rounded-lg">
+          <div className="absolute top-1/2 left-0 right-0 h-px bg-white/20" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 border border-white/20 rounded-full" />
+        </div>
+
+        {players.map(p => (
+          <motion.div
+            key={p.id}
+            drag
+            dragMomentum={false}
+            onDragEnd={(_, info) => {
+              // Simplified drag logic for demo
+            }}
+            style={{ left: `${p.x}%`, top: `${p.y}%` }}
+            className="absolute -translate-x-1/2 -translate-y-1/2 w-8 h-8 bg-lime-primary text-black rounded-full flex items-center justify-center text-[10px] font-black cursor-move shadow-lg border-2 border-white/20"
+          >
+            {p.name}
+          </motion.div>
+        ))}
+      </div>
+
+      <div className="flex gap-2">
+        <Button variant="primary" className="flex-1 text-[10px] font-black tracking-widest h-10">KAYDET VE PAYLAŞ</Button>
+        <Button variant="outline" className="flex-1 text-[10px] font-black tracking-widest h-10 border-white/10 text-white">TEMİZLE</Button>
+      </div>
+    </motion.div>
+  );
+};
+
 export const MessageWindow: React.FC = () => {
   const { isMessageWindowOpen, setIsMessageWindowOpen, showToast, t, chatList, setChatList } = useAppContext();
   const [activeTab, setActiveTab] = useState<'all' | 'direct' | 'groups'>('all');
@@ -205,6 +273,14 @@ export const MessageWindow: React.FC = () => {
                         </div>
                         <div className="text-[10px] text-text-primary/40 truncate w-full italic">"{chat.lastMsg}"</div>
                       </div>
+                      {chat.trustScore && (
+                        <div className={cn(
+                          "shrink-0 w-6 h-6 rounded-full flex items-center justify-center border",
+                          chat.trustScore > 80 ? "border-lime-primary/20 text-lime-primary" : "border-red-500/20 text-red-500"
+                        )}>
+                          <Shield size={12} fill={chat.trustScore > 80 ? "currentColor" : "none"} />
+                        </div>
+                      )}
                     </button>
                   ))}
                 </div>
@@ -218,9 +294,12 @@ export const MessageWindow: React.FC = () => {
 };
 
 const ChatDetail: React.FC<{ chat: any; onBack: () => void }> = ({ chat, onBack }) => {
-  const { showToast, messages, currentUser, setActiveCourtId, setCourtModalMode, setActiveBookingId, setIsMessageWindowOpen } = useAppContext();
+  const { showToast, messages, currentUser, setActiveCourtId, setCourtModalMode, setActiveBookingId, setIsMessageWindowOpen, sendMessage, updateMessageAction, createAutomaticMatchGroup, sendChallenge } = useAppContext();
   const [msg, setMsg] = useState('');
   const [activeCall, setActiveCall] = useState<'voice' | 'video' | null>(null);
+  const [showTacticalBoard, setShowTacticalBoard] = useState(false);
+  const [audioFilter, setAudioFilter] = useState<Message['audioFilter']>('none');
+  const [isRecording, setIsRecording] = useState(false);
 
   // Filter messages for this chat
   const chatMessages = messages.filter(m => 
@@ -228,6 +307,22 @@ const ChatDetail: React.FC<{ chat: any; onBack: () => void }> = ({ chat, onBack 
     (m.sender === currentUser.name && m.receiverId === chat.id) ||
     (chat.type === 'group' && m.receiverId === chat.id)
   ).reverse();
+
+  const handleSendMessage = () => {
+    if (!msg.trim()) return;
+    sendMessage(msg, currentUser.name, chat.id);
+    setMsg('');
+  };
+
+  const handleVoiceMessage = () => {
+    if (isRecording) {
+      sendMessage('Sesli mesaj gönderildi (Filtre: ' + audioFilter + ')', currentUser.name, chat.id, undefined, 'voice', audioFilter);
+      setIsRecording(false);
+    } else {
+      setIsRecording(true);
+      showToast('Ses kaydediliyor...');
+    }
+  };
 
   return (
     <div className="flex flex-col h-full bg-bg-primary relative overflow-hidden">
@@ -249,7 +344,7 @@ const ChatDetail: React.FC<{ chat: any; onBack: () => void }> = ({ chat, onBack 
           <X size={16} className="rotate-90" />
         </button>
         <div className="flex-1 flex items-center gap-2">
-          {chat.type === 'group' ? (
+          {chat.type === 'group' || chat.type === 'match' ? (
             <div className="w-8 h-8 rounded-lg bg-lime-primary/10 flex items-center justify-center text-sm border border-lime-primary/20">
               {chat.avatar}
             </div>
@@ -257,7 +352,12 @@ const ChatDetail: React.FC<{ chat: any; onBack: () => void }> = ({ chat, onBack 
             <Avatar src={chat.avatar} size="sm" />
           )}
           <div>
-            <div className="text-xs font-bold">{chat.name}</div>
+            <div className="text-xs font-bold flex items-center gap-1">
+              {chat.name}
+              {chat.trustScore && (
+                <Shield size={10} className={chat.trustScore > 80 ? "text-lime-primary" : "text-red-500"} fill="currentColor" />
+              )}
+            </div>
             <div className="flex items-center gap-1">
               <div className="w-1.5 h-1.5 bg-lime-primary rounded-full animate-pulse" />
               <span className="text-[9px] text-lime-primary font-bold uppercase tracking-widest">Çevrimiçi</span>
@@ -281,8 +381,19 @@ const ChatDetail: React.FC<{ chat: any; onBack: () => void }> = ({ chat, onBack 
       </div>
 
       <div className="flex-1 p-4 overflow-y-auto space-y-4 no-scrollbar bg-gradient-to-b from-transparent to-text-primary/5 relative z-0">
+        <AnimatePresence>
+          {showTacticalBoard && <TacticalBoard onClose={() => setShowTacticalBoard(false)} />}
+        </AnimatePresence>
+
         <div className="flex flex-col items-center py-2">
-          <Badge variant="outline" className="text-[9px] uppercase tracking-[0.2em] font-black border-text-primary/10 bg-text-primary/5">MESAJLAR</Badge>
+          <Badge variant="outline" className="text-[9px] uppercase tracking-[0.2em] font-black border-text-primary/10 bg-text-primary/5">
+            {chat.type === 'match' ? 'MAÇ GRUBU' : 'MESAJLAR'}
+          </Badge>
+          {chat.trustScore && chat.trustScore < 50 && (
+            <div className="mt-2 p-2 bg-red-500/10 border border-red-500/20 rounded-lg text-[8px] text-red-500 font-bold text-center">
+              ⚠️ DİKKAT: Bu kullanıcı son maçlarına katılmadı.
+            </div>
+          )}
         </div>
         
         {chatMessages.length === 0 ? (
@@ -305,19 +416,118 @@ const ChatDetail: React.FC<{ chat: any; onBack: () => void }> = ({ chat, onBack 
                   />
                 )}
                 <div className={cn(
-                  "p-3 rounded-2xl max-w-[80%] text-xs shadow-sm flex flex-col gap-1",
-                  isMe ? "bg-lime-primary text-black rounded-tr-none font-bold" : "bg-text-primary/5 backdrop-blur-xl border border-text-primary/10 rounded-tl-none leading-relaxed"
+                  "p-3 rounded-2xl max-w-[80%] text-xs shadow-sm flex flex-col gap-1 relative overflow-hidden",
+                  isMe ? "bg-lime-primary text-black rounded-tr-none font-bold" : "bg-text-primary/5 backdrop-blur-xl border border-text-primary/10 rounded-tl-none leading-relaxed",
+                  m.type === 'scout' && "border-lime-primary/40 bg-lime-primary/5 text-white"
                 )}>
+                  {m.type === 'scout' && (
+                    <div className="absolute top-0 right-0 p-1 opacity-20">
+                      <Brain size={24} className="text-lime-primary" />
+                    </div>
+                  )}
+
                   {showAvatar && (
                     <span className="text-[8px] font-black uppercase tracking-widest text-lime-primary mb-1">{m.sender}</span>
                   )}
+                  
+                  {m.type === 'voice' && (
+                    <div className="flex items-center gap-2 py-1">
+                      <div className="w-8 h-8 rounded-full bg-black/20 flex items-center justify-center">
+                        <Volume2 size={14} />
+                      </div>
+                      <div className="flex-1 h-1 bg-black/10 rounded-full overflow-hidden">
+                        <motion.div 
+                          animate={{ width: ['0%', '100%'] }}
+                          transition={{ duration: 3, repeat: Infinity }}
+                          className="h-full bg-black/40" 
+                        />
+                      </div>
+                      {m.audioFilter !== 'none' && (
+                        <Badge className="text-[7px] bg-black/20 text-black border-none">{m.audioFilter.toUpperCase()}</Badge>
+                      )}
+                    </div>
+                  )}
+
                   <span>{m.text}</span>
+
+                  {m.action?.type === 'challenge' && (
+                    <div className="mt-2 p-3 bg-black/10 rounded-xl border border-black/5 space-y-2">
+                      <div className="flex items-center gap-2">
+                        <Zap size={14} className="text-yellow-500" />
+                        <span className="text-[10px] font-black uppercase tracking-widest">MEYDAN OKUMA</span>
+                      </div>
+                      <div className="text-[9px] opacity-60">Tür: {(m.action as any).challengeType === '1v1' ? '1v1 Maç' : 'Yetenek Yarışması'}</div>
+                      {(m.action as any).status === 'pending' && !isMe && (
+                        <div className="flex gap-1">
+                          <Button 
+                            className="flex-1 h-7 text-[8px] bg-white text-black font-black"
+                            onClick={() => updateMessageAction(m.id, { ...m.action as any, status: 'accepted' })}
+                          >KABUL ET</Button>
+                          <Button 
+                            variant="ghost" 
+                            className="flex-1 h-7 text-[8px] text-black font-black"
+                            onClick={() => updateMessageAction(m.id, { ...m.action as any, status: 'declined' })}
+                          >REDDET</Button>
+                        </div>
+                      )}
+                      {(m.action as any).status !== 'pending' && (
+                        <Badge className={cn("text-[8px] w-full justify-center", (m.action as any).status === 'accepted' ? "bg-green-500" : "bg-red-500")}>
+                          {(m.action as any).status === 'accepted' ? 'KABUL EDİLDİ' : 'REDDEDİLDİ'}
+                        </Badge>
+                      )}
+                    </div>
+                  )}
+
+                  {m.action?.type === 'match-invite' && (
+                    <div className="mt-2 p-3 bg-black/10 rounded-xl border border-black/5 space-y-2">
+                      <div className="flex items-center gap-2">
+                        <MapPin size={14} className="text-lime-primary" />
+                        <span className="text-[10px] font-black uppercase tracking-widest">MAÇ DAVETİ</span>
+                      </div>
+                      <div className="text-[9px] opacity-60">Saat: {(m.action as any).time}</div>
+                      <Button 
+                        className="w-full h-7 text-[8px] bg-white text-black font-black"
+                        onClick={() => {
+                          setActiveCourtId((m.action as any).courtId || null);
+                          setCourtModalMode('booking');
+                          setIsMessageWindowOpen(false);
+                        }}
+                      >KATIL</Button>
+                    </div>
+                  )}
+
+                  {m.action?.type === 'poll' && (
+                    <div className="mt-2 p-3 bg-black/10 rounded-xl border border-black/5 space-y-2">
+                      <div className="flex items-center gap-2">
+                        <Trophy size={14} className="text-yellow-500" />
+                        <span className="text-[10px] font-black uppercase tracking-widest">
+                          {(m.action as any).pollType === 'mvp' ? 'MVP OYLAMASI' : 'FAIR-PLAY OYLAMASI'}
+                        </span>
+                      </div>
+                      <div className="space-y-1">
+                        {(m.action as any).options.map((opt: any) => (
+                          <button 
+                            key={opt.userId}
+                            className="w-full p-2 bg-white/5 hover:bg-white/10 rounded-lg text-left flex justify-between items-center group transition-all"
+                            onClick={() => {
+                              const newOptions = (m.action as any).options.map((o: any) => o.userId === opt.userId ? { ...o, votes: o.votes + 1 } : o);
+                              updateMessageAction(m.id, { ...m.action as any, options: newOptions });
+                            }}
+                          >
+                            <span className="text-[9px] font-bold">{opt.name}</span>
+                            <span className="text-[8px] opacity-40">{opt.votes} Oy</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   {m.action?.type === 'change-position' && (
                     <Button 
                       className="w-full bg-white text-black hover:bg-white/90 text-[9px] h-8 font-black tracking-widest mt-1"
                       onClick={() => {
-                        setActiveCourtId(m.action.courtId);
-                        setActiveBookingId(m.action.bookingId);
+                        setActiveCourtId((m.action as any).courtId);
+                        setActiveBookingId((m.action as any).bookingId);
                         setCourtModalMode('booking');
                         setIsMessageWindowOpen(false);
                       }}
@@ -343,34 +553,87 @@ const ChatDetail: React.FC<{ chat: any; onBack: () => void }> = ({ chat, onBack 
       </div>
 
       <div className="p-3 border-t border-text-primary/5 bg-text-primary/5 backdrop-blur-3xl">
+        <div className="flex gap-2 mb-2 overflow-x-auto no-scrollbar pb-1">
+          <button 
+            onClick={() => setShowTacticalBoard(true)}
+            className="shrink-0 px-3 py-1.5 bg-text-primary/5 hover:bg-text-primary/10 rounded-lg text-[8px] font-black uppercase tracking-widest flex items-center gap-1.5 transition-all"
+          >
+            <Layout size={12} /> Taktik
+          </button>
+          <button 
+            onClick={() => sendChallenge(chat.id, '1v1')}
+            className="shrink-0 px-3 py-1.5 bg-text-primary/5 hover:bg-text-primary/10 rounded-lg text-[8px] font-black uppercase tracking-widest flex items-center gap-1.5 transition-all"
+          >
+            <Zap size={12} /> Challenge
+          </button>
+          <button 
+            onClick={() => sendMessage('Maç Daveti: Bugün saat 20:00, Arena 1', currentUser.name, chat.id, { type: 'match-invite', matchId: 'm1', courtId: 'c1', time: '20:00' })}
+            className="shrink-0 px-3 py-1.5 bg-text-primary/5 hover:bg-text-primary/10 rounded-lg text-[8px] font-black uppercase tracking-widest flex items-center gap-1.5 transition-all"
+          >
+            <MapPin size={12} /> Davet
+          </button>
+          <button 
+            onClick={() => sendMessage('MVP Oylaması Başladı!', 'Sistem', chat.id, { 
+              type: 'poll', 
+              pollType: 'mvp', 
+              status: 'active',
+              options: [
+                { userId: '1', name: 'Yusuf', votes: 0 },
+                { userId: '2', name: 'Ali', votes: 0 },
+                { userId: '3', name: 'Sude', votes: 0 }
+              ] 
+            })}
+            className="shrink-0 px-3 py-1.5 bg-text-primary/5 hover:bg-text-primary/10 rounded-lg text-[8px] font-black uppercase tracking-widest flex items-center gap-1.5 transition-all"
+          >
+            <Trophy size={12} /> MVP
+          </button>
+        </div>
+
         <div className="flex items-center gap-2 bg-text-primary/5 border border-text-primary/10 rounded-xl p-1 pl-4 focus-within:border-lime-primary/50 transition-all">
           <input 
             value={msg}
             onChange={e => setMsg(e.target.value)}
             className="flex-1 bg-transparent border-none outline-none text-xs py-1 placeholder:text-text-primary/20" 
-            placeholder="Mesajınızı yazın..." 
+            placeholder="Mesajınızı yazın veya @scout..." 
             onKeyPress={(e) => {
-              if (e.key === 'Enter' && msg.trim()) {
-                showToast('Mesaj gönderildi');
-                setMsg('');
-              }
+              if (e.key === 'Enter') handleSendMessage();
             }}
           />
           <div className="flex items-center gap-0.5">
-            <button className="w-8 h-8 flex items-center justify-center text-text-primary/20 hover:text-text-primary transition-colors">
-              <Smile size={16} />
-            </button>
+            <div className="relative group">
+              <button 
+                onClick={handleVoiceMessage}
+                className={cn(
+                  "w-8 h-8 flex items-center justify-center transition-all rounded-full",
+                  isRecording ? "bg-red-500 text-white animate-pulse" : "text-text-primary/20 hover:text-text-primary"
+                )}
+              >
+                <Mic size={16} />
+              </button>
+              {/* Audio Filter Selector */}
+              <div className="absolute bottom-full right-0 mb-2 hidden group-hover:flex flex-col bg-bg-card border border-border-card rounded-xl p-1 shadow-2xl z-20">
+                {(['none', 'stadium', 'fans', 'referee'] as const).map(f => (
+                  <button 
+                    key={f}
+                    onClick={() => setAudioFilter(f)}
+                    className={cn(
+                      "px-3 py-1.5 text-[8px] font-black uppercase tracking-widest rounded-lg transition-all text-left",
+                      audioFilter === f ? "bg-lime-primary text-black" : "hover:bg-white/5 text-white/40"
+                    )}
+                  >
+                    {f}
+                  </button>
+                ))}
+              </div>
+            </div>
             <button className="w-8 h-8 flex items-center justify-center text-text-primary/20 hover:text-text-primary transition-colors">
               <ImageIcon size={16} />
             </button>
             <Button 
               size="icon" 
               className="w-8 h-8 rounded-full shrink-0 bg-lime-primary text-black hover:scale-105 active:scale-95 transition-all shadow-lg shadow-lime-primary/20"
-              disabled={!msg.trim()}
-              onClick={() => {
-                showToast('Mesaj gönderildi');
-                setMsg('');
-              }}
+              disabled={!msg.trim() && !isRecording}
+              onClick={handleSendMessage}
             >
               <Send size={16} />
             </Button>
