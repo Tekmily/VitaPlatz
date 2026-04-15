@@ -11,6 +11,7 @@ import { AIScoutContent } from '../AIScout/AIScout';
 import { PlatzAdmin } from '../PlatzAdmin/PlatzAdmin';
 import { TrophyCabinet } from './TrophyCabinet';
 import { AccountHistoryModal } from './AccountHistoryModal';
+import { ReviewModal } from './ReviewModal';
 import { ScoutCard } from '../ScoutCard/ScoutCard';
 import { PlayerCard } from '../PlayerCard/PlayerCard';
 import { THEME_COLORS, SPORTS_DATA } from '@/constants';
@@ -23,9 +24,9 @@ interface UserProfileProps {
 }
 
 export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onClose, initialTab = 'posts' }) => {
-  const { showToast, currentUser, followUser, unfollowUser, t, logout, settings, updateSetting, language, setLanguage, accentColor, setAccentColor, setActiveOverlay, setActiveTab: setGlobalTab, updateCurrentUser, isSidebarCollapsed, activeProfileTab, setActiveProfileTab, bookings, cancelBooking, setActivePostId, createMateGroup, notifications, clearAllNotifications, markNotificationAsRead, posts, setActiveTeamId } = useAppContext();
+  const { showToast, currentUser, followUser, unfollowUser, t, logout, settings, updateSetting, language, setLanguage, accentColor, setAccentColor, setActiveOverlay, setActiveTab: setGlobalTab, updateCurrentUser, isSidebarCollapsed, activeProfileTab, setActiveProfileTab, bookings, cancelBooking, setActivePostId, createMateGroup, notifications, clearAllNotifications, markNotificationAsRead, posts, setActiveTeamId, addUserReview, deleteUserReview } = useAppContext();
   const [user, setUser] = React.useState(initialUser);
-  const [activeTab, setActiveTab] = React.useState<'posts' | 'saved' | 'admin' | 'settings' | 'history' | 'ai-scout' | 'bookings' | 'mates' | 'notifications' | 'card' | 'health' | 'player-card' | 'followed-teams'>(initialTab as any);
+  const [activeTab, setActiveTab] = React.useState<'posts' | 'saved' | 'admin' | 'settings' | 'history' | 'ai-scout' | 'bookings' | 'mates' | 'notifications' | 'card' | 'health' | 'player-card' | 'followed-teams' | 'reviews'>(initialTab as any);
   const [isEditing, setIsEditing] = React.useState(false);
   const [sportSearch, setSportSearch] = React.useState('');
   const [editData, setEditData] = React.useState({
@@ -45,6 +46,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
   const [cancellingBookingId, setCancellingBookingId] = React.useState<string | null>(null);
   const [showColorPicker, setShowColorPicker] = React.useState(false);
   const [showHistoryModal, setShowHistoryModal] = React.useState(false);
+  const [showReviewModal, setShowReviewModal] = React.useState(false);
 
   const isFollowing = currentUser.following?.includes(user.id);
   const isOwnProfile = currentUser.id === user.id;
@@ -264,6 +266,15 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                   >
                     <Brain size={14} />
                   </Button>
+                  <Button 
+                    variant="primary"
+                    className="w-[30px] h-[30px] p-0 flex items-center justify-center shadow-lg logo-style-button !rounded-full" 
+                    style={{ backgroundColor: accentColor, boxShadow: `0 4px 10px ${accentColor}44` }}
+                    onClick={() => setShowReviewModal(true)}
+                    title="Değerlendir"
+                  >
+                    <Star size={14} />
+                  </Button>
                   {user.lookingForMates && user.lookingForMates.some(l => l.isEnabled) && (
                     <Button 
                       variant="primary"
@@ -367,13 +378,34 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                   ) : (
                     <>
                       <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <h2 className="text-3xl font-black tracking-tighter italic uppercase leading-none">
-                            {editData.name}
-                          </h2>
-                          {user.isVerified && (
-                            <div className="w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center text-[10px] text-white shadow-lg shadow-blue-500/20">
-                              ✓
+                        <div className="flex flex-col">
+                          <div className="flex items-center gap-2">
+                            <h2 className="text-3xl font-black tracking-tighter italic uppercase leading-none">
+                              {editData.name}
+                            </h2>
+                            {user.isVerified && (
+                              <div className="w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center text-[10px] text-white shadow-lg shadow-blue-500/20">
+                                ✓
+                              </div>
+                            )}
+                          </div>
+                          {displayUser.trustScore && (
+                            <div className="flex items-center gap-2 mt-2">
+                              <div className="flex items-center gap-1 bg-black/20 backdrop-blur-md px-2 py-1 rounded-lg border border-white/10">
+                                <Star size={12} className="text-yellow-400 fill-yellow-400" />
+                                <span className="text-[10px] font-black text-white">{displayUser.trustScore.averageRating}</span>
+                              </div>
+                              <div 
+                                className="flex items-center gap-1.5 px-2 py-1 rounded-lg border text-[9px] font-black uppercase tracking-widest shadow-lg"
+                                style={{ 
+                                  backgroundColor: displayUser.trustScore.score >= 80 ? `${accentColor}22` : displayUser.trustScore.score >= 60 ? 'rgba(234, 179, 8, 0.1)' : 'rgba(239, 68, 68, 0.1)',
+                                  color: displayUser.trustScore.score >= 80 ? accentColor : displayUser.trustScore.score >= 60 ? '#eab308' : '#ef4444',
+                                  borderColor: displayUser.trustScore.score >= 80 ? `${accentColor}44` : displayUser.trustScore.score >= 60 ? 'rgba(234, 179, 8, 0.3)' : 'rgba(239, 68, 68, 0.3)'
+                                }}
+                              >
+                                <Shield size={10} />
+                                {displayUser.trustScore.badge} ({displayUser.trustScore.score}%)
+                              </div>
                             </div>
                           )}
                         </div>
@@ -651,6 +683,13 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                 onClick={() => { setActiveTab('health'); setActiveProfileTab('health'); }}
               >
                 Sağlık & Performans
+              </button>
+              <button 
+                className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'reviews' ? "border-current" : "border-transparent text-text-primary/40")}
+                style={activeTab === 'reviews' ? { color: accentColor, borderColor: accentColor } : {}}
+                onClick={() => { setActiveTab('reviews'); setActiveProfileTab('reviews'); }}
+              >
+                Değerlendirmeler
               </button>
               {isOwnProfile && (
                 <>
@@ -1179,6 +1218,90 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                   </p>
                 )}
               </div>
+            ) : activeTab === 'reviews' ? (
+              <div className="p-6 space-y-6 pb-24">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-lg font-black uppercase tracking-widest italic flex items-center gap-2">
+                    <Star size={20} style={{ color: accentColor }} />
+                    Değerlendirmeler ({displayUser.reviews?.length || 0})
+                  </h3>
+                  {!isOwnProfile && (
+                    <Button 
+                      variant="primary" 
+                      size="sm" 
+                      className="h-8 px-4 cut-corner text-[10px] font-black uppercase tracking-widest"
+                      onClick={() => setShowReviewModal(true)}
+                      style={{ backgroundColor: accentColor, color: 'black' }}
+                    >
+                      DEĞERLENDİR
+                    </Button>
+                  )}
+                </div>
+
+                {displayUser.reviews && displayUser.reviews.length > 0 ? (
+                  <div className="space-y-4">
+                    {displayUser.reviews.map((review: any) => {
+                      const reviewer = DEMO_USERS.find(u => u.id === review.reviewerId) || currentUser;
+                      return (
+                        <div key={review.id} className="bg-white/5 border border-white/10 rounded-2xl p-4 relative group">
+                          <div className="flex items-start justify-between mb-3">
+                            <div className="flex items-center gap-3">
+                              <Avatar src={reviewer.avatar} size="sm" />
+                              <div>
+                                <div className="text-xs font-black uppercase tracking-tight">{reviewer.name}</div>
+                                <div className="text-[8px] text-white/40 font-bold uppercase">{new Date(review.timestamp).toLocaleDateString()}</div>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-1">
+                              {Array.from({ length: 5 }).map((_, i) => (
+                                <Star 
+                                  key={i} 
+                                  size={10} 
+                                  className={cn(i < review.rating ? "text-yellow-400 fill-yellow-400" : "text-white/10")} 
+                                />
+                              ))}
+                            </div>
+                          </div>
+                          
+                          {review.tags && review.tags.length > 0 && (
+                            <div className="flex flex-wrap gap-1.5 mb-3">
+                              {review.tags.map((tag: string) => (
+                                <span key={tag} className="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-[8px] font-black uppercase tracking-widest text-white/60">
+                                  {tag}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+
+                          {review.comment && (
+                            <p className="text-xs text-white/80 leading-relaxed italic">
+                              "{review.comment}"
+                            </p>
+                          )}
+
+                          {currentUser.id === review.reviewerId && review.comment && (
+                            <button 
+                              onClick={() => {
+                                if (confirm('Yorumunuzu silmek istediğinize emin misiniz? (Puanınız kalacaktır)')) {
+                                  deleteUserReview(review.id);
+                                }
+                              }}
+                              className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity text-red-500/40 hover:text-red-500"
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="py-12 text-center bg-white/5 rounded-3xl border border-dashed border-white/10">
+                    <Star size={48} className="mx-auto mb-4 text-white/10" />
+                    <p className="text-white/40 text-xs font-bold uppercase tracking-widest">Henüz değerlendirme yapılmamış</p>
+                  </div>
+                )}
+              </div>
             ) : activeTab === 'player-card' ? (
               <div className="pb-20 flex flex-col items-center justify-center min-h-[400px] space-y-8">
                 <div className="relative group">
@@ -1390,6 +1513,13 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
             </div>
           </motion.div>
         </motion.div>
+      )}
+      {showReviewModal && (
+        <ReviewModal 
+          targetUserId={displayUser.id}
+          targetUserName={displayUser.name}
+          onClose={() => setShowReviewModal(false)}
+        />
       )}
     </motion.div>
   );

@@ -97,6 +97,26 @@ export interface User {
   isSponsored?: boolean;
   followedTeams?: string[];
   teamMemberships?: { teamId: string; status: 'pending' | 'joined' }[];
+  trustScore?: TrustScore;
+  reviews?: UserReview[];
+}
+
+export interface UserReview {
+  id: string;
+  reviewerId: string;
+  targetUserId: string;
+  rating: number;
+  comment: string;
+  tags: string[];
+  timestamp: string;
+  isDeletedByTarget?: boolean;
+}
+
+export interface TrustScore {
+  score: number;
+  badge: 'Düşük Güven' | 'Orta Seviye' | 'Güvenilir Kullanıcı' | 'Çok Güvenilir';
+  reviewCount: number;
+  averageRating: number;
 }
 
 export interface HealthData {

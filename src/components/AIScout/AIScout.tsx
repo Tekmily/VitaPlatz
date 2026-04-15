@@ -1,8 +1,8 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { X, Brain, Activity, Target, Zap, Shield, Download, Mic, MicOff, Volume2, VolumeX, Play, Pause } from 'lucide-react';
+import { X, Brain, Activity, Target, Zap, Shield, Download, Mic, MicOff, Volume2, VolumeX, Play, Pause, TrendingUp, TrendingDown, ArrowUpRight, ArrowDownRight } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
-import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
+import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, AreaChart, Area, LineChart, Line, ComposedChart } from 'recharts';
 import { Button, Input, Badge, Avatar } from '../ui/UI';
 import { cn } from '@/lib/utils';
 import { AnimatePresence } from 'motion/react';
@@ -28,11 +28,12 @@ const radarData = [
 ];
 
 const performanceData = [
-  { name: 'Match 1', score: 8.2 },
-  { name: 'Match 2', score: 7.5 },
-  { name: 'Match 3', score: 8.8 },
-  { name: 'Match 4', score: 9.1 },
-  { name: 'Match 5', score: 8.5 },
+  { name: 'Maç 1', score: 7.2, previous: 6.8, avg: 7.0 },
+  { name: 'Maç 2', score: 7.5, previous: 7.0, avg: 7.1 },
+  { name: 'Maç 3', score: 8.8, previous: 7.2, avg: 7.3 },
+  { name: 'Maç 4', score: 9.1, previous: 7.5, avg: 7.5 },
+  { name: 'Maç 5', score: 8.5, previous: 7.8, avg: 7.6 },
+  { name: 'Maç 6', score: 9.4, previous: 8.0, avg: 7.8 },
 ];
 
 export const AIScoutContent: React.FC = () => {
@@ -458,43 +459,129 @@ export const AIScoutContent: React.FC = () => {
         </div>
 
         <div>
-          <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
-            <Shield size={18} className="text-lime-primary" />
-            Recent Match Ratings
-          </h3>
-          <div className={`central-card ${isCompareMode ? 'h-[400px] flex flex-col gap-4' : 'h-[200px]'} !p-4`}>
+          <div className="flex justify-between items-center mb-4">
+            <h3 className="text-lg font-bold flex items-center gap-2">
+              <Shield size={18} className="text-lime-primary" />
+              Performance Trends & History
+            </h3>
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1">
+                <div className="w-2 h-2 rounded-full bg-lime-primary" />
+                <span className="text-[10px] text-text-primary/40 uppercase font-black">Güncel</span>
+              </div>
+              <div className="flex items-center gap-1">
+                <div className="w-2 h-2 rounded-full bg-white/20" />
+                <span className="text-[10px] text-text-primary/40 uppercase font-black">Geçmiş</span>
+              </div>
+            </div>
+          </div>
+          <div className={`central-card ${isCompareMode ? 'h-[500px] flex flex-col gap-6' : 'h-[300px]'} !p-4`}>
             <div className="flex-1">
-              {isCompareMode && <div className="text-center text-xs font-bold mb-2">Oyuncu 1</div>}
+              {isCompareMode && <div className="text-center text-xs font-bold mb-2">Oyuncu 1 Performans Analizi</div>}
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={performanceData}>
+                <AreaChart data={performanceData}>
+                  <defs>
+                    <linearGradient id="colorScore" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor={accentColor} stopOpacity={0.3}/>
+                      <stop offset="95%" stopColor={accentColor} stopOpacity={0}/>
+                    </linearGradient>
+                  </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
-                  <XAxis dataKey="name" stroke="rgba(255,255,255,0.4)" fontSize={12} tickLine={false} axisLine={false} />
-                  <YAxis domain={[0, 10]} stroke="rgba(255,255,255,0.4)" fontSize={12} tickLine={false} axisLine={false} />
+                  <XAxis dataKey="name" stroke="rgba(255,255,255,0.4)" fontSize={10} tickLine={false} axisLine={false} />
+                  <YAxis domain={[0, 10]} stroke="rgba(255,255,255,0.4)" fontSize={10} tickLine={false} axisLine={false} />
                   <Tooltip 
-                    cursor={{ fill: 'rgba(255,255,255,0.05)' }}
-                    contentStyle={{ backgroundColor: '#18181b', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px' }}
+                    contentStyle={{ backgroundColor: '#18181b', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', fontSize: '12px' }}
+                    itemStyle={{ fontWeight: 'bold' }}
                   />
-                  <Bar dataKey="score" fill={accentColor} radius={[4, 4, 0, 0]} isAnimationActive={true} animationDuration={1500} />
-                </BarChart>
+                  <Area 
+                    type="monotone" 
+                    dataKey="score" 
+                    stroke={accentColor} 
+                    strokeWidth={3}
+                    fillOpacity={1} 
+                    fill="url(#colorScore)" 
+                    isAnimationActive={true}
+                  />
+                  <Line 
+                    type="monotone" 
+                    dataKey="previous" 
+                    stroke="rgba(255,255,255,0.2)" 
+                    strokeWidth={2}
+                    strokeDasharray="5 5"
+                    dot={false}
+                  />
+                </AreaChart>
               </ResponsiveContainer>
             </div>
             {isCompareMode && (
               <div className="flex-1 border-t border-white/10 pt-4">
-                <div className="text-center text-xs font-bold mb-2">Oyuncu 2</div>
+                <div className="text-center text-xs font-bold mb-2">Oyuncu 2 Performans Analizi</div>
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={performanceData.map(d => ({...d, score: Math.max(5, d.score - Math.random() * 2)}))}>
+                  <AreaChart data={performanceData.map(d => ({...d, score: Math.max(5, d.score - Math.random() * 2), previous: Math.max(4, d.previous - Math.random() * 1.5)}))}>
+                    <defs>
+                      <linearGradient id="colorScore2" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3}/>
+                        <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
+                      </linearGradient>
+                    </defs>
                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
-                    <XAxis dataKey="name" stroke="rgba(255,255,255,0.4)" fontSize={12} tickLine={false} axisLine={false} />
-                    <YAxis domain={[0, 10]} stroke="rgba(255,255,255,0.4)" fontSize={12} tickLine={false} axisLine={false} />
+                    <XAxis dataKey="name" stroke="rgba(255,255,255,0.4)" fontSize={10} tickLine={false} axisLine={false} />
+                    <YAxis domain={[0, 10]} stroke="rgba(255,255,255,0.4)" fontSize={10} tickLine={false} axisLine={false} />
                     <Tooltip 
-                      cursor={{ fill: 'rgba(255,255,255,0.05)' }}
-                      contentStyle={{ backgroundColor: '#18181b', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px' }}
+                      contentStyle={{ backgroundColor: '#18181b', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', fontSize: '12px' }}
                     />
-                    <Bar dataKey="score" fill="#3b82f6" radius={[4, 4, 0, 0]} isAnimationActive={true} animationDuration={1500} />
-                  </BarChart>
+                    <Area 
+                      type="monotone" 
+                      dataKey="score" 
+                      stroke="#3b82f6" 
+                      strokeWidth={3}
+                      fillOpacity={1} 
+                      fill="url(#colorScore2)" 
+                    />
+                    <Line 
+                      type="monotone" 
+                      dataKey="previous" 
+                      stroke="rgba(255,255,255,0.2)" 
+                      strokeWidth={2}
+                      strokeDasharray="5 5"
+                      dot={false}
+                    />
+                  </AreaChart>
                 </ResponsiveContainer>
               </div>
             )}
+          </div>
+          
+          {/* Trend Analysis Widgets */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-4">
+            <div className="logo-style-card p-3 flex flex-col items-center justify-center text-center">
+              <div className="text-[8px] font-black text-text-primary/40 uppercase tracking-widest mb-1">Gelişim Oranı</div>
+              <div className="flex items-center gap-1 text-lime-primary">
+                <TrendingUp size={14} />
+                <span className="text-lg font-black">+12.4%</span>
+              </div>
+            </div>
+            <div className="logo-style-card p-3 flex flex-col items-center justify-center text-center">
+              <div className="text-[8px] font-black text-text-primary/40 uppercase tracking-widest mb-1">Maç Başı Puan</div>
+              <div className="flex items-center gap-1 text-white">
+                <span className="text-lg font-black">8.6</span>
+                <ArrowUpRight size={14} className="text-lime-primary" />
+              </div>
+            </div>
+            <div className="logo-style-card p-3 flex flex-col items-center justify-center text-center">
+              <div className="text-[8px] font-black text-text-primary/40 uppercase tracking-widest mb-1">Kararlılık</div>
+              <div className="flex items-center gap-1 text-white">
+                <span className="text-lg font-black">94%</span>
+                <Shield size={14} className="text-blue-400" />
+              </div>
+            </div>
+            <div className="logo-style-card p-3 flex flex-col items-center justify-center text-center">
+              <div className="text-[8px] font-black text-text-primary/40 uppercase tracking-widest mb-1">Tahmini Potansiyel</div>
+              <div className="flex items-center gap-1 text-lime-primary">
+                <Zap size={14} />
+                <span className="text-lg font-black">9.8</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>

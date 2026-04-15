@@ -1,9 +1,10 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 (window as any)._VITA_U1 = 'U';
 (window as any)._VITA_K = 'K';
-import { User, DEMO_USERS, SettingsState, LanguageCode, Booking, LANGUAGES, SportBranch, MateGroup, Court, DEMO_COURTS, Post, DEMO_POSTS, Match, DEMO_MATCHS } from '@/types';
+import { User, DEMO_USERS, SettingsState, LanguageCode, Booking, LANGUAGES, SportBranch, MateGroup, Court, DEMO_COURTS, Post, DEMO_POSTS, Match, DEMO_MATCHS, UserReview } from '@/types';
 import { getVideo, getShortVideo, getImage, getTeamLogo } from '@/services/videoService';
 import { SPORTS_DATA as INITIAL_SPORTS_DATA } from '@/constants';
+import { calculateTrustScore, filterProfanity } from '@/lib/trustUtils';
 
 export type OverlayType = 'none' | 'profile' | 'inbox' | 'chat' | 'edit-profile' | 'userlist' | 'ai-scout' | 'newpost' | 'notifs' | 'settings' | 'messaging' | 'admin-refunds' | 'admin-payments' | 'admin-expenses' | 'admin-ads' | 'admin-reviews' | 'admin-transfer' | 'story-create' | 'reels-create' | 'live-stream' | 'create-menu' | 'feedback' | 'team-profile' | 'help-center';
 type SheetType = 'none' | 'comments' | 'share' | 'gift' | 'match' | 'court';
@@ -113,6 +114,8 @@ interface AppContextType {
   unfollowTeam: (teamId: string) => void;
   requestTeamMembership: (teamId: string) => void;
   leaveTeamMembership: (teamId: string) => void;
+  addUserReview: (review: Omit<UserReview, 'id' | 'timestamp'>) => void;
+  deleteUserReview: (reviewId: string) => void;
 }
 
 const DEFAULT_SETTINGS: SettingsState = {
@@ -736,6 +739,52 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast('Üyelikten ayrılındı');
   };
 
+  const addUserReview = (reviewData: Omit<UserReview, 'id' | 'timestamp'>) => {
+    const newReview: UserReview = {
+      ...reviewData,
+      id: Math.random().toString(36).substr(2, 9),
+      comment: filterProfanity(reviewData.comment),
+      timestamp: new Date().toISOString()
+    };
+
+    if (reviewData.targetUserId === currentUser.id) {
+      const updatedReviews = [...(currentUser.reviews || []), newReview];
+      updateCurrentUser({
+        reviews: updatedReviews,
+        trustScore: calculateTrustScore(updatedReviews)
+      });
+    } else {
+      const userIndex = DEMO_USERS.findIndex(u => u.id === reviewData.targetUserId);
+      if (userIndex > -1) {
+        const user = DEMO_USERS[userIndex];
+        const updatedReviews = [...(user.reviews || []), newReview];
+        user.reviews = updatedReviews;
+        user.trustScore = calculateTrustScore(updatedReviews);
+      }
+    }
+    showToast('Değerlendirme gönderildi.');
+  };
+
+  const deleteUserReview = (reviewId: string) => {
+    // Requirement: "Kullanıcılar kendi yaptıkları yorumları silebilir (Puan silinemez, sadece yorum metni silinebilir)"
+    // So we just clear the comment field of the review
+    const updateReviews = (reviews: UserReview[]) => 
+      reviews.map(r => r.id === reviewId ? { ...r, comment: '' } : r);
+
+    if (currentUser.reviews?.some(r => r.id === reviewId)) {
+      updateCurrentUser({
+        reviews: updateReviews(currentUser.reviews)
+      });
+    } else {
+      DEMO_USERS.forEach(user => {
+        if (user.reviews?.some(r => r.id === reviewId)) {
+          user.reviews = updateReviews(user.reviews);
+        }
+      });
+    }
+    showToast('Yorum silindi.');
+  };
+
   return (
     <AppContext.Provider value={{
       isAuthenticated, setIsAuthenticated,
@@ -778,7 +827,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       posts, setPosts, isAppLoading, courts, setCourts, matches, setMatches, sportsData, setSportsData,
       repostPost, likePost, togglePinPost, refreshFeed, getVideo, getShortVideo, getImage, getTeamLogo,
       predictMatch, syncHealthData, runScoutAnalysis,
-      followTeam, unfollowTeam, requestTeamMembership, leaveTeamMembership
+      followTeam, unfollowTeam, requestTeamMembership, leaveTeamMembership,
+      addUserReview, deleteUserReview
     }}>
       {children}
     </AppContext.Provider>

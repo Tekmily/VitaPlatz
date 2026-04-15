@@ -267,6 +267,10 @@ export const Courts: React.FC = () => {
                         </div>
                         <div className="relative aspect-video rounded-xl overflow-hidden">
                           <img src={deal.image} alt={deal.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                          <div className="absolute top-2 left-2 bg-black/50 backdrop-blur-md px-2 py-1 rounded-lg text-white text-[10px] font-black flex items-center gap-1.5 border border-white/10 z-10">
+                            <span>{deal.sport === 'Football' ? '⚽' : deal.sport === 'Basketball' ? '🏀' : deal.sport === 'Tennis' ? '🎾' : deal.sport === 'Volleyball' ? '🏐' : deal.sport === 'Padel' ? '🎾' : '🏆'}</span>
+                            <span className="uppercase tracking-widest">{deal.sport}</span>
+                          </div>
                           <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
                           <div className="absolute bottom-2 left-2 right-2 flex justify-between items-end">
                             <div className="text-white">
