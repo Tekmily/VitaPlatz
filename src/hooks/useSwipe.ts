@@ -1,3 +1,20 @@
+/**
+ * PURPOSE:
+ * Dokunmatik ekranlarda ve fare ile kaydırma (swipe) hareketlerini algılayan özel bir React Hook'udur.
+ * 
+ * WHY:
+ * Mobil cihazlarda veya dokunmatik arayüzlerde kullanıcıların sağa/sola kaydırma
+ * hareketleriyle etkileşime girmesini (örn. menü açma, sayfa değiştirme) sağlamak için gereklidir.
+ * 
+ * HOW:
+ * - `touchstart`, `touchmove`, `touchend` (ve fare karşılıkları) event'lerini dinler.
+ * - Başlangıç ve bitiş koordinatları arasındaki farkı (dx, dy) ve hızı (velocity) hesaplar.
+ * - Belirlenen eşik değerleri (threshold) aşılırsa `onSwipeLeft` veya `onSwipeRight` fonksiyonlarını tetikler.
+ * - Yatay olarak kaydırılabilir (scrollable) iç elementlerde swipe işlemini iptal eder.
+ * 
+ * CONTEXT:
+ * Genellikle ana sayfa akışında veya modal/drawer bileşenlerinde kullanılır.
+ */
 import { useEffect, useRef } from 'react';
 
 interface SwipeInput {
@@ -9,12 +26,22 @@ interface SwipeInput {
 }
 
 export function useSwipe({ onSwipeLeft, onSwipeRight, threshold = 50, velocityThreshold = 0.3, disabled = false }: SwipeInput) {
+  // Kaydırma hareketinin başlangıç verilerini tutar (koordinat, zaman, elementin durumu)
   const touchStart = useRef<{ x: number; y: number; time: number; isCaptured: boolean } | null>(null);
+  // Sürükleme işleminin devam edip etmediğini takip eder
   const isDragging = useRef(false);
 
   useEffect(() => {
     if (disabled) return;
 
+    /**
+     * PURPOSE:
+     * Tıklanan elementin yatay olarak kaydırılabilir (scrollable) olup olmadığını kontrol eder.
+     * 
+     * WHY:
+     * Eğer kullanıcı yatay kaydırılabilir bir liste (örn. hikayeler) üzerinde kaydırma yapıyorsa,
+     * ana sayfanın swipe event'ini tetiklememek gerekir.
+     */
     const isHorizontalScrollable = (el: HTMLElement | null): boolean => {
       if (!el || el === document.body || el === document.documentElement) return false;
       

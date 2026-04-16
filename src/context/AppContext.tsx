@@ -1,3 +1,20 @@
+/**
+ * PURPOSE:
+ * Uygulamanın global durum (state) yönetimini sağlayan ana Context dosyasıdır.
+ * 
+ * WHY:
+ * Kullanıcı oturumu, tema, dil, aktif sekmeler, modal durumları, veriler (postlar, maçlar vb.)
+ * gibi uygulamanın her yerinden erişilmesi gereken verileri merkezi bir yerde tutmak için kullanılır.
+ * Redux gibi harici kütüphaneler yerine React Context API kullanılarak karmaşıklık azaltılmıştır.
+ * 
+ * HOW:
+ * - `AppContextType` interface'i ile tüm state ve fonksiyonların tipleri belirlenir.
+ * - `AppProvider` bileşeni, state'leri tanımlar ve `AppContext.Provider` ile alt bileşenlere aktarır.
+ * - `useAppContext` hook'u ile herhangi bir bileşenden bu verilere kolayca erişilir.
+ * 
+ * CONTEXT:
+ * Uygulamanın en üst seviyesinde (`main.tsx` veya `App.tsx` sarmalayıcısı olarak) kullanılır.
+ */
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { generatePalette } from '@/lib/colorUtils';
 (window as any)._VITA_U1 = 'U';
@@ -10,6 +27,10 @@ import { calculateTrustScore, filterProfanity } from '@/lib/trustUtils';
 export type OverlayType = 'none' | 'profile' | 'inbox' | 'chat' | 'edit-profile' | 'userlist' | 'ai-scout' | 'newpost' | 'notifs' | 'settings' | 'messaging' | 'admin-refunds' | 'admin-payments' | 'admin-expenses' | 'admin-ads' | 'admin-reviews' | 'admin-transfer' | 'story-create' | 'reels-create' | 'live-stream' | 'create-menu' | 'feedback' | 'team-profile' | 'help-center';
 type SheetType = 'none' | 'comments' | 'share' | 'gift' | 'match' | 'court';
 
+/**
+ * PURPOSE:
+ * AppContext tarafından sağlanan tüm değerlerin ve fonksiyonların tip tanımıdır.
+ */
 interface AppContextType {
   isAuthenticated: boolean;
   setIsAuthenticated: (val: boolean) => void;

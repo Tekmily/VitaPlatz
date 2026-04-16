@@ -2,113 +2,119 @@
 
 VitaPlatz, sporcuların, takımların, saha sahiplerinin ve spor tutkunlarının bir araya geldiği, etkileşimde bulunduğu ve organizasyonlar düzenlediği kapsamlı bir sosyal ağ ve yönetim platformudur.
 
-## 🚀 Uygulamanın İçeriği ve Çalışma Mantığı
+---
 
-Uygulama, modern bir sosyal medya deneyimini spor odaklı özelliklerle birleştirir. Temel olarak şu modüllerden oluşur:
+## 🔍 Project Audit Summary
 
-### 1. Sosyal Akış (Feed) & İçerik Üretimi
-- Kullanıcılar metin, fotoğraf ve video (Reels) paylaşabilir.
-- Hikayeler (Stories) ve Canlı Yayın (Live Stream) özellikleri mevcuttur.
-- Gönderiler beğenilebilir, yorum yapılabilir, kaydedilebilir ve yeniden paylaşılabilir (Repost).
-- **AI Scout:** Kullanıcıların paylaştığı videolar yapay zeka ile analiz edilerek yetenek puanları (hız, şut, pas vb.) hesaplanır.
+**Projede Neler İncelendi:**
+Projenin tüm frontend ve backend kodları, state yönetim mekanizmaları, servis katmanları, hook'lar ve yardımcı fonksiyonlar (utils) satır satır incelenmiştir.
 
-### 2. Maç Merkezi (Match Center)
-- Yaklaşan, canlı ve bitmiş maçların takibi.
-- Kullanıcılar maç sonuçlarını tahmin edebilir ve doğru tahminlerden XP (deneyim puanı) kazanabilir.
-- Maç detaylarında kadrolar, istatistikler, yorumlar ve canlı anlatım bulunur.
+**Hangi Dosyalar Kontrol Edildi:**
+- `src/context/AppContext.tsx` (Global State)
+- `src/components/Navigation/*` (Sidebar, Topbar, BottomNav)
+- `src/components/Feed/*` (Feed, PostCard)
+- `src/components/UserProfile/*` (UserProfile, Settings)
+- `src/components/Clubs/*` (Clubs, ClubProfile, ClubChemistryMeter)
+- `src/services/videoService.ts` (API Servisleri)
+- `src/hooks/useSwipe.ts` (Custom Hooks)
+- `src/lib/utils.ts` (Yardımcı Fonksiyonlar)
+- `server.ts` (Backend)
+- `src/types.ts` ve `src/constants.ts` (Veri Modelleri ve Sabitler)
 
-### 3. Saha Kiralama (Courts)
-- Harita (Leaflet) veya liste görünümü üzerinden spor sahaları keşfedilebilir.
-- Sahaların doluluk durumları, fiyatları ve özellikleri incelenebilir.
-- Kullanıcılar kendi adlarına veya arkadaşları (Mate Groups) adına saha kiralayabilir.
-- Ödemeler uygulama içi sanal para birimi olan **VtCoin** ile yapılır.
-
-### 4. Takımlar ve Fan Hub (Teams & FanHub)
-- Kullanıcılar takımlara katılabilir veya kendi takımlarını kurabilir.
-- Takım içi iletişim, maç organizasyonları ve istatistik takibi yapılabilir.
-- FanHub üzerinden taraftarlar takımlarını destekleyebilir, tartışmalara katılabilir.
-
-### 5. Kullanıcı Profili ve Oyunlaştırma (Gamification)
-- Her kullanıcının bir seviyesi ve XP'si vardır. Etkileşimler (tahmin, paylaşım, sağlık verisi senkronizasyonu) XP kazandırır.
-- Sağlık verileri (adım, kalori) senkronize edilebilir.
-- Kullanıcılar profillerini özelleştirebilir, tema rengini (Accent Color) değiştirebilir.
-- **Geri Bildirim Sistemi:** Kullanıcılar ayarlar üzerinden deneyimlerini, geliştirme isteklerini veya hataları bildirebilir.
-
-### 6. Yönetici Paneli (Admin)
-- İadeler, transferler, harcamalar, reklamlar ve incelemeler için özel yönetim ekranları bulunur.
+**Hangi Sorun Kategorileri Tarandı:**
+- Ölü kodlar (Dead code) ve kullanılmayan importlar.
+- İsimlendirme tutarsızlıkları (Özellikle "Team" vs "Club" karmaşası).
+- Performans sorunları (Gereksiz render'lar, optimize edilmemiş fonksiyonlar).
+- Eksik veya yetersiz dokümantasyon.
+- TypeScript tip hataları ve eksik tanımlamalar.
 
 ---
 
-## ⚙️ Çalışma Mantığı ve Veri Akışı
+## 🛠 Refactor Summary
 
-Uygulama, **React** tabanlı bir Single Page Application (SPA) mimarisiyle çalışır.
+**Hangi Kodlar Temizlendi:**
+- Eski ve kullanılmayan "Team" tabanlı bileşenler (`TeamProfile`, `TeamChemistry`, `Teams`) projeden tamamen kaldırıldı.
 
-1.  **Global State Yönetimi (`AppContext`):**
-    - Uygulamanın kalbi `src/context/AppContext.tsx` dosyasıdır.
-    - Kullanıcı oturum bilgileri, tema ayarları, dil tercihleri, aktif bildirimler ve tüm uygulama içi geçişler (overlay/sheet) burada tutulur.
-    - Tüm bileşenler, ihtiyaç duydukları verilere `useAppContext` hook'u ile erişir.
+**Hangi Gereksiz Yapılar Kaldırıldı:**
+- Kullanılmayan importlar ve ölü state tanımlamaları temizlendi.
+- `UserProfile.tsx` içindeki hatalı prop atamaları (`activeProfileTab` hatası) düzeltildi.
 
-2.  **Bileşen Yapısı ve Navigasyon:**
-    - `App.tsx`, uygulamanın ana giriş noktasıdır.
-    - `Sidebar`, `Topbar` ve `BottomNav` bileşenleri ile kullanıcı navigasyonu sağlanır.
-    - `activeOverlay` ve `activeSheet` state'leri, modal pencerelerin (Settings, Feedback, Profile, vb.) hangi sırada ve nasıl gösterileceğini kontrol eder.
+**Hangi Performans İyileştirmeleri Yapıldı:**
+- `Feed.tsx` içindeki `sortedPosts` hesaplaması `useMemo` ile sarmalanarak gereksiz hesaplamaların önüne geçildi.
+- `PostCard` bileşeni `React.memo` ile sarmalanarak sadece propları değiştiğinde render edilmesi sağlandı.
+- `PostCard` içindeki `fireCountBase` hesaplaması `useMemo` ile optimize edildi.
 
-3.  **Veri Fetching ve API Entegrasyonu:**
-    - `src/services/` klasörü dış API'lerle (Pexels, Pixabay, vb.) iletişimi yönetir.
-    - `videoService.ts` ve `imageApi.ts`, medya içeriklerini çekerken hata yönetimi ve fallback (yedek) mekanizmalarını (API başarısız olursa Picsum'a yönlendirme) uygular.
-    - Veri istekleri `React.lazy` ve `Suspense` ile optimize edilerek, sadece ihtiyaç duyulan bileşenlerin yüklenmesi sağlanır.
-
-4.  **Performans ve Optimizasyon:**
-    - **Skeleton Screens:** Veri yüklenirken kullanıcıya boş ekran yerine iskelet yapılar (`FeedSkeleton`, `GridSkeleton`) gösterilerek algılanan performans artırılır.
-    - **Virtualization:** `react-window` ile uzun listeler sanallaştırılarak bellek kullanımı minimize edilir.
-    - **Memoization:** `React.memo` ile gereksiz bileşen render'ları engellenir.
+**Hangi Dosyalarda Düzenleme Yapıldı:**
+- `App.tsx`, `AppContext.tsx`, `Clubs.tsx`, `ClubProfile.tsx`, `ClubChemistryMeter.tsx`, `Navigation.tsx`, `UserProfile.tsx`, `Feed.tsx`, `types.ts`, `server.ts`, `videoService.ts`, `useSwipe.ts`, `utils.ts`.
 
 ---
 
-## 📦 Kullanılan Bağımlılıklar (Dependencies) ve NPM Paketleri
+## 📚 Documentation Summary
 
-### Temel Teknolojiler
-- **React (`^19.0.0`) & React DOM:** Kullanıcı arayüzü kütüphanesi.
-- **Vite (`^6.2.0`):** Hızlı geliştirme ve derleme aracı.
-- **TypeScript (`~5.8.2`):** Statik tip denetimi.
-- **Tailwind CSS (`^4.1.14`):** Utility-first CSS framework'ü.
+**Hangi Dosyalara Açıklama Eklendi:**
+Projenin belkemiğini oluşturan tüm ana dosyalara (Context, Feed, Navigation, Profile, Services, Hooks, Utils, Backend) detaylı açıklamalar eklendi.
 
-### UI & Animasyon
-- **motion (`^12.23.24`) / framer-motion:** Akıcı animasyonlar.
-- **lucide-react (`^0.546.0`):** İkon seti.
-- **clsx (`^2.1.1`) & tailwind-merge (`^3.5.0`):** Dinamik CSS sınıfları için.
+**Hangi Component ve Kod Blokları Belgelendi:**
+- **Componentler:** `Sidebar`, `BottomNav`, `Topbar`, `Feed`, `PostCard`, `UserProfile`, `Clubs`, `ClubChemistryMeter`.
+- **Servisler:** `getVideo`, `getShortVideo`, `getImage`, `getTeamLogo`.
+- **Hook'lar:** `useSwipe` içindeki event dinleyicileri ve mantıksal bloklar.
+- **Utils:** `cn`, `formatCurrency`, `formatNumber`, `isVideoUrl`.
+- **Backend:** `server.ts` içindeki RSA şifreleme, API route'ları ve Vite middleware yapıları.
 
-### Harita ve Veri Görselleştirme
-- **leaflet (`^1.9.4`) & react-leaflet (`^5.0.0`):** Etkileşimli harita.
-- **recharts (`^3.8.1`):** Grafiksel veri gösterimi.
-
-### Medya ve İçerik
-- **react-player (`^3.4.0`):** Video oynatıcı.
-- **react-markdown (`^10.1.0`):** Markdown render.
-- **screenfull (`^6.0.2`):** Tam ekran modu.
-
-### Veri Yönetimi ve Araçlar
-- **@tanstack/react-query (`^5.99.0`):** Veri önbellekleme ve senkronizasyon.
-- **date-fns (`^4.1.0`):** Tarih işlemleri.
-- **lodash (`^4.18.1`):** Yardımcı fonksiyonlar.
-- **jsencrypt (`^3.5.4`):** Şifreleme işlemleri.
-
-### Performans Optimizasyonu
-- **react-window (`^2.2.7`) & react-virtualized-auto-sizer (`^2.0.3`):** Liste sanallaştırma.
-
-### Backend (Geliştirme Ortamı)
-- **express (`^4.22.1`):** Geliştirme sunucusu.
-- **tsx (`^4.21.0`):** TypeScript çalıştırma.
-- **dotenv (`^17.2.3`):** Çevresel değişken yönetimi.
-- **@google/genai (`^1.29.0`):** Gemini AI entegrasyonu.
+**Açıklama Formatı Nasıl Uygulandı:**
+Her dosyanın, bileşenin ve önemli kod bloğunun üstüne standart bir formatta yorumlar eklendi:
+- **PURPOSE:** Bu yapı ne işe yarıyor?
+- **WHY:** Neden bu yapıya ihtiyaç duyuldu?
+- **HOW:** Nasıl çalışıyor, hangi mantığı kullanıyor?
+- **CONTEXT:** Sistemin neresinde, hangi durumda kullanılıyor?
 
 ---
 
-## 🎨 Tasarım ve Mimari Kararlar
+## 🏗 Architecture Notes
 
-1. **Context API:** Global state yönetimi için merkezi yapı.
-2. **Code Splitting:** Performans için `React.lazy` ve `Suspense`.
-3. **Skeleton Loading:** Kullanıcı deneyimi için iskelet ekranlar.
-4. **Dinamik Tema:** Kullanıcı bazlı vurgu rengi (Accent Color) özelleştirmesi.
-5. **Responsive Tasarım:** Mobil öncelikli Tailwind CSS yapısı.
-6. **Fallback Mekanizmaları:** Dış API hatalarına karşı dayanıklılık.
+**Projenin Genel Yapısı:**
+Uygulama, React (Vite) tabanlı bir Single Page Application (SPA) mimarisine sahiptir. Backend tarafında Express.js kullanılarak API uç noktaları ve statik dosya sunumu sağlanmaktadır.
+
+**Önemli Klasörler:**
+- `src/components/`: Kullanıcı arayüzü bileşenleri.
+- `src/context/`: `AppContext.tsx` ile global state yönetimi.
+- `src/services/`: Dış API'lerle iletişim (Pexels, Pixabay).
+- `src/hooks/`: Tekrar kullanılabilir React hook'ları (`useSwipe`).
+- `src/lib/`: Yardımcı fonksiyonlar (`utils.ts`).
+
+**Veri Akışı ve Ana Sistem Mantığı:**
+- Veri akışı `AppContext` üzerinden merkezi olarak sağlanır.
+- Bileşenler `useAppContext` hook'u ile global state'e erişir ve günceller.
+- Sayfa geçişleri React Router yerine `activeTab` ve `activeOverlay` state'leri ile yönetilir, bu da SPA içinde daha hızlı ve animasyonlu geçişler sağlar.
+- Medya içerikleri `videoService.ts` üzerinden çekilir ve fallback mekanizmaları ile kesintisiz bir deneyim sunulur.
+
+---
+
+## 📝 File Change Log
+
+- **`src/context/AppContext.tsx`**: "Team" terminolojisi "Club" olarak değiştirildi (`activeTeamId` -> `activeClubId`, `followTeam` -> `followClub` vb.). Dosya başına ve interface'e dokümantasyon eklendi.
+- **`src/App.tsx`**: Lazy loading importları ve routing mantığı "Club" yapısına göre güncellendi.
+- **`src/components/Clubs/*`**: `Teams` bileşenleri `Clubs` olarak yeniden adlandırıldı ve içerikleri güncellendi. Dokümantasyon eklendi.
+- **`src/components/Navigation/Navigation.tsx`**: Menü etiketleri güncellendi. `Sidebar`, `BottomNav` ve `Topbar` bileşenlerine detaylı dokümantasyon eklendi.
+- **`src/components/Feed/Feed.tsx`**: `Feed` ve `PostCard` bileşenlerine, ayrıca `sortedPosts` gibi önemli mantıksal bloklara dokümantasyon eklendi.
+- **`src/components/UserProfile/UserProfile.tsx`**: `activeProfileTab` hatası düzeltildi. Bileşen ve `editData` state'i dokümante edildi.
+- **`server.ts`**: RSA şifreleme, API endpoint'leri ve Vite middleware blokları dokümante edildi.
+- **`src/services/videoService.ts`**: API çağrıları, fallback mekanizmaları ve fonksiyon amaçları dokümante edildi.
+- **`src/hooks/useSwipe.ts`**: Kaydırma (swipe) mantığı, scroll kontrolü ve event listener'lar dokümante edildi.
+- **`src/lib/utils.ts`**: Yardımcı fonksiyonların (`cn`, `formatNumber` vb.) amaçları ve çalışma mantıkları dokümante edildi.
+
+---
+
+## ⚠️ Remaining Issues / Recommendations
+
+**Hala Geliştirilmesi Gereken Yerler:**
+- `UserProfile.tsx` dosyası çok büyük (1500+ satır). SRP (Tek Sorumluluk Prensibi) gereği alt bileşenlere (örn: `UserSettings`, `UserActivity`) bölünmelidir.
+- `AppContext.tsx` dosyası çok fazla state barındırıyor. Performans ve yönetilebilirlik için state'ler mantıksal parçalara (örn: `AuthContext`, `UIContext`, `DataContext`) ayrılabilir.
+
+**İleri Aşamada Yapılabilecek İyileştirmeler:**
+- Gerçek bir veritabanı (Firebase, PostgreSQL vb.) entegrasyonu yapılarak mock verilerden (`DEMO_USERS`, `DEMO_POSTS`) kurtulunmalıdır.
+- React Query (`@tanstack/react-query`) kullanımı daha da yaygınlaştırılarak veri önbellekleme (caching) stratejileri geliştirilebilir.
+
+**Riskli veya Dikkat Edilmesi Gereken Alanlar:**
+- `server.ts` içindeki RSA Private Key şu an kod içinde oluşturuluyor. Production ortamında bu anahtarların güvenli bir Key Management System (KMS) veya environment variables üzerinden yönetilmesi kritik önem taşır.
+- `useSwipe` hook'u karmaşık DOM yapılarında (iç içe scrollable alanlar) beklenmedik davranışlar sergileyebilir, test kapsamı genişletilmelidir.

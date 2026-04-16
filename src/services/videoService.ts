@@ -1,5 +1,18 @@
 /**
- * Video & Image Service for fetching sports-related media from Pexels and Pixabay.
+ * PURPOSE:
+ * Dış API'ler (Pexels, Pixabay, TheSportsDB) üzerinden video, görsel ve logo verilerini çeker.
+ * 
+ * WHY:
+ * Uygulama içindeki demo içeriklerin (reels, gönderi medyaları, kulüp logoları)
+ * dinamik ve gerçekçi görünmesini sağlamak için gereklidir.
+ * 
+ * HOW:
+ * - `fetch` API kullanarak ilgili servislerin endpoint'lerine istek atar.
+ * - API anahtarlarını environment değişkenlerinden (`import.meta.env`) alır.
+ * - Bir servis başarısız olursa (fallback) diğerine geçer.
+ * 
+ * CONTEXT:
+ * Bileşenler (örn. Reels, Feed) medya yüklemek istediklerinde bu servisi çağırır.
  */
 
 const PEXELS_KEY = (import.meta as any).env.VITE_PEXELS_API_KEY || "vm17B5v2LvF9Q5n24LolqhbLx8nAOzpZoMeDesqcwgNGOn48YqwknBwN";
@@ -8,6 +21,13 @@ const PIXABAY_KEY = (import.meta as any).env.VITE_PIXABAY_API_KEY || "48619609-a
 // =======================
 // 🎬 VIDEO (NORMAL)
 // =======================
+/**
+ * PURPOSE:
+ * Verilen arama sorgusuna göre yatay (landscape) veya standart formatta video URL'si döndürür.
+ * 
+ * HOW:
+ * Önce Pixabay API'sini dener, başarısız olursa Pexels API'sine düşer (fallback).
+ */
 export async function getVideo(query: string): Promise<string | null> {
   // Primary: Pixabay (as requested by user)
   if (PIXABAY_KEY) {
@@ -52,6 +72,10 @@ export async function getVideo(query: string): Promise<string | null> {
 // =======================
 // 📱 SHORT VIDEO (REELS)
 // =======================
+/**
+ * PURPOSE:
+ * Reels ve Hikayeler için dikey (portrait) formatta video URL'si döndürür.
+ */
 export async function getShortVideo(query: string): Promise<string | null> {
   // Primary: Pixabay
   if (PIXABAY_KEY) {
@@ -95,6 +119,13 @@ export async function getShortVideo(query: string): Promise<string | null> {
 // =======================
 // 🖼️ FOTOĞRAF
 // =======================
+/**
+ * PURPOSE:
+ * Verilen arama sorgusuna göre yüksek çözünürlüklü görsel URL'si döndürür.
+ * 
+ * HOW:
+ * Pexels -> Pixabay -> Picsum (rastgele) sırasıyla fallback mekanizması işletir.
+ */
 export async function getImage(query: string): Promise<string | null> {
   try {
     const res = await fetch(
@@ -137,14 +168,17 @@ export async function getImage(query: string): Promise<string | null> {
 }
 
 /**
- * Smart video fetcher (Legacy support for components using getVideoSmart)
+ * PURPOSE:
+ * Akıllı video getirici. (Eski bileşenlerle uyumluluk için tutulmuştur).
  */
 export async function getVideoSmart(query = "stadium"): Promise<string | null> {
   return await getVideo(query);
 }
 
 /**
- * Fetches team logo using TheSportsDB API
+ * PURPOSE:
+ * TheSportsDB API'sini kullanarak verilen kulüp/takım ismine ait logo URL'sini döndürür.
+ * API başarısız olursa, isim baş harflerinden oluşan jenerik bir avatar döner.
  */
 export async function getTeamLogo(teamName: string): Promise<string | null> {
   try {

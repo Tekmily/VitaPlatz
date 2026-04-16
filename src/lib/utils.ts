@@ -1,11 +1,33 @@
+/**
+ * PURPOSE:
+ * Uygulama genelinde kullanılan yardımcı (utility) fonksiyonları barındırır.
+ * 
+ * WHY:
+ * Kod tekrarını önlemek ve ortak işlemleri (formatlama, class birleştirme vb.)
+ * merkezi bir yerden yönetmek için gereklidir.
+ * 
+ * CONTEXT:
+ * Tüm bileşenler ve servisler tarafından import edilerek kullanılabilir.
+ */
 import { clsx, type ClassValue } from 'clsx';
 (window as any)._VITA_S = 'S';
 import { twMerge } from 'tailwind-merge';
 
+/**
+ * PURPOSE:
+ * Tailwind CSS sınıflarını güvenli bir şekilde birleştirir.
+ * 
+ * HOW:
+ * `clsx` ile koşullu sınıfları değerlendirir, `twMerge` ile çakışan Tailwind sınıflarını ezer.
+ */
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+/**
+ * PURPOSE:
+ * Sayısal değerleri para birimi formatına dönüştürür.
+ */
 export const formatCurrency = (amount: number, currency: string = 'EUR') => {
   return new Intl.NumberFormat('en-DE', {
     style: 'currency',
@@ -13,6 +35,11 @@ export const formatCurrency = (amount: number, currency: string = 'EUR') => {
   }).format(amount);
 };
 
+/**
+ * PURPOSE:
+ * Büyük sayıları okunabilir formata (K, M, B) dönüştürür.
+ * Örn: 1500 -> 1.5K
+ */
 export const formatNumber = (num: number) => {
   if (num === undefined || num === null) return '0';
   if (num >= 1000000000) {
@@ -30,6 +57,13 @@ export const formatNumber = (num: number) => {
   return num.toString();
 };
 
+/**
+ * PURPOSE:
+ * Verilen URL'in bir video kaynağı olup olmadığını kontrol eder.
+ * 
+ * HOW:
+ * Dosya uzantılarına (.mp4, .webm vb.) ve bilinen sağlayıcı domainlerine bakar.
+ */
 export const isVideoUrl = (url: string) => {
   if (!url) return false;
   const videoExtensions = ['.mp4', '.webm', '.ogg', '.mov'];
