@@ -69,8 +69,8 @@
     --bg-sidebar: #1C1C1E;
     --text-sidebar: #F5F5F7;
     
-    --bg-card: rgba(28, 28, 30, 0.8);
-    --border-card: rgba(255, 255, 255, 0.1);
+    --bg-card: rgba(28, 28, 30, 0.5);
+    --border-card: rgba(255, 255, 255, 0.05);
 
     --glass-bg: rgba(28, 28, 30, 0.6);
     --glass-border: rgba(255, 255, 255, 0.1);

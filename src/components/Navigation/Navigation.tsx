@@ -12,12 +12,36 @@ import { LANGUAGES, DEMO_MATCHS } from '@/types';
 import { cn } from '@/lib/utils';
 import { Avatar, Button, Input } from '../ui/UI';
 import { LastMinuteDealsMarquee } from './LastMinuteDealsMarquee';
-import { loadReels, loadLive, loadMatches, loadCourts, loadTeams, loadLeaderboard, loadPayment } from '@/App';
+import { loadReels, loadLive, loadMatches, loadCourts, loadClubs, loadLeaderboard, loadPayment } from '@/App';
 
+/**
+ * PURPOSE:
+ * Sidebar component for desktop navigation.
+ * 
+ * WHY:
+ * Provides primary navigation access for desktop users, including main menu items,
+ * admin panels (if authorized), and user profile management.
+ * 
+ * HOW:
+ * - Fetches navigation state and user data from AppContext.
+ * - Filters menu items based on user role (admin vs. regular user).
+ * - Renders a collapsible navigation menu.
+ * - Provides a "Create" action button and user profile summary.
+ * 
+ * CONTEXT:
+ * Used in the main App layout for desktop screens.
+ */
 export const Sidebar: React.FC = () => {
   const { activeTab, setActiveTab, language, currentUser, setActiveOverlay, activeOverlay, setActiveProfileUserId, showToast, isSidebarCollapsed, setIsSidebarCollapsed, logout, accentColor, t } = useAppContext();
   const isAdmin = currentUser.role === 'admin' || currentUser.role === 'owner';
 
+  /**
+   * PURPOSE:
+   * Defines the main navigation menu items.
+   * 
+   * WHY:
+   * Centralizes navigation configuration to easily add/remove menu items.
+   */
   const menuItems = [
     { icon: Home, label: t('feed'), id: 0 },
     { icon: Search, label: t('explore'), id: 1 },
@@ -25,16 +49,31 @@ export const Sidebar: React.FC = () => {
     { icon: Radio, label: t('live'), id: 3, preload: loadLive },
     { icon: Trophy, label: t('matches'), id: 4, preload: loadMatches },
     { icon: MapPin, label: t('courts'), id: 5, preload: loadCourts },
-    { icon: Users, label: t('teams'), id: 6, preload: loadTeams },
+    { icon: Users, label: t('clubs'), id: 6, preload: loadClubs },
     { icon: MessageSquare, label: 'Fan Hubları', id: 7 },
     { icon: BarChart3, label: t('leaderboard'), id: 8, preload: loadLeaderboard },
     { icon: CreditCard, label: t('payment'), id: 9, preload: loadPayment },
   ];
 
+  /**
+   * PURPOSE:
+   * Filters menu items based on user permissions.
+   * 
+   * WHY:
+   * Ensures admins have access to specific management tools while regular users
+   * see the standard navigation.
+   */
   const filteredMenuItems = isAdmin 
     ? menuItems.filter(item => typeof item.id === 'number' && ![3, 4, 7, 8].includes(item.id)) 
     : menuItems;
 
+  /**
+   * PURPOSE:
+   * Defines admin-specific navigation menu items.
+   * 
+   * WHY:
+   * Provides management tools for platform owners and administrators.
+   */
   const adminMenuItems = [
     { icon: RefreshCcw, label: t('admin_refunds'), id: 10 },
     { icon: ArrowRightLeft, label: t('admin_transfer'), id: 11 },
@@ -155,11 +194,35 @@ export const Sidebar: React.FC = () => {
   );
 };
 
+/**
+ * PURPOSE:
+ * Bottom navigation bar for mobile devices.
+ * 
+ * WHY:
+ * Provides easy, thumb-friendly navigation for mobile users, including a "More"
+ * menu for less frequently used items and a central action button.
+ * 
+ * HOW:
+ * - Fetches navigation state from AppContext.
+ * - Splits navigation items into "visible" and "hidden" (More menu) groups.
+ * - Renders a fixed bottom bar with active state indicators.
+ * - Provides a central floating action button for quick creation.
+ * 
+ * CONTEXT:
+ * Used in the main App layout for mobile screens.
+ */
 export const BottomNav: React.FC = () => {
   const { activeTab, setActiveTab, setActiveOverlay, activeOverlay, currentUser, setActiveProfileUserId, activeProfileUserId, language, t, accentColor } = useAppContext();
   
   const [showMore, setShowMore] = React.useState(false);
 
+  /**
+   * PURPOSE:
+   * Defines all navigation items for the bottom bar.
+   * 
+   * WHY:
+   * Centralizes configuration for mobile navigation items.
+   */
   const navItems = [
     { icon: Home, id: 0, label: t('feed') },
     { icon: Search, id: 1, label: t('explore') },
@@ -167,12 +230,19 @@ export const BottomNav: React.FC = () => {
     { icon: Radio, id: 3, label: t('live'), preload: loadLive },
     { icon: Trophy, id: 4, label: t('matches'), preload: loadMatches },
     { icon: MapPin, id: 5, label: t('courts'), preload: loadCourts },
-    { icon: Users, id: 6, label: t('teams'), preload: loadTeams },
+    { icon: Users, id: 6, label: t('clubs'), preload: loadClubs },
     { icon: MessageSquare, id: 7, label: 'Fan Hubları' },
     { icon: BarChart3, id: 8, label: t('leaderboard'), preload: loadLeaderboard },
     { icon: CreditCard, id: 9, label: t('payment'), preload: loadPayment },
   ];
 
+  /**
+   * PURPOSE:
+   * Splits nav items into visible and hidden groups.
+   * 
+   * WHY:
+   * Prevents overcrowding the bottom bar on smaller screens.
+   */
   const visibleItems = navItems.slice(0, 4);
   const hiddenItems = navItems.slice(4);
 
@@ -274,8 +344,32 @@ export const BottomNav: React.FC = () => {
   );
 };
 
+/**
+ * PURPOSE:
+ * Top navigation bar for desktop and mobile screens.
+ * 
+ * WHY:
+ * Provides quick access to notifications, messages, and a live ticker for
+ * ongoing matches, ensuring users stay updated.
+ * 
+ * HOW:
+ * - Fetches user data, notifications, chat list, and matches from AppContext.
+ * - Renders a mobile logo, a marquee for deals, and action buttons (notifications, messages).
+ * - Displays a live ticker bar with ongoing match information.
+ * 
+ * CONTEXT:
+ * Used in the main App layout at the top of the screen.
+ */
 export const Topbar: React.FC = () => {
   const { currentUser, setActiveOverlay, showToast, setActiveTab, setIsMessageWindowOpen, isSidebarCollapsed, setIsSidebarCollapsed, setActiveMatchId, accentColor, chatList, notifications, activeOverlay, activeTab, logout, matches } = useAppContext();
+  
+  /**
+   * PURPOSE:
+   * Provides access to all matches for the ticker.
+   * 
+   * WHY:
+   * Ensures the live ticker displays all relevant match data.
+   */
   const tickerMatches = matches; // Show all matches as requested
   
   return (

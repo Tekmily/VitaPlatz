@@ -4,9 +4,9 @@ import { AnimatePresence } from 'motion/react';
 import { X, MapPin, Calendar, Trophy, Star, Shield, Activity, Settings as SettingsIcon, LogOut, Moon, Sun, Bell, Lock, PlayCircle, Brain, History, CreditCard, UserPlus, UserCheck, Copy, Trash2, PauseCircle, Handshake, Send, Edit2, Check, Heart, MessageCircle, Share2, Palette, Download, RefreshCcw, Flame, Zap, Clock, Camera, MessageSquare } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Avatar, Button, Input, Textarea, Select, Toggle } from '../ui/UI';
-import { TeamLogo } from '../ui/TeamLogo';
+import { ClubLogo } from '../ui/ClubLogo';
 import { cn, isVideoUrl, formatNumber } from '@/lib/utils';
-import { DEMO_POSTS, DEMO_COURTS, LanguageCode, LANGUAGES, Transaction, DEMO_USERS, DEMO_TEAMS } from '@/types';
+import { DEMO_POSTS, DEMO_COURTS, LanguageCode, LANGUAGES, Transaction, DEMO_USERS, DEMO_CLUBS } from '@/types';
 import { AIScoutContent } from '../AIScout/AIScout';
 import { PlatzAdmin } from '../PlatzAdmin/PlatzAdmin';
 import { TrophyCabinet } from './TrophyCabinet';
@@ -23,12 +23,39 @@ interface UserProfileProps {
   initialTab?: 'posts' | 'saved' | 'admin' | 'settings' | 'history' | 'ai-scout' | 'bookings' | 'health' | 'player-card';
 }
 
+/**
+ * PURPOSE:
+ * Displays and manages the user profile, including personal info, posts, settings,
+ * bookings, and other user-specific data.
+ * 
+ * WHY:
+ * Centralizes user management, allowing users to edit their profile, view their
+ * activity, manage settings, and interact with the platform as themselves.
+ * 
+ * HOW:
+ * - Fetches user data and global state from AppContext.
+ * - Manages local state for editing, active tabs, and modal visibility.
+ * - Renders different sub-components based on the active tab.
+ * - Provides functionality to update profile info, manage settings, and view history.
+ * 
+ * CONTEXT:
+ * Used as a main overlay component when a user clicks on a profile.
+ */
 export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onClose, initialTab = 'posts' }) => {
-  const { showToast, currentUser, followUser, unfollowUser, t, logout, settings, updateSetting, language, setLanguage, accentColor, setAccentColor, setActiveOverlay, setActiveTab: setGlobalTab, updateCurrentUser, isSidebarCollapsed, activeProfileTab, setActiveProfileTab, bookings, cancelBooking, setActivePostId, createMateGroup, notifications, clearAllNotifications, markNotificationAsRead, posts, setActiveTeamId, addUserReview, deleteUserReview } = useAppContext();
+  const { showToast, currentUser, followUser, unfollowUser, t, logout, settings, updateSetting, language, setLanguage, accentColor, setAccentColor, setActiveOverlay, setActiveTab: setGlobalTab, updateCurrentUser, isSidebarCollapsed, setActiveProfileTab, bookings, cancelBooking, setActivePostId, createMateGroup, notifications, clearAllNotifications, markNotificationAsRead, posts, setActiveClubId, addUserReview, deleteUserReview } = useAppContext();
   const [user, setUser] = React.useState(initialUser);
-  const [activeTab, setActiveTab] = React.useState<'posts' | 'saved' | 'admin' | 'settings' | 'history' | 'ai-scout' | 'bookings' | 'mates' | 'notifications' | 'card' | 'health' | 'player-card' | 'followed-teams' | 'reviews'>(initialTab as any);
+  const [activeTab, setActiveTab] = React.useState<'posts' | 'saved' | 'admin' | 'settings' | 'history' | 'ai-scout' | 'bookings' | 'mates' | 'notifications' | 'card' | 'health' | 'player-card' | 'followed-clubs' | 'reviews'>(initialTab as any);
   const [isEditing, setIsEditing] = React.useState(false);
   const [sportSearch, setSportSearch] = React.useState('');
+
+  /**
+   * PURPOSE:
+   * Holds the temporary data for the user profile during editing.
+   * 
+   * WHY:
+   * Allows users to modify their profile information without immediately
+   * affecting the global state until they save their changes.
+   */
   const [editData, setEditData] = React.useState({
     name: user.name,
     username: user.username,
@@ -54,10 +81,10 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
   const isManagementVisible = isOwnProfile && (displayUser.role === 'admin' || displayUser.role === 'owner');
 
   useEffect(() => {
-    if (activeProfileTab) {
-      setActiveTab(activeProfileTab as any);
+    if (initialTab) {
+      setActiveTab(initialTab as any);
     }
-  }, [activeProfileTab]);
+  }, [initialTab]);
 
   const handleSave = () => {
     const updatedUser = { ...user, ...editData };
@@ -657,11 +684,11 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                 </button>
               )}
               <button 
-                className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'followed-teams' ? "border-current" : "border-transparent text-text-primary/40")}
-                style={activeTab === 'followed-teams' ? { color: accentColor, borderColor: accentColor } : {}}
-                onClick={() => { setActiveTab('followed-teams'); setActiveProfileTab('followed-teams' as any); }}
+                className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'followed-clubs' ? "border-current" : "border-transparent text-text-primary/40")}
+                style={activeTab === 'followed-clubs' ? { color: accentColor, borderColor: accentColor } : {}}
+                onClick={() => { setActiveTab('followed-clubs'); setActiveProfileTab('followed-clubs' as any); }}
               >
-                Takip Edilen Takımlar
+                Takip Edilen Kulüpler
               </button>
               <button 
                 className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'saved' ? "border-current" : "border-transparent text-text-primary/40")}
@@ -766,27 +793,27 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                     ))}
                   </div>
                 </div>
-              ) : activeTab === 'followed-teams' ? (
+              ) : activeTab === 'followed-clubs' ? (
               <div className="space-y-6 pb-20">
                 <div className="flex items-center justify-between">
                   <h3 className="text-lg font-bold flex items-center gap-2">
                     <Shield size={20} style={{ color: accentColor }} />
-                    Taraftarı Olduğun Takımlar
+                    Taraftarı Olduğun Kulüpler
                   </h3>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {DEMO_TEAMS.filter(t => (displayUser.followedTeams || []).includes(t.id)).map(team => (
+                  {DEMO_CLUBS.filter(t => (displayUser.followedClubs || []).includes(t.id)).map(team => (
                     <div 
                       key={team.id} 
                       className="logo-style-card group cursor-pointer hover:border-[var(--accent-color)] transition-all"
                       style={{ '--accent-color': accentColor } as any}
                       onClick={() => {
-                        setActiveTeamId(team.id);
-                        setActiveOverlay('team-profile');
+                        setActiveClubId(team.id);
+                        // Overlay is handled by App.tsx when activeClubId is set
                       }}
                     >
                       <div className="flex items-center gap-4">
-                        <TeamLogo 
+                        <ClubLogo 
                           teamName={team.name} 
                           fallbackLogo={team.logo} 
                           size="md" 
@@ -810,7 +837,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                       </div>
                     </div>
                   ))}
-                  {displayUser.followedTeams.length === 0 && (
+                  {displayUser.followedClubs.length === 0 && (
                     <div className="col-span-full text-center py-20 logo-style-card">
                       <Shield size={48} className="mx-auto text-text-primary/10 mb-4" />
                       <p className="text-text-primary/40 italic font-medium">Henüz bir takımın taraftarı değilsiniz.</p>

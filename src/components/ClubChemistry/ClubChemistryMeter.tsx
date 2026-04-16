@@ -1,18 +1,44 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { Team } from '@/types';
+import { Club } from '@/types';
 import { Flame, Users, Zap, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAppContext } from '@/context/AppContext';
-import { TeamLogo } from '../ui/TeamLogo';
+import { ClubLogo } from '../ui/ClubLogo';
 
-interface TeamChemistryMeterProps {
-  team: Team;
+/**
+ * PURPOSE:
+ * Displays a visual meter representing the chemistry score between club members.
+ * 
+ * WHY:
+ * Provides immediate visual feedback on team/club synergy, which is a key
+ * gamification element.
+ * 
+ * HOW:
+ * - Receives a `club` object and an optional `size`.
+ * - Calculates a color based on the `chemistryScore` (0-100).
+ * - Uses `motion` for smooth animations and `lucide-react` icons for visual cues.
+ * - Renders a circular progress/meter UI.
+ * 
+ * CONTEXT:
+ * Used in ClubProfile and other components where club chemistry needs to be visualized.
+ */
+interface ClubChemistryMeterProps {
+  club: Club;
   size?: 'sm' | 'md' | 'lg';
 }
 
-export const TeamChemistryMeter: React.FC<TeamChemistryMeterProps> = ({ team, size = 'md' }) => {
-  const score = team.chemistryScore || 0;
+/**
+ * PURPOSE:
+ * Functional component to render the ClubChemistryMeter.
+ * 
+ * HOW:
+ * - Determines color based on score thresholds.
+ * - Renders the club logo with dynamic effects.
+ * - Shows sparkles if chemistry is high (>= 90).
+ */
+export const ClubChemistryMeter: React.FC<ClubChemistryMeterProps> = ({ club, size = 'md' }) => {
+  const score = club.chemistryScore || 0;
   const { accentColor } = useAppContext();
   
   const getLevelColor = () => {
@@ -46,9 +72,9 @@ export const TeamChemistryMeter: React.FC<TeamChemistryMeterProps> = ({ team, si
           )}
           whileHover={{ scale: 1.1 }}
         >
-          <TeamLogo 
-            teamName={team.name} 
-            fallbackLogo={team.logo} 
+          <ClubLogo 
+            teamName={club.name} 
+            fallbackLogo={club.logo} 
             size={dimensions.logoSize} 
             className="border-none shadow-none bg-transparent"
           />
@@ -78,7 +104,7 @@ export const TeamChemistryMeter: React.FC<TeamChemistryMeterProps> = ({ team, si
 
       <div className="w-full space-y-2">
         <div className="flex justify-between items-center">
-          <span className="text-[10px] font-black uppercase tracking-widest text-text-primary/40">Takım Kimyası</span>
+          <span className="text-[10px] font-black uppercase tracking-widest text-text-primary/40">Kulüp Kimyası</span>
           <span className={cn("text-xs font-bold", getLevelColor())}>
             {score >= 90 ? 'Efsanevi' : score >= 75 ? 'Mükemmel' : score >= 50 ? 'İyi' : 'Gelişiyor'}
           </span>

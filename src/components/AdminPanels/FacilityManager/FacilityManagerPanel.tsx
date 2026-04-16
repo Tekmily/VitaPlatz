@@ -3,6 +3,7 @@ import { useAppContext } from '@/context/AppContext';
 import { Settings, Calendar, DollarSign, Activity, User, LogOut, RefreshCcw, MessageSquare, Calculator } from 'lucide-react';
 import { RoleProfile } from '../RoleProfile';
 import { FacilityDashboard, InlineRefunds, InlineExpenses, InlineReviews } from './FacilityModules';
+import { BookingCalendar } from './BookingCalendar';
 import { Avatar, Button } from '../../ui/UI';
 import { cn } from '@/lib/utils';
 
@@ -70,8 +71,9 @@ export const FacilityManagerPanel: React.FC = () => {
             {activeMenu === 'refunds' && <InlineRefunds />}
             {activeMenu === 'reviews' && <InlineReviews />}
             {activeMenu === 'expenses' && <InlineExpenses />}
+            {activeMenu === 'calendar' && <BookingCalendar />}
             
-            {['courts', 'calendar', 'pricing', 'revenue'].includes(activeMenu) && (
+            {['courts', 'pricing', 'revenue'].includes(activeMenu) && (
               <div className="bg-text-primary/5 border border-text-primary/10 rounded-2xl p-8 min-h-[400px] flex items-center justify-center">
                 <div className="text-center space-y-4">
                   <div className="w-16 h-16 bg-lime-primary/10 rounded-full flex items-center justify-center mx-auto text-lime-primary">

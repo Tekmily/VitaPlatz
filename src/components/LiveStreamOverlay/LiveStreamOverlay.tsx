@@ -6,7 +6,7 @@ import { Button, Avatar } from '../ui/UI';
 import { cn } from '@/lib/utils';
 
 export const LiveStreamOverlay: React.FC = () => {
-  const { setActiveOverlay, showToast, currentUser, accentColor } = useAppContext();
+  const { setActiveOverlay, showToast, currentUser, accentColor, permissions, setActivePermissionRequest } = useAppContext();
   const [isStarting, setIsStarting] = useState(false);
   const [isLive, setIsLive] = useState(false);
   const [title, setTitle] = useState('');
@@ -19,11 +19,17 @@ export const LiveStreamOverlay: React.FC = () => {
   const [messages, setMessages] = useState<{ id: string; user: string; text: string }[]>([]);
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  const startLive = () => {
+  const startLive = async () => {
     if (!title.trim()) {
       showToast('Lütfen yayın başlığı girin');
       return;
     }
+
+    if (permissions.camera !== 'granted') {
+      setActivePermissionRequest('camera');
+      return;
+    }
+
     setIsStarting(true);
     setTimeout(() => {
       setIsStarting(false);

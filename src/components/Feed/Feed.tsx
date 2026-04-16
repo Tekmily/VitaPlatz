@@ -10,6 +10,22 @@ import { MediaPlayer } from '../MediaPlayer/MediaPlayer';
 import { cn, isVideoUrl, formatNumber } from '@/lib/utils';
 import { useAppContext } from '@/context/AppContext';
 
+/**
+ * PURPOSE:
+ * Main feed component that displays a list of user posts, stories, and live streams.
+ * 
+ * WHY:
+ * Serves as the central hub for user engagement, content discovery, and interaction.
+ * 
+ * HOW:
+ * - Fetches posts and stories from AppContext.
+ * - Sorts posts based on pinning status and timestamp.
+ * - Renders a horizontal story/live viewer section.
+ * - Renders a vertical list of PostCards using virtualized-like behavior.
+ * 
+ * CONTEXT:
+ * Used as the primary screen when the user opens the application.
+ */
 export const Feed: React.FC = () => {
   const context = useAppContext();
   const { showToast, setActiveTab, setActiveOverlay, activePostId, currentUser, posts, repostPost, togglePinPost, refreshFeed, accentColor, setPendingStoryMedia } = context;
@@ -26,6 +42,17 @@ export const Feed: React.FC = () => {
     }
   }, [activePostId]);
 
+  /**
+   * PURPOSE:
+   * Sorts posts for the feed.
+   * 
+   * WHY:
+   * Ensures pinned posts appear at the top, followed by the most recent posts.
+   * 
+   * HOW:
+   * - Pinned posts (isPinned: true) get priority.
+   * - Remaining posts are sorted by parsing the timestamp string (h, d, w, m, y).
+   */
   const sortedPosts = React.useMemo(() => {
     if (!posts) return [];
     return [...posts].sort((a, b) => {
@@ -217,6 +244,23 @@ export const Feed: React.FC = () => {
   );
 };
 
+/**
+ * PURPOSE:
+ * Displays an individual user post with media, content, and interaction buttons.
+ * 
+ * WHY:
+ * Represents the fundamental unit of content in the feed, allowing users to
+ * view, like, comment, share, and interact with posts.
+ * 
+ * HOW:
+ * - Receives a `post` object as a prop.
+ * - Renders author info, content, media (image/video), and interaction buttons.
+ * - Handles user interactions (like, bookmark, repost, share to story).
+ * - Manages expandable sections for comments, story shares, and reposts.
+ * 
+ * CONTEXT:
+ * Used within the Feed component to render the list of posts.
+ */
 const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
   const { setActiveSheet, showToast, currentUser, followUser, unfollowUser, savePost, setActiveProfileUserId, setIsMessageWindowOpen, setPendingStoryMedia, setActiveOverlay, accentColor, t, repostPost, likePost, setActivePostId, togglePinPost } = useAppContext();
   const user = DEMO_USERS.find(u => u.id === post.userId) || DEMO_USERS[0];
@@ -227,7 +271,13 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
   const [isRepostsExpanded, setIsRepostsExpanded] = React.useState(false);
   const [showStoryShare, setShowStoryShare] = React.useState(false);
   
-  // Stable fire count based on post ID
+  /**
+   * PURPOSE:
+   * Generates a stable fire count for the post.
+   * 
+   * WHY:
+   * Provides a consistent "fire" interaction count based on the post ID.
+   */
   const fireCountBase = React.useMemo(() => {
     let hash = 0;
     for (let i = 0; i < post.id.length; i++) {
@@ -239,20 +289,32 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
   const [fireCount, setFireCount] = React.useState(fireCountBase);
   const [isFired, setIsFired] = React.useState(false);
 
-  const isFollowing = currentUser.following?.includes(user.id);
-  const isSaved = currentUser.savedPosts?.includes(post.id);
-  const isReposted = post.repostedBy?.includes(currentUser.id);
-  const liked = post.likedBy?.includes(currentUser.id);
+  const isFollowing = currentUser?.following?.includes(user.id);
+  const isSaved = currentUser?.savedPosts?.includes(post.id);
+  const isReposted = post.repostedBy?.includes(currentUser?.id || '');
+  const liked = post.likedBy?.includes(currentUser?.id || '');
 
+  /**
+   * PURPOSE:
+   * Handles bookmarking/saving a post.
+   */
   const handleBookmark = () => {
     savePost(post.id);
   };
 
+  /**
+   * PURPOSE:
+   * Handles reposting a post.
+   */
   const handleRepost = () => {
     repostPost(post.id);
     setIsRepostsExpanded(!isRepostsExpanded);
   };
 
+  /**
+   * PURPOSE:
+   * Handles following/unfollowing the post author.
+   */
   const handleFollow = () => {
     if (isFollowing) {
       unfollowUser(user.id);
@@ -261,10 +323,23 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
     }
   };
 
+  /**
+   * PURPOSE:
+   * Navigates to the author's profile.
+   */
   const handleUserClick = () => {
     setActiveProfileUserId(user.id);
   };
 
+  /**
+   * PURPOSE:
+   * Handles sharing the post media to the user's story.
+   * 
+   * HOW:
+   * - Checks if media exists.
+   * - Simulates a suitability check.
+   * - Either auto-shares or opens the story creation overlay.
+   */
   const handleShareToStory = () => {
     if (!post.media) {
       showToast('Bu gönderide paylaşılacak medya bulunamadı.');

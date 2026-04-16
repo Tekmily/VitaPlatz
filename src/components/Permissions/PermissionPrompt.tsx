@@ -6,25 +6,9 @@ import { Button } from '../ui/UI';
 import { cn } from '@/lib/utils';
 
 export const PermissionPrompt: React.FC = () => {
-  const { permissions, requestPermission, isAuthenticated } = useAppContext();
+  const { permissions, requestPermission, isAuthenticated, activePermissionRequest, setActivePermissionRequest } = useAppContext();
   const [show, setShow] = useState(false);
   const [step, setStep] = useState(0);
-
-  useEffect(() => {
-    // Show prompt if authenticated and any permission is still in 'prompt' state
-    if (isAuthenticated) {
-      const needsPermission = 
-        permissions.location === 'prompt' || 
-        permissions.camera === 'prompt' || 
-        permissions.notifications === 'prompt';
-      
-      if (needsPermission) {
-        setShow(true);
-      } else {
-        setShow(false);
-      }
-    }
-  }, [isAuthenticated, permissions]);
 
   const steps = [
     {
@@ -53,11 +37,39 @@ export const PermissionPrompt: React.FC = () => {
     }
   ];
 
+  useEffect(() => {
+    if (activePermissionRequest !== 'none') {
+      const index = steps.findIndex(s => s.id === activePermissionRequest);
+      if (index !== -1) {
+        setStep(index);
+        setShow(true);
+      }
+    }
+  }, [activePermissionRequest]);
+
+  useEffect(() => {
+    // Show initial prompt if authenticated and any permission is still in 'prompt' state
+    // But only if we are not in a specific request
+    if (isAuthenticated && activePermissionRequest === 'none') {
+      const needsPermission = 
+        permissions.location === 'prompt' || 
+        permissions.camera === 'prompt' || 
+        permissions.notifications === 'prompt';
+      
+      if (needsPermission) {
+        setShow(true);
+      }
+    }
+  }, [isAuthenticated, permissions, activePermissionRequest]);
+
   const handleRequest = async () => {
     const currentStep = steps[step];
     await requestPermission(currentStep.id as any);
     
-    if (step < steps.length - 1) {
+    if (activePermissionRequest !== 'none') {
+      setShow(false);
+      setActivePermissionRequest('none');
+    } else if (step < steps.length - 1) {
       setStep(step + 1);
     } else {
       setShow(false);
@@ -65,7 +77,10 @@ export const PermissionPrompt: React.FC = () => {
   };
 
   const handleSkip = () => {
-    if (step < steps.length - 1) {
+    if (activePermissionRequest !== 'none') {
+      setShow(false);
+      setActivePermissionRequest('none');
+    } else if (step < steps.length - 1) {
       setStep(step + 1);
     } else {
       setShow(false);

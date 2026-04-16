@@ -3,7 +3,7 @@ import { Brain, UserPlus, Sparkles, Zap, Shield } from 'lucide-react';
 import { Button, Avatar } from '../ui/UI';
 import { cn } from '@/lib/utils';
 
-export const RecommendedTeammates: React.FC = () => {
+export const RecommendedClubmates: React.FC = () => {
   const teammates = [
     { 
       id: '1',

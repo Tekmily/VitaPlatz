@@ -71,6 +71,7 @@ export interface User {
   bio: string;
   isVerified?: boolean;
   isLive?: boolean;
+  viewerCount?: number;
   selectedBranches?: SportBranch[];
   lookingForMates?: { 
     branch: SportBranch; 
@@ -95,8 +96,8 @@ export interface User {
   scoutStats?: ScoutStats;
   healthData?: HealthData;
   isSponsored?: boolean;
-  followedTeams?: string[];
-  teamMemberships?: { teamId: string; status: 'pending' | 'joined' }[];
+  followedClubs?: string[];
+  clubMemberships?: { clubId: string; status: 'pending' | 'joined' }[];
   trustScore?: TrustScore;
   reviews?: UserReview[];
 }
@@ -299,7 +300,7 @@ export interface Booking {
   createdAt: string;
 }
 
-export interface Team {
+export interface Club {
   id: string;
   name: string;
   logo: string;
@@ -314,7 +315,7 @@ export interface Team {
   chemistryScore?: number; // 0-100
 }
 
-export const DEMO_TEAMS: Team[] = Array.from({ length: 100 }).map((_, i) => {
+export const DEMO_CLUBS: Club[] = Array.from({ length: 100 }).map((_, i) => {
   const sport = ['Football', 'Cricket', 'Basketball', 'Hockey', 'Tennis', 'Volleyball', 'Table Tennis', 'Badminton', 'Baseball', 'Rugby', 'Golf', 'American Football', 'Athletics', 'Swimming', 'Fitness', 'Cycling', 'Amateur Football', 'Padel', 'Club Tennis', 'Street Basketball', 'Beach Volleyball', 'Club Badminton', 'Club Table Tennis', 'Squash', 'Handball', 'Boxing', 'Judo', 'Taekwondo', 'Karate', 'Wrestling', 'Weightlifting', 'Rowing', 'Canoeing', 'Sailing', 'Triathlon', 'Archery', 'Shooting', 'Skateboarding', 'Climbing', 'Surfing', 'Figure Skating', 'Speed Skating', 'Curling', 'Snowboarding', 'Alpine Skiing', 'Cross-country Skiing', 'MMA', 'Running', 'Other'][i % 49];
   return {
     id: `t${i + 1}`,
@@ -325,7 +326,7 @@ export const DEMO_TEAMS: Team[] = Array.from({ length: 100 }).map((_, i) => {
     points: i * 10,
     xp: i * 100,
     branch: sport as any,
-    bio: `Official ${sport} team.`,
+    bio: `Official ${sport} club.`,
     isVerified: i % 10 === 0,
     chemistryScore: 50 + (i % 50)
   };
@@ -353,8 +354,8 @@ export const DEMO_USERS: User[] = [
     role: 'admin',
     appRole: 'SuperAdmin',
     panelType: 'SuperAdminPanel',
-    followedTeams: [],
-    teamMemberships: []
+    followedClubs: [],
+    clubMemberships: []
   },
   {
     id: 'clubmanager',
@@ -377,8 +378,8 @@ export const DEMO_USERS: User[] = [
     role: 'owner',
     appRole: 'ClubManager',
     panelType: 'BusinessAdminPanel',
-    followedTeams: [],
-    teamMemberships: []
+    followedClubs: [],
+    clubMemberships: []
   },
   {
     id: 'facilitymanager',
@@ -401,8 +402,8 @@ export const DEMO_USERS: User[] = [
     role: 'owner',
     appRole: 'FacilityManager',
     panelType: 'BusinessAdminPanel',
-    followedTeams: [],
-    teamMemberships: []
+    followedClubs: [],
+    clubMemberships: []
   },
   {
     id: 'eventmanager',
@@ -425,8 +426,8 @@ export const DEMO_USERS: User[] = [
     role: 'owner',
     appRole: 'EventManager',
     panelType: 'BusinessAdminPanel',
-    followedTeams: [],
-    teamMemberships: []
+    followedClubs: [],
+    clubMemberships: []
   },
   {
     id: 'sponsor',
@@ -449,8 +450,8 @@ export const DEMO_USERS: User[] = [
     role: 'owner',
     appRole: 'Sponsor',
     panelType: 'BusinessAdminPanel',
-    followedTeams: [],
-    teamMemberships: []
+    followedClubs: [],
+    clubMemberships: []
   },
   {
     id: '1',
@@ -486,8 +487,8 @@ export const DEMO_USERS: User[] = [
       physical: 78,
       overall: 89
     },
-    followedTeams: [],
-    teamMemberships: []
+    followedClubs: [],
+    clubMemberships: []
   },
   {
     id: '2',

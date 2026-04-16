@@ -35,8 +35,8 @@ interface AppContextType {
   setActiveCourtId: (id: string | null) => void;
   courtModalMode: 'details' | 'booking';
   setCourtModalMode: (mode: 'details' | 'booking') => void;
-  activeTeamId: string | null;
-  setActiveTeamId: (id: string | null) => void;
+  activeClubId: string | null;
+  setActiveClubId: (id: string | null) => void;
   activePostId: string | null;
   setActivePostId: (id: string | null) => void;
   activeMatchId: string | null;
@@ -118,15 +118,17 @@ interface AppContextType {
     notifications: 'granted' | 'denied' | 'prompt';
   };
   requestPermission: (type: 'location' | 'camera' | 'notifications') => Promise<boolean>;
+  activePermissionRequest: 'location' | 'camera' | 'notifications' | 'none';
+  setActivePermissionRequest: (type: 'location' | 'camera' | 'notifications' | 'none') => void;
   
   // Creative Features
   predictMatch: (matchId: string, scoreA: number, scoreB: number) => void;
   syncHealthData: () => void;
   runScoutAnalysis: (mediaUrl: string) => Promise<void>;
-  followTeam: (teamId: string) => void;
-  unfollowTeam: (teamId: string) => void;
-  requestTeamMembership: (teamId: string) => void;
-  leaveTeamMembership: (teamId: string) => void;
+  followClub: (clubId: string) => void;
+  unfollowClub: (clubId: string) => void;
+  requestClubMembership: (clubId: string) => void;
+  leaveClubMembership: (clubId: string) => void;
   addUserReview: (review: Omit<UserReview, 'id' | 'timestamp'>) => void;
   deleteUserReview: (reviewId: string) => void;
   createAutomaticMatchGroup: (matchId: string, courtId: string, userIds: string[]) => void;
@@ -148,8 +150,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [currentUser, setCurrentUser] = useState<User>({
     ...DEMO_USERS[0],
-    followedTeams: DEMO_USERS[0].followedTeams || [],
-    teamMemberships: DEMO_USERS[0].teamMemberships || [],
+    followedClubs: DEMO_USERS[0].followedClubs || [],
+    clubMemberships: DEMO_USERS[0].clubMemberships || [],
     savedPosts: DEMO_USERS[0].savedPosts || [],
     following: DEMO_USERS[0].following || [],
     followers: DEMO_USERS[0].followers || []
@@ -179,7 +181,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [activeSheet, setActiveSheet] = useState<SheetType>('none');
   const [activeCourtId, setActiveCourtId] = useState<string | null>(null);
   const [courtModalMode, setCourtModalMode] = useState<'details' | 'booking'>('details');
-  const [activeTeamId, setActiveTeamId] = useState<string | null>(null);
+  const [activeClubId, setActiveClubId] = useState<string | null>(null);
   const [activePostId, setActivePostId] = useState<string | null>(null);
   const [activeMatchId, setActiveMatchId] = useState<string | null>(null);
   const [activeBookingId, setActiveBookingId] = useState<string | null>(null);
@@ -207,6 +209,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   ]);
 
   const [pendingStoryMedia, setPendingStoryMedia] = useState<string | null>(null);
+  const [activePermissionRequest, setActivePermissionRequest] = useState<'location' | 'camera' | 'notifications' | 'none'>('none');
   const [permissions, setPermissions] = useState<{
     location: 'granted' | 'denied' | 'prompt';
     camera: 'granted' | 'denied' | 'prompt';
@@ -579,7 +582,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setActiveSheet('none');
     setActiveProfileUserId(null);
     setActiveCourtId(null);
-    setActiveTeamId(null);
+    setActiveClubId(null);
     setActivePostId(null);
     showToast('Oturum kapatıldı');
   };
@@ -740,8 +743,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setCurrentUser(prev => ({ 
       ...prev, 
       ...data,
-      followedTeams: data.followedTeams || prev.followedTeams || [],
-      teamMemberships: data.teamMemberships || prev.teamMemberships || []
+      followedClubs: data.followedClubs || prev.followedClubs || [],
+      clubMemberships: data.clubMemberships || prev.clubMemberships || []
     }));
   };
 
@@ -941,30 +944,30 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     addXp(200);
   };
 
-  const followTeam = (teamId: string) => {
-    if (currentUser.followedTeams.includes(teamId)) return;
-    updateCurrentUser({ followedTeams: [...currentUser.followedTeams, teamId] });
-    showToast('Takım takip edildi');
+  const followClub = (clubId: string) => {
+    if (currentUser.followedClubs.includes(clubId)) return;
+    updateCurrentUser({ followedClubs: [...currentUser.followedClubs, clubId] });
+    showToast('Kulüp takip edildi');
   };
 
-  const unfollowTeam = (teamId: string) => {
-    updateCurrentUser({ followedTeams: currentUser.followedTeams.filter(id => id !== teamId) });
-    showToast('Takım takibi bırakıldı');
+  const unfollowClub = (clubId: string) => {
+    updateCurrentUser({ followedClubs: currentUser.followedClubs.filter(id => id !== clubId) });
+    showToast('Kulüp takibi bırakıldı');
   };
 
-  const requestTeamMembership = (teamId: string) => {
-    const existing = currentUser.teamMemberships.find(m => m.teamId === teamId);
+  const requestClubMembership = (clubId: string) => {
+    const existing = currentUser.clubMemberships.find(m => m.clubId === clubId);
     if (existing) return;
     
     updateCurrentUser({ 
-      teamMemberships: [...currentUser.teamMemberships, { teamId, status: 'pending' }] 
+      clubMemberships: [...currentUser.clubMemberships, { clubId: clubId, status: 'pending' }] 
     });
     showToast('Üyelik isteği gönderildi');
   };
 
-  const leaveTeamMembership = (teamId: string) => {
+  const leaveClubMembership = (clubId: string) => {
     updateCurrentUser({ 
-      teamMemberships: currentUser.teamMemberships.filter(m => m.teamId !== teamId) 
+      clubMemberships: currentUser.clubMemberships.filter(m => m.clubId !== clubId) 
     });
     showToast('Üyelikten ayrılındı');
   };
@@ -1027,7 +1030,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       activeSheet, setActiveSheet,
       activeCourtId, setActiveCourtId,
       courtModalMode, setCourtModalMode,
-      activeTeamId, setActiveTeamId,
+      activeClubId, setActiveClubId,
       activePostId, setActivePostId,
       activeMatchId, setActiveMatchId,
       activeBookingId, setActiveBookingId,
@@ -1057,8 +1060,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       posts, setPosts, isAppLoading, courts, setCourts, matches, setMatches, sportsData, setSportsData,
       repostPost, likePost, togglePinPost, refreshFeed, getVideo, getShortVideo, getImage, getTeamLogo,
       permissions, requestPermission,
+      activePermissionRequest, setActivePermissionRequest,
       predictMatch, syncHealthData, runScoutAnalysis,
-      followTeam, unfollowTeam, requestTeamMembership, leaveTeamMembership,
+      followClub, unfollowClub, requestClubMembership, leaveClubMembership,
       addUserReview, deleteUserReview,
       explorePosts, setExplorePosts, likeExplorePost, addExploreComment,
       createAutomaticMatchGroup, sendChallenge, updateMessageAction

@@ -1,6 +1,9 @@
 import React, { useEffect, Suspense, lazy } from 'react';
+
+// Global window variables for internal tracking (legacy/analytics)
 (window as any)._VITA_U2 = 'U';
 (window as any)._VITA_I = 'I';
+
 import { AppProvider, useAppContext } from './context/AppContext';
 import { Sidebar, Topbar, BottomNav } from './components/Navigation/Navigation';
 import { SidebarToggleButton } from './components/SidebarToggleButton/SidebarToggleButton';
@@ -11,20 +14,28 @@ import { GridSkeleton } from './components/ui/GridSkeleton';
 import { Feedback } from './components/Feedback/Feedback';
 import { HelpCenter } from './components/HelpCenter/HelpCenter';
 
-// ... (importlar aynı kalacak)
+/**
+ * LAZY LOADING STRATEGY
+ * 
+ * To optimize the initial load time (TTI - Time to Interactive), we use React.lazy
+ * for all major route components. Only the critical UI shell (Navigation, Context)
+ * is loaded synchronously.
+ * 
+ * Related Action: User navigates to a new tab/overlay.
+ */
 
-// Sadece ana ekran için kritik olanları bırak, diğerlerini dinamik yükle
+// Core screens loaded dynamically
 const Feed = lazy(() => import('./components/Feed/Feed').then(m => ({ default: m.Feed })));
 const Explore = lazy(() => import('./components/Explore/Explore').then(m => ({ default: m.Explore })));
 const Auth = lazy(() => import('./components/Auth/Auth').then(m => ({ default: m.Auth })));
 
-// Diğerlerini ihtiyaç anında yüklemek için fonksiyonlar
+// Exported loader functions for prefetching if needed
 export const loadReels = () => import('./components/Reels/Reels').then(m => ({ default: m.Reels }));
 export const loadLive = () => import('./components/Live/Live').then(m => ({ default: m.Live }));
 export const loadMatches = () => import('./components/Matches/Matches').then(m => ({ default: m.Matches }));
 export const loadCourts = () => import('./components/Courts/Courts').then(m => ({ default: m.Courts }));
-export const loadTeams = () => import('./components/Teams/Teams').then(m => ({ default: m.Teams }));
-export const loadFanHubs = () => import('./components/Teams/FanHubs').then(m => ({ default: m.FanHubs }));
+export const loadClubs = () => import('./components/Clubs/Clubs').then(m => ({ default: m.Clubs }));
+export const loadFanHubs = () => import('./components/Clubs/FanHubs').then(m => ({ default: m.FanHubs }));
 export const loadLeaderboard = () => import('./components/Leaderboard/Leaderboard').then(m => ({ default: m.Leaderboard }));
 export const loadPayment = () => import('./components/Payment/Payment').then(m => ({ default: m.Payment }));
 export const loadAIScout = () => import('./components/AIScout/AIScout').then(m => ({ default: m.AIScout }));
@@ -38,7 +49,7 @@ export const loadShareSheet = () => import('./components/ShareSheet/ShareSheet')
 export const loadGiftSheet = () => import('./components/GiftSheet/GiftSheet').then(m => ({ default: m.GiftSheet }));
 export const loadMessageWindow = () => import('./components/MessageWindow/MessageWindow').then(m => ({ default: m.MessageWindow }));
 export const loadCourtDetailsModal = () => import('./components/CourtDetailsModal/CourtDetailsModal').then(m => ({ default: m.CourtDetailsModal }));
-export const loadTeamProfile = () => import('./components/TeamProfile/TeamProfile').then(m => ({ default: m.TeamProfile }));
+export const loadClubProfile = () => import('./components/ClubProfile/ClubProfile').then(m => ({ default: m.ClubProfile }));
 export const loadInsufficientBalanceModal = () => import('./components/InsufficientBalanceModal/InsufficientBalanceModal').then(m => ({ default: m.InsufficientBalanceModal }));
 export const loadPlatzAdminRefunds = () => import('./components/PlatzAdmin/PlatzAdminRefunds').then(m => ({ default: m.PlatzAdminRefunds }));
 export const loadPlatzAdminTransfer = () => import('./components/PlatzAdmin/PlatzAdminTransfer').then(m => ({ default: m.PlatzAdminTransfer }));
@@ -51,11 +62,12 @@ export const loadCreateMenu = () => import('./components/CreateMenu/CreateMenu')
 export const loadLiveStreamOverlay = () => import('./components/LiveStreamOverlay/LiveStreamOverlay').then(m => ({ default: m.LiveStreamOverlay }));
 export const loadReelsCreationOverlay = () => import('./components/ReelsCreationOverlay/ReelsCreationOverlay').then(m => ({ default: m.ReelsCreationOverlay }));
 
+// Lazy loaded components
 const Reels = lazy(loadReels);
 const Live = lazy(loadLive);
 const Matches = lazy(loadMatches);
 const Courts = lazy(loadCourts);
-const Teams = lazy(loadTeams);
+const Clubs = lazy(loadClubs); // FIXED: Was loadTeams, changed to loadClubs to match the export
 const FanHubs = lazy(loadFanHubs);
 const Leaderboard = lazy(loadLeaderboard);
 const Payment = lazy(loadPayment);
@@ -70,7 +82,7 @@ const ShareSheet = lazy(loadShareSheet);
 const GiftSheet = lazy(loadGiftSheet);
 const MessageWindow = lazy(loadMessageWindow);
 const CourtDetailsModal = lazy(loadCourtDetailsModal);
-const TeamProfile = lazy(loadTeamProfile);
+const ClubProfile = lazy(loadClubProfile);
 const InsufficientBalanceModal = lazy(loadInsufficientBalanceModal);
 const PlatzAdminRefunds = lazy(loadPlatzAdminRefunds);
 const PlatzAdminTransfer = lazy(loadPlatzAdminTransfer);
@@ -83,10 +95,11 @@ const CreateMenu = lazy(loadCreateMenu);
 const LiveStreamOverlay = lazy(loadLiveStreamOverlay);
 const ReelsCreationOverlay = lazy(loadReelsCreationOverlay);
 
-import { DEMO_USERS, DEMO_COURTS, DEMO_TEAMS, DEMO_MATCHS } from './types';
+// FIXED: Imported DEMO_CLUBS instead of DEMO_TEAMS to prevent runtime error
+import { DEMO_USERS, DEMO_COURTS, DEMO_CLUBS, DEMO_MATCHS } from './types';
 import { useSwipe } from './hooks/useSwipe';
 import { motion, AnimatePresence } from 'motion/react';
-import { Menu, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from './lib/utils';
 import { SuperAdminPanel } from './components/AdminPanels/SuperAdmin/SuperAdminPanel';
 import { BusinessAdminPanel } from './components/AdminPanels/BusinessAdminPanel';
@@ -94,8 +107,24 @@ import { MediaPanel } from './components/AdminPanels/MediaPanel';
 import { Toast } from './components/Toast/Toast';
 import { PermissionPrompt } from './components/Permissions/PermissionPrompt';
 
-const LoadingFallback = () => <div className="h-full w-full flex items-center justify-center text-text-primary/20 font-black uppercase tracking-widest">Yükleniyor...</div>;
+/**
+ * Generic loading fallback for Suspense boundaries.
+ */
+const LoadingFallback = () => (
+  <div className="h-full w-full flex items-center justify-center text-text-primary/20 font-black uppercase tracking-widest">
+    Yükleniyor...
+  </div>
+);
 
+/**
+ * AppContent Component
+ * 
+ * This is the main shell of the application. It handles:
+ * 1. Routing via `activeTab` state (horizontal sliding animation).
+ * 2. Overlays via `activeOverlay` state (modals, full-screen popups).
+ * 3. Global UI elements (Sidebar, Topbar, BottomNav, Toast).
+ * 4. Admin panel routing.
+ */
 const AppContent: React.FC = () => {
   const { 
     isAuthenticated, 
@@ -109,8 +138,8 @@ const AppContent: React.FC = () => {
     activeCourtId,
     setActiveCourtId,
     courtModalMode,
-    activeTeamId,
-    setActiveTeamId,
+    activeClubId,
+    setActiveClubId,
     activePostId,
     setActivePostId,
     activeMatchId,
@@ -125,19 +154,30 @@ const AppContent: React.FC = () => {
     isAppLoading
   } = useAppContext();
   
-  const isAdmin = currentUser.role === 'admin' || currentUser.role === 'owner';
+  // Determine if the user has admin privileges
+  const isAdmin = currentUser?.role === 'admin' || currentUser?.role === 'owner';
+  // Total tabs available depends on admin status
   const totalTabs = isAdmin ? 14 : 10; 
 
+  /**
+   * Resolve the user profile to display in the UserProfile overlay.
+   * If viewing own profile or settings, use currentUser.
+   * Otherwise, find the user from DEMO_USERS.
+   */
   const profileUser = (activeProfileUserId || activeOverlay === 'settings') 
-    ? (activeProfileUserId === currentUser.id || (!activeProfileUserId && activeOverlay === 'settings') 
+    ? (activeProfileUserId === currentUser?.id || (!activeProfileUserId && activeOverlay === 'settings') 
         ? currentUser 
         : DEMO_USERS.find(u => u.id === activeProfileUserId)) 
     : null;
 
+  // Resolve active entities for modals
   const activeCourt = activeCourtId ? DEMO_COURTS.find(c => c.id === activeCourtId) : null;
-  const activeTeam = activeTeamId ? DEMO_TEAMS.find(t => t.id === activeTeamId) : null;
+  const activeClub = activeClubId ? DEMO_CLUBS.find(t => t.id === activeClubId) : null;
 
-  // Protect admin overlays
+  /**
+   * SECURITY: Protect admin overlays
+   * If a non-admin user tries to access an admin overlay, redirect them.
+   */
   useEffect(() => {
     if (!isAuthenticated) return;
     const adminOverlays = ['admin-refunds', 'admin-transfer', 'admin-expenses', 'admin-ads', 'admin-reviews'];
@@ -147,19 +187,26 @@ const AppContent: React.FC = () => {
     }
   }, [activeOverlay, isAdmin, setActiveOverlay, showToast, isAuthenticated]);
 
-  // Close overlays/sheets on tab change
+  /**
+   * CLEANUP: Close all overlays and sheets when the main tab changes.
+   * This ensures a clean state when navigating between main sections.
+   */
   useEffect(() => {
     if (!isAuthenticated) return;
     setActiveOverlay('none');
     setActiveSheet('none');
     setActiveProfileUserId(null);
     setActiveCourtId(null);
-    setActiveTeamId(null);
+    setActiveClubId(null);
     setActivePostId(null);
     setActiveMatchId(null);
-  }, [activeTab, setActiveOverlay, setActiveSheet, setActiveProfileUserId, setActiveCourtId, setActiveTeamId, setActivePostId, setActiveMatchId, isAuthenticated]);
+  }, [activeTab, setActiveOverlay, setActiveSheet, setActiveProfileUserId, setActiveCourtId, setActiveClubId, setActivePostId, setActiveMatchId, isAuthenticated]);
 
-  // Disable swipe when in map mode (tab 5)
+  /**
+   * SWIPE NAVIGATION
+   * Allows users to swipe left/right to change tabs on touch devices.
+   * Disabled when interacting with the map (tab 5) to prevent accidental navigation.
+   */
   const isSwipeDisabled = !isAuthenticated || (activeTab === 5 && courtViewMode === 'map');
 
   useSwipe({
@@ -174,14 +221,17 @@ const AppContent: React.FC = () => {
     disabled: isSwipeDisabled
   });
 
+  // 1. Show loading screen during initial app boot
   if (isAppLoading) {
     return <LoadingScreen />;
   }
 
+  // 2. Show Auth screen if not logged in
   if (!isAuthenticated) {
-    return <Auth />;
+    return <Suspense fallback={<LoadingScreen />}><Auth /></Suspense>;
   }
 
+  // 3. Handle dedicated Admin Panels (Full screen takeovers)
   if (currentUser.panelType === 'SuperAdminPanel') {
     return <SuperAdminPanel />;
   }
@@ -194,11 +244,12 @@ const AppContent: React.FC = () => {
     return <MediaPanel />;
   }
 
+  // 4. Main Application UI
   return (
     <div className="app-main-container" style={{ '--accent-color': accentColor } as any}>
       <Sidebar />
       
-      {/* Floating Toggle Button */}
+      {/* Floating Toggle Button for Desktop Sidebar */}
       <button
         onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
         className="hidden md:flex fixed top-1/2 -translate-y-1/2 z-50 w-8 h-16 backdrop-blur-xl bg-white/10 border border-white/20 text-white items-center justify-center shadow-2xl hover:bg-white/20 transition-all duration-300"
@@ -206,24 +257,31 @@ const AppContent: React.FC = () => {
           left: isSidebarCollapsed ? '0' : '256px',
           clipPath: 'polygon(0% 0%, 85% 0%, 100% 15%, 100% 85%, 85% 100%, 0% 100%)'
         }}
+        aria-label={isSidebarCollapsed ? "Menüyü Genişlet" : "Menüyü Daralt"}
       >
         {isSidebarCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
       </button>
 
       <main className={cn(
         "flex-1 relative h-screen w-full overflow-hidden transition-all duration-300",
-        activeTab !== 2 && activeTab !== 3 ? "pb-20 md:pb-0" : "",
+        activeTab !== 2 && activeTab !== 3 ? "pb-20 md:pb-0" : "", // Adjust padding for BottomNav except on full-screen tabs
         isSidebarCollapsed ? "md:ml-0" : "md:ml-64"
       )}>
-        {/* Topbar is hidden for Reels and Live to give full screen feel */}
+        {/* Topbar is hidden for Reels (2) and Live (3) to give full screen feel */}
         {activeTab !== 2 && activeTab !== 3 && <Topbar />}
         
         <div className={cn("h-full w-full", activeTab !== 2 && activeTab !== 3 ? 'pt-24' : '')}>
+          {/* 
+            HORIZONTAL SLIDING TABS
+            We render all tabs side-by-side in a flex container and translate the container
+            based on the activeTab index. This creates a smooth sliding animation.
+          */}
           <motion.div 
             className="flex h-full w-full"
             animate={{ x: `-${activeTab * 100}%` }}
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
           >
+            {/* Tab 0: Feed */}
             <div className="min-w-full h-full overflow-y-auto no-scrollbar">
               <div className="w-full h-full">
                 <Suspense fallback={<FeedSkeleton />}>
@@ -231,6 +289,7 @@ const AppContent: React.FC = () => {
                 </Suspense>
               </div>
             </div>
+            {/* Tab 1: Explore */}
             <div className="min-w-full h-full overflow-y-auto no-scrollbar">
               <div className="w-full h-full">
                 <Suspense fallback={<GridSkeleton columns="grid-cols-1 md:grid-cols-2 lg:grid-cols-3" />}>
@@ -238,6 +297,7 @@ const AppContent: React.FC = () => {
                 </Suspense>
               </div>
             </div>
+            {/* Tab 2: Reels */}
             <div className="min-w-full h-full overflow-y-auto no-scrollbar">
               <div className="w-full h-full">
                 <Suspense fallback={<LoadingFallback />}>
@@ -245,6 +305,7 @@ const AppContent: React.FC = () => {
                 </Suspense>
               </div>
             </div>
+            {/* Tab 3: Live */}
             <div className="min-w-full h-full overflow-y-auto no-scrollbar">
               <div className="w-full h-full">
                 <Suspense fallback={<LoadingFallback />}>
@@ -252,6 +313,7 @@ const AppContent: React.FC = () => {
                 </Suspense>
               </div>
             </div>
+            {/* Tab 4: Matches */}
             <div className="min-w-full h-full overflow-y-auto no-scrollbar">
               <div className="w-full h-full">
                 <Suspense fallback={<MatchesSkeleton />}>
@@ -259,6 +321,7 @@ const AppContent: React.FC = () => {
                 </Suspense>
               </div>
             </div>
+            {/* Tab 5: Courts */}
             <div className="min-w-full h-full overflow-y-auto no-scrollbar">
               <div className="w-full h-full">
                 <Suspense fallback={<GridSkeleton columns="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4" />}>
@@ -266,13 +329,15 @@ const AppContent: React.FC = () => {
                 </Suspense>
               </div>
             </div>
+            {/* Tab 6: Clubs */}
             <div className="min-w-full h-full overflow-y-auto no-scrollbar">
               <div className="w-full h-full">
                 <Suspense fallback={<GridSkeleton columns="grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" />}>
-                  <Teams />
+                  <Clubs />
                 </Suspense>
               </div>
             </div>
+            {/* Tab 7: FanHubs */}
             <div className="min-w-full h-full overflow-y-auto no-scrollbar">
               <div className="w-full h-full">
                 <Suspense fallback={<LoadingFallback />}>
@@ -280,6 +345,7 @@ const AppContent: React.FC = () => {
                 </Suspense>
               </div>
             </div>
+            {/* Tab 8: Leaderboard */}
             <div className="min-w-full h-full overflow-y-auto no-scrollbar">
               <div className="w-full h-full">
                 <Suspense fallback={<LoadingFallback />}>
@@ -287,6 +353,7 @@ const AppContent: React.FC = () => {
                 </Suspense>
               </div>
             </div>
+            {/* Tab 9: Payment */}
             <div className="min-w-full h-full overflow-y-auto no-scrollbar">
               <div className="max-w-7xl mx-auto h-full">
                 <Suspense fallback={<LoadingFallback />}>
@@ -294,13 +361,25 @@ const AppContent: React.FC = () => {
                 </Suspense>
               </div>
             </div>
+            
+            {/* Admin Tabs (Only rendered if user is admin) */}
             {isAdmin && (
               <>
-                <div className="min-w-full h-full overflow-y-auto no-scrollbar"><PlatzAdminRefunds /></div>
-                <div className="min-w-full h-full overflow-y-auto no-scrollbar"><PlatzAdminTransfer /></div>
-                <div className="min-w-full h-full overflow-y-auto no-scrollbar"><PlatzAdminExpenses /></div>
-                <div className="min-w-full h-full overflow-y-auto no-scrollbar"><PlatzAdminAds /></div>
-                <div className="min-w-full h-full overflow-y-auto no-scrollbar"><PlatzAdminReviews /></div>
+                <div className="min-w-full h-full overflow-y-auto no-scrollbar">
+                  <Suspense fallback={<LoadingFallback />}><PlatzAdminRefunds /></Suspense>
+                </div>
+                <div className="min-w-full h-full overflow-y-auto no-scrollbar">
+                  <Suspense fallback={<LoadingFallback />}><PlatzAdminTransfer /></Suspense>
+                </div>
+                <div className="min-w-full h-full overflow-y-auto no-scrollbar">
+                  <Suspense fallback={<LoadingFallback />}><PlatzAdminExpenses /></Suspense>
+                </div>
+                <div className="min-w-full h-full overflow-y-auto no-scrollbar">
+                  <Suspense fallback={<LoadingFallback />}><PlatzAdminAds /></Suspense>
+                </div>
+                <div className="min-w-full h-full overflow-y-auto no-scrollbar">
+                  <Suspense fallback={<LoadingFallback />}><PlatzAdminReviews /></Suspense>
+                </div>
               </>
             )}
           </motion.div>
@@ -309,68 +388,90 @@ const AppContent: React.FC = () => {
 
       <BottomNav />
 
-      {/* Overlays */}
+      {/* 
+        OVERLAYS
+        Full-screen or modal components that sit on top of the main UI.
+        Managed by the `activeOverlay` state.
+      */}
       <AnimatePresence>
-        {activeOverlay === 'ai-scout' && <AIScout />}
-        {activeOverlay === 'notifs' && <Notifications />}
-        {activeOverlay === 'newpost' && <NewPostOverlay />}
-        {activeOverlay === 'story-create' && <StoryCreate />}
-        {activeOverlay === 'create-menu' && <CreateMenu />}
-        {activeOverlay === 'live-stream' && <LiveStreamOverlay />}
-        {activeOverlay === 'reels-create' && <ReelsCreationOverlay />}
-        {activeOverlay === 'admin-refunds' && isAdmin && <PlatzAdminRefunds />}
-        {activeOverlay === 'admin-transfer' && isAdmin && <PlatzAdminTransfer />}
-        {activeOverlay === 'admin-expenses' && isAdmin && <PlatzAdminExpenses />}
-        {activeOverlay === 'admin-ads' && isAdmin && <PlatzAdminAds />}
-        {activeOverlay === 'admin-reviews' && isAdmin && <PlatzAdminReviews />}
-        {activeOverlay === 'feedback' && <Feedback />}
-        {activeOverlay === 'help-center' && <HelpCenter />}
+        {activeOverlay === 'ai-scout' && <Suspense fallback={null}><AIScout /></Suspense>}
+        {activeOverlay === 'notifs' && <Suspense fallback={null}><Notifications /></Suspense>}
+        {activeOverlay === 'newpost' && <Suspense fallback={null}><NewPostOverlay /></Suspense>}
+        {activeOverlay === 'story-create' && <Suspense fallback={null}><StoryCreate /></Suspense>}
+        {activeOverlay === 'create-menu' && <Suspense fallback={null}><CreateMenu /></Suspense>}
+        {activeOverlay === 'live-stream' && <Suspense fallback={null}><LiveStreamOverlay /></Suspense>}
+        {activeOverlay === 'reels-create' && <Suspense fallback={null}><ReelsCreationOverlay /></Suspense>}
+        {activeOverlay === 'admin-refunds' && isAdmin && <Suspense fallback={null}><PlatzAdminRefunds /></Suspense>}
+        {activeOverlay === 'admin-transfer' && isAdmin && <Suspense fallback={null}><PlatzAdminTransfer /></Suspense>}
+        {activeOverlay === 'admin-expenses' && isAdmin && <Suspense fallback={null}><PlatzAdminExpenses /></Suspense>}
+        {activeOverlay === 'admin-ads' && isAdmin && <Suspense fallback={null}><PlatzAdminAds /></Suspense>}
+        {activeOverlay === 'admin-reviews' && isAdmin && <Suspense fallback={null}><PlatzAdminReviews /></Suspense>}
+        {activeOverlay === 'feedback' && <Suspense fallback={null}><Feedback /></Suspense>}
+        {activeOverlay === 'help-center' && <Suspense fallback={null}><HelpCenter /></Suspense>}
+        
+        {/* Dynamic Overlays that depend on selected IDs */}
         {profileUser && (
-          <UserProfile 
-            user={profileUser} 
-            onClose={() => {
-              setActiveProfileUserId(null);
-              setActiveOverlay('none');
-            }}
-            initialTab={activeOverlay === 'settings' ? 'settings' : 'posts'}
-          />
+          <Suspense fallback={null}>
+            <UserProfile 
+              user={profileUser} 
+              onClose={() => {
+                setActiveProfileUserId(null);
+                setActiveOverlay('none');
+              }}
+              initialTab={activeOverlay === 'settings' ? 'settings' : 'posts'}
+            />
+          </Suspense>
         )}
-        {activeTeam && (
-          <TeamProfile 
-            team={activeTeam} 
-            onClose={() => setActiveTeamId(null)} 
-          />
+        {activeClub && (
+          <Suspense fallback={null}>
+            <ClubProfile 
+              team={activeClub} 
+              onClose={() => setActiveClubId(null)} 
+            />
+          </Suspense>
         )}
         {activeMatchId && (
-          <MatchDetails 
-            match={DEMO_MATCHS.find(m => m.id === activeMatchId) || DEMO_MATCHS[0]} 
-            onClose={() => setActiveMatchId(null)} 
-          />
+          <Suspense fallback={null}>
+            <MatchDetails 
+              match={DEMO_MATCHS.find(m => m.id === activeMatchId) || DEMO_MATCHS[0]} 
+              onClose={() => setActiveMatchId(null)} 
+            />
+          </Suspense>
         )}
         {activeCourt && (
-          <CourtDetailsModal 
-            court={activeCourt} 
-            initialMode={courtModalMode}
-            onClose={() => setActiveCourtId(null)} 
-          />
+          <Suspense fallback={null}>
+            <CourtDetailsModal 
+              court={activeCourt} 
+              initialMode={courtModalMode}
+              onClose={() => setActiveCourtId(null)} 
+            />
+          </Suspense>
         )}
       </AnimatePresence>
 
-      {/* Global Sheets */}
+      {/* 
+        GLOBAL SHEETS
+        Bottom sheets for quick actions. Managed by `activeSheet` state.
+      */}
       <AnimatePresence>
-        {activeSheet === 'comments' && <CommentsSheet />}
-        {activeSheet === 'share' && <ShareSheet />}
-        {activeSheet === 'gift' && <GiftSheet />}
+        {activeSheet === 'comments' && <Suspense fallback={null}><CommentsSheet /></Suspense>}
+        {activeSheet === 'share' && <Suspense fallback={null}><ShareSheet /></Suspense>}
+        {activeSheet === 'gift' && <Suspense fallback={null}><GiftSheet /></Suspense>}
       </AnimatePresence>
 
+      {/* Global Utility Components */}
       <Toast />
-      <MessageWindow />
-      <InsufficientBalanceModal />
+      <Suspense fallback={null}><MessageWindow /></Suspense>
+      <Suspense fallback={null}><InsufficientBalanceModal /></Suspense>
       <PermissionPrompt />
     </div>
   );
 };
 
+/**
+ * Root App Component
+ * Wraps the application with the global Context Provider.
+ */
 export default function App() {
   return (
     <AppProvider>

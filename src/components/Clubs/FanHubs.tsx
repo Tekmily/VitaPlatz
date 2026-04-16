@@ -2,7 +2,7 @@ import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Users, MessageSquare, Trophy } from 'lucide-react';
 import { Button } from '../ui/UI';
-import { RecommendedTeammates } from './RecommendedTeammates';
+import { RecommendedClubmates } from './RecommendedClubmates';
 
 export const FanHubs: React.FC = () => {
   const shouldReduceMotion = useReducedMotion();
@@ -49,8 +49,8 @@ export const FanHubs: React.FC = () => {
       </div>
       
       <div className="mt-8">
-        <h2 className="text-xl font-display tracking-wide mb-4">Senin İçin Önerilen Takım Arkadaşları</h2>
-        <RecommendedTeammates />
+        <h2 className="text-xl font-display tracking-wide mb-4">Senin İçin Önerilen Kulüp Arkadaşları</h2>
+        <RecommendedClubmates />
       </div>
     </div>
   );

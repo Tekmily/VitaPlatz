@@ -3,39 +3,39 @@ import { motion, AnimatePresence } from 'motion/react';
 import { X, Shield, Users, Trophy, Star, MapPin, Calendar, MessageSquare, Heart, ChevronRight, UserPlus, Camera } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Avatar, Button } from '../ui/UI';
-import { TeamLogo } from '../ui/TeamLogo';
+import { ClubLogo } from '../ui/ClubLogo';
 import { cn } from '@/lib/utils';
-import { TeamChemistryMeter } from '../TeamChemistry/TeamChemistryMeter';
+import { ClubChemistryMeter } from '../ClubChemistry/ClubChemistryMeter';
 
-interface TeamProfileProps {
+interface ClubProfileProps {
   team: any;
   onClose: () => void;
 }
 
-export const TeamProfile: React.FC<TeamProfileProps> = ({ team, onClose }) => {
-  const { showToast, currentUser, accentColor, t, requestTeamMembership, leaveTeamMembership, followTeam, unfollowTeam, setActiveProfileUserId, setActiveOverlay } = useAppContext();
+export const ClubProfile: React.FC<ClubProfileProps> = ({ team, onClose }) => {
+  const { showToast, currentUser, accentColor, t, requestClubMembership, leaveClubMembership, followClub, unfollowClub, setActiveProfileUserId, setActiveOverlay } = useAppContext();
   const [activeTab, setActiveTab] = React.useState<'about' | 'photos' | 'members' | 'reviews' | 'followers'>('about');
   
-  const membership = currentUser.teamMemberships?.find(m => m.teamId === team.id);
-  const isFollowing = currentUser.followedTeams?.includes(team.id);
+  const membership = currentUser.clubMemberships?.find(m => m.clubId === team.id);
+  const isFollowing = currentUser.followedClubs?.includes(team.id);
 
   const handleJoinRequest = () => {
     if (!membership) {
-      requestTeamMembership(team.id);
+      requestClubMembership(team.id);
     } else if (membership.status === 'pending') {
-      leaveTeamMembership(team.id);
+      leaveClubMembership(team.id);
       showToast('Üyelik isteği iptal edildi');
     } else if (membership.status === 'joined') {
-      leaveTeamMembership(team.id);
-      showToast('Takımdan ayrıldınız');
+      leaveClubMembership(team.id);
+      showToast('Kulüpten ayrıldınız');
     }
   };
 
   const handleFollowToggle = () => {
     if (isFollowing) {
-      unfollowTeam(team.id);
+      unfollowClub(team.id);
     } else {
-      followTeam(team.id);
+      followClub(team.id);
     }
   };
 
@@ -99,7 +99,7 @@ export const TeamProfile: React.FC<TeamProfileProps> = ({ team, onClose }) => {
 
           {/* Profile Info Overlay */}
           <div className="absolute bottom-0 left-0 w-full p-6 flex items-end gap-6">
-            <TeamLogo 
+            <ClubLogo 
               teamName={team.name} 
               fallbackLogo={team.logo} 
               size="xl" 
@@ -112,7 +112,7 @@ export const TeamProfile: React.FC<TeamProfileProps> = ({ team, onClose }) => {
                   {team.name}
                 </h2>
                 {team.isVerified && (
-                  <div className="w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center text-[10px] text-white shadow-lg shadow-blue-500/20 shrink-0" title="Tanınmış Takım">
+                  <div className="w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center text-[10px] text-white shadow-lg shadow-blue-500/20 shrink-0" title="Tanınmış Kulüp">
                     ✓
                   </div>
                 )}
@@ -214,7 +214,7 @@ export const TeamProfile: React.FC<TeamProfileProps> = ({ team, onClose }) => {
                     </p>
                   </div>
                   <div className="space-y-4">
-                    <TeamChemistryMeter team={team} size="md" />
+                    <ClubChemistryMeter club={team} size="md" />
                   </div>
                 </div>
 

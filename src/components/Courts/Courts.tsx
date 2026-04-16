@@ -105,8 +105,16 @@ const PermissionWarning: React.FC<{ type: 'location' | 'camera' | 'notifications
 };
 
 export const Courts: React.FC = () => {
-  const { showToast, t, activeCourtId, setActiveCourtId, setCourtModalMode, settings, courtViewMode, setCourtViewMode, setActiveProfileUserId, currentUser, addMateToGroup, courts, accentColor, permissions, requestPermission } = useAppContext();
+  const { showToast, t, activeCourtId, setActiveCourtId, setCourtModalMode, settings, courtViewMode, setCourtViewMode, setActiveProfileUserId, currentUser, addMateToGroup, courts, accentColor, permissions, requestPermission, setActivePermissionRequest } = useAppContext();
   const [mapType, setMapType] = useState<'vector' | 'satellite'>('vector');
+
+  const handleTabChange = (tab: 'list' | 'map' | 'players' | 'ar') => {
+    if (tab === 'map' && permissions.location !== 'granted') {
+      setActivePermissionRequest('location');
+      return;
+    }
+    setActiveTab(tab);
+  };
   const shouldReduceMotion = useReducedMotion();
 
   // Fix Leaflet icon issue
@@ -179,11 +187,11 @@ export const Courts: React.FC = () => {
       <div className="w-full py-4 px-4 md:px-8 space-y-6 shrink-0 sticky top-0 z-20 bg-bg-primary/80 backdrop-blur-md border-b border-text-primary/10">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-3xl tracking-wider uppercase">{activeTab === 'players' ? 'Saha Arkadaşı Arayanlar' : t('courts')}</h2>
-          <div className="flex gap-2">
+          <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4 md:mx-0 md:px-0">
             <Button 
               variant={activeTab === 'list' ? 'primary' : 'ghost'} 
               size="sm" 
-              onClick={() => { setActiveTab('list'); setCourtViewMode('list'); }}
+              onClick={() => { handleTabChange('list'); setCourtViewMode('list'); }}
               className="gap-2"
             >
               <List size={16} />
@@ -192,22 +200,7 @@ export const Courts: React.FC = () => {
             <Button 
               variant={activeTab === 'map' ? 'primary' : 'ghost'} 
               size="sm" 
-              onClick={async () => {
-                if (permissions.location === 'prompt') {
-                  const granted = await requestPermission('location');
-                  if (granted) {
-                    setActiveTab('map');
-                    setCourtViewMode('map');
-                  } else {
-                    showToast('Haritaları kullanabilmek için konum izni gereklidir.');
-                  }
-                } else if (permissions.location === 'denied') {
-                  showToast('Konum izni reddedildi. Ayarlardan açabilirsiniz.');
-                } else {
-                  setActiveTab('map');
-                  setCourtViewMode('map');
-                }
-              }}
+              onClick={() => { handleTabChange('map'); setCourtViewMode('map'); }}
               className="gap-2"
             >
               <MapIcon size={16} />
@@ -216,7 +209,7 @@ export const Courts: React.FC = () => {
             <Button 
               variant={activeTab === 'players' ? 'primary' : 'ghost'} 
               size="sm" 
-              onClick={() => setActiveTab('players')}
+              onClick={() => handleTabChange('players')}
               className="gap-2"
             >
               <Handshake size={16} />
@@ -225,18 +218,11 @@ export const Courts: React.FC = () => {
             <Button 
               variant={activeTab === 'ar' ? 'primary' : 'secondary'} 
               size="sm" 
-              onClick={async () => {
-                if (permissions.camera === 'prompt') {
-                  const granted = await requestPermission('camera');
-                  if (granted) {
-                    setActiveTab('ar');
-                  } else {
-                    showToast('AR görünümünü kullanabilmek için kamera izni gereklidir.');
-                  }
-                } else if (permissions.camera === 'denied') {
-                  showToast('Kamera izni reddedildi. Ayarlardan açabilirsiniz.');
+              onClick={() => {
+                if (permissions.camera !== 'granted') {
+                  setActivePermissionRequest('camera');
                 } else {
-                  setActiveTab('ar');
+                  handleTabChange('ar');
                 }
               }}
               className={cn("gap-2", activeTab === 'ar' ? "bg-purple-500 text-white" : "bg-purple-500/10 text-purple-500 border-purple-500/20")}

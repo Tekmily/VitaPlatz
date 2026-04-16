@@ -56,7 +56,7 @@ const LiveItem: React.FC<{ live: any }> = ({ live }) => {
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
 
   const liveUser = live.user;
-  const isFollowing = currentUser.following?.includes(liveUser.id);
+  const isFollowing = currentUser?.following?.includes(liveUser.id);
 
   useEffect(() => {
     const fetchVideo = async () => {

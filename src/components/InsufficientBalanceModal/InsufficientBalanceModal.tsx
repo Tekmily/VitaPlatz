@@ -12,7 +12,7 @@ export const InsufficientBalanceModal: React.FC = () => {
     setActiveOverlay,
     setActiveSheet,
     setActiveCourtId,
-    setActiveTeamId,
+    setActiveClubId,
     accentColor,
     t
   } = useAppContext();
@@ -25,7 +25,7 @@ export const InsufficientBalanceModal: React.FC = () => {
     setActiveOverlay('none');
     setActiveSheet('none');
     setActiveCourtId(null);
-    setActiveTeamId(null);
+    setActiveClubId(null);
     // Go to payment tab
     setActiveTab(9);
   };

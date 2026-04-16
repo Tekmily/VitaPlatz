@@ -2,26 +2,50 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Users, Trophy, Star, Shield, ChevronRight, Brain, UserPlus, MapPin } from 'lucide-react';
 import { Button, Avatar } from '../ui/UI';
-import { TeamLogo } from '../ui/TeamLogo';
-import { SportBranch, DEMO_TEAMS, DEMO_USERS } from '@/types';
+import { ClubLogo } from '../ui/ClubLogo';
+import { SportBranch, DEMO_CLUBS, DEMO_USERS } from '@/types';
 import { SPORTS_DATA } from '@/constants';
 import { useAppContext } from '@/context/AppContext';
 import { cn, formatNumber } from '@/lib/utils';
 
-export const Teams: React.FC = () => {
-  const { showToast, setActiveTeamId } = useAppContext();
+/**
+ * PURPOSE:
+ * Displays a list of available clubs, allowing users to filter them by sport branch.
+ * 
+ * WHY:
+ * Provides a discovery interface for users to find and explore different clubs.
+ * 
+ * HOW:
+ * - Uses `useState` to manage the currently selected sport branch filter.
+ * - Filters `DEMO_CLUBS` based on the selected sport.
+ * - Renders a list of club cards with logo, name, and other details.
+ * - Allows users to click on a club to view its profile.
+ * 
+ * CONTEXT:
+ * Used as a main navigation component to explore clubs.
+ */
+export const Clubs: React.FC = () => {
+  const { showToast, setActiveClubId } = useAppContext();
   const [selectedSport, setSelectedSport] = useState<SportBranch | 'All'>('All');
   const shouldReduceMotion = useReducedMotion();
 
+  /**
+   * PURPOSE:
+   * Filters the list of clubs based on the selected sport branch.
+   * 
+   * HOW:
+   * - If 'All' is selected, returns all clubs.
+   * - Otherwise, filters clubs where `branch` matches `selectedSport`.
+   */
   const filteredTeams = selectedSport === 'All' 
-    ? DEMO_TEAMS 
-    : DEMO_TEAMS.filter(t => t.branch === selectedSport);
+    ? DEMO_CLUBS 
+    : DEMO_CLUBS.filter(t => t.branch === selectedSport);
 
   return (
     <div className="w-full py-4 space-y-6">
       <div className="flex items-center justify-between px-4 md:px-8">
-        <h2 className="font-display text-3xl tracking-wider uppercase">Takımlar</h2>
-        <Button variant="primary" size="sm" onClick={() => showToast('Takım oluşturma yakında!')}>Takım Oluştur</Button>
+        <h2 className="font-display text-3xl tracking-wider uppercase">Kulüpler</h2>
+        <Button variant="primary" size="sm" onClick={() => showToast('Kulüp oluşturma yakında!')}>Kulüp Oluştur</Button>
       </div>
 
       {/* Sport Filter */}
@@ -34,7 +58,7 @@ export const Teams: React.FC = () => {
         >
           Tümü
         </Button>
-        {SPORTS_DATA.filter(s => DEMO_TEAMS.some(t => t.branch === s.id)).map(sport => (
+        {SPORTS_DATA.filter(s => DEMO_CLUBS.some(t => t.branch === s.id)).map(sport => (
           <Button 
             key={sport.id}
             variant={selectedSport === sport.id ? 'primary' : 'secondary'}
@@ -62,7 +86,7 @@ export const Teams: React.FC = () => {
             viewport={{ once: false, margin: "-10% 0px -10% 0px" }}
             transition={{ duration: shouldReduceMotion ? 0 : 0.5, type: "spring", bounce: 0.2 }}
           >
-            <TeamCard team={team} onClick={() => setActiveTeamId(team.id)} />
+            <ClubCard team={team} onClick={() => setActiveClubId(team.id)} />
           </motion.div>
         ))}
       </div>
@@ -70,8 +94,8 @@ export const Teams: React.FC = () => {
   );
 };
 
-const TeamCard: React.FC<{ team: any; onClick: () => void }> = ({ team, onClick }) => {
-  const { showToast, getImage, accentColor, currentUser, followTeam, unfollowTeam } = useAppContext();
+const ClubCard: React.FC<{ team: any; onClick: () => void }> = ({ team, onClick }) => {
+  const { showToast, getImage, accentColor, currentUser, followClub, unfollowClub } = useAppContext();
   const [teamPhoto, setTeamPhoto] = useState<string | null>(null);
 
   React.useEffect(() => {
@@ -82,14 +106,14 @@ const TeamCard: React.FC<{ team: any; onClick: () => void }> = ({ team, onClick 
     fetchMedia();
   }, [team.branch, getImage]);
 
-  const isFollowing = currentUser.followedTeams?.includes(team.id);
+  const isFollowing = currentUser?.followedClubs?.includes(team.id);
 
   const handleFollowClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (isFollowing) {
-      unfollowTeam(team.id);
+      unfollowClub(team.id);
     } else {
-      followTeam(team.id);
+      followClub(team.id);
     }
   };
 
@@ -111,7 +135,7 @@ const TeamCard: React.FC<{ team: any; onClick: () => void }> = ({ team, onClick 
   return (
     <motion.div 
       whileHover={{ y: -5 }}
-      className="relative group cursor-pointer overflow-hidden cut-corner-sm bg-bg-secondary border border-white/5 transition-all duration-500 shadow-xl flex flex-col h-full" 
+      className="relative group cursor-pointer overflow-hidden cut-corner-sm bg-white/5 border border-white/5 transition-all duration-500 shadow-xl flex flex-col h-full" 
       style={{ '--hover-border': accentColor } as any}
       onClick={onClick}
     >
@@ -142,7 +166,7 @@ const TeamCard: React.FC<{ team: any; onClick: () => void }> = ({ team, onClick 
       <div className="relative z-10 p-5 flex-1 flex flex-col">
         {/* Logo and Name Section */}
         <div className="flex items-start gap-4 mb-4 -mt-10">
-          <TeamLogo 
+          <ClubLogo 
             teamName={team.name} 
             fallbackLogo={team.logo} 
             size="lg" 
@@ -152,7 +176,7 @@ const TeamCard: React.FC<{ team: any; onClick: () => void }> = ({ team, onClick 
             <div className="flex items-center gap-1.5">
               <h3 className="font-display font-bold text-xl text-white transition-colors leading-tight group-hover:text-lime-primary">{team.name}</h3>
               {team.isVerified && (
-                <div className="w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center text-[8px] text-white shadow-lg shadow-blue-500/20 shrink-0" title="Tanınmış Takım">
+                <div className="w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center text-[8px] text-white shadow-lg shadow-blue-500/20 shrink-0" title="Tanınmış Kulüp">
                   ✓
                 </div>
               )}
@@ -204,7 +228,7 @@ const TeamCard: React.FC<{ team: any; onClick: () => void }> = ({ team, onClick 
             <span className="text-[8px] text-white/40 uppercase font-bold">Taraftar</span>
             <div className="flex -space-x-2">
               {[...Array(3)].map((_, i) => (
-                <Avatar key={i} src={`https://i.pravatar.cc/100?u=team${team.id}${i}`} size="xs" className="border-2 border-bg-secondary" />
+                <Avatar key={i} src={`https://i.pravatar.cc/100?u=club${team.id}${i}`} size="xs" className="border-2 border-bg-secondary" />
               ))}
               <div className="w-6 h-6 rounded-full bg-bg-card border border-white/10 flex items-center justify-center text-[8px] font-bold text-white/60">
                 +12

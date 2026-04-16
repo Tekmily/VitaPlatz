@@ -2,14 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { useAppContext } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
 
-interface TeamLogoProps {
+interface ClubLogoProps {
   teamName: string;
   fallbackLogo: string;
   className?: string;
   size?: 'sm' | 'md' | 'lg' | 'xl';
 }
 
-export const TeamLogo: React.FC<TeamLogoProps> = ({ teamName, fallbackLogo, className, size = 'md' }) => {
+export const ClubLogo: React.FC<ClubLogoProps> = ({ teamName, fallbackLogo, className, size = 'md' }) => {
   const { getTeamLogo } = useAppContext();
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
 
