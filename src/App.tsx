@@ -117,13 +117,18 @@ const LoadingFallback = () => (
 );
 
 /**
- * AppContent Component
+ * PURPOSE:
+ * Uygulamanın ana içerik yöneticisi (Content Manager) bileşenidir.
  * 
- * This is the main shell of the application. It handles:
- * 1. Routing via `activeTab` state (horizontal sliding animation).
- * 2. Overlays via `activeOverlay` state (modals, full-screen popups).
- * 3. Global UI elements (Sidebar, Topbar, BottomNav, Toast).
- * 4. Admin panel routing.
+ * WHY:
+ * `AppProvider` ile sarmalanmış state'lere erişerek, kullanıcının o anki durumuna
+ * (giriş yapmış mı, hangi sekmede, hangi modal açık) göre doğru arayüzü render eder.
+ * 
+ * HOW:
+ * - `useAppContext` üzerinden global state'leri okur.
+ * - `renderContent` fonksiyonu ile aktif sekmeye (activeTab) göre ana sayfaları (Feed, Explore vb.) yükler.
+ * - `renderOverlay` fonksiyonu ile tam ekran modalları (Profil, Ayarlar vb.) yükler.
+ * - `renderSheet` fonksiyonu ile alttan açılan menüleri (Yorumlar, Paylaşım vb.) yükler.
  */
 const AppContent: React.FC = () => {
   const { 

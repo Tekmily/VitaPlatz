@@ -1,3 +1,19 @@
+/**
+ * PURPOSE:
+ * Uygulamadaki tüm kulüplerin (Clubs) listelendiği ve filtrelenebildiği ana bileşen.
+ * 
+ * WHY:
+ * Kullanıcıların farklı spor branşlarındaki kulüpleri keşfetmesi, incelemesi ve
+ * takip etmesi/katılması için bir arayüz sağlar.
+ * 
+ * HOW:
+ * - `selectedSport` state'i ile branş bazlı filtreleme yapar.
+ * - `DEMO_CLUBS` verisini kullanarak kulüp kartlarını (`ClubCard`) grid yapısında listeler.
+ * - Kulüp kartına tıklandığında `setActiveClubId` ile kulüp profilini açar.
+ * 
+ * CONTEXT:
+ * Sol menüden (Sidebar) veya alt menüden (BottomNav) "Kulüpler" sekmesine tıklandığında açılır.
+ */
 import React, { useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Users, Trophy, Star, Shield, ChevronRight, Brain, UserPlus, MapPin } from 'lucide-react';
@@ -10,19 +26,7 @@ import { cn, formatNumber } from '@/lib/utils';
 
 /**
  * PURPOSE:
- * Displays a list of available clubs, allowing users to filter them by sport branch.
- * 
- * WHY:
- * Provides a discovery interface for users to find and explore different clubs.
- * 
- * HOW:
- * - Uses `useState` to manage the currently selected sport branch filter.
- * - Filters `DEMO_CLUBS` based on the selected sport.
- * - Renders a list of club cards with logo, name, and other details.
- * - Allows users to click on a club to view its profile.
- * 
- * CONTEXT:
- * Used as a main navigation component to explore clubs.
+ * Kulüpleri listeleme ve filtreleme bileşeni.
  */
 export const Clubs: React.FC = () => {
   const { showToast, setActiveClubId } = useAppContext();
@@ -94,6 +98,20 @@ export const Clubs: React.FC = () => {
   );
 };
 
+/**
+ * PURPOSE:
+ * Kulüp listesinde her bir kulübü temsil eden kart bileşeni.
+ * 
+ * WHY:
+ * Kulübün kapak fotoğrafını, logosunu, adını, istatistiklerini (kimya, galibiyet oranı)
+ * ve takipçi sayısını özet bir şekilde göstermek için kullanılır.
+ * 
+ * HOW:
+ * - `team` verisini prop olarak alır.
+ * - `videoService` üzerinden kulübün branşına uygun dinamik bir kapak fotoğrafı çeker.
+ * - Takip et/Takipten çık işlevini barındırır.
+ * - Tıklandığında kulüp profiline gitmek için `onClick` prop'unu tetikler.
+ */
 const ClubCard: React.FC<{ team: any; onClick: () => void }> = ({ team, onClick }) => {
   const { showToast, getImage, accentColor, currentUser, followClub, unfollowClub } = useAppContext();
   const [teamPhoto, setTeamPhoto] = useState<string | null>(null);

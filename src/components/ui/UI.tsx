@@ -1,3 +1,18 @@
+/**
+ * PURPOSE:
+ * Uygulama genelinde tekrar tekrar kullanılan temel UI bileşenlerini (Button, Card, Avatar, Input vb.) barındırır.
+ * 
+ * WHY:
+ * Tasarım tutarlılığını sağlamak, Tailwind sınıflarını merkezi bir yerde yönetmek ve
+ * kod tekrarını önlemek için gereklidir.
+ * 
+ * HOW:
+ * - `cn` (classnames) utility fonksiyonu kullanılarak varsayılan ve dışarıdan gelen sınıflar birleştirilir.
+ * - Çoğu bileşen `cut-corner` (kesik köşe) veya `rounded` gibi tasarımsal varyasyonları destekler.
+ * 
+ * CONTEXT:
+ * Neredeyse tüm sayfa ve bileşenlerde temel yapı taşı olarak kullanılır.
+ */
 import React from 'react';
 import { cn } from '@/lib/utils';
 import { ChevronDown } from 'lucide-react';
@@ -8,6 +23,13 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   cut?: boolean;
 }
 
+/**
+ * PURPOSE:
+ * Özelleştirilebilir buton bileşeni.
+ * 
+ * HOW:
+ * `variant` ve `size` proplarına göre farklı Tailwind sınıfları uygular.
+ */
 export const Button: React.FC<ButtonProps> = ({ 
   className, 
   variant = 'primary', 
@@ -47,6 +69,10 @@ export const Button: React.FC<ButtonProps> = ({
   );
 };
 
+/**
+ * PURPOSE:
+ * İçerikleri gruplamak için kullanılan temel kart bileşeni.
+ */
 export const Card: React.FC<React.HTMLAttributes<HTMLDivElement> & { cut?: boolean }> = ({ 
   children, 
   className,
@@ -62,6 +88,14 @@ export const Card: React.FC<React.HTMLAttributes<HTMLDivElement> & { cut?: boole
   </div>
 );
 
+/**
+ * PURPOSE:
+ * Kullanıcı profil fotoğraflarını göstermek için kullanılan bileşen.
+ * 
+ * HOW:
+ * `isLive` (canlı yayın) ve `hasStory` (hikaye) proplarına göre etrafında
+ * renkli halkalar veya etiketler gösterir.
+ */
 export const Avatar: React.FC<{ src: string; size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'; isLive?: boolean; hasStory?: boolean; className?: string; cut?: boolean; roleEmoji?: string; roleName?: string; style?: React.CSSProperties }> = ({
   src, size = 'md', isLive, hasStory, className, cut = true, roleEmoji, roleName, style
 }) => {
@@ -106,6 +140,14 @@ export const Avatar: React.FC<{ src: string; size?: 'xs' | 'sm' | 'md' | 'lg' | 
   );
 };
 
+/**
+ * PURPOSE:
+ * Küçük etiketler (Badge) oluşturmak için kullanılır.
+ * 
+ * WHY:
+ * Kullanıcı rollerini, bildirim sayılarını veya durumları (örn. "Yeni", "Canlı")
+ * vurgulamak için kullanılır.
+ */
 export const Badge: React.FC<{ children: React.ReactNode; variant?: 'primary' | 'secondary' | 'outline' | 'danger' | 'black'; className?: string; style?: React.CSSProperties }> = ({ 
   children, variant = 'primary', className, style 
 }) => {
@@ -128,6 +170,10 @@ export const Badge: React.FC<{ children: React.ReactNode; variant?: 'primary' | 
   );
 };
 
+/**
+ * PURPOSE:
+ * Kullanıcı avatarı, adı ve kullanıcı adını yan yana gösteren hazır bir bileşen.
+ */
 export const User: React.FC<{ name: string; username: string; avatar: string; size?: 'sm' | 'md' }> = ({
   name, username, avatar, size = 'md'
 }) => (
@@ -140,6 +186,10 @@ export const User: React.FC<{ name: string; username: string; avatar: string; si
   </div>
 );
 
+/**
+ * PURPOSE:
+ * Özelleştirilmiş temel metin giriş (input) bileşeni.
+ */
 export const Input: React.FC<React.InputHTMLAttributes<HTMLInputElement>> = ({ className, ...props }) => (
   <input
     className={cn('input-base', className)}
@@ -147,6 +197,10 @@ export const Input: React.FC<React.InputHTMLAttributes<HTMLInputElement>> = ({ c
   />
 );
 
+/**
+ * PURPOSE:
+ * Şifre girişleri için göz (göster/gizle) ikonuna sahip özel input bileşeni.
+ */
 export const PasswordInput: React.FC<React.InputHTMLAttributes<HTMLInputElement>> = ({ className, ...props }) => {
   const [show, setShow] = React.useState(false);
   return (
@@ -163,6 +217,10 @@ export const PasswordInput: React.FC<React.InputHTMLAttributes<HTMLInputElement>
   );
 };
 
+/**
+ * PURPOSE:
+ * Özelleştirilmiş çok satırlı metin giriş (textarea) bileşeni.
+ */
 export const Textarea: React.FC<React.TextareaHTMLAttributes<HTMLTextAreaElement>> = ({ className, ...props }) => (
   <textarea
     className={cn('textarea-base', className)}
@@ -170,6 +228,11 @@ export const Textarea: React.FC<React.TextareaHTMLAttributes<HTMLTextAreaElement
   />
 );
 
+/**
+ * PURPOSE:
+ * Özelleştirilmiş seçim (select) menüsü bileşeni.
+ * Sağ tarafında özel bir ok ikonu (ChevronDown) barındırır.
+ */
 export const Select: React.FC<React.SelectHTMLAttributes<HTMLSelectElement>> = ({ className, children, ...props }) => (
   <div className="relative w-full">
     <select className={cn('select-base', className)} {...props}>

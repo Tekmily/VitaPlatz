@@ -1,3 +1,20 @@
+/**
+ * PURPOSE:
+ * Seçilen bir kulübün detaylı profilini gösteren tam ekran overlay bileşeni.
+ * 
+ * WHY:
+ * Kullanıcıların kulüp hakkında bilgi almasını, üyelerini görmesini, kimya skorunu
+ * incelemesini ve kulübe katılma/takip etme istekleri göndermesini sağlar.
+ * 
+ * HOW:
+ * - `team` prop'u ile gösterilecek kulüp verisini alır.
+ * - `activeTab` state'i ile Hakkında, Fotoğraflar, Üyeler gibi alt sekmeleri yönetir.
+ * - `ClubChemistryMeter` bileşeni ile kulübün takım kimyasını görselleştirir.
+ * - `requestClubMembership` ve `followClub` gibi context fonksiyonları ile etkileşimleri yönetir.
+ * 
+ * CONTEXT:
+ * `Clubs` sekmesinden bir kulüp kartına tıklandığında açılır.
+ */
 import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Shield, Users, Trophy, Star, MapPin, Calendar, MessageSquare, Heart, ChevronRight, UserPlus, Camera } from 'lucide-react';
@@ -12,6 +29,10 @@ interface ClubProfileProps {
   onClose: () => void;
 }
 
+/**
+ * PURPOSE:
+ * Kulüp profil bileşeni.
+ */
 export const ClubProfile: React.FC<ClubProfileProps> = ({ team, onClose }) => {
   const { showToast, currentUser, accentColor, t, requestClubMembership, leaveClubMembership, followClub, unfollowClub, setActiveProfileUserId, setActiveOverlay } = useAppContext();
   const [activeTab, setActiveTab] = React.useState<'about' | 'photos' | 'members' | 'reviews' | 'followers'>('about');

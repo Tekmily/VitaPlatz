@@ -1,5 +1,26 @@
+/**
+ * PURPOSE:
+ * Uygulama genelinde kullanılan tüm TypeScript arayüzlerini (interfaces), tipleri (types)
+ * ve demo (mock) verileri barındırır.
+ * 
+ * WHY:
+ * Veri yapılarının tutarlı olmasını sağlamak, tip güvenliği (type safety) sunmak ve
+ * backend entegrasyonu öncesinde UI bileşenlerini test edebilmek için gereklidir.
+ * 
+ * HOW:
+ * - `User`, `Post`, `Match`, `Court` gibi temel veri modelleri tanımlanır.
+ * - `DEMO_USERS`, `DEMO_POSTS` gibi sabitler ile sahte veriler oluşturulur.
+ * 
+ * CONTEXT:
+ * Tüm bileşenler, servisler ve context dosyaları tarafından içe aktarılarak (import) kullanılır.
+ */
 (window as any)._VITA_T = 'T';
 (window as any)._VITA_E = 'E';
+
+/**
+ * PURPOSE:
+ * Uygulamada desteklenen tüm spor branşlarını tanımlar.
+ */
 export type SportBranch = 
   | 'Football' | 'Cricket' | 'Basketball' | 'Hockey' | 'Tennis' | 'Volleyball' 
   | 'Table Tennis' | 'Badminton' | 'Baseball' | 'Rugby' | 'Golf' | 'American Football' 
@@ -10,9 +31,23 @@ export type SportBranch =
   | 'Triathlon' | 'Archery' | 'Shooting' | 'Skateboarding' | 'Climbing' | 'Surfing' 
   | 'Figure Skating' | 'Speed Skating' | 'Curling' | 'Snowboarding' | 'Alpine Skiing' 
   | 'Cross-country Skiing' | 'MMA' | 'Running' | 'Other';
+
+/**
+ * PURPOSE:
+ * Kullanıcıların veya oyuncuların yetenek seviyelerini tanımlar.
+ */
 export type SkillLevel = 'Beginner' | 'Intermediate' | 'Advanced' | 'Professional' | 'Elite';
+
+/**
+ * PURPOSE:
+ * Oyunlaştırma (Gamification) sistemi için kullanıcı rütbelerini tanımlar.
+ */
 export type Rank = 'BRONZE' | 'SILVER' | 'GOLD I' | 'GOLD II' | 'PLATINUM I' | 'PLATINUM II' | 'DIAMOND' | 'MASTER';
 
+/**
+ * PURPOSE:
+ * Kullanıcıların birlikte spor yapmak için oluşturdukları arkadaş gruplarını temsil eder.
+ */
 export interface MateGroup {
   id: string;
   name: string;
@@ -52,8 +87,17 @@ export type SuperAdminRole = 'SuperAdmin';
 
 export type AppRole = BusinessRole | UserRole | MediaRole | SuperAdminRole;
 
+/**
+ * PURPOSE:
+ * Kullanıcının rolüne göre hangi yönetim paneline erişebileceğini belirler.
+ */
 export type PanelType = 'SuperAdminPanel' | 'BusinessAdminPanel' | 'UserPanel' | 'MediaPanel';
 
+/**
+ * PURPOSE:
+ * Sistemdeki temel kullanıcı modelini tanımlar.
+ * Profil bilgileri, oyunlaştırma verileri, cüzdan (VtCoin) ve roller bu yapıda tutulur.
+ */
 export interface User {
   id: string;
   name: string;

@@ -1,3 +1,20 @@
+/**
+ * PURPOSE:
+ * Uygulamanın temel navigasyon bileşenlerini (Sidebar, Topbar, BottomNav) barındırır.
+ * 
+ * WHY:
+ * Kullanıcının uygulama içinde gezinmesini, farklı sayfalara (Feed, Explore, Profil vb.)
+ * erişmesini ve temel eylemleri (Yeni Gönderi, Mesajlar, Bildirimler) gerçekleştirmesini sağlar.
+ * 
+ * HOW:
+ * - `Sidebar`: Masaüstü görünümünde solda yer alan ana menü.
+ * - `Topbar`: Mobil görünümde üstte yer alan başlık, arama ve bildirim çubuğu.
+ * - `BottomNav`: Mobil görünümde altta yer alan hızlı erişim menüsü.
+ * - `AppContext` üzerinden `activeTab` ve `activeOverlay` state'lerini güncelleyerek sayfa geçişlerini tetikler.
+ * 
+ * CONTEXT:
+ * `App.tsx` içinde uygulamanın ana iskeletini oluşturmak için kullanılır.
+ */
 import React from 'react';
 import { motion } from 'motion/react';
 import { 
@@ -16,20 +33,16 @@ import { loadReels, loadLive, loadMatches, loadCourts, loadClubs, loadLeaderboar
 
 /**
  * PURPOSE:
- * Sidebar component for desktop navigation.
+ * Masaüstü (Desktop) görünümü için sol tarafta yer alan ana navigasyon menüsü.
  * 
  * WHY:
- * Provides primary navigation access for desktop users, including main menu items,
- * admin panels (if authorized), and user profile management.
+ * Geniş ekranlarda tüm menü seçeneklerine, admin panellerine ve kullanıcı profiline
+ * hızlı erişim sağlamak için kullanılır.
  * 
  * HOW:
- * - Fetches navigation state and user data from AppContext.
- * - Filters menu items based on user role (admin vs. regular user).
- * - Renders a collapsible navigation menu.
- * - Provides a "Create" action button and user profile summary.
- * 
- * CONTEXT:
- * Used in the main App layout for desktop screens.
+ * - `AppContext`'ten kullanıcının rolünü (admin/user) alır.
+ * - Rolüne göre menü öğelerini (`menuItems` veya `adminMenuItems`) filtreler.
+ * - Tıklanan menü öğesine göre `setActiveTab` fonksiyonunu çağırarak ana içeriği değiştirir.
  */
 export const Sidebar: React.FC = () => {
   const { activeTab, setActiveTab, language, currentUser, setActiveOverlay, activeOverlay, setActiveProfileUserId, showToast, isSidebarCollapsed, setIsSidebarCollapsed, logout, accentColor, t } = useAppContext();
@@ -196,20 +209,16 @@ export const Sidebar: React.FC = () => {
 
 /**
  * PURPOSE:
- * Bottom navigation bar for mobile devices.
+ * Mobil (Mobile) görünüm için ekranın altında yer alan hızlı erişim menüsü.
  * 
  * WHY:
- * Provides easy, thumb-friendly navigation for mobile users, including a "More"
- * menu for less frequently used items and a central action button.
+ * Mobil cihazlarda başparmakla kolay erişilebilir bir navigasyon sağlamak için kullanılır.
+ * Sınırlı alan nedeniyle en çok kullanılan 4 sekmeyi gösterir, diğerlerini "Daha Fazla" menüsüne gizler.
  * 
  * HOW:
- * - Fetches navigation state from AppContext.
- * - Splits navigation items into "visible" and "hidden" (More menu) groups.
- * - Renders a fixed bottom bar with active state indicators.
- * - Provides a central floating action button for quick creation.
- * 
- * CONTEXT:
- * Used in the main App layout for mobile screens.
+ * - `navItems` dizisini görünür (`visibleItems`) ve gizli (`hiddenItems`) olarak ikiye ayırır.
+ * - Ortada yer alan "Create" butonu ile hızlı içerik oluşturma menüsünü açar.
+ * - Reels (2) ve Live (3) sekmelerinde tam ekran deneyimi için kendini gizler (`translate-y-full`).
  */
 export const BottomNav: React.FC = () => {
   const { activeTab, setActiveTab, setActiveOverlay, activeOverlay, currentUser, setActiveProfileUserId, activeProfileUserId, language, t, accentColor } = useAppContext();
@@ -346,19 +355,16 @@ export const BottomNav: React.FC = () => {
 
 /**
  * PURPOSE:
- * Top navigation bar for desktop and mobile screens.
+ * Hem mobil hem de masaüstü görünümde ekranın en üstünde yer alan başlık çubuğu.
  * 
  * WHY:
- * Provides quick access to notifications, messages, and a live ticker for
- * ongoing matches, ensuring users stay updated.
+ * Bildirimlere, mesajlara hızlı erişim sağlamak, mobil görünümde logoyu göstermek
+ * ve canlı maç skorlarını (Live Ticker) kayan bir bantta sunmak için kullanılır.
  * 
  * HOW:
- * - Fetches user data, notifications, chat list, and matches from AppContext.
- * - Renders a mobile logo, a marquee for deals, and action buttons (notifications, messages).
- * - Displays a live ticker bar with ongoing match information.
- * 
- * CONTEXT:
- * Used in the main App layout at the top of the screen.
+ * - `AppContext`'ten bildirim ve mesaj sayılarını alarak ikonların üzerinde rozet (badge) olarak gösterir.
+ * - `LastMinuteDealsMarquee` bileşeni ile son dakika fırsatlarını gösterir.
+ * - `tickerMatches` verisini kullanarak ekranın alt kısmında kayan bir canlı skor bandı oluşturur.
  */
 export const Topbar: React.FC = () => {
   const { currentUser, setActiveOverlay, showToast, setActiveTab, setIsMessageWindowOpen, isSidebarCollapsed, setIsSidebarCollapsed, setActiveMatchId, accentColor, chatList, notifications, activeOverlay, activeTab, logout, matches } = useAppContext();

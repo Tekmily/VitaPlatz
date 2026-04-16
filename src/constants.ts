@@ -1,5 +1,25 @@
+/**
+ * PURPOSE:
+ * Uygulama genelinde değişmeyen sabit verileri (constants) barındırır.
+ * 
+ * WHY:
+ * Spor branşları, tema renkleri gibi statik verilerin tek bir merkezden yönetilmesini sağlar.
+ * Bu sayede kod tekrarı önlenir ve bir değişiklik gerektiğinde sadece bu dosya güncellenir.
+ * 
+ * CONTEXT:
+ * Formlar, filtreleme menüleri, tema ayarları gibi bileşenlerde import edilerek kullanılır.
+ */
 (window as any)._VITA_Y = 'Y';
 (window as any)._VITA_F = 'F';
+
+/**
+ * PURPOSE:
+ * Uygulamada desteklenen tüm spor branşlarının detaylı bilgilerini tutar.
+ * 
+ * WHY:
+ * Kullanıcı profilinde branş seçerken, maç oluştururken veya arama yaparken
+ * branşın adını, emojisini ve temsil eden görselini göstermek için kullanılır.
+ */
 export const SPORTS_DATA = [
   { id: 'Football', name: 'Futbol', emoji: '⚽', image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80' },
   { id: 'Basketball', name: 'Basketbol', emoji: '🏀', image: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=800&q=80' },
@@ -41,6 +61,14 @@ export const SPORTS_DATA = [
   { id: 'Hapkido', name: 'Hapkido', emoji: '🥋', image: 'https://picsum.photos/seed/hapkido/800/600' },
 ];
 
+/**
+ * PURPOSE:
+ * Kullanıcının seçebileceği tema vurgu renklerini (Accent Colors) tanımlar.
+ * 
+ * WHY:
+ * Ayarlar menüsünde kullanıcıya renk seçenekleri sunmak ve seçilen rengi
+ * CSS değişkenlerine (CSS variables) dönüştürmek için kullanılır.
+ */
 export const THEME_COLORS = [
   { name: 'Lime', color: '#5ca815' },
   { name: 'Blue', color: '#3b82f6' },

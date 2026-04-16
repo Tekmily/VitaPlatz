@@ -1,3 +1,19 @@
+/**
+ * PURPOSE:
+ * Uygulamanın ana akış (Feed) ekranını oluşturur.
+ * 
+ * WHY:
+ * Kullanıcıların takip ettikleri kişilerin gönderilerini, hikayelerini (Stories)
+ * ve canlı yayınlarını görebilecekleri merkezi bir alan sağlamak için gereklidir.
+ * 
+ * HOW:
+ * - Üst kısımda yatay kaydırılabilir bir hikaye/canlı yayın çubuğu bulunur.
+ * - Alt kısımda dikey olarak kaydırılabilir gönderi kartları (`PostCard`) listelenir.
+ * - Gönderiler, sabitlenmiş (pinned) olanlar en üstte olacak şekilde zaman damgasına göre sıralanır.
+ * 
+ * CONTEXT:
+ * Kullanıcı uygulamayı açtığında veya alt navigasyondan "Feed" sekmesine tıkladığında görüntülenir.
+ */
 import React, { useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Heart, MessageCircle, Share2, Bookmark, MoreHorizontal, PlusSquare, Gift, UserPlus, UserCheck, Eye, Activity, Brain, Flame, Zap, Target, Trophy, History, Repeat, Pin, PinOff, Sparkles, Bell, Send, Plus, MapPin, Clock } from 'lucide-react';
@@ -12,19 +28,12 @@ import { useAppContext } from '@/context/AppContext';
 
 /**
  * PURPOSE:
- * Main feed component that displays a list of user posts, stories, and live streams.
- * 
- * WHY:
- * Serves as the central hub for user engagement, content discovery, and interaction.
+ * Ana akış bileşeni. Gönderileri ve hikayeleri listeler.
  * 
  * HOW:
- * - Fetches posts and stories from AppContext.
- * - Sorts posts based on pinning status and timestamp.
- * - Renders a horizontal story/live viewer section.
- * - Renders a vertical list of PostCards using virtualized-like behavior.
- * 
- * CONTEXT:
- * Used as the primary screen when the user opens the application.
+ * - `sortedPosts` ile gönderileri sıralar (sabitlenmişler üstte).
+ * - Hikayeler (Stories) ve Canlı Yayınlar (Live) için yatay bir liste sunar.
+ * - Gönderiler için `PostCard` bileşenini kullanarak dikey bir liste oluşturur.
  */
 export const Feed: React.FC = () => {
   const context = useAppContext();
@@ -246,20 +255,18 @@ export const Feed: React.FC = () => {
 
 /**
  * PURPOSE:
- * Displays an individual user post with media, content, and interaction buttons.
+ * Akışta (Feed) listelenen her bir gönderiyi temsil eden kart bileşeni.
  * 
  * WHY:
- * Represents the fundamental unit of content in the feed, allowing users to
- * view, like, comment, share, and interact with posts.
+ * Kullanıcıların gönderi içeriğini (metin, medya), yazar bilgilerini görmesini ve
+ * beğenme, yorum yapma, paylaşma gibi etkileşimlerde bulunmasını sağlar.
  * 
  * HOW:
- * - Receives a `post` object as a prop.
- * - Renders author info, content, media (image/video), and interaction buttons.
- * - Handles user interactions (like, bookmark, repost, share to story).
- * - Manages expandable sections for comments, story shares, and reposts.
- * 
- * CONTEXT:
- * Used within the Feed component to render the list of posts.
+ * - Gönderi verisini (`post`) prop olarak alır.
+ * - Yazar bilgilerini `DEMO_USERS` içinden bulur.
+ * - Medya varsa (resim veya video) `MediaPlayer` veya `img` etiketi ile gösterir.
+ * - Beğeni, yorum, paylaşım ve kaydetme eylemlerini yönetir.
+ * - Performans için `React.memo` ile sarmalanmıştır (sadece proplar değiştiğinde yeniden render edilir).
  */
 const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
   const { setActiveSheet, showToast, currentUser, followUser, unfollowUser, savePost, setActiveProfileUserId, setIsMessageWindowOpen, setPendingStoryMedia, setActiveOverlay, accentColor, t, repostPost, likePost, setActivePostId, togglePinPost } = useAppContext();

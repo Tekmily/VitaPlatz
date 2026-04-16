@@ -1,3 +1,20 @@
+/**
+ * PURPOSE:
+ * Kullanıcı profilini, ayarlarını, geçmişini ve diğer kişisel verilerini gösteren ve yöneten ana bileşen.
+ * 
+ * WHY:
+ * Kullanıcıların kendi profillerini düzenlemeleri, diğer kullanıcıların profillerini incelemeleri,
+ * uygulama ayarlarını (tema, dil vb.) değiştirmeleri ve geçmiş işlemlerini görmeleri için gereklidir.
+ * 
+ * HOW:
+ * - `user` prop'u ile gösterilecek kullanıcı verisini alır.
+ * - `activeTab` state'i ile profil içindeki alt sekmeleri (Gönderiler, Ayarlar, Geçmiş vb.) yönetir.
+ * - Kendi profili ise düzenleme (`isEditing`) modunu aktif edebilir.
+ * - `AppContext` üzerinden global state güncellemelerini (örn. tema rengi) tetikler.
+ * 
+ * CONTEXT:
+ * Uygulamanın herhangi bir yerinden bir kullanıcı profiline tıklandığında tam ekran overlay olarak açılır.
+ */
 import React, { useRef, useEffect, useState } from 'react';
 import { motion, useMotionValue, useTransform, useSpring } from 'motion/react';
 import { AnimatePresence } from 'motion/react';
@@ -25,21 +42,7 @@ interface UserProfileProps {
 
 /**
  * PURPOSE:
- * Displays and manages the user profile, including personal info, posts, settings,
- * bookings, and other user-specific data.
- * 
- * WHY:
- * Centralizes user management, allowing users to edit their profile, view their
- * activity, manage settings, and interact with the platform as themselves.
- * 
- * HOW:
- * - Fetches user data and global state from AppContext.
- * - Manages local state for editing, active tabs, and modal visibility.
- * - Renders different sub-components based on the active tab.
- * - Provides functionality to update profile info, manage settings, and view history.
- * 
- * CONTEXT:
- * Used as a main overlay component when a user clicks on a profile.
+ * Kullanıcı profil bileşeni.
  */
 export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onClose, initialTab = 'posts' }) => {
   const { showToast, currentUser, followUser, unfollowUser, t, logout, settings, updateSetting, language, setLanguage, accentColor, setAccentColor, setActiveOverlay, setActiveTab: setGlobalTab, updateCurrentUser, isSidebarCollapsed, setActiveProfileTab, bookings, cancelBooking, setActivePostId, createMateGroup, notifications, clearAllNotifications, markNotificationAsRead, posts, setActiveClubId, addUserReview, deleteUserReview } = useAppContext();
@@ -96,6 +99,14 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
     showToast('Profil güncellendi!');
   };
 
+  /**
+   * PURPOSE:
+   * Takip et/Takipten çık eylemini yönetir.
+   * 
+   * HOW:
+   * - `isFollowing` state'ine göre `followUser` veya `unfollowUser` çağrılır.
+   * - Kendi profili değilse, görüntülenen kullanıcının takipçi sayısını anlık günceller.
+   */
   const handleFollow = () => {
     if (isFollowing) {
       unfollowUser(displayUser.id);
