@@ -1,3 +1,19 @@
+/**
+ * PURPOSE:
+ * Saha sahipleri veya kulüp yöneticileri için yönetim paneli (Admin Dashboard) bileşeni.
+ * 
+ * WHY:
+ * Yöneticilerin istatistikleri görmesi, iade taleplerini yönetmesi, banka transferleri yapması
+ * ve reklam/kampanya gibi yönetimsel işlemleri gerçekleştirmesi için bir arayüz sağlar.
+ * 
+ * HOW:
+ * - `type` prop'u ile kulüp ('team') veya saha ('court') paneli olduğunu belirler.
+ * - `data` prop'u ile ilgili kurumun verilerini alır ve istatistikleri (`StatCard`) gösterir.
+ * - Hızlı eylem butonları (`DashboardAction`) ile farklı yönetim ekranlarına (`setActiveOverlay`) yönlendirir.
+ * 
+ * CONTEXT:
+ * Kullanıcı profilindeki "Yönetim" sekmesinden veya saha/kulüp detaylarındaki admin butonundan açılır.
+ */
 import React from 'react';
 import { 
   Shield, Users, Trophy, DollarSign, Settings, Calendar, MapPin, 
@@ -14,6 +30,10 @@ interface AdminPanelProps {
   data: any;
 }
 
+/**
+ * PURPOSE:
+ * Yönetici paneli bileşeni.
+ */
 export const PlatzAdmin: React.FC<AdminPanelProps> = ({ type, data }) => {
   const { t, showToast, setActiveOverlay, accentColor } = useAppContext();
   const sport: SportBranch = data.sport || 'Football';

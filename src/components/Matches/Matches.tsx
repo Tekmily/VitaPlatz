@@ -1,3 +1,20 @@
+/**
+ * PURPOSE:
+ * Canlı, yaklaşan ve bitmiş maçların listelendiği "Maç Merkezi" (Match Center) bileşeni.
+ * 
+ * WHY:
+ * Kullanıcıların platformdaki tüm maçları durumlarına (canlı, bitti) ve branşlarına göre
+ * filtreleyip takip edebilmelerini sağlar.
+ * 
+ * HOW:
+ * - `matches` verisini `AppContext`'ten alır.
+ * - `filter` (durum) ve `selectedSport` (branş) state'leri ile maçları filtreler.
+ * - Maçları `MatchCard` bileşenleri ile grid yapısında listeler.
+ * - Bir maça tıklandığında `setActiveMatchId` ile maç detaylarını (`MatchDetails`) açar.
+ * 
+ * CONTEXT:
+ * Alt navigasyondan (BottomNav) veya yan menüden (Sidebar) "Maçlar" sekmesine tıklandığında açılır.
+ */
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
@@ -10,6 +27,10 @@ import { MatchDetails } from '../MatchDetails/MatchDetails';
 
 import { useAppContext } from '@/context/AppContext';
 
+/**
+ * PURPOSE:
+ * Maçları listeleme ve filtreleme bileşeni.
+ */
 export const Matches: React.FC = () => {
   const { activeMatchId, setActiveMatchId, matches, sportsData, accentColor } = useAppContext();
   const [filter, setFilter] = useState<'all' | 'live' | 'upcoming' | 'finished'>('all');
@@ -118,6 +139,19 @@ const StatCard: React.FC<{ label: string; value: string; icon: any; color?: stri
   </div>
 );
 
+/**
+ * PURPOSE:
+ * Maç listesinde her bir maçı temsil eden kart bileşeni.
+ * 
+ * WHY:
+ * Maçın durumunu (canlı, bitti), takımları, skoru ve yayın kanalını özet bir şekilde
+ * göstermek için kullanılır.
+ * 
+ * HOW:
+ * - `match` verisini prop olarak alır.
+ * - Maçın durumuna göre (live) kırmızı bir gösterge (pulse) ekler.
+ * - Tıklandığında maç detaylarını açmak için `onClick` prop'unu tetikler.
+ */
 const MatchCard: React.FC<{ match: any; onClick: () => void }> = ({ match, onClick }) => (
   <div className="logo-style-card !p-0 overflow-hidden hover:bg-text-primary/5 transition-colors cursor-pointer group relative" onClick={onClick}>
     <div className="absolute inset-0 z-0">

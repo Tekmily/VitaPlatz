@@ -1,3 +1,20 @@
+/**
+ * PURPOSE:
+ * Yapay zeka destekli performans analizi, sanal koçluk ve istatistiksel verileri sunan bileşen.
+ * 
+ * WHY:
+ * Kullanıcıların spor performanslarını detaylı grafiklerle (Radar, Bar, Line chart) incelemesini,
+ * sanal koçtan sesli/yazılı taktikler almasını ve gelişimlerini takip etmesini sağlar.
+ * 
+ * HOW:
+ * - `recharts` kütüphanesi ile performans verilerini (radarData, performanceData) görselleştirir.
+ * - `SpeechSynthesisUtterance` API'sini kullanarak sanal koçun (Virtual Coach) sesli geri bildirim vermesini sağlar.
+ * - Kamera izni (`permissions.camera`) gerektirir, izin yoksa uyarı (`PermissionWarning`) gösterir.
+ * - Kullanıcının branşına ve seviyesine göre analizleri filtreleme arayüzü sunar.
+ * 
+ * CONTEXT:
+ * Kullanıcı profilindeki "AI Scout" sekmesinden veya ana menüden erişilebilir.
+ */
 import React from 'react';
 import { motion } from 'motion/react';
 import { X, Brain, Activity, Target, Zap, Shield, Download, Mic, MicOff, Volume2, VolumeX, Play, Pause, TrendingUp, TrendingDown, ArrowUpRight, ArrowDownRight, AlertCircle } from 'lucide-react';
@@ -62,6 +79,16 @@ const PermissionWarning: React.FC<{ type: 'location' | 'camera' | 'notifications
   );
 };
 
+/**
+ * PURPOSE:
+ * AI Scout sekmesinin ana içeriğini oluşturan bileşen.
+ * 
+ * HOW:
+ * - `isCoachActive` state'i ile sanal koçun durumunu yönetir ve `setInterval` ile rastgele ipuçları üretir.
+ * - `chatMessages` state'i ile AI asistan ile yapılan sohbet geçmişini tutar.
+ * - Recharts kütüphanesi ile radar ve çizgi (line) grafiklerini render eder.
+ * - İndirme, karşılaştırma ve video yükleme gibi işlemler için modal'ları yönetir.
+ */
 export const AIScoutContent: React.FC = () => {
   const { accentColor, showToast, permissions } = useAppContext();
   const [selectedSport, setSelectedSport] = React.useState<string>('Football');

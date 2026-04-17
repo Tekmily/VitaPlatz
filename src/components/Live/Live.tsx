@@ -1,3 +1,20 @@
+/**
+ * PURPOSE:
+ * Kullanıcıların canlı yayınları (Live Streams) dikey olarak kaydırarak izlediği bileşen.
+ * 
+ * WHY:
+ * TikTok/Instagram Live benzeri bir deneyim sunarak kullanıcıların anlık içeriklere
+ * (antrenmanlar, maçlar vb.) ulaşmasını ve etkileşime girmesini sağlar.
+ * 
+ * HOW:
+ * - `LIVE_DATA` isimli demo veriyi kullanır.
+ * - CSS Scroll Snap (`snap-y snap-mandatory`) ile yayınlar arası geçişi sağlar.
+ * - `videoService` üzerinden yayının başlığına uygun dinamik video çeker.
+ * - Alt kısımda canlı sohbet (chat) simülasyonu ve etkileşim butonları barındırır.
+ * 
+ * CONTEXT:
+ * Alt navigasyondan (BottomNav) veya yan menüden (Sidebar) "Canlı" sekmesine tıklandığında açılır.
+ */
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Heart, Share2, Gift, ChevronLeft, Users, Send } from 'lucide-react';

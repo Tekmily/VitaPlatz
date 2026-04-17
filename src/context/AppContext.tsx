@@ -17,8 +17,6 @@
  */
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { generatePalette } from '@/lib/colorUtils';
-(window as any)._VITA_U1 = 'U';
-(window as any)._VITA_K = 'K';
 import { User, DEMO_USERS, SettingsState, LanguageCode, Booking, LANGUAGES, SportBranch, MateGroup, Court, DEMO_COURTS, Post, DEMO_POSTS, Match, DEMO_MATCHS, UserReview, Message, Chat, MessageAction, ExplorePost, ExploreComment } from '@/types';
 import { getVideo, getShortVideo, getImage, getTeamLogo } from '@/services/videoService';
 import { SPORTS_DATA as INITIAL_SPORTS_DATA } from '@/constants';
@@ -241,6 +239,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     notifications: 'prompt'
   });
 
+  /**
+   * PERMISSIONS MANAGEMENT
+   * Handles user permissions for browser APIs (Geolocation, Camera, Notifications).
+   * 
+   * @param type - The type of permission to request.
+   * @returns A promise resolving to true if granted, false otherwise.
+   */
   const requestPermission = async (type: 'location' | 'camera' | 'notifications'): Promise<boolean> => {
     try {
       if (type === 'location') {
@@ -289,10 +294,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [sportsData, setSportsData] = useState<any[]>(INITIAL_SPORTS_DATA);
   const [explorePosts, setExplorePosts] = useState<ExplorePost[]>([]);
 
-  // Hydrate all demo data with smart media on mount
+  /**
+   * DATA HYDRATION (MEDIA)
+   * On mount, we fetch real images and videos for demo data to make the app look realistic.
+   * This is separated into blocks for maintainability and to avoid overwhelming APIs.
+   */
   useEffect(() => {
     const hydrateAllMedia = async () => {
-      // Hydrate Posts
+      // 1. Hydrate Feed Posts
       const updatedPosts = await Promise.all(DEMO_POSTS.map(async (post) => {
         const user = DEMO_USERS.find(u => u.id === post.userId);
         const sportBranch = user?.branch || 'sports';
@@ -301,89 +310,71 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         
         if (post.type === 'reel') {
           const video = await getShortVideo(query);
-          if (video) return { ...post, media: video };
+          return video ? { ...post, media: video } : post;
         } else if (post.type === 'post') {
-          if (post.media && (post.media.includes('unsplash') || post.media.includes('picsum'))) {
+          if (!post.media || post.media.includes('unsplash') || post.media.includes('picsum')) {
             const img = await getImage(query);
-            if (img) return { ...post, media: img };
-          } else if (!post.media && post.content.length > 10) {
-            const img = await getImage(query);
-            if (img) return { ...post, media: img };
+            return img ? { ...post, media: img } : post;
           }
         }
         return post;
       }));
       setPosts(updatedPosts);
 
-      // Hydrate Courts
-      const updatedCourts = await Promise.all(DEMO_COURTS.map(async (court) => {
-        if (court.image && (court.image.includes('unsplash') || court.image.includes('picsum'))) {
-          const img = await getImage(`${court.sport} court arena`);
-          if (img) return { ...court, image: img };
-        }
-        return court;
-      }));
-      setCourts(updatedCourts);
+      // 2. Hydrate Courts & Matches
+      try {
+        const [uCourts, uMatches, uSports] = await Promise.all([
+          Promise.all(DEMO_COURTS.map(async (court) => {
+            if (court.image?.includes('unsplash') || court.image?.includes('picsum')) {
+              const img = await getImage(`${court.sport} court arena`);
+              return img ? { ...court, image: img } : court;
+            }
+            return court;
+          })),
+          Promise.all(DEMO_MATCHS.map(async (match) => {
+            if (match.image?.includes('unsplash') || match.image?.includes('picsum')) {
+              const img = await getImage(`${match.sport} match action`);
+              return img ? { ...match, image: img } : match;
+            }
+            return match;
+          })),
+          Promise.all(INITIAL_SPORTS_DATA.map(async (sport) => {
+            if (sport.image?.includes('unsplash') || sport.image?.includes('picsum')) {
+              const img = await getImage(`${sport.name} sports action`);
+              return img ? { ...sport, image: img } : sport;
+            }
+            return sport;
+          }))
+        ]);
+        setCourts(uCourts);
+        setMatches(uMatches);
+        setSportsData(uSports);
+      } catch (e) {
+        console.error("Hydration error for non-post entities:", e);
+      }
 
-      // Hydrate Matches
-      const updatedMatches = await Promise.all(DEMO_MATCHS.map(async (match) => {
-        if (match.image && (match.image.includes('unsplash') || match.image.includes('picsum'))) {
-          const img = await getImage(`${match.sport} match action`);
-          if (img) return { ...match, image: img };
-        }
-        return match;
-      }));
-      setMatches(updatedMatches);
-
-      // Hydrate Sports Data
-      const updatedSportsData = await Promise.all(INITIAL_SPORTS_DATA.map(async (sport) => {
-        if (sport.image && (sport.image.includes('unsplash') || sport.image.includes('picsum'))) {
-          const img = await getImage(`${sport.name} sports action`);
-          if (img) return { ...sport, image: img };
-        }
-        return sport;
-      }));
-      setSportsData(updatedSportsData);
-
-      // Generate and Hydrate Explore Posts
+      // 3. Generate & Hydrate Explore Feed
       const initialExplore = INITIAL_SPORTS_DATA.flatMap((sport, idx) => {
-        const items: ExplorePost[] = [];
-        items.push({
+        const items: ExplorePost[] = [{
           id: `${sport.id}-photo`,
           type: 'photo',
-          sport: sport,
+          sport,
           image: sport.image,
           title: `${sport.name} Anı`,
           likes: Math.floor(Math.random() * 1000),
           comments: [
-            { id: '1', userId: 'u1', userName: 'pro_player', text: 'Harika bir kare! 🔥', timestamp: new Date().toISOString() },
-            { id: '2', userId: 'u2', userName: 'coach_x', text: 'Teknik mükemmel görünüyor.', timestamp: new Date().toISOString() }
+            { id: '1', userId: 'u1', userName: 'pro_player', text: 'Harika bir kare! 🔥', timestamp: new Date().toISOString() }
           ]
-        });
+        }];
         if (idx % 2 === 0) {
           items.push({
             id: `${sport.id}-video`,
             type: 'video',
-            sport: sport,
+            sport,
             image: sport.image,
             title: `${sport.name} Highlights`,
             likes: Math.floor(Math.random() * 5000),
-            comments: [
-              { id: '3', userId: 'u3', userName: 'fan_01', text: 'Nerede burası?', timestamp: new Date().toISOString() }
-            ]
-          });
-        }
-        if (idx % 3 === 0) {
-          items.push({
-            id: `${sport.id}-text`,
-            type: 'text',
-            sport: sport,
-            content: `${sport.name} hakkında yeni bir makale: Sporun geleceği ve teknoloji entegrasyonu üzerine derin bir analiz.`,
-            title: `${sport.name} Analizi`,
-            likes: Math.floor(Math.random() * 500),
-            comments: [
-              { id: '4', userId: 'u4', userName: 'athlete_life', text: 'Motivasyon kaynağı 👏', timestamp: new Date().toISOString() }
-            ]
+            comments: []
           });
         }
         return items;
@@ -392,15 +383,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const hydratedExplore = await Promise.all(initialExplore.map(async (item) => {
         if (item.type === 'video') {
           const video = await getShortVideo(`${item.sport.name} highlights`);
-          if (video) return { ...item, videoUrl: video };
+          return video ? { ...item, videoUrl: video } : item;
         } else if (item.type === 'text') {
-          const img = await getImage(`${item.sport.name} sports abstract background`);
-          if (img) return { ...item, image: img };
+          const img = await getImage(`${item.sport.name} sports background`);
+          return img ? { ...item, image: img } : item;
         }
         return item;
       }));
       setExplorePosts(hydratedExplore);
-
       setIsAppLoading(false);
     };
 
@@ -751,25 +741,25 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     console.log(`Transaction ${transactionId} reported. Notifying relevant department...`);
   };
 
-  const t = (key: string) => {
+  const t = React.useCallback((key: string) => {
     return LANGUAGES[language][key] || key;
-  };
+  }, [language]);
 
-  const showToast = (msg: string) => {
+  const showToast = React.useCallback((msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3000);
-  };
+  }, []);
 
-  const updateCurrentUser = (data: Partial<User>) => {
+  const updateCurrentUser = React.useCallback((data: Partial<User>) => {
     setCurrentUser(prev => ({ 
       ...prev, 
       ...data,
       followedClubs: data.followedClubs || prev.followedClubs || [],
       clubMemberships: data.clubMemberships || prev.clubMemberships || []
     }));
-  };
+  }, []);
 
-  const likeExplorePost = (postId: string) => {
+  const likeExplorePost = React.useCallback((postId: string) => {
     setExplorePosts(prev => prev.map(post => {
       if (post.id === postId) {
         const isLiked = !post.isLiked;
@@ -781,9 +771,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
       return post;
     }));
-  };
+  }, []);
 
-  const addExploreComment = (postId: string, text: string) => {
+  const addExploreComment = React.useCallback((postId: string, text: string) => {
     if (!text.trim()) return;
     const newComment: ExploreComment = {
       id: Math.random().toString(36).substr(2, 9),
@@ -802,7 +792,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return post;
     }));
     showToast('Yorumunuz eklendi');
-  };
+  }, [currentUser, showToast]);
 
   const repostPost = (postId: string) => {
     const post = posts.find(p => p.id === postId);
@@ -1039,55 +1029,74 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast('Yorum silindi.');
   };
 
+  const contextValue = React.useMemo(() => ({
+    isAuthenticated, setIsAuthenticated,
+    currentUser, setCurrentUser,
+    settings, updateSetting,
+    language, setLanguage,
+    accentColor, setAccentColor,
+    activeTab, setActiveTab,
+    activeOverlay, setActiveOverlay,
+    activeSheet, setActiveSheet,
+    activeCourtId, setActiveCourtId,
+    courtModalMode, setCourtModalMode,
+    activeClubId, setActiveClubId,
+    activePostId, setActivePostId,
+    activeMatchId, setActiveMatchId,
+    activeBookingId, setActiveBookingId,
+    activeProfileUserId, setActiveProfileUserId,
+    isMessageWindowOpen, setIsMessageWindowOpen,
+    bookings, bookCourt, bookMultiplePositions, cancelBooking,
+    messages, sendMessage,
+    deductVtCoin, reportTransaction,
+    updateBooking,
+    t,
+    addXp,
+    followUser,
+    unfollowUser,
+    savePost,
+    createMateGroup,
+    addMateToGroup,
+    logout,
+    toastMessage, showToast,
+    showInsufficientBalancePrompt, setShowInsufficientBalancePrompt,
+    isSidebarCollapsed, setIsSidebarCollapsed,
+    updateCurrentUser,
+    activeProfileTab, setActiveProfileTab,
+    courtViewMode, setCourtViewMode,
+    chatList, setChatList,
+    notifications, setNotifications, markNotificationAsRead, clearAllNotifications,
+    pendingStoryMedia, setPendingStoryMedia,
+    posts, setPosts, isAppLoading, courts, setCourts, matches, setMatches, sportsData, setSportsData,
+    repostPost, likePost, togglePinPost, refreshFeed, getVideo, getShortVideo, getImage, getTeamLogo,
+    permissions, requestPermission,
+    activePermissionRequest, setActivePermissionRequest,
+    predictMatch, syncHealthData, runScoutAnalysis,
+    followClub, unfollowClub, requestClubMembership, leaveClubMembership,
+    addUserReview, deleteUserReview,
+    explorePosts, setExplorePosts, likeExplorePost, addExploreComment,
+    createAutomaticMatchGroup, sendChallenge, updateMessageAction
+  }), [
+    isAuthenticated, currentUser, settings, language, accentColor, activeTab, 
+    activeOverlay, activeSheet, activeCourtId, courtModalMode, activeClubId, 
+    activePostId, activeMatchId, activeBookingId, activeProfileUserId, 
+    isMessageWindowOpen, bookings, messages, toastMessage, 
+    showInsufficientBalancePrompt, isSidebarCollapsed, activeProfileTab, 
+    courtViewMode, chatList, notifications, pendingStoryMedia, posts, 
+    isAppLoading, courts, matches, sportsData, explorePosts, permissions, 
+    activePermissionRequest, t, showToast, updateCurrentUser, likeExplorePost, 
+    addExploreComment, bookCourt, bookMultiplePositions, cancelBooking, 
+    sendMessage, deductVtCoin, reportTransaction, updateBooking, addXp, 
+    followUser, unfollowUser, savePost, createMateGroup, addMateToGroup, 
+    logout, markNotificationAsRead, clearAllNotifications, repostPost, 
+    likePost, togglePinPost, refreshFeed, predictMatch, syncHealthData, 
+    runScoutAnalysis, followClub, unfollowClub, requestClubMembership, 
+    leaveClubMembership, addUserReview, deleteUserReview, 
+    createAutomaticMatchGroup, sendChallenge, updateMessageAction
+  ]);
+
   return (
-    <AppContext.Provider value={{
-      isAuthenticated, setIsAuthenticated,
-      currentUser, setCurrentUser,
-      settings, updateSetting,
-      language, setLanguage,
-      accentColor, setAccentColor,
-      activeTab, setActiveTab,
-      activeOverlay, setActiveOverlay,
-      activeSheet, setActiveSheet,
-      activeCourtId, setActiveCourtId,
-      courtModalMode, setCourtModalMode,
-      activeClubId, setActiveClubId,
-      activePostId, setActivePostId,
-      activeMatchId, setActiveMatchId,
-      activeBookingId, setActiveBookingId,
-      activeProfileUserId, setActiveProfileUserId,
-      isMessageWindowOpen, setIsMessageWindowOpen,
-      bookings, bookCourt, bookMultiplePositions, cancelBooking,
-      messages, sendMessage,
-      deductVtCoin, reportTransaction,
-      updateBooking,
-      t,
-      addXp,
-      followUser,
-      unfollowUser,
-      savePost,
-      createMateGroup,
-      addMateToGroup,
-      logout,
-      toastMessage, showToast,
-      showInsufficientBalancePrompt, setShowInsufficientBalancePrompt,
-      isSidebarCollapsed, setIsSidebarCollapsed,
-      updateCurrentUser,
-      activeProfileTab, setActiveProfileTab,
-      courtViewMode, setCourtViewMode,
-      chatList, setChatList,
-      notifications, setNotifications, markNotificationAsRead, clearAllNotifications,
-      pendingStoryMedia, setPendingStoryMedia,
-      posts, setPosts, isAppLoading, courts, setCourts, matches, setMatches, sportsData, setSportsData,
-      repostPost, likePost, togglePinPost, refreshFeed, getVideo, getShortVideo, getImage, getTeamLogo,
-      permissions, requestPermission,
-      activePermissionRequest, setActivePermissionRequest,
-      predictMatch, syncHealthData, runScoutAnalysis,
-      followClub, unfollowClub, requestClubMembership, leaveClubMembership,
-      addUserReview, deleteUserReview,
-      explorePosts, setExplorePosts, likeExplorePost, addExploreComment,
-      createAutomaticMatchGroup, sendChallenge, updateMessageAction
-    }}>
+    <AppContext.Provider value={contextValue}>
       {children}
     </AppContext.Provider>
   );

@@ -1,3 +1,20 @@
+/**
+ * PURPOSE:
+ * Kullanıcıların yeni içerikler (video, fotoğraf, metin) ve spor branşları keşfetmesini sağlayan ana bileşen.
+ * 
+ * WHY:
+ * Kullanıcıların sadece takip ettikleri kişilerin değil, platformdaki popüler ve ilgi çekici
+ * diğer içeriklere de ulaşabilmesi için bir "Keşfet" (Explore) ekranı sunar.
+ * 
+ * HOW:
+ * - `explorePosts` verisini `AppContext`'ten alır.
+ * - `selectedTag` (hashtag) ve `contentType` (video, fotoğraf, metin) state'leri ile içerikleri filtreler.
+ * - İçerikleri Pinterest benzeri (masonry) bir grid yapısında listeler.
+ * - Bir içeriğe tıklandığında, detayları tam ekran bir modal içinde gösterir.
+ * 
+ * CONTEXT:
+ * Alt navigasyondan (BottomNav) veya yan menüden (Sidebar) "Keşfet" sekmesine tıklandığında açılır.
+ */
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
@@ -12,6 +29,10 @@ import { SPORTS_DATA } from '@/constants';
 
 const TRENDING_HASHTAGS = SPORTS_DATA.slice(0, 12).map(s => `#${s.id.toLowerCase().replace(/\s+/g, '')}`);
 
+/**
+ * PURPOSE:
+ * Keşfet ekranı bileşeni. İçerikleri filtreleme ve listeleme işlevlerini yönetir.
+ */
 export const Explore: React.FC = () => {
   const { showToast, t, getVideo, sportsData, explorePosts, likeExplorePost, addExploreComment } = useAppContext();
   const [selectedSport, setSelectedSport] = useState<ExplorePost | null>(null);

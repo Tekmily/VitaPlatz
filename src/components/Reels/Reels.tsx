@@ -1,3 +1,20 @@
+/**
+ * PURPOSE:
+ * Kısa video içeriklerinin (Reels/TikTok benzeri) dikey olarak kaydırılarak izlendiği bileşen.
+ * 
+ * WHY:
+ * Kullanıcıların platformdaki video içeriklerini tam ekran ve kesintisiz bir deneyimle
+ * tüketmesini sağlamak için kullanılır.
+ * 
+ * HOW:
+ * - `posts` verisinden `type === 'reel'` olanları filtreler.
+ * - CSS Scroll Snap (`snap-y snap-mandatory`) kullanarak videolar arasında pürüzsüz geçiş sağlar.
+ * - Her bir video için `ReelsPlayer` bileşenini kullanır.
+ * - Sağ tarafta etkileşim butonları (beğen, yorum, paylaş), alt tarafta ise kullanıcı ve içerik bilgileri yer alır.
+ * 
+ * CONTEXT:
+ * Alt navigasyondan (BottomNav) veya yan menüden (Sidebar) "Reels" sekmesine tıklandığında açılır.
+ */
 import React from 'react';
 import { motion } from 'motion/react';
 import { 
@@ -17,6 +34,10 @@ import { Avatar, Button } from '../ui/UI';
 import { useAppContext } from '@/context/AppContext';
 import { cn, formatNumber } from '@/lib/utils';
 
+/**
+ * PURPOSE:
+ * Reels (Kısa Video) akış bileşeni.
+ */
 export const Reels: React.FC = () => {
   const { showToast, currentUser, posts, likePost, setActiveSheet, setActivePostId, setActiveTab } = useAppContext();
   const reels = posts.filter(p => p.type === 'reel');

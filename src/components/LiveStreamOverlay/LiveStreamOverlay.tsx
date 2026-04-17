@@ -1,3 +1,19 @@
+/**
+ * PURPOSE:
+ * Kullanıcıların kendi canlı yayınlarını başlatmasını ve yönetmesini sağlayan modal bileşeni.
+ * 
+ * WHY:
+ * Kullanıcıların takipçileriyle veya diğer üyelerle anlık olarak etkileşime girmesi için
+ * yayın öncesi hazırlık (başlık, kategori, ses/efekt seçimi) ve yayın ekranı arayüzü sunar.
+ * 
+ * HOW:
+ * - Kamera (`permissions.camera`) iznine ihtiyaç duyar; yoksa doğrudan `setActivePermissionRequest('camera')` ile izin ister.
+ * - `isLive` state'i ile hazırlık sekmesi ile aktif yayın sekmesi arasında geçiş yapar.
+ * - Aktif yayında `viewers` (izleyici) ve `messages` (chat) gibi değerleri `setInterval` ile simüle eder.
+ * 
+ * CONTEXT:
+ * `CreateMenu` üzerinden "Canlı Yayın Başlat" seçeneğine tıklandığında açılır.
+ */
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Radio, Users, MessageSquare, Heart, Share2, Settings, Mic, Camera, Zap, Trophy, ShieldCheck, Music, Sparkles } from 'lucide-react';
@@ -5,6 +21,10 @@ import { useAppContext } from '@/context/AppContext';
 import { Button, Avatar } from '../ui/UI';
 import { cn } from '@/lib/utils';
 
+/**
+ * PURPOSE:
+ * Canlı yayın başlatma ve yönetim modalı.
+ */
 export const LiveStreamOverlay: React.FC = () => {
   const { setActiveOverlay, showToast, currentUser, accentColor, permissions, setActivePermissionRequest } = useAppContext();
   const [isStarting, setIsStarting] = useState(false);

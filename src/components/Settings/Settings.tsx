@@ -1,3 +1,18 @@
+/**
+ * PURPOSE:
+ * Kullanıcının uygulama içi tercihlerini (tema, dil, bildirim, gizlilik vb.) yönettiği ayarlar paneli.
+ * 
+ * WHY:
+ * Kişiselleştirilmiş bir kullanıcı deneyimi sunmak, erişilebilirlik seçeneklerini (azaltılmış hareket vb.)
+ * ve gizlilik kontrollerini tek bir merkezden yönetmek için kullanılır.
+ * 
+ * HOW:
+ * - `AppContext` üzerinden `settings`, `language`, `accentColor` gibi global durumları okur ve günceller (`updateSetting`).
+ * - Modüler bir yapı (`Section`, `ToggleRow` bileşenleri) kullanarak ayarları kategorize eder (Görünüm, Bildirimler, Gizlilik vb.).
+ * 
+ * CONTEXT:
+ * Yan menüden (Sidebar), üst menüden (Topbar) veya profil ekranından tıklandığında modal (overlay) olarak açılır.
+ */
 import React from 'react';
 import { motion } from 'motion/react';
 import { X, Moon, Sun, Bell, Lock, PlayCircle, Accessibility, ChevronRight } from 'lucide-react';
@@ -6,6 +21,10 @@ import { SettingsState, LanguageCode, LANGUAGES } from '@/types';
 import { Button, Select, Toggle } from '../ui/UI';
 import { cn } from '@/lib/utils';
 
+/**
+ * PURPOSE:
+ * Ayarlar yönetim modalı.
+ */
 export const Settings: React.FC = () => {
   const { settings, updateSetting, language, setLanguage, accentColor, setAccentColor, setActiveOverlay, showToast, setActiveProfileTab, setActiveProfileUserId, currentUser, t } = useAppContext();
 

@@ -1,3 +1,21 @@
+/**
+ * PURPOSE:
+ * Kullanıcıların uygulamaya giriş yapması, yeni hesap oluşturması (kayıt) ve şifre sıfırlama 
+ * işlemlerini gerçekleştirdiği merkezi kimlik doğrulama (auth) bileşenidir.
+ * 
+ * WHY:
+ * Kullanıcı kimliğini doğrulamadan uygulamanın ana içeriğine erişimi engellemek;
+ * farklı rol türleri (Tutturucu, Marka, Kulüp vb.) için dinamik olarak özelleşen kayıt akışları sunmak.
+ * 
+ * HOW:
+ * - `step` state'i ile giriş ve çok aşamalı kayıt adımlarını (temel bilgiler, rol seçimi, profil detayları, ödeme vb.) yönetir.
+ * - Form doğrulama (validation) işlemleri için `errors` state'ini kullanır.
+ * - İş süreçlerinde (örneğin işletme hesapları için) abonelik ödemesi `processSecurePayment` ile simüle edilir.
+ * - `AppContext` üzerinden `setIsAuthenticated` ve `setCurrentUser` ile global state'i güncelleyerek ana akışa yönlendirir.
+ * 
+ * CONTEXT:
+ * Uygulama ilk açıldığında (`isAuth` false ise) tam ekran olarak görünür.
+ */
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ChevronRight, ArrowLeft, Eye, EyeOff, Info, AlertCircle, CheckCircle2, Palette, Sparkles, Camera, Image as ImageIcon, CreditCard, Lock, ShieldCheck } from 'lucide-react';

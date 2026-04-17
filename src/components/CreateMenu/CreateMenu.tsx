@@ -1,9 +1,29 @@
+/**
+ * PURPOSE:
+ * Kullanıcıların yeni içerik oluşturmak için seçenekleri gördüğü merkezi menü bileşeni.
+ * 
+ * WHY:
+ * Gönderi, Reels, Canlı Yayın, Hikaye veya AI Scout gibi farklı oluşturma/etkileşim
+ * araçlarına tek bir noktadan hızlı erişim sağlamak için kullanılır.
+ * 
+ * HOW:
+ * - `options` dizisi ile menü öğelerini tanımlar.
+ * - Her bir seçenek tıklandığında `setActiveOverlay` ile ilgili oluşturma ekranını açar.
+ * - Animasyonlu (motion) ve kategorize edilmiş (Sosyal, Medya, AI) bir arayüz sunar.
+ * 
+ * CONTEXT:
+ * Alt navigasyondan (BottomNav) ortadaki "+" (Oluştur) butonuna tıklandığında açılır.
+ */
 import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, PlaySquare, Radio, PlusSquare, Image, Video, Camera, Mic, Zap, Trophy, Users, Brain } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
 
+/**
+ * PURPOSE:
+ * İçerik oluşturma menüsü bileşeni.
+ */
 export const CreateMenu: React.FC = () => {
   const { setActiveOverlay, showToast, accentColor } = useAppContext();
 

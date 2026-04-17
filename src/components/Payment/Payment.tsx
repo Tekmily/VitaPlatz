@@ -1,3 +1,20 @@
+/**
+ * PURPOSE:
+ * Kullanıcıların VtCoin bakiyelerini yönettiği, bakiye yükleme (Top-Up) ve çekme (Withdraw) işlemlerini yaptığı cüzdan bileşeni.
+ * 
+ * WHY:
+ * Platform içi harcamalar (tesis kiralama, etkinliklere katılma) için sanal para birimi olan
+ * VtCoin'in yönetilmesini sağlar. Ayrıca işlem geçmişini gösterir.
+ * 
+ * HOW:
+ * - `currentUser.VtCoinBalance` ve `currentUser.transactions` verilerini kullanır.
+ * - `processSecurePayment` servisi ile (simüle edilmiş) güvenli ödeme işlemlerini gerçekleştirir.
+ * - Kredi kartı formatlama (`formatCardNumber`, `formatExpiry`) işlevlerini içerir.
+ * - İşlem geçmişini filtreleme ('all', 'purchase', 'refund') özelliği sunar.
+ * 
+ * CONTEXT:
+ * Alt navigasyondan (BottomNav) veya yan menüden (Sidebar) "Cüzdan/Ödeme" sekmesine tıklandığında açılır.
+ */
 import React, { useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Wallet, CreditCard, ArrowUpRight, ArrowDownLeft, Zap, Trophy, Diamond, History, Clock, Search, Filter, RefreshCcw, CheckCircle2, AlertCircle, X, Lock } from 'lucide-react';
@@ -6,6 +23,10 @@ import { Button, Badge } from '../ui/UI';
 import { formatCurrency, cn } from '@/lib/utils';
 import { processSecurePayment } from '@/services/paymentService';
 
+/**
+ * PURPOSE:
+ * Ödeme ve Cüzdan yönetimi bileşeni.
+ */
 export const Payment: React.FC = () => {
   const { currentUser, showToast, updateCurrentUser, setActiveTab, accentColor } = useAppContext();
   const [filter, setFilter] = useState<'all' | 'purchase' | 'refund'>('all');

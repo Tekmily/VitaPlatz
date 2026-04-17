@@ -1,69 +1,45 @@
-# Bileşen Haritası (Component Map)
+# 📄 COMPONENT_MAP.md
 
-Bu doküman, uygulamadaki ana bileşenleri, hiyerarşilerini ve görevlerini açıklamaktadır.
+## Bileşen İlişkileri ve Görev Dağılımı
 
-## 1. Kök Bileşenler
+Uygulama, hiyerarşik bir bileşen yapısına sahiptir. `App.tsx` merkezi bir orkestratör görevi görür.
 
-- **`App` (`src/App.tsx`)**: Uygulamanın ana konteyneri. Routing mantığını, overlay'leri ve genel layout'u (Sidebar, Topbar) yönetir.
-- **`AppProvider` (`src/context/AppContext.tsx`)**: Tüm global state'i ve iş mantığını (business logic) barındıran Context Provider.
+### 🔝 Üst Seviye Bileşenler (Container Components)
 
-## 2. Layout ve Navigasyon Bileşenleri
+-   **`App`**: Temel sarmalayıcı. `AppProvider`'ı başlatır.
+-   **`AppContent`**: Global state'e (Context) bağlı ana içerik yöneticisi.
+-   **`LoadingScreen`**: Uygulama açılış animasyonu.
 
-- **`Navigation/`**
-  - **`Sidebar`**: Masaüstü görünümde sol tarafta yer alan ana menü.
-  - **`Topbar`**: Üst bilgi çubuğu (Logo, bildirimler, profil kısayolu).
-  - **`BottomNav`**: Mobil görünümde alt tarafta yer alan ana menü.
-- **`SidebarToggleButton`**: Sidebar'ı daraltıp genişletmeye yarayan buton.
+### 🧭 Navigasyon Grubu
 
-## 3. Ana Sekme Bileşenleri (Tab Content)
+-   **`Sidebar`**: Masaüstü ana menüsü.
+-   **`Topbar`**: Bildirimler, arama ve ayarlar ikonlarını barındıran üst bar.
+-   **`BottomNav`**: Mobil ana menü.
+-   **`SidebarToggleButton`**: Sidebar'ı daraltıp genişleten dinamik buton.
 
-Bu bileşenler `App.tsx` içinde `activeTab` state'ine göre render edilir.
+### 📦 Sekme Bileşenleri (Tab Screens)
 
-- **`Feed`**: Ana sayfa akışı. Kullanıcıların gönderilerini listeler.
-- **`Explore`**: Keşfet sayfası. Popüler içerikleri ve yeni kullanıcıları gösterir.
-- **`Matches`**: Maçlar sayfası. Yaklaşan, canlı ve geçmiş maçları listeler.
-- **`Courts`**: Kortlar sayfası. Harita veya liste görünümünde kortları gösterir.
-- **`Clubs`**: Kulüpler sayfası. Kullanıcının takip ettiği veya katılabileceği kulüpleri listeler.
-- **`Leaderboard`**: Liderlik tablosu. Kullanıcıların puanlarına göre sıralamasını gösterir.
-- **`AIScout`**: Yapay zeka destekli yetenek analizi sayfası.
+-   **`Feed`**: Kullanıcı gönderileri ve hikayelerin listelendiği ana akış.
+-   **`Explore`**: Spor branşlarına göre kategorize edilmiş keşfet sayfası.
+-   **`Reels`**: Tam ekran dikey video akışı.
+-   **`Live`**: Canlı yayınların izlendiği ekran.
+-   **`Matches`**: Canlı skorlar ve yaklaşan maçlar.
+-   **`Courts`**: Harita veya liste görünümünde spor sahaları.
+-   **`Clubs`**: Takımlar ve kulüplerin keşfedildiği alan.
+-   **`Leaderboard`**: XP ve rütbe bazlı sıralama.
+-   **`Payment`**: Cüzdan yönetimi ve işlem geçmişi.
 
-## 4. Overlay ve Modal Bileşenleri
+### 🖼️ Modal ve Overlay Bileşenleri
 
-Bu bileşenler ana ekranın üzerine açılır (`activeOverlay` veya `activeSheet` ile yönetilir).
+-   **`UserProfile`**: Kullanıcı detayları ve ayarları.
+-   **`MatchDetails`**: Maç skorları, kadrolar ve tahminler.
+-   **`CourtDetailsModal`**: Saha detayları ve rezervasyon sihirbazı.
+-   **`AIScout`**: Yapay zeka analiz arayüzü.
+-   **`Notifications`**: Bildirim merkezi.
+-   **`MessageWindow`**: Sohbet arayüzü.
 
-- **`UserProfile`**: Kullanıcı profil detaylarını gösterir.
-- **`ClubProfile`**: Kulüp detaylarını gösterir.
-- **`Settings`**: Uygulama ayarları (Tema, Dil, Bildirimler vb.).
-- **`Notifications`**: Bildirim listesini gösterir.
-- **`MessageWindow`**: Birebir veya grup mesajlaşma penceresi.
-- **`NewPostOverlay`**: Yeni gönderi oluşturma ekranı.
-- **`CourtDetailsModal`**: Seçilen kortun detaylarını ve rezervasyon ekranını gösterir.
-- **`MatchDetails`**: Seçilen maçın detaylarını gösterir.
-- **`CommentsSheet`**: Gönderi yorumlarını gösteren alt çekmece.
-- **`ShareSheet`**: İçerik paylaşma seçeneklerini gösteren alt çekmece.
-- **`InsufficientBalanceModal`**: Bakiye yetersiz olduğunda çıkan uyarı modalı.
+### 🛠️ Ortak UI Bileşenleri (Shared Assets)
 
-## 5. Alt Bileşenler (Sub-components)
-
-- **`Feed/`**
-  - **`PostCard`**: Tek bir gönderiyi gösteren kart bileşeni.
-  - **`StoryViewer`**: Hikayeleri gösteren bileşen.
-- **`Matches/`**
-  - **`MatchCard`**: Tek bir maçı özetleyen kart bileşeni.
-- **`Courts/`**
-  - **`CourtCard`**: Kort bilgilerini özetleyen kart bileşeni.
-- **`PlayerCard`**: Kullanıcıları listelerken kullanılan küçük profil kartı.
-
-## 6. Yönetici Bileşenleri (Admin Panels)
-
-- **`AdminPanels/`**
-  - **`SuperAdminPanel`**: En üst düzey sistem yöneticisi paneli.
-  - **`BusinessAdminPanel`**: İşletme (Kort sahibi) yöneticisi paneli.
-  - **`MediaPanel`**: Medya yönetimi paneli.
-- **`PlatzAdmin/`**: Özel yönetim işlemleri (İadeler, Transferler, Reklamlar vb.).
-
-## 7. Ortak/UI Bileşenleri (`src/components/ui/`)
-
-- **`Toast`**: Kısa süreli bildirim mesajları gösterir.
-- **`LoadingScreen`**: Uygulama ilk açılırken veya veri yüklenirken gösterilen ekran.
-- **`GridSkeleton`, `FeedSkeleton`**: Veri yüklenirken gösterilen iskelet (placeholder) ekranlar.
+-   **`Toast`**: Global bildirim mesajları.
+-   **`GridSkeleton`**: Yükleme durumları için ızgara iskeleti.
+-   **`VideoPlayer / MediaPlayer`**: Medya oynatma kontrolcüleri.

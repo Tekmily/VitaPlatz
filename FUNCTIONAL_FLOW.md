@@ -1,70 +1,33 @@
-# Fonksiyonel Akış (Functional Flow)
+# 📄 FUNCTIONAL_FLOW.md
 
-Bu doküman, uygulamanın nasıl çalıştığını ve kullanıcı aksiyonlarına göre veri/ekran akışını açıklamaktadır.
+## Uygulama İşleyişi ve Kullanıcı Akışları
 
-## 1. Uygulama Başlatma Akışı
+VitaPlatz, spor odaklı bir sosyal ağ ve saha kiralama platformudur. Aşağıda ana kullanıcı senaryolarının teknik akışı açıklanmıştır.
 
-1. **Giriş Noktası:** Kullanıcı uygulamayı açtığında `src/main.tsx` çalışır.
-2. **Context Provider:** `AppProvider` (`AppContext.tsx`) uygulamayı sarar ve global state'i başlatır. Mock veriler (kullanıcılar, kortlar, maçlar) state'e yüklenir.
-3. **App Bileşeni:** `src/App.tsx` render edilir.
-4. **Oturum Kontrolü:** `AppContext` içindeki `isAuthenticated` state'i kontrol edilir.
-   - Eğer `false` ise, `Auth` bileşeni (Giriş/Kayıt ekranı) gösterilir.
-   - Eğer `true` ise, ana uygulama arayüzü yüklenir.
+### 1. Başlangıç ve Oturum Yönetimi
+- **Aşılış**: Uygulama açıldığında `isAppLoading` state'i `true` olur ve `LoadingScreen` gösterilir.
+- **Medya Hazırlığı**: `AppContext` içindeki `useEffect` bloğu, demo verileri (`DEMO_POSTS`, `DEMO_COURTS`) için dış API'lerden gerçekçi görseller ve videolar çeker (`hydrateAllMedia`).
+- **Kimlik Doğrulama**: Kullanıcı giriş yapmamışsa `Auth` ekranı render edilir. Başarılı girişte `isAuthenticated` true olur ve `AppContent` yüklenir.
 
-## 2. Ana Ekran ve Navigasyon Akışı
+### 2. Gezinme (Navigation)
+- **Sekme Değişimi**: Kullanıcı alt menüden (BottomNav) veya yan menüden (Sidebar) bir sekmeye tıkladığında `activeTab` güncellenir.
+- **Animasyonlu Geçiş**: `App.tsx` içinde `motion.div` kullanılarak sekmeler arası yatay kaydırma animasyonu uygulanır.
+- **Swipe**: Mobil cihazlarda kullanıcı ekranı sağa/sola kaydırarak sekmeler arasında geçiş yapabilir (`useSwipe` hook).
 
-Uygulama, mobil ve masaüstü görünümlerine göre farklı navigasyon yapıları sunar:
-- **Masaüstü:** Sol tarafta `Sidebar`, üstte `Topbar`.
-- **Mobil:** Altta `BottomNav`, üstte `Topbar`.
+### 3. Saha Kiralama (Court Booking)
+- **Seçim**: Kullanıcı `Courts` sekmesinden bir sahaya tıklar. `activeCourtId` set edilir ve `CourtDetailsModal` açılır.
+- **Pozisyon Seçimi**: Kullanıcı bir pozisyona tıkladığında `PositionPopover` açılır.
+- **Ödeme**: Kullanıcı pozisyon seçip "Onayla" dediğinde `bookCourt` fonksiyonu tetiklenir:
+    1.  Bakiye kontrolü yapılır (`deductVtCoin`).
+    2.  Bakiye yeterliyse bakiye düşülür ve işlem geçmişine eklenir.
+    3.  `bookings` state'ine yeni rezervasyon eklenir.
+    4.  Sistem üzerinden onay mesajı gönderilir.
 
-Kullanıcı menülerden birine tıkladığında:
-1. `AppContext` içindeki `setActiveTab` fonksiyonu tetiklenir.
-2. `App.tsx` içindeki `renderContent` fonksiyonu, `activeTab` değerine göre ilgili bileşeni (Feed, Explore, Matches, vb.) render eder.
-3. Bileşenler `React.lazy` ile yüklendiği için, ilk tıklamada `Suspense` fallback (Yükleniyor...) gösterilir.
+### 4. Sosyal Etkileşim
+- **Paylaşım**: `NewPostOverlay` üzerinden kullanıcı yazı veya medya paylaşabilir. Paylaşılan içerik global `posts` state'ine eklenir.
+- **Takip**: Bir kullanıcı profilinde "Takip Et" butonuna tıklandığında `followUser` fonksiyonu çalışır ve `currentUser.following` dizisi güncellenir.
+- **Mesajlaşma**: `sendMessage` fonksiyonu, hem normal kullanıcılar arası mesajlaşmayı hem de sistem bildirimlerini yönetir.
 
-## 3. Overlay (Katman) Akışı
-
-Ana ekranın üzerine açılan tam ekran veya yarım ekran pencereler (Profil, Mesajlar, Ayarlar vb.) `activeOverlay` state'i ile yönetilir.
-
-1. Kullanıcı bir profile veya mesaja tıkladığında `setActiveOverlay('profile')` veya `setActiveOverlay('messaging')` çağrılır.
-2. `App.tsx` içindeki `AnimatePresence` bloğu, ilgili overlay bileşenini animasyonlu bir şekilde ekrana getirir.
-3. Kapatma butonuna basıldığında `setActiveOverlay('none')` çağrılır ve katman kapanır.
-
-## 4. Modal ve Sheet Akışı
-
-Daha küçük pop-up'lar ve alt çekmeceler (Bottom Sheets) için `activeSheet` ve özel modal state'leri kullanılır.
-
-- **Yorumlar:** `setActiveSheet('comments')` -> `CommentsSheet` bileşeni açılır.
-- **Paylaşım:** `setActiveSheet('share')` -> `ShareSheet` bileşeni açılır.
-- **Kort Detayı:** `setActiveCourtId(id)` -> `CourtDetailsModal` bileşeni açılır.
-
-## 5. Kullanıcı Etkileşim Akışları
-
-### 5.1. Gönderi Beğenme (Like)
-1. Kullanıcı kalp ikonuna tıklar.
-2. Bileşen, `AppContext`'ten `likePost(postId)` fonksiyonunu çağırır.
-3. `AppContext`, ilgili gönderiyi bulur, beğeni sayısını artırır/azaltır ve `posts` state'ini günceller.
-4. React, değişikliği algılar ve UI'ı günceller.
-
-### 5.2. Kort Rezervasyonu
-1. Kullanıcı `Courts` sekmesinden bir kort seçer.
-2. `CourtDetailsModal` açılır.
-3. Kullanıcı "Rezervasyon Yap" butonuna tıklar.
-4. `bookCourt(bookingData)` fonksiyonu çağrılır.
-5. Kullanıcının bakiyesi (VtCoin) kontrol edilir.
-   - Yetersizse: `showInsufficientBalancePrompt` tetiklenir ve uyarı modalı açılır.
-   - Yeterliyse: Bakiye düşülür, rezervasyon `bookings` state'ine eklenir ve başarı mesajı (`showToast`) gösterilir.
-
-### 5.3. Mesajlaşma
-1. Kullanıcı `Inbox` veya bir profil üzerinden "Mesaj Gönder"e tıklar.
-2. `MessageWindow` açılır.
-3. Kullanıcı mesaj yazar ve gönderir.
-4. `sendMessage(text, receiverId)` fonksiyonu çağrılır.
-5. Mesaj `messages` state'ine eklenir ve UI anında güncellenir.
-
-## 6. Veri Akışı (Data Flow)
-
-Uygulama şu an için büyük ölçüde istemci tarafında (client-side) çalışmaktadır.
-- **Okuma:** Bileşenler verileri `useAppContext()` hook'u üzerinden okur.
-- **Yazma:** Bileşenler verileri değiştirmek için yine `useAppContext()` içindeki fonksiyonları (örn. `updateCurrentUser`, `setPosts`) kullanır.
-- **Kalıcılık:** Gerçek bir veritabanı bağlantısı kurulana kadar veriler React state'inde (memory) tutulur. Sayfa yenilendiğinde veriler sıfırlanır (mock verilere döner).
+### 5. AI Scout (Yapay Zeka Analizi)
+- Kullanıcı mesajlaşma ekranında `@scout` anahtar kelimesini kullandığında sistem bunu algılar ve yapay zeka analiz yanıtı üretir.
+- `runScoutAnalysis` fonksiyonu, oyuncu performanslarını analiz etmek için kullanılır.

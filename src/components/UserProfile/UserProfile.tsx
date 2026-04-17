@@ -29,6 +29,15 @@ import { PlatzAdmin } from '../PlatzAdmin/PlatzAdmin';
 import { TrophyCabinet } from './TrophyCabinet';
 import { AccountHistoryModal } from './AccountHistoryModal';
 import { ReviewModal } from './ReviewModal';
+import { ProfilePosts } from './ProfilePosts';
+import { SettingsPanel } from './SettingsPanel';
+import { ProfileBookings } from './ProfileBookings';
+import { ProfileHealth } from './ProfileHealth';
+import { ProfileReviews } from './ProfileReviews';
+import { ProfileMates } from './ProfileMates';
+import { ProfileClubs } from './ProfileClubs';
+import { ProfileHistory } from './ProfileHistory';
+import { ProfileNotifications } from './ProfileNotifications';
 import { ScoutCard } from '../ScoutCard/ScoutCard';
 import { PlayerCard } from '../PlayerCard/PlayerCard';
 import { THEME_COLORS, SPORTS_DATA } from '@/constants';
@@ -141,38 +150,6 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
       reader.readAsDataURL(file);
     }
   };
-
-  const ToggleRow = ({ label, description, checked, onChange }: any) => (
-    <div className="flex items-center justify-between logo-style-item">
-      <div>
-        <div className="font-medium">{label}</div>
-        {description && <div className="text-xs text-text-primary/40 mt-1">{description}</div>}
-      </div>
-      <Toggle checked={checked} onChange={() => { onChange(); showToast('Ayar güncellendi'); }} />
-    </div>
-  );
-
-  const Section = ({ title, icon: Icon, children }: any) => (
-    <div className="mb-8">
-      <h3 className="text-lg font-bold mb-4 flex items-center gap-2 text-text-primary/80">
-        <Icon size={20} style={{ color: accentColor }} />
-        {title}
-      </h3>
-      <div className="space-y-4 bg-text-primary/5 cut-corner p-4">
-        {children}
-      </div>
-    </div>
-  );
-
-  const SettingRow = ({ label, description, control }: any) => (
-    <div className="flex items-center justify-between">
-      <div>
-        <div className="font-medium">{label}</div>
-        {description && <div className="text-xs text-text-primary/40 mt-1">{description}</div>}
-      </div>
-      {control}
-    </div>
-  );
 
   return (
     <motion.div
@@ -757,417 +734,15 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                 <PlayerCard user={displayUser} />
               </div>
             ) : activeTab === 'notifications' ? (
-                <div className="space-y-6 pb-20">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-lg font-bold flex items-center gap-2">
-                      <Bell size={20} style={{ color: accentColor }} />
-                      Bildirimler
-                    </h3>
-                    <Button variant="secondary" size="sm" onClick={() => clearAllNotifications()}>Tümünü Temizle</Button>
-                  </div>
-                  <div className="space-y-6">
-                    {(Object.entries(notifications.reduce((acc: Record<string, any[]>, notif) => {
-                      if (!acc[notif.type]) acc[notif.type] = [];
-                      acc[notif.type].push(notif);
-                      return acc;
-                    }, {})) as [string, any[]][]).map(([type, group]) => (
-                      <div key={type} className="space-y-2">
-                        <h3 className="text-xs font-bold text-text-primary/40 uppercase tracking-widest px-2">{t(type)}</h3>
-                        {group.map((notif) => (
-                          <div 
-                            key={notif.id} 
-                            onClick={() => {
-                              markNotificationAsRead(notif.id);
-                              showToast('Bildirim okundu');
-                            }}
-                            className={cn("flex items-start gap-3 p-3 rounded-xl transition-colors cursor-pointer", notif.read ? "hover:bg-text-primary/5" : "bg-text-primary/5 hover:bg-text-primary/10")}
-                          >
-                            <div className="relative">
-                              <Avatar src={`https://i.pravatar.cc/150?u=${notif.user}`} size="md" />
-                              <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-text-primary/10 rounded-full flex items-center justify-center border-2 border-bg-primary">
-                                {type === 'like' && <Heart size={16} className="text-red-500 fill-red-500" />}
-                                {type === 'comment' && <MessageCircle size={16} className="text-blue-500" />}
-                                {type === 'follow' && <UserPlus size={16} style={{ color: accentColor }} />}
-                                {type === 'match' && <Trophy size={16} className="text-yellow-500" />}
-                              </div>
-                            </div>
-                            <div className="flex-1">
-                              <p className="text-sm">
-                                <span className="font-bold">{notif.user}</span> {notif.text}
-                              </p>
-                              <span className="text-xs text-text-primary/40">{notif.time}</span>
-                            </div>
-                            {!notif.read && <div className="w-2 h-2 rounded-full mt-2" style={{ backgroundColor: accentColor }} />}
-                          </div>
-                        ))}
-                      </div>
-                    ))}
-                  </div>
-                </div>
+                <ProfileNotifications />
               ) : activeTab === 'followed-clubs' ? (
-              <div className="space-y-6 pb-20">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-lg font-bold flex items-center gap-2">
-                    <Shield size={20} style={{ color: accentColor }} />
-                    Taraftarı Olduğun Kulüpler
-                  </h3>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {DEMO_CLUBS.filter(t => (displayUser.followedClubs || []).includes(t.id)).map(team => (
-                    <div 
-                      key={team.id} 
-                      className="logo-style-card group cursor-pointer hover:border-[var(--accent-color)] transition-all"
-                      style={{ '--accent-color': accentColor } as any}
-                      onClick={() => {
-                        setActiveClubId(team.id);
-                        // Overlay is handled by App.tsx when activeClubId is set
-                      }}
-                    >
-                      <div className="flex items-center gap-4">
-                        <ClubLogo 
-                          teamName={team.name} 
-                          fallbackLogo={team.logo} 
-                          size="md" 
-                          className="group-hover:rotate-6 transition-transform" 
-                        />
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-1">
-                            <h4 className="font-bold text-white truncate">{team.name}</h4>
-                            {team.isVerified && (
-                              <div className="w-3 h-3 bg-blue-500 rounded-full flex items-center justify-center text-[6px] text-white shrink-0">
-                                ✓
-                              </div>
-                            )}
-                          </div>
-                          <div className="text-[10px] text-white/40 uppercase font-black tracking-widest">{team.branch}</div>
-                        </div>
-                        <div className="text-right">
-                          <div className="text-xs font-black" style={{ color: accentColor }}>{team.points}</div>
-                          <div className="text-[8px] text-white/40 uppercase font-bold">Puan</div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                  {displayUser.followedClubs.length === 0 && (
-                    <div className="col-span-full text-center py-20 logo-style-card">
-                      <Shield size={48} className="mx-auto text-text-primary/10 mb-4" />
-                      <p className="text-text-primary/40 italic font-medium">Henüz bir takımın taraftarı değilsiniz.</p>
-                    </div>
-                  )}
-                </div>
-              </div>
+                <ProfileClubs user={displayUser} accentColor={accentColor} />
             ) : activeTab === 'settings' ? (
-              <div className="space-y-6 pb-20">
-                <Section title="Görünüm & Dil" icon={Moon}>
-                  <div className="mb-4">
-                    <div className="font-medium mb-3">Tema</div>
-                    <div className="grid grid-cols-3 gap-2">
-                      {(['system', 'light', 'dark'] as const).map(t => (
-                        <button
-                          key={t}
-                          onClick={() => updateSetting('theme', t)}
-                          className={cn(
-                            "py-2 cut-corner text-xs font-bold border transition-all",
-                            settings.theme === t ? "" : "bg-text-primary/5 border-text-primary/10 text-text-primary/40 hover:bg-text-primary/10"
-                          )}
-                          style={settings.theme === t ? { backgroundColor: `${accentColor}33`, borderColor: accentColor, color: accentColor } : {}}
-                        >
-                          {t.charAt(0).toUpperCase() + t.slice(1)}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                  <ToggleRow 
-                    label="Animasyonlar" 
-                    checked={settings.animations} 
-                    onChange={() => updateSetting('animations', !settings.animations)} 
-                  />
-                  <div className="pt-4 mt-4 border-t border-text-primary/10">
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="font-medium">Tema Rengi</div>
-                      <div className="text-[10px] font-black uppercase tracking-widest text-text-primary/40">10 Renk</div>
-                    </div>
-                    <div className="flex gap-3 flex-wrap relative">
-                      {THEME_COLORS.map(color => (
-                        <button
-                          key={color.color}
-                          onClick={() => { setAccentColor(color.color); showToast('Tema rengi güncellendi'); }}
-                          className={cn(
-                            "theme-color-btn relative group flex items-center justify-center",
-                            accentColor === color.color ? "border-white scale-110 shadow-lg" : "border-transparent hover:scale-105 hover:border-white/20"
-                          )}
-                          style={{ backgroundColor: color.color }}
-                        >
-                          {accentColor === color.color && (
-                            <div className="w-1.5 h-1.5 bg-white rounded-full" />
-                          )}
-                          <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 text-[8px] font-black uppercase tracking-tighter opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap text-text-primary/60 z-10">
-                            {color.name}
-                          </div>
-                        </button>
-                      ))}
-                      <div className="relative">
-                        <button
-                          onClick={() => setShowColorPicker(!showColorPicker)}
-                          className="theme-color-btn relative group flex items-center justify-center border-white/20 hover:scale-105 hover:border-white/40 bg-text-primary/5"
-                        >
-                          <Palette size={14} className="text-text-primary/60" />
-                          <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 text-[8px] font-black uppercase tracking-tighter opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap text-text-primary/60 z-10">
-                            Özel Renk
-                          </div>
-                        </button>
-                        <AnimatePresence>
-                          {showColorPicker && (
-                            <motion.div
-                              initial={{ opacity: 0, scale: 0.9, y: 10 }}
-                              animate={{ opacity: 1, scale: 1, y: 0 }}
-                              exit={{ opacity: 0, scale: 0.9, y: 10 }}
-                              className="absolute top-full mt-2 left-0 z-50 bg-bg-card border border-white/10 p-3 rounded-2xl shadow-2xl flex flex-col gap-2"
-                            >
-                              <div className="text-[10px] font-black uppercase tracking-widest text-text-primary/40 mb-1">Renk Seç</div>
-                              <input 
-                                type="color" 
-                                value={accentColor}
-                                onChange={(e) => setAccentColor(e.target.value)}
-                                className="w-24 h-12 rounded-lg cursor-pointer bg-transparent border-none p-0"
-                              />
-                              <Button 
-                                variant="primary" 
-                                size="xs" 
-                                className="w-full mt-1"
-                                onClick={() => { setShowColorPicker(false); showToast('Özel renk uygulandı'); }}
-                              >
-                                Uygula
-                              </Button>
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="pt-4 mt-4 border-t border-text-primary/10">
-                    <div className="font-medium mb-3">Dil</div>
-                    <Select 
-                      value={language}
-                      onChange={(e) => { setLanguage(e.target.value as LanguageCode); showToast('Dil güncellendi'); }}
-                    >
-                      <option value="TR">🇹🇷 TR</option>
-                      <option value="EN">🇬🇧 EN</option>
-                      <option value="DE">🇩🇪 DE</option>
-                      <option value="ES">🇪🇸 ES</option>
-                      <option value="FR">🇫🇷 FR</option>
-                      <option value="RU">🇷🇺 RU</option>
-                      <option value="AR">🇸🇦 AR</option>
-                      <option value="ZH">🇨🇳 ZH</option>
-                    </Select>
-                  </div>
-                </Section>
-
-                <Section title="Bildirimler" icon={Bell}>
-                  <ToggleRow label="Push Bildirimleri" checked={settings.pushNotifications} onChange={() => updateSetting('pushNotifications', !settings.pushNotifications)} />
-                  <ToggleRow label="Mesaj Bildirimleri" checked={settings.dmNotifications} onChange={() => updateSetting('dmNotifications', !settings.dmNotifications)} />
-                  <ToggleRow label="Canlı Yayın Bildirimleri" checked={settings.liveNotifications} onChange={() => updateSetting('liveNotifications', !settings.liveNotifications)} />
-                </Section>
-
-                <Section title="Gizlilik" icon={Lock}>
-                  <ToggleRow label="Gizli Hesap" description="Sadece takipçilerin gönderilerini görebilir" checked={settings.privateAccount} onChange={() => updateSetting('privateAccount', !settings.privateAccount)} />
-                  <ToggleRow label="Çevrimiçi Durumu" checked={settings.onlineStatus} onChange={() => updateSetting('onlineStatus', !settings.onlineStatus)} />
-                </Section>
-
-                <Section title="Destek & Geri Bildirim" icon={MessageSquare}>
-                  <div className="flex items-center justify-between logo-style-item">
-                    <div>
-                      <div className="font-medium">Geri Bildirim Gönder</div>
-                      <div className="text-xs text-text-primary/40 mt-1">Uygulama hakkındaki düşüncelerinizi paylaşın</div>
-                    </div>
-                    <Button 
-                      variant="primary" 
-                      size="sm" 
-                      className="cut-corner-sm px-6"
-                      style={{ backgroundColor: accentColor }}
-                      onClick={() => setActiveOverlay('feedback')}
-                    >
-                      GÖNDER
-                    </Button>
-                  </div>
-                  <div className="h-px bg-text-primary/10 my-4" />
-                  <div className="flex items-center justify-between logo-style-item">
-                    <div>
-                      <div className="font-medium">Yardım Merkezi</div>
-                      <div className="text-xs text-text-primary/40 mt-1">Sıkça sorulan sorular ve destek</div>
-                    </div>
-                    <Button 
-                      variant="secondary" 
-                      size="sm" 
-                      className="cut-corner-sm px-6"
-                      onClick={() => setActiveOverlay('help-center')}
-                    >
-                      AÇ
-                    </Button>
-                  </div>
-                </Section>
-
-                <Section title="Hesap" icon={SettingsIcon}>
-                  <div className="flex items-center justify-between logo-style-item">
-                    <div>
-                      <div className="font-medium">Hesap Geçmişi</div>
-                      <div className="text-xs text-text-primary/40 mt-1">Tüm işlemlerinizi ve hareketlerinizi görüntüleyin</div>
-                    </div>
-                    <Button 
-                      variant="secondary" 
-                      size="sm" 
-                      className="cut-corner-sm"
-                      onClick={() => setShowHistoryModal(true)}
-                    >
-                      Görüntüle
-                    </Button>
-                  </div>
-                  <div className="h-px bg-text-primary/10 my-4" />
-                  <AccountHistoryModal 
-                    isOpen={showHistoryModal} 
-                    onClose={() => setShowHistoryModal(false)} 
-                    transactions={user.transactions || []} 
-                  />
-                  <Button 
-                    variant="primary" 
-                    className="w-full bg-red-500 hover:bg-red-600 text-text-primary gap-2 cut-corner"
-                    onClick={logout}
-                  >
-                    <LogOut size={18} /> {t('logout') || 'Oturumu Kapat'}
-                  </Button>
-                </Section>
-              </div>
+              <SettingsPanel />
             ) : activeTab === 'bookings' ? (
-              <div className="space-y-4 pb-20">
-                <h3 className="text-lg font-bold flex items-center gap-2">
-                  <Calendar size={20} style={{ color: accentColor }} />
-                  Aktif Rezervasyonlarım
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {bookings.filter(b => b.userId === currentUser.id).sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).map(booking => {
-                    const court = DEMO_COURTS.find(c => c.id === booking.courtId);
-                    return (
-                      <div key={booking.id} className="logo-style-card space-y-4 relative overflow-hidden group">
-                        {booking.status === 'cancelled' && (
-                          <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px] z-10 flex items-center justify-center">
-                            <span className="text-red-500 font-black uppercase tracking-widest text-xl rotate-12 border-4 border-red-500 px-4 py-2 rounded-xl">İPTAL EDİLDİ</span>
-                          </div>
-                        )}
-                        <div className="flex justify-between items-start">
-                          <div className="flex gap-3">
-                            <img src={court?.image} alt={court?.name} className="w-16 h-16 rounded-xl object-cover border border-white/10" />
-                            <div>
-                              <h4 className="font-bold text-base">{court?.name}</h4>
-                              <div className="text-[10px] text-text-primary/40 uppercase font-black">{court?.sport}</div>
-                              <div className="flex items-center gap-1 text-[10px] text-text-primary/60 mt-1">
-                                <MapPin size={10} /> {court?.location}
-                              </div>
-                            </div>
-                          </div>
-                          <div className="text-right">
-                            <div className="text-xs font-black" style={{ color: accentColor }}>{booking.price} VtC</div>
-                            <div className="text-[10px] text-text-primary/40">{new Date(booking.createdAt).toLocaleDateString()}</div>
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-2">
-                          <div className="logo-style-item !p-2">
-                            <div className="text-[8px] text-text-primary/40 uppercase font-black">Tarih & Saat</div>
-                            <div className="text-xs font-bold">{booking.date} • {booking.time}</div>
-                          </div>
-                          <div className="logo-style-item !p-2">
-                            <div className="text-[8px] text-text-primary/40 uppercase font-black">Pozisyon</div>
-                            <div className="text-xs font-bold">{booking.position}</div>
-                          </div>
-                        </div>
-
-                        <div className="logo-style-item !p-3 flex items-center justify-between group/code">
-                          <div>
-                            <div className="text-[8px] text-text-primary/40 uppercase font-black">Rezervasyon Kodu</div>
-                            <div className="text-sm font-mono font-bold tracking-widest" style={{ color: accentColor }}>{booking.bookingCode}</div>
-                          </div>
-                          <button 
-                            onClick={() => {
-                              navigator.clipboard.writeText(booking.bookingCode);
-                              showToast('Kod kopyalandı!');
-                            }}
-                            className="w-8 h-8 bg-white/5 hover:bg-white/10 rounded-lg flex items-center justify-center transition-all"
-                          >
-                            <Copy size={14} />
-                          </button>
-                        </div>
-
-                        {booking.status === 'confirmed' && (
-                          <div className="flex gap-2 pt-2">
-                            <Button 
-                              variant="secondary" 
-                              size="sm" 
-                              className="flex-1 text-[10px] gap-1.5 h-10 border-none bg-white/5 hover:bg-white/10"
-                              onClick={() => showToast('Rezervasyon askıya alındı. (Demo)')}
-                            >
-                              <PauseCircle size={14} /> ASKIYA AL
-                            </Button>
-                            <Button 
-                              variant="secondary" 
-                              size="sm" 
-                              className="flex-1 text-[10px] gap-1.5 h-10 border-none bg-red-500/10 hover:bg-red-500/20 text-red-500"
-                              onClick={() => setCancellingBookingId(booking.id)}
-                            >
-                              <Trash2 size={14} /> İPTAL ET
-                            </Button>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                  {bookings.filter(b => b.userId === currentUser.id).length === 0 && (
-                    <div className="col-span-full text-center py-20 logo-style-card">
-                      <Calendar size={48} className="mx-auto text-text-primary/10 mb-4" />
-                      <p className="text-text-primary/40 italic font-medium">Henüz bir rezervasyonunuz bulunmuyor.</p>
-                      <Button 
-                        variant="outline" 
-                        className="mt-4"
-                        style={{ borderColor: `${accentColor}4d`, color: accentColor }}
-                        onClick={() => { onClose(); setGlobalTab(5); }}
-                      >
-                        SAHALARI KEŞFET
-                      </Button>
-                    </div>
-                  )}
-                </div>
-              </div>
+              <ProfileBookings onDiscoverCourts={() => { onClose(); setGlobalTab(5); }} />
             ) : activeTab === 'history' ? (
-              <div className="space-y-4 pb-20">
-                <h3 className="text-lg font-bold flex items-center gap-2">
-                  <History size={20} style={{ color: accentColor }} />
-                  İşlem Geçmişi
-                </h3>
-                <div className="space-y-2">
-                  {displayUser.transactions?.map((tx: Transaction) => (
-                    <div key={tx.id} className="logo-style-card flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className={cn(
-                          "w-10 h-10 rounded-full flex items-center justify-center",
-                          tx.type === 'deposit' ? "" : "bg-red-500/10 text-red-500"
-                        )}
-                        style={tx.type === 'deposit' ? { backgroundColor: `${accentColor}1a`, color: accentColor } : {}}>
-                          {tx.type === 'deposit' ? <CreditCard size={18} /> : <History size={18} />}
-                        </div>
-                        <div>
-                          <div className="font-bold text-sm">{tx.description}</div>
-                          <div className="text-[10px] text-text-primary/40">{new Date(tx.timestamp).toLocaleDateString()}</div>
-                        </div>
-                      </div>
-                      <div className={cn("font-bold", tx.amount > 0 ? "" : "text-red-500")} style={tx.amount > 0 ? { color: accentColor } : {}}>
-                        {tx.amount > 0 ? '+' : ''}{tx.amount} VtC
-                      </div>
-                    </div>
-                  ))}
-                  {(!displayUser.transactions || displayUser.transactions.length === 0) && (
-                    <div className="text-center py-12 text-text-primary/20 italic">Henüz işlem bulunmuyor.</div>
-                  )}
-                </div>
-              </div>
+              <ProfileHistory transactions={displayUser.transactions || []} accentColor={accentColor} />
             ) : activeTab === 'ai-scout' ? (
               <div className="pb-20 space-y-8">
                 {displayUser.scoutStats && (
@@ -1203,143 +778,14 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                 </div>
               </div>
             ) : activeTab === 'health' ? (
-              <div className="pb-20 space-y-6">
-                <div className="logo-style-card flex items-center justify-between p-6">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-lime-primary/10 rounded-2xl flex items-center justify-center text-lime-primary">
-                      <Activity size={24} />
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-lg">Giyilebilir Teknoloji</h3>
-                      <p className="text-xs text-text-primary/40">Apple Health, Google Fit veya Garmin ile senkronize et</p>
-                    </div>
-                  </div>
-                  <Button 
-                    variant="primary" 
-                    className="gap-2"
-                    onClick={() => {
-                      const { syncHealthData } = useAppContext();
-                      syncHealthData?.();
-                    }}
-                  >
-                    <RefreshCcw size={16} /> Şimdi Senkronize Et
-                  </Button>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="logo-style-card p-6 flex flex-col items-center text-center">
-                    <div className="w-10 h-10 bg-blue-500/10 rounded-xl flex items-center justify-center text-blue-500 mb-3">
-                      <Zap size={20} />
-                    </div>
-                    <div className="text-2xl font-black">{displayUser.healthData?.steps || 0}</div>
-                    <div className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest">Adım</div>
-                  </div>
-                  <div className="logo-style-card p-6 flex flex-col items-center text-center">
-                    <div className="w-10 h-10 bg-red-500/10 rounded-xl flex items-center justify-center text-red-500 mb-3">
-                      <Flame size={20} />
-                    </div>
-                    <div className="text-2xl font-black">{displayUser.healthData?.calories || 0}</div>
-                    <div className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest">Kalori</div>
-                  </div>
-                  <div className="logo-style-card p-6 flex flex-col items-center text-center">
-                    <div className="w-10 h-10 bg-lime-primary/10 rounded-xl flex items-center justify-center text-lime-primary mb-3">
-                      <Clock size={20} />
-                    </div>
-                    <div className="text-2xl font-black">{displayUser.healthData?.activeMinutes || 0}</div>
-                    <div className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest">Aktif Dakika</div>
-                  </div>
-                </div>
-
-                {displayUser.healthData?.lastSync && (
-                  <p className="text-center text-[10px] text-text-primary/40 italic">
-                    Son senkronizasyon: {new Date(displayUser.healthData.lastSync).toLocaleString()}
-                  </p>
-                )}
-              </div>
+              <ProfileHealth user={displayUser} />
             ) : activeTab === 'reviews' ? (
-              <div className="p-6 space-y-6 pb-24">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-lg font-black uppercase tracking-widest italic flex items-center gap-2">
-                    <Star size={20} style={{ color: accentColor }} />
-                    Değerlendirmeler ({formatNumber(displayUser.reviews?.length || 0)})
-                  </h3>
-                  {!isOwnProfile && (
-                    <Button 
-                      variant="primary" 
-                      size="sm" 
-                      className="h-8 px-4 cut-corner text-[10px] font-black uppercase tracking-widest"
-                      onClick={() => setShowReviewModal(true)}
-                      style={{ backgroundColor: accentColor, color: 'black' }}
-                    >
-                      DEĞERLENDİR
-                    </Button>
-                  )}
-                </div>
-
-                {displayUser.reviews && displayUser.reviews.length > 0 ? (
-                  <div className="space-y-4">
-                    {displayUser.reviews.map((review: any) => {
-                      const reviewer = DEMO_USERS.find(u => u.id === review.reviewerId) || currentUser;
-                      return (
-                        <div key={review.id} className="bg-white/5 border border-white/10 rounded-2xl p-4 relative group">
-                          <div className="flex items-start justify-between mb-3">
-                            <div className="flex items-center gap-3">
-                              <Avatar src={reviewer.avatar} size="sm" />
-                              <div>
-                                <div className="text-xs font-black uppercase tracking-tight">{reviewer.name}</div>
-                                <div className="text-[8px] text-white/40 font-bold uppercase">{new Date(review.timestamp).toLocaleDateString()}</div>
-                              </div>
-                            </div>
-                            <div className="flex items-center gap-1">
-                              {Array.from({ length: 5 }).map((_, i) => (
-                                <Star 
-                                  key={i} 
-                                  size={10} 
-                                  className={cn(i < review.rating ? "text-yellow-400 fill-yellow-400" : "text-white/10")} 
-                                />
-                              ))}
-                            </div>
-                          </div>
-                          
-                          {review.tags && review.tags.length > 0 && (
-                            <div className="flex flex-wrap gap-1.5 mb-3">
-                              {review.tags.map((tag: string) => (
-                                <span key={tag} className="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-[8px] font-black uppercase tracking-widest text-white/60">
-                                  {tag}
-                                </span>
-                              ))}
-                            </div>
-                          )}
-
-                          {review.comment && (
-                            <p className="text-xs text-white/80 leading-relaxed italic">
-                              "{review.comment}"
-                            </p>
-                          )}
-
-                          {currentUser.id === review.reviewerId && review.comment && (
-                            <button 
-                              onClick={() => {
-                                if (confirm('Yorumunuzu silmek istediğinize emin misiniz? (Puanınız kalacaktır)')) {
-                                  deleteUserReview(review.id);
-                                }
-                              }}
-                              className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity text-red-500/40 hover:text-red-500"
-                            >
-                              <Trash2 size={14} />
-                            </button>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <div className="py-12 text-center bg-white/5 rounded-3xl border border-dashed border-white/10">
-                    <Star size={48} className="mx-auto mb-4 text-white/10" />
-                    <p className="text-white/40 text-xs font-bold uppercase tracking-widest">Henüz değerlendirme yapılmamış</p>
-                  </div>
-                )}
-              </div>
+              <ProfileReviews 
+                user={displayUser} 
+                isOwnProfile={isOwnProfile} 
+                accentColor={accentColor} 
+                onShowReviewModal={() => setShowReviewModal(true)} 
+              />
             ) : activeTab === 'player-card' ? (
               <div className="pb-20 flex flex-col items-center justify-center min-h-[400px] space-y-8">
                 <div className="relative group">
@@ -1368,46 +814,17 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                 <PlatzAdmin type="court" data={displayUser} />
               </div>
             ) : activeTab === 'mates' ? (
-              <div className="p-6">
-                <div className="flex justify-between items-center mb-4">
-                  <h3 className="font-bold">Gruplarım</h3>
-                  <Button variant="primary" size="sm" onClick={() => {
-                    const name = prompt('Grup Adı:');
-                    if (name) createMateGroup(name, 'Football');
-                  }}>Grup Oluştur</Button>
-                </div>
-                <div className="grid grid-cols-1 gap-4">
-                  {user.mateGroups?.map(group => (
-                    <div key={group.id} className="p-4 bg-text-primary/5 rounded-xl">
-                      <div className="font-bold">{group.name}</div>
-                      <div className="text-xs text-text-primary/60">{group.branch}</div>
-                      <div className="text-xs mt-2">{formatNumber(group.userIds.length)} arkadaş</div>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              <ProfileMates user={displayUser} />
             ) : (
-              <div className="grid grid-cols-4 sm:grid-cols-5 gap-1">
-                {(activeTab === 'posts' ? posts.filter(p => p.userId === displayUser.id) : posts.filter(p => (displayUser.savedPosts || []).includes(p.id))).map(post => (
-                  <div 
-                    key={post.id} 
-                    className="aspect-square bg-text-primary/5 flex items-center justify-center text-text-primary/20 relative overflow-hidden transition-transform duration-300 hover:scale-105 active:scale-[1.5] active:z-50 active:shadow-2xl cut-corner cursor-pointer origin-center"
-                    onClick={() => {
-                      setActivePostId(post.id);
-                      setGlobalTab(0);
-                      onClose?.();
-                    }}
-                  >
-                    {post.media ? <img src={post.media} className="w-full h-full object-cover" /> : <span className="text-[8px] p-1 text-center">{post.content.substring(0, 20)}</span>}
-                    
-                    {/* View Count Overlay */}
-                    <div className="absolute top-1 right-1 logo-style-overlay px-1.5 py-0.5 gap-1">
-                      <Activity size={8} style={{ color: accentColor }} />
-                      <span className="text-[8px] font-black text-white">{formatNumber(post.views || 0)}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <ProfilePosts 
+                posts={activeTab === 'posts' ? posts.filter(p => p.userId === displayUser.id) : posts.filter(p => (displayUser.savedPosts || []).includes(p.id))}
+                accentColor={accentColor}
+                onPostClick={(postId) => {
+                  setActivePostId(postId);
+                  setGlobalTab(0);
+                  onClose?.();
+                }}
+              />
             )}
           </div>
         </div>

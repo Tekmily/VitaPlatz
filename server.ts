@@ -1,18 +1,15 @@
 /**
  * PURPOSE:
- * Bu dosya, uygulamanın Express.js tabanlı backend sunucusunu tanımlar.
+ * VitaPlatz uygulamasının backend servislerini yöneten ana sunucu dosyasıdır.
  * 
  * WHY:
- * Hem API uç noktalarını (örneğin güvenli ödeme işlemleri) sunmak hem de
- * React uygulamasını (Vite middleware veya statik dosyalar aracılığıyla) servis etmek için gereklidir.
+ * Güvenli veri iletimi (RSA şifreleme), ödeme simülasyonu ve uygulamanın statik
+ * olarak servis edilmesi (Express/Vite entegrasyonu) için gereklidir.
  * 
  * HOW:
- * - Express.js kullanılarak bir HTTP sunucusu oluşturulur.
- * - RSA anahtar çifti oluşturularak güvenli veri iletişimi (şifreleme/çözme) sağlanır.
- * - Geliştirme ortamında Vite middleware, production ortamında statik dosya sunumu kullanılır.
- * 
- * CONTEXT:
- * Uygulamanın ana giriş noktasıdır (backend). `npm run dev` veya `npm start` ile tetiklenir.
+ * - RSA Public/Private key çifti oluşturur.
+ * - API endpoint'leri aracılığıyla şifrelenmiş ödeme verilerini işler.
+ * - Geliştirme ortamında Vite middleware'i kullanır, production'da 'dist' klasörünü sunar.
  */
 import express from "express";
 import { createServer as createViteServer } from "vite";
@@ -29,9 +26,6 @@ async function startServer() {
   /**
    * PURPOSE:
    * Güvenli iletişim için RSA anahtar çifti (Public/Private Key) oluşturur.
-   * 
-   * WHY:
-   * Ödeme bilgileri gibi hassas verilerin istemciden sunucuya şifrelenerek gönderilmesini sağlar.
    */
   const { publicKey, privateKey } = crypto.generateKeyPairSync("rsa", {
     modulusLength: 2048,
@@ -50,9 +44,6 @@ async function startServer() {
   /**
    * PURPOSE:
    * İstemciye public key'i (açık anahtar) döner.
-   * 
-   * CONTEXT:
-   * Frontend, hassas verileri şifrelemeden önce bu endpoint'ten public key'i alır.
    */
   app.get("/api/public-key", (req, res) => {
     res.json({ publicKey });
@@ -61,11 +52,6 @@ async function startServer() {
   /**
    * PURPOSE:
    * Şifrelenmiş ödeme verilerini alır, çözer ve işler.
-   * 
-   * HOW:
-   * - İstemciden gelen `encryptedData` alınır.
-   * - Sunucudaki `privateKey` kullanılarak veri çözülür (decrypt).
-   * - Çözülen veri konsola yazdırılır (simülasyon).
    */
   app.post("/api/process-payment", (req, res) => {
     try {
@@ -86,20 +72,18 @@ async function startServer() {
 
       const cardInfo = JSON.parse(decryptedData.toString());
 
-      console.log(`--- SECURE ${type ? type.toUpperCase() : 'PAYMENT'} DATA RECEIVED ---`);
-      console.log("Cardholder:", cardInfo.cardholderName);
-      console.log("Card Number (Masked):", cardInfo.cardNumber.replace(/\d(?=\d{4})/g, "*"));
-      console.log("Expiry:", cardInfo.expiry);
-      if (amount) console.log("Amount:", amount);
-      console.log("----------------------------");
+      // SECURITY: In a real app, integrate with a Payment Gateway (Stripe, Iyzico etc.)
+      console.log(`[PAYMENT] Processing: ${type || 'standard'} | Amount: ${amount || 0}`);
+      console.log(`[SECURE] Card: ${cardInfo.cardNumber.replace(/\d(?=\d{4})/g, "*")} | Holder: ${cardInfo.cardholderName}`);
 
       // Simulate saving to DB and bank communication
       res.json({ 
         success: true, 
-        message: "İşlem güvenli bir şekilde gerçekleştirildi ve banka onayı alındı." 
+        message: "İşlem güvenli bir şekilde gerçekleştirildi ve banka onayı alındı.",
+        transactionId: `TXN-${Date.now()}`
       });
     } catch (error) {
-      console.error("Decryption error:", error);
+      console.error("[SECURE] Decryption/Payment Failed:", error);
       res.status(500).json({ error: "Veri çözme hatası. Lütfen tekrar deneyin." });
     }
   });

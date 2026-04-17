@@ -14,8 +14,6 @@
  * CONTEXT:
  * Tüm bileşenler, servisler ve context dosyaları tarafından içe aktarılarak (import) kullanılır.
  */
-(window as any)._VITA_T = 'T';
-(window as any)._VITA_E = 'E';
 
 /**
  * PURPOSE:
@@ -163,7 +161,7 @@ export type MessageAction =
   | { type: 'match-invite'; matchId: string; courtId: string; time: string }
   | { type: 'challenge'; challengeType: '1v1' | 'skill'; branch: SportBranch; status: 'pending' | 'accepted' | 'declined' }
   | { type: 'poll'; pollType: 'mvp' | 'fairplay'; options: { userId: string; name: string; votes: number }[]; status: 'active' | 'finished' }
-  | { type: 'tactical-board'; boardData: any };
+  | { type: 'tactical-board'; imageData: string };
 
 export interface Chat {
   id: string | number;

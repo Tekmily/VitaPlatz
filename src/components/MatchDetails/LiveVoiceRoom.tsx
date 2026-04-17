@@ -1,3 +1,21 @@
+/**
+ * PURPOSE:
+ * Canlı maçlar ("Canlı Tribün") veya tamamlanmış maçlar ("Soyunma Odası") için
+ * sesli sohbet (audio room/Clubhouse benzeri) arayüzü sunar.
+ * 
+ * WHY:
+ * Kullanıcıların maç esnasında pozisyonları tartışması veya maç sonunda değerlendirme
+ * yapması için anlık sesli iletişim imkanı sağlar. Müsabaka heyecanını sosyal bir deneyime dönüştürür.
+ * 
+ * HOW:
+ * - `matchName` ve `type` proplarını alarak başlığı ve temayı belirler.
+ * - `activeSpeakers` ve `listeners` state'leri ile konuşmacı/dinleyici ayrımını görselleştirir.
+ * - Konuşan kullanıcıların ("isSpeaking") avatarlarında animasyonlu (ring-lime-primary) efektler uygular.
+ * - Alt çubukta (footer) mikrofonu aç/kapa (mute/unmute) kontrolleri sunar.
+ * 
+ * CONTEXT:
+ * `MatchDetails` modülü içerisinden, canlı veya bitmiş bir maçın detaylarına bakıldığında açılır.
+ */
 import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Mic, MicOff, Users, Shield, MessageSquare, Heart, Volume2 } from 'lucide-react';
@@ -10,6 +28,10 @@ interface LiveVoiceRoomProps {
   type?: 'live' | 'locker-room';
 }
 
+/**
+ * PURPOSE:
+ * Sesli sohbet odası arayüzü (Canlı Tribün / Soyunma Odası).
+ */
 export const LiveVoiceRoom: React.FC<LiveVoiceRoomProps> = ({ onClose, matchName, type = 'live' }) => {
   const [isMuted, setIsMuted] = React.useState(true);
   const [activeSpeakers] = React.useState([

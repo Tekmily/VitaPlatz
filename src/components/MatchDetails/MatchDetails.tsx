@@ -1,3 +1,20 @@
+/**
+ * PURPOSE:
+ * Planlanmış, canlı oynanan veya tamamlanmış bir maçın detaylarını gösteren modal bileşeni.
+ * 
+ * WHY:
+ * Kullanıcının maç skorunu, kadroları, istatistikleri görmesi; maç sırasında sesli sohbet 
+ * odasına (Voice Room) katılması veya maç sonu öne çıkanlar (Highlights) oluşturması için.
+ * 
+ * HOW:
+ * - `match` prop'u ile maç verisini alır.
+ * - Maçın durumuna (`status`: upcoming, live, finished) göre arayüzü şekillendirir (ör: canlıysa sesli oda açılır).
+ * - "Lejyoner Çağır" (Mercenary Request) özelliği ile eksik oyuncu arayışını simüle eder.
+ * - Alt bileşenleri (`LiveVoiceRoom`, `MatchHeroVoting`, `HighlightCreationModal`) yönetir.
+ * 
+ * CONTEXT:
+ * `Matches` bileşeninden bir maç kartına tıklandığında ekranın altından yukarı doğru açılır.
+ */
 import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Clock, MapPin, Users, Activity, Trophy, Share2, Bell, Star, ChevronRight, PlayCircle, MessageSquare, Heart, Zap, Target, AlertTriangle, Mic } from 'lucide-react';
@@ -14,6 +31,10 @@ interface MatchDetailsProps {
   onClose: () => void;
 }
 
+/**
+ * PURPOSE:
+ * Maç detayları modal bileşeni.
+ */
 export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) => {
   const { showToast, accentColor, requestPermission, permissions } = useAppContext();
   const [showHighlightModal, setShowHighlightModal] = React.useState(false);

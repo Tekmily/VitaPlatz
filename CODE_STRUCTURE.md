@@ -1,67 +1,36 @@
-# Proje Yapısı ve Mimari (Code Structure)
+# 📄 CODE_STRUCTURE.md
 
-Bu doküman, uygulamanın genel klasör yapısını, modüllerin görevlerini ve mimari kararlarını açıklamaktadır.
+## Proje Mimarisi ve Klasör Yapısı
 
-## 1. Genel Mimari
+VitaPlatz uygulaması, modern standartlara uygun, modüler ve ölçeklenebilir bir **React + Vite** mimarisi üzerine kurgulanmıştır. Uygulama, tip güvenliği için **TypeScript** ve stil yönetimi için **Tailwind CSS** kullanmaktadır.
 
-Uygulama, **React** (Vite) kullanılarak geliştirilmiş bir Single Page Application (SPA) yapısındadır.
-Backend olarak Express.js kullanılarak aynı proje içerisinde sunulmaktadır (`server.ts`).
-Proje, modüler bir yapıya sahip olup, bileşenler (components), durum yönetimi (context), servisler (services) ve yardımcı fonksiyonlar (lib/hooks) olarak ayrılmıştır.
+### 📂 Klasör Yapısı ve Görevleri
 
-## 2. Klasör Yapısı
+#### `src/`
+Uygulamanın tüm kaynak kodlarının bulunduğu ana dizindir.
 
-```
-/
-├── server.ts               # Express.js backend sunucusu (API ve Vite middleware)
-├── vite.config.ts          # Vite yapılandırma dosyası
-├── package.json            # Proje bağımlılıkları ve betikleri
-├── src/                    # Frontend kaynak kodları
-│   ├── App.tsx             # Ana uygulama bileşeni ve route/layout yönetimi
-│   ├── main.tsx            # React uygulama giriş noktası
-│   ├── index.css           # Global stiller (Tailwind CSS)
-│   ├── types.ts            # TypeScript tip tanımlamaları ve mock veriler
-│   ├── constants.ts        # Sabit değerler (örn. spor branşları, yapılandırmalar)
-│   ├── components/         # Yeniden kullanılabilir UI bileşenleri
-│   ├── context/            # React Context API ile global state yönetimi
-│   ├── hooks/              # Özel (custom) React hook'ları
-│   ├── lib/                # Yardımcı fonksiyonlar (utils, renk, güven puanı vb.)
-│   ├── services/           # Dış API servisleri (video, resim vb.)
-│   └── locales/            # Çoklu dil (i18n) destek dosyaları
-```
+*   **`components/`**: Uygulamanın yapı taşlarını oluşturan UI bileşenleri.
+    *   `Navigation/`: Sidebar, Topbar ve BottomNav gibi ana yönlendirme bileşenleri.
+    *   `Feed/`, `Explore/`, `Reels/`, `Matches/`, `Courts/`: Ana sekme içerikleri.
+    *   `ui/`: Buton, input, kart gibi atomik ve reusable bileşenler.
+    *   `AdminPanels/`: Farklı kullanıcı rolleri için yönetim panelleri (SuperAdmin, BusinessAdmin).
+*   **`context/`**: Uygulamanın global durum (state) yönetimi.
+    *   `AppContext.tsx`: Kullanıcı oturumu, tema, dil ve veri akışını yöneten merkezi context.
+*   **`services/`**: Dış dünya (API) ile olan iletişim.
+    *   `videoService.ts`: Pexels, Pixabay ve TheSportsDB entegrasyonları.
+    *   `encryptionService.ts`: RSA tabanlı veri şifreleme.
+*   **`hooks/`**: Özel React hook'ları.
+    *   `useSwipe.ts`: Dokunmatik cihazlar için kaydırma desteği.
+*   **`lib/`**: Yardımcı kütüphaneler ve yardımcı fonksiyonlar.
+    *   `utils.ts`: Tailwind class merge ve diğer utility fonksiyonlar.
+    *   `colorUtils.ts`: Dinamik tema rengi üretimi (palette generation).
+*   **`constants/`**: Sabit veriler.
+    *   Spor dalları, dil dosyaları ve konfigürasyonlar.
+*   **`types.ts`**: Tüm uygulamanın tip tanımları ve mock (demo) verileri.
 
-## 3. Klasörlerin Görevleri
+### 🏗️ Genel Mimari Kararlar
 
-### `src/components/`
-Tüm UI bileşenleri burada yer alır. Her bileşen kendi klasöründe, kendi stili ve mantığıyla birlikte bulunur.
-Önemli alt klasörler:
-- `Navigation/`: Sidebar, Topbar, BottomNav gibi yönlendirme bileşenleri.
-- `Feed/`, `Explore/`, `Reels/`: İçerik akışı bileşenleri.
-- `Auth/`: Kullanıcı giriş/kayıt işlemleri.
-- `AdminPanels/`: Yönetici panelleri (SuperAdmin, BusinessAdmin vb.).
-- `ui/`: Temel UI bileşenleri (butonlar, inputlar vb. - shadcn benzeri yapı).
-
-### `src/context/`
-Global durum yönetimi burada yapılır.
-- `AppContext.tsx`: Kullanıcı oturumu, tema, dil, aktif sekmeler, modal durumları gibi tüm global state'leri barındırır.
-
-### `src/hooks/`
-Tekrar kullanılabilir React hook'ları.
-- `useSwipe.ts`: Dokunmatik ekranlar için kaydırma (swipe) hareketlerini algılar.
-
-### `src/lib/`
-Uygulama genelinde kullanılan yardımcı fonksiyonlar.
-- `utils.ts`: Tailwind class'larını birleştirmek için `cn` fonksiyonu.
-- `colorUtils.ts`: Renk paleti oluşturma fonksiyonları.
-- `trustUtils.ts`: Güven puanı hesaplama ve küfür filtresi.
-
-### `src/services/`
-Dış kaynaklarla iletişim kuran servisler.
-- `videoService.ts`: Video ve görsel getirme işlemleri (Pexels API vb.).
-
-## 4. Mimari Kararlar
-
-- **State Management:** Redux yerine React Context API kullanılmıştır (`AppContext`). Bu, uygulamanın karmaşıklığını azaltır ve state'in merkezi bir yerden yönetilmesini sağlar.
-- **Styling:** Tailwind CSS kullanılmıştır. Utility-first yaklaşımı ile hızlı ve tutarlı bir tasarım sağlanmıştır.
-- **Routing:** React Router yerine, `AppContext` üzerinden `activeTab` ve `activeOverlay` gibi state'ler ile manuel bir routing/görünüm yönetimi yapılmıştır. Bu, SPA içinde daha hızlı geçişler ve özel animasyonlar sağlar.
-- **Lazy Loading:** `App.tsx` içerisinde `React.lazy` ve `Suspense` kullanılarak bileşenler ihtiyaç anında yüklenir (Code Splitting). Bu, ilk yükleme süresini (TTI) önemli ölçüde azaltır.
-- **Backend Entegrasyonu:** `server.ts` üzerinden Express.js ile API uç noktaları sunulur. Geliştirme ortamında Vite middleware olarak çalışır, production ortamında ise statik dosyaları sunar.
+1.  **Centralized State (Merkezi Durum)**: Uygulama verilerinin çoğu `AppContext` içinde tutulur. Bu, verilerin farklı ekranlar arasında senkronize kalmasını sağlar.
+2.  **Lazy Loading (Dinamik Yükleme)**: `App.tsx` içinde tüm ana ekranlar `lazy` ve `Suspense` kullanılarak yüklenir. Bu, ilk yükleme hızını (FCP) optimize eder.
+3.  **Responsive-First**: Tailwind CSS kullanılarak uygulama hem mobil hem de masaüstü cihazlar için optimize edilmiştir.
+4.  **Security**: Hassas veriler backend'e gönderilmeden önce `encryptionService` aracılığıyla şifrelenir.

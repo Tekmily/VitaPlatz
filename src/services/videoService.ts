@@ -16,20 +16,24 @@
  */
 
 const PEXELS_KEY = (import.meta as any).env.VITE_PEXELS_API_KEY || "vm17B5v2LvF9Q5n24LolqhbLx8nAOzpZoMeDesqcwgNGOn48YqwknBwN";
-const PIXABAY_KEY = (import.meta as any).env.VITE_PIXABAY_API_KEY || "48619609-af38b3f146887737c64c49670"; // Use env if available, otherwise use provided key
+const PIXABAY_KEY = (import.meta as any).env.VITE_PIXABAY_API_KEY || "48619609-af38b3f146887737c64c49670";
 
-// =======================
-// 🎬 VIDEO (NORMAL)
-// =======================
+// Simple in-memory cache to prevent redundant API calls during the same session.
+const cache: Record<string, string | null> = {};
+
 /**
  * PURPOSE:
  * Verilen arama sorgusuna göre yatay (landscape) veya standart formatta video URL'si döndürür.
  * 
  * HOW:
  * Önce Pixabay API'sini dener, başarısız olursa Pexels API'sine düşer (fallback).
+ * Sonuçları cache'ler.
  */
 export async function getVideo(query: string): Promise<string | null> {
-  // Primary: Pixabay (as requested by user)
+  const cacheKey = `video_${query}`;
+  if (cache[cacheKey] !== undefined) return cache[cacheKey];
+
+  // Primary: Pixabay
   if (PIXABAY_KEY) {
     try {
       const res = await fetch(
@@ -39,13 +43,13 @@ export async function getVideo(query: string): Promise<string | null> {
         const data = await res.json();
         if (data.hits?.length) {
           const videos = data.hits[0].videos;
-          return videos.large?.url || videos.medium?.url || videos.small?.url;
+          const url = videos.large?.url || videos.medium?.url || videos.small?.url;
+          cache[cacheKey] = url;
+          return url;
         }
-      } else {
-        console.warn(`Pixabay Video API warning: ${res.status}`);
       }
     } catch (err) {
-      console.warn("Pixabay Video fetch failed, falling back to Pexels...");
+      console.warn("Pixabay Video fetch failed, falling back...");
     }
   }
 
@@ -59,13 +63,16 @@ export async function getVideo(query: string): Promise<string | null> {
       const data = await res.json();
       if (data.videos?.length && data.videos[0].video_files?.length) {
         const sortedFiles = data.videos[0].video_files.sort((a: any, b: any) => b.width - a.width);
-        return sortedFiles[0].link;
+        const url = sortedFiles[0].link;
+        cache[cacheKey] = url;
+        return url;
       }
     }
   } catch (err) {
     console.warn("Pexels Video fetch failed");
   }
 
+  cache[cacheKey] = null;
   return null;
 }
 
@@ -77,6 +84,9 @@ export async function getVideo(query: string): Promise<string | null> {
  * Reels ve Hikayeler için dikey (portrait) formatta video URL'si döndürür.
  */
 export async function getShortVideo(query: string): Promise<string | null> {
+  const cacheKey = `short_${query}`;
+  if (cache[cacheKey] !== undefined) return cache[cacheKey];
+
   // Primary: Pixabay
   if (PIXABAY_KEY) {
     try {
@@ -86,9 +96,10 @@ export async function getShortVideo(query: string): Promise<string | null> {
       if (res.ok) {
         const data = await res.json();
         if (data.hits?.length) {
-          // Try to find a portrait-like video or just take the first one
           const videos = data.hits[0].videos;
-          return videos.large?.url || videos.medium?.url || videos.small?.url;
+          const url = videos.large?.url || videos.medium?.url || videos.small?.url;
+          cache[cacheKey] = url;
+          return url;
         }
       }
     } catch (err) {
@@ -96,7 +107,7 @@ export async function getShortVideo(query: string): Promise<string | null> {
     }
   }
 
-  // Fallback: Pexels (better for portrait orientation)
+  // Fallback: Pexels
   try {
     const res = await fetch(
       `https://api.pexels.com/v1/videos/search?query=${encodeURIComponent(query)}&orientation=portrait&per_page=1`,
@@ -106,7 +117,9 @@ export async function getShortVideo(query: string): Promise<string | null> {
       const data = await res.json();
       if (data.videos?.length && data.videos[0].video_files?.length) {
         const sortedFiles = data.videos[0].video_files.sort((a: any, b: any) => b.width - a.width);
-        return sortedFiles[0].link;
+        const url = sortedFiles[0].link;
+        cache[cacheKey] = url;
+        return url;
       }
     }
   } catch (err) {
@@ -122,11 +135,11 @@ export async function getShortVideo(query: string): Promise<string | null> {
 /**
  * PURPOSE:
  * Verilen arama sorgusuna göre yüksek çözünürlüklü görsel URL'si döndürür.
- * 
- * HOW:
- * Pexels -> Pixabay -> Picsum (rastgele) sırasıyla fallback mekanizması işletir.
  */
 export async function getImage(query: string): Promise<string | null> {
+  const cacheKey = `image_${query}`;
+  if (cache[cacheKey] !== undefined) return cache[cacheKey];
+
   try {
     const res = await fetch(
       `https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&per_page=1`,
@@ -135,16 +148,15 @@ export async function getImage(query: string): Promise<string | null> {
     if (res.ok) {
       const data = await res.json();
       if (data.photos?.length) {
-        return data.photos[0].src.large;
+        const url = data.photos[0].src.large;
+        cache[cacheKey] = url;
+        return url;
       }
-    } else {
-      console.warn(`Pexels API warning: ${res.status}`);
     }
   } catch (err) {
     console.warn("Pexels Image fetch failed, falling back...");
   }
 
-  // fallback to Pixabay
   if (PIXABAY_KEY) {
     try {
       const res = await fetch(
@@ -153,18 +165,19 @@ export async function getImage(query: string): Promise<string | null> {
       if (res.ok) {
         const data = await res.json();
         if (data.hits?.length) {
-          return data.hits[0].largeImageURL;
+          const url = data.hits[0].largeImageURL;
+          cache[cacheKey] = url;
+          return url;
         }
-      } else {
-        console.warn(`Pixabay API warning: ${res.status}`);
       }
     } catch (err) {
       console.warn("Pixabay Image fetch failed, falling back...");
     }
   }
 
-  // Fallback to Picsum
-  return `https://picsum.photos/seed/${encodeURIComponent(query)}/800/600`;
+  const fallbackUrl = `https://picsum.photos/seed/${encodeURIComponent(query)}/800/600`;
+  cache[cacheKey] = fallbackUrl;
+  return fallbackUrl;
 }
 
 /**

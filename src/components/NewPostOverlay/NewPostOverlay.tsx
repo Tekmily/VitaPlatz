@@ -1,3 +1,20 @@
+/**
+ * PURPOSE:
+ * Kullanıcıların yeni bir gönderi (metin, fotoğraf veya video/reel) oluşturmasını sağlayan modal bileşeni.
+ * 
+ * WHY:
+ * Kullanıcıların platformda içerik üreterek etkileşime girmesini ve deneyimlerini paylaşmasını sağlar.
+ * 
+ * HOW:
+ * - `content` state'i ile metin içeriğini tutar.
+ * - `contentType` state'i ile gönderi türünü (text, photo, video) belirler.
+ * - `videoService` üzerinden video araması (`handleVideoSearch`) yapabilir.
+ * - `engagementScore` ile kullanıcının girdiği içeriğe göre tahmini bir etkileşim puanı hesaplar.
+ * - `handlePost` fonksiyonu ile yeni gönderiyi oluşturup `posts` state'ine ekler.
+ * 
+ * CONTEXT:
+ * `CreateMenu` üzerinden "Gönderi Paylaş" seçeneğine tıklandığında açılır.
+ */
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Image, Video, BarChart2, MapPin, Send, Music, Sparkles, Type, Camera, Mic, CheckCircle2 } from 'lucide-react';
@@ -6,6 +23,10 @@ import { Button, Avatar } from '../ui/UI';
 import { cn } from '@/lib/utils';
 import { Post } from '@/types';
 
+/**
+ * PURPOSE:
+ * Yeni gönderi oluşturma modalı.
+ */
 export const NewPostOverlay: React.FC = () => {
   const { setActiveOverlay, showToast, currentUser, t, activePostId, posts, setPosts, setActivePostId, accentColor } = useAppContext();
   const [content, setContent] = useState('');

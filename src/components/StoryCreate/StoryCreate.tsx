@@ -1,3 +1,19 @@
+/**
+ * PURPOSE:
+ * Kullanıcıların platformda kısa süreli (24 saatlik) hikayeler (story) oluşturmasını sağlar.
+ * 
+ * WHY:
+ * Kullanıcıların anlık spor aktivitelerini, antrenmanlarını veya maç anılarını hızlıca paylaşıp
+ * etkileşimlerini (sosyal medyada olduğu gibi) artırmalarına yardımcı olur.
+ * 
+ * HOW:
+ * - `step` state'i ile Kamera/Galeri seçimi, Medya önizleme/düzenleme aşamalarını yönetir.
+ * - Seçilen medyaya göre spor branşı (Football, Basketball vb.) etiketlenebilir.
+ * - `handlePublish` fonksiyonuyla paylaşımı simüle eder ve kullanıcının `hasStory` state'ini `true` yapar.
+ * 
+ * CONTEXT:
+ * `CreateMenu` üzerinden veya uygulamanın herhangi bir yerinden (ör: kendi hikayesine + tıklandığında) açılabilir.
+ */
 import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Camera, Image as ImageIcon, Music, Type, Sticker, Sparkles, Check, ChevronRight, Radio, PlaySquare, PlusSquare } from 'lucide-react';
@@ -5,6 +21,10 @@ import { Button } from '../ui/UI';
 import { useAppContext } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
 
+/**
+ * PURPOSE:
+ * Hikaye oluşturma arayüzü bileşeni.
+ */
 export const StoryCreate: React.FC = () => {
   const { setActiveOverlay, showToast, setActiveTab, pendingStoryMedia, setPendingStoryMedia, accentColor, updateCurrentUser } = useAppContext();
   const [step, setStep] = useState<'select' | 'edit' | 'preview'>('select');

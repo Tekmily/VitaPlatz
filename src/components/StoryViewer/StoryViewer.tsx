@@ -1,3 +1,20 @@
+/**
+ * PURPOSE:
+ * Kullanıcıların hikayelerini (Stories) tam ekran olarak görüntülemelerini sağlayan bileşen.
+ * 
+ * WHY:
+ * Instagram benzeri bir hikaye deneyimi sunarak, kullanıcıların kısa süreli içerikleri
+ * sırayla izlemesine, beğenmesine ve yanıtlamasına olanak tanır.
+ * 
+ * HOW:
+ * - `initialUser` ve `allStoriesUsers` propları ile hangi kullanıcının hikayesinden başlanacağını ve sıradaki kullanıcıları belirler.
+ * - `setInterval` kullanarak her hikaye için bir ilerleme çubuğu (progress bar) animasyonu oluşturur.
+ * - Ekranın sağına/soluna tıklanarak veya süre dolduğunda bir sonraki/önceki hikayeye veya kullanıcıya geçer.
+ * - `videoService` üzerinden kullanıcının branşına uygun dinamik görseller çeker.
+ * 
+ * CONTEXT:
+ * Feed ekranındaki hikaye çubuğundan bir kullanıcıya tıklandığında açılır.
+ */
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, ChevronLeft, ChevronRight, Heart, MessageCircle, Send, Gift, MoreVertical, Share2, Zap } from 'lucide-react';
@@ -11,6 +28,10 @@ interface StoryViewerProps {
   onClose: () => void;
 }
 
+/**
+ * PURPOSE:
+ * Hikaye görüntüleyici bileşeni.
+ */
 export const StoryViewer: React.FC<StoryViewerProps> = ({ initialUser, allStoriesUsers, onClose }) => {
   const { showToast, setActiveSheet, getImage } = useAppContext();
   const [progress, setProgress] = useState(0);

@@ -1,3 +1,19 @@
+/**
+ * PURPOSE:
+ * Kullanıcıların yeni bir Reels (kısa dikey video) çekmesini veya oluşturmasını sağlayan arayüz.
+ * 
+ * WHY:
+ * TikTok veya Instagram Reels benzeri bir video kayıt, düzenleme ve paylaşma deneyimi yaşatmak için.
+ * 
+ * HOW:
+ * - Kamera önizlemesi (mock görüntü kullanılarak) sunar.
+ * - Kayıt süresi, başlatma/durdurma fonksiyonları (`startRecording`, `stopRecording`) barındırır.
+ * - Müzik, efekt, hız ve metin (caption) gibi araçlar sunar.
+ * - Video kaydedildikten sonra paylaşım (`handleShare`) ekranına geçer.
+ * 
+ * CONTEXT:
+ * `CreateMenu` üzerinden "Reels Oluştur" seçeneğine tıklandığında açılır.
+ */
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Camera, Video, Music, Sparkles, Scissors, Mic, Zap, Play, Check, ChevronRight, Share2, Info, PlaySquare, Image as ImageIcon } from 'lucide-react';
@@ -5,6 +21,10 @@ import { useAppContext } from '@/context/AppContext';
 import { Button, Avatar } from '../ui/UI';
 import { cn } from '@/lib/utils';
 
+/**
+ * PURPOSE:
+ * Reels oluşturma ve kayıt modalı.
+ */
 export const ReelsCreationOverlay: React.FC = () => {
   const { setActiveOverlay, showToast, currentUser, accentColor } = useAppContext();
   const [isRecording, setIsRecording] = useState(false);

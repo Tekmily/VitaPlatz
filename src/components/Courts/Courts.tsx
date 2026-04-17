@@ -1,3 +1,20 @@
+/**
+ * PURPOSE:
+ * Tesislerin (Saha/Kort) listelendiği, harita üzerinde gösterildiği ve rezervasyon yapılabildiği ana bileşen.
+ * 
+ * WHY:
+ * Kullanıcıların spor yapacakları tesisleri bulması, filtrelemesi, harita üzerinde konumlarını görmesi
+ * ve rezervasyon/kiralama işlemlerini başlatması için gereklidir.
+ * 
+ * HOW:
+ * - `viewMode` state'i ile Liste ve Harita görünümleri arasında geçiş sağlar.
+ * - `selectedSport` state'i ile tesislere branş bazlı filtreleme uygular.
+ * - `react-leaflet` kullanarak tesisleri harita üzerinde pinler (marker) ile gösterir.
+ * - Tesis kartına tıklandığında `CourtDetailsModal` bileşenini açarak detayları gösterir.
+ * 
+ * CONTEXT:
+ * Alt navigasyondan (BottomNav) veya yan menüden (Sidebar) "Tesisler" sekmesine tıklandığında açılır.
+ */
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { MapPin, Star, Calendar, Clock, ChevronRight, Map as MapIcon, List, Navigation, Globe, ExternalLink, ChevronDown, ChevronUp, UserPlus, Users, Handshake, Zap, AlertCircle } from 'lucide-react';

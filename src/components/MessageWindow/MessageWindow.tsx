@@ -1,3 +1,19 @@
+/**
+ * PURPOSE:
+ * Kullanıcıların birbirleriyle mesajlaşmasını, maç/etkinlik paylaşmasını, sesli/görüntülü arama yapmasını sağlayan sohbet penceresi.
+ * 
+ * WHY:
+ * Platform içi iletişimi sağlayan ana bileşendir. Sosyal etkileşimi artırmak ve maç organizasyonlarını kolaylaştırmak için gereklidir.
+ * 
+ * HOW:
+ * - `AppContext`'ten (global state) `isMessageWindowOpen` ve ilgili state'leri okuyarak görünürlüğünü ayarlar.
+ * - `CallScreen` alt bileşeni ile sesli/görüntülü arama simülasyonunu çizer.
+ * - Mesaj listesi (Inbox) ve aktif sohbet ekranı arasında geçiş yapar.
+ * - Mesaj içerisinde buton (Aksiyon) barındıran zengin içerikli (`MessageAction`) mesajları render eder.
+ * 
+ * CONTEXT:
+ * Uygulamanın herhangi bir yerinden (Navigasyon çubuğu, profil ekranı vs.) mesaj ikonuna tıklandığında ekranın sağ altında/tam ekran açılır.
+ */
 import React, { useState, useEffect } from 'react';
 import { MessageCircle, X, Send, Users, User, Search, MoreVertical, Phone, Video, Image as ImageIcon, Smile, Mic, MicOff, VideoOff, PhoneOff, Maximize2, Minimize2, Check, CheckCheck, Brain, Shield, Zap, Trophy, Layout, Share2, MapPin, Volume2 } from 'lucide-react';
 import { Button, Avatar, Badge } from '../ui/UI';
@@ -5,6 +21,7 @@ import { cn } from '@/lib/utils';
 import { useAppContext } from '@/context/AppContext';
 import { motion, AnimatePresence } from 'motion/react';
 import { Message, MessageAction } from '@/types';
+import { TacticBoard } from './TacticBoard';
 
 const CallScreen: React.FC<{ chat: any; onEnd: () => void; isVideo?: boolean }> = ({ chat, onEnd, isVideo }) => {
   const [isMuted, setIsMuted] = useState(false);
@@ -117,72 +134,6 @@ const CallScreen: React.FC<{ chat: any; onEnd: () => void; isVideo?: boolean }> 
   );
 };
 
-const TacticalBoard: React.FC<{ onClose: () => void }> = ({ onClose }) => {
-  const [players, setPlayers] = useState([
-    { id: 1, x: 50, y: 80, name: 'GK' },
-    { id: 2, x: 20, y: 60, name: 'LB' },
-    { id: 3, x: 40, y: 65, name: 'CB' },
-    { id: 4, x: 60, y: 65, name: 'CB' },
-    { id: 5, x: 80, y: 60, name: 'RB' },
-    { id: 6, x: 30, y: 40, name: 'CM' },
-    { id: 7, x: 50, y: 45, name: 'CM' },
-    { id: 8, x: 70, y: 40, name: 'CM' },
-    { id: 9, x: 20, y: 20, name: 'LW' },
-    { id: 10, x: 50, y: 15, name: 'ST' },
-    { id: 11, x: 80, y: 20, name: 'RW' },
-  ]);
-
-  const handleDrag = (id: number, e: React.MouseEvent) => {
-    const rect = (e.currentTarget.parentElement as HTMLElement).getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
-    setPlayers(prev => prev.map(p => p.id === id ? { ...p, x: Math.max(0, Math.min(100, x)), y: Math.max(0, Math.min(100, y)) } : p));
-  };
-
-  return (
-    <motion.div 
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 20 }}
-      className="absolute inset-0 z-[120] bg-black/90 backdrop-blur-xl flex flex-col p-4"
-    >
-      <div className="flex justify-between items-center mb-4">
-        <h3 className="text-xs font-black italic uppercase tracking-widest text-lime-primary flex items-center gap-2">
-          <Layout size={14} /> TAKTİK TAHTASI
-        </h3>
-        <button onClick={onClose} className="text-white/40 hover:text-white"><X size={20} /></button>
-      </div>
-
-      <div className="flex-1 relative bg-green-900/40 rounded-2xl border-2 border-white/10 overflow-hidden mb-4">
-        {/* Pitch Lines */}
-        <div className="absolute inset-4 border border-white/20 rounded-lg">
-          <div className="absolute top-1/2 left-0 right-0 h-px bg-white/20" />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 border border-white/20 rounded-full" />
-        </div>
-
-        {players.map(p => (
-          <motion.div
-            key={p.id}
-            drag
-            dragMomentum={false}
-            onDragEnd={(_, info) => {
-              // Simplified drag logic for demo
-            }}
-            style={{ left: `${p.x}%`, top: `${p.y}%` }}
-            className="absolute -translate-x-1/2 -translate-y-1/2 w-8 h-8 bg-lime-primary text-black rounded-full flex items-center justify-center text-[10px] font-black cursor-move shadow-lg border-2 border-white/20"
-          >
-            {p.name}
-          </motion.div>
-        ))}
-      </div>
-
-      <div className="flex gap-2">
-        <Button variant="primary" className="flex-1 text-[10px] font-black tracking-widest h-10">KAYDET VE PAYLAŞ</Button>
-        <Button variant="outline" className="flex-1 text-[10px] font-black tracking-widest h-10 border-white/10 text-white">TEMİZLE</Button>
-      </div>
-    </motion.div>
-  );
-};
 
 export const MessageWindow: React.FC = () => {
   const { isMessageWindowOpen, setIsMessageWindowOpen, showToast, t, chatList, setChatList } = useAppContext();
@@ -382,7 +333,18 @@ const ChatDetail: React.FC<{ chat: any; onBack: () => void }> = ({ chat, onBack 
 
       <div className="flex-1 p-4 overflow-y-auto space-y-4 no-scrollbar bg-gradient-to-b from-transparent to-text-primary/5 relative z-0">
         <AnimatePresence>
-          {showTacticalBoard && <TacticalBoard onClose={() => setShowTacticalBoard(false)} />}
+          {showTacticalBoard && (
+            <TacticBoard 
+              onClose={() => setShowTacticalBoard(false)} 
+              onShare={(imageData) => {
+                sendMessage('Taktik Tahtası paylaşıldı', currentUser.name, chat.id, {
+                  type: 'tactical-board',
+                  imageData
+                });
+                showToast('Taktik paylaşıldı!');
+              }}
+            />
+          )}
         </AnimatePresence>
 
         <div className="flex flex-col items-center py-2">
@@ -445,6 +407,21 @@ const ChatDetail: React.FC<{ chat: any; onBack: () => void }> = ({ chat, onBack 
                       {m.audioFilter !== 'none' && (
                         <Badge className="text-[7px] bg-black/20 text-black border-none">{m.audioFilter.toUpperCase()}</Badge>
                       )}
+                    </div>
+                  )}
+
+                  {m.action?.type === 'tactical-board' && (
+                    <div className="mt-2 rounded-xl overflow-hidden border border-black/10 bg-black/5">
+                      <img 
+                        src={(m.action as any).imageData} 
+                        alt="Tactical Board" 
+                        className="w-full h-auto cursor-pointer hover:scale-105 transition-transform"
+                        onClick={() => showToast('Görsel büyütüldü (Demo)')}
+                      />
+                      <div className="p-2 flex items-center gap-2 bg-black/10">
+                        <Layout size={10} className="text-lime-primary" />
+                        <span className="text-[8px] font-black uppercase tracking-widest">Oyun Planı</span>
+                      </div>
                     </div>
                   )}
 

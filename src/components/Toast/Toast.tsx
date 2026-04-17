@@ -1,7 +1,26 @@
+/**
+ * PURPOSE:
+ * Kullanıcıya kısa süreli bildirim (toast) mesajları gösteren bileşen.
+ * 
+ * WHY:
+ * İşlemlerin sonucunu (başarılı kaydetme, hata, onay vb.) kullanıcıyı sayfa akışından
+ * koparmadan, minimalist ve dikkat çekici bir şekilde bildirmek için kullanılır.
+ * 
+ * HOW:
+ * - `AppContext`'ten `toastMessage` state'ini dinler. Mesaj varsa `motion.div` ile ekranda belirir.
+ * - Çıkış animasyonu (`exit`) ile kaybolur. Otomatik kapanma mantığı genellikle `showToast` fonksiyonunun içinde (bağlamda) yönetilir.
+ * 
+ * CONTEXT:
+ * Tüm ekranların üzerinde en üst katmanda (`z-[100]`) yer alır.
+ */
 import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useAppContext } from '@/context/AppContext';
 
+/**
+ * PURPOSE:
+ * Toast bildirim bileşeni.
+ */
 export const Toast: React.FC = () => {
   const { toastMessage } = useAppContext();
 

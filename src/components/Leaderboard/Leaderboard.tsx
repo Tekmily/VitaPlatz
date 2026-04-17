@@ -1,3 +1,19 @@
+/**
+ * PURPOSE:
+ * Kullanıcıların XP puanlarına göre sıralandığı liderlik tablosu (Leaderboard) bileşeni.
+ * 
+ * WHY:
+ * Rekabeti teşvik etmek ve en aktif/başarılı kullanıcıları ödüllendirmek için bir sıralama sunar.
+ * 
+ * HOW:
+ * - `DEMO_USERS` verisini XP puanına göre büyükten küçüğe sıralar.
+ * - İlk 3 kullanıcıyı görsel olarak belirgin bir "Podyum" (Podium) alanında gösterir.
+ * - Geri kalan kullanıcıları alt kısımda bir liste/grid halinde sıralar.
+ * - Kullanıcılara tıklandığında `setActiveProfileUserId` ile profillerini açar.
+ * 
+ * CONTEXT:
+ * Alt navigasyondan (BottomNav) veya yan menüden (Sidebar) "Sıralama" sekmesine tıklandığında açılır.
+ */
 import React, { useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Trophy, ChevronRight } from 'lucide-react';
@@ -6,6 +22,10 @@ import { Avatar, Button } from '../ui/UI';
 import { cn } from '@/lib/utils';
 import { useAppContext } from '@/context/AppContext';
 
+/**
+ * PURPOSE:
+ * Liderlik tablosu bileşeni.
+ */
 export const Leaderboard: React.FC = () => {
   const { showToast, setActiveProfileUserId, accentColor } = useAppContext();
   const [filter, setFilter] = useState<'xp' | 'wins' | 'streak'>('xp');
