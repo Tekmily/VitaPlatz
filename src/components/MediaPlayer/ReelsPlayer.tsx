@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import ReactPlayer from 'react-player';
 const Player = ReactPlayer as any;
 import { motion, AnimatePresence } from 'motion/react';
-import { Play, Pause, FastForward, Maximize, Minimize, X, AlertCircle } from 'lucide-react';
+import { Play, Pause, FastForward, Maximize, Minimize, X, AlertCircle, Volume2, VolumeX } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import screenfull from 'screenfull';
 import { Button } from '../ui/UI';
@@ -20,7 +20,8 @@ export const ReelsPlayer: React.FC<ReelsPlayerProps> = ({
   className = "absolute inset-0 w-full h-full",
   onClose
 }) => {
-  const [playing, setPlaying] = useState(autoPlay);
+  const [playing, setPlaying] = useState(false); // Başlangıçta duraklatılmış başlat
+  const [muted, setMuted] = useState(true);
   const [played, setPlayed] = useState(0);
   const [ready, setReady] = useState(false);
   const [isFastForwarding, setIsFastForwarding] = useState(false);
@@ -28,11 +29,55 @@ export const ReelsPlayer: React.FC<ReelsPlayerProps> = ({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   
+  const lastToggleTime = useRef(0);
   const playerRef = useRef<any>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const uiTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const pressTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const isLongPress = useRef(false);
+  const playingRef = useRef(playing);
+  
+  // Keep playingRef in sync
+  useEffect(() => {
+    playingRef.current = playing;
+  }, [playing]);
+
+  // Akıllı Medya Yönetimi ve Debounce Mantığı
+  useEffect(() => {
+    let isMounted = true;
+    let observerTimeout: NodeJS.Timeout;
+
+    if (!containerRef.current) return;
+    
+    const observer = new IntersectionObserver((entries) => {
+      if (!isMounted) return;
+      const entry = entries[0];
+
+      // Hızlı scroll geçişlerinde spam play/pause yapmayı engellemek için debounce
+      if (observerTimeout) clearTimeout(observerTimeout);
+
+      observerTimeout = setTimeout(() => {
+         if (!isMounted) return;
+         if (entry.isIntersecting) {
+           if (autoPlay && !playingRef.current) {
+             setPlaying(true);
+           }
+         } else {
+           if (playingRef.current) {
+             setPlaying(false);
+           }
+         }
+      }, 250); // 250ms debounce
+    }, { threshold: [0.2, 0.6] });
+
+    observer.observe(containerRef.current);
+    
+    return () => {
+      isMounted = false;
+      if (observerTimeout) clearTimeout(observerTimeout);
+      observer.disconnect();
+    };
+  }, [autoPlay]);
 
   useEffect(() => {
     const handleFullscreenChange = () => {
@@ -56,7 +101,12 @@ export const ReelsPlayer: React.FC<ReelsPlayerProps> = ({
 
   const handleCenterClick = () => {
     if (error) return;
-    setPlaying(!playing);
+    
+    const now = Date.now();
+    if (now - lastToggleTime.current < 800) return; // Arttırılmış koruma (Reels için daha yüksek)
+    lastToggleTime.current = now;
+    
+    setPlaying(prev => !prev);
     triggerUI();
   };
 
@@ -139,13 +189,24 @@ export const ReelsPlayer: React.FC<ReelsPlayerProps> = ({
             }}
             playsinline
             loop
-            muted={true}
+            muted={muted}
             style={{ position: 'absolute', top: 0, left: 0 }}
             config={{
               file: {
+                forceVideo: true,
+                forceHLS: url.toLowerCase().includes('.m3u8'),
+                forceDASH: url.toLowerCase().includes('.mpd'),
                 attributes: {
                   style: { objectFit: 'cover', width: '100%', height: '100%' },
-                  controlsList: 'nodownload'
+                  controlsList: 'nodownload',
+                  playsInline: true,
+                  disablePictureInPicture: true,
+                  preload: autoPlay ? 'auto' : 'metadata'
+                },
+                hlsOptions: {
+                  autoStartLoad: true,
+                  startLevel: -1, // Adaptif (ağa göre seçilir)
+                  capLevelToPlayerSize: true // Mobil cihazlar için videoyu ekrana göre düşük kalitede başlat (kota tasarrufu ve hızı sağlar)
                 }
               }
             }}
@@ -208,6 +269,15 @@ export const ReelsPlayer: React.FC<ReelsPlayerProps> = ({
           className="w-10 h-10 rounded-full bg-black/40 backdrop-blur-md border border-white/10 flex items-center justify-center text-white hover:bg-black/60 transition-all"
         >
           {isFullscreen ? <Minimize size={20} /> : <Maximize size={20} />}
+        </button>
+        <button 
+          onClick={(e) => {
+            e.stopPropagation();
+            setMuted(!muted);
+          }}
+          className="w-10 h-10 rounded-full bg-black/40 backdrop-blur-md border border-white/10 flex items-center justify-center text-white hover:bg-black/60 transition-all"
+        >
+          {muted ? <VolumeX size={20} /> : <Volume2 size={20} />}
         </button>
       </div>
 

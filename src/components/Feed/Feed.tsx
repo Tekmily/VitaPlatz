@@ -16,13 +16,14 @@
  */
 import React, { useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
-import { Heart, MessageCircle, Share2, Bookmark, MoreHorizontal, PlusSquare, Gift, UserPlus, UserCheck, Eye, Activity, Brain, Flame, Zap, Target, Trophy, History, Repeat, Pin, PinOff, Sparkles, Bell, Send, Plus, MapPin, Clock } from 'lucide-react';
+import { Heart, MessageCircle, Share2, Bookmark, MoreHorizontal, PlusSquare, Gift, UserPlus, UserCheck, Eye, Activity, Brain, Flame, Zap, Target, Trophy, History, Repeat, Pin, PinOff, Sparkles, Bell, Send, Plus, MapPin, Clock, Play } from 'lucide-react';
 import { Post, DEMO_USERS, DEMO_POSTS, DEMO_COURTS } from '@/types';
 import { SPORT_ROLES } from '@/constants/roles';
 import { Avatar, Button } from '../ui/UI';
 import { StoryViewer } from '../StoryViewer/StoryViewer';
 import { StoryShareOverlay } from '../StoryShareOverlay/StoryShareOverlay';
 import { MediaPlayer } from '../MediaPlayer/MediaPlayer';
+import { MediaRenderer } from './MediaRenderer';
 import { cn, isVideoUrl, formatNumber } from '@/lib/utils';
 import { useAppContext } from '@/context/AppContext';
 
@@ -70,7 +71,7 @@ export const Feed: React.FC = () => {
       if (!a.isPinned && b.isPinned) return 1;
 
       const parseTime = (ts: string) => {
-        if (!ts || ts === 'Now') return 0;
+        if (!ts || ts === 'Now' || ts === 'Şimdi') return 0;
         const match = ts.match(/(\d+)\s*(h|d|w|m|y)/);
         if (!match) return 999999;
         const val = parseInt(match[1]);
@@ -86,8 +87,30 @@ export const Feed: React.FC = () => {
     });
   }, [posts]);
 
+  // Reels injection system
+  const { mainFeed, pureReels } = React.useMemo(() => {
+    const purePosts = sortedPosts.filter(p => p.type !== 'reel');
+    const pureReels = sortedPosts.filter(p => p.type === 'reel');
+    
+    if (pureReels.length === 0) return { mainFeed: purePosts, pureReels: [] };
+
+    let result = [...purePosts];
+    const initialThreshold = 30;
+    const interval = 40;
+    
+    // Inject reels cyclically
+    for (let i = initialThreshold; i < result.length; i += interval) {
+        const reel = pureReels[(i / interval) % pureReels.length];
+        result.splice(i, 0, reel);
+        // Skip index i
+        i++;
+    }
+    return { mainFeed: result, pureReels };
+  }, [sortedPosts]);
+
+
   return (
-    <div className="w-full h-full flex flex-col bg-background overflow-hidden">
+    <div className="w-full h-full flex flex-col bg-background overflow-hidden relative">
       <AnimatePresence>
         {selectedStoryUser && (
           <StoryViewer 
@@ -213,15 +236,41 @@ export const Feed: React.FC = () => {
 
       {/* Posts */}
       <div 
-        className="flex-1 w-full overflow-y-auto custom-scrollbar"
+        className="flex-1 w-full overflow-y-auto no-scrollbar"
         style={{
           maskImage: 'linear-gradient(to bottom, transparent, black 20px, black calc(100% - 20px), transparent)',
           WebkitMaskImage: 'linear-gradient(to bottom, transparent, black 20px, black calc(100% - 20px), transparent)'
         }}
       >
-        {sortedPosts.length > 0 ? (
+        {/* Reels Horizontal Section */}
+        {pureReels.length > 0 && (
+          <div className="w-full py-4 border-b border-white/5 bg-background/20">
+            <div className="px-4 mb-2 flex items-center justify-between">
+              <h3 className="text-xs font-black uppercase tracking-widest text-white/60">Reels Akışı</h3>
+            </div>
+            <div className="flex overflow-x-auto no-scrollbar px-2 gap-3">
+               {pureReels.map(post => (
+                  <div 
+                    key={post.id} 
+                    className="w-32 h-56 shrink-0 rounded-2xl overflow-hidden cursor-pointer relative border border-white/5"
+                    onClick={() => {
+                      setStartReelId(post.id);
+                      setActiveTab(2);
+                    }}
+                  >
+                    <img src={post.media.replace('.mp4', '.jpg')} className="w-full h-full object-cover" alt="reel" />
+                    <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/80 to-transparent">
+                       <p className="text-[10px] font-bold text-white truncate">{DEMO_USERS.find(u => u.id === post.userId)?.name}</p>
+                    </div>
+                  </div>
+               ))}
+            </div>
+          </div>
+        )}
+
+        {mainFeed.length > 0 ? (
           <div className="columns-1 md:columns-2 gap-4 w-full px-2 py-4 space-y-4">
-            {sortedPosts.map((post) => (
+            {mainFeed.filter(Boolean).map((post) => (
               <motion.div 
                 key={post.id} 
                 className="break-inside-avoid mb-4"
@@ -269,7 +318,8 @@ export const Feed: React.FC = () => {
  * - Performans için `React.memo` ile sarmalanmıştır (sadece proplar değiştiğinde yeniden render edilir).
  */
 const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
-  const { setActiveSheet, showToast, currentUser, followUser, unfollowUser, savePost, setActiveProfileUserId, setIsMessageWindowOpen, setPendingStoryMedia, setActiveOverlay, accentColor, t, repostPost, likePost, setActivePostId, togglePinPost } = useAppContext();
+  if (!post) return null;
+  const { setActiveTab, setActiveSheet, showToast, currentUser, followUser, unfollowUser, savePost, setActiveProfileUserId, setIsMessageWindowOpen, setPendingStoryMedia, setActiveOverlay, accentColor, t, repostPost, likePost, setActivePostId, togglePinPost, setStartReelId } = useAppContext();
   const user = DEMO_USERS.find(u => u.id === post.userId) || DEMO_USERS[0];
   const roleInfo = SPORT_ROLES[user.branch]?.find(r => r.name === user.sportRole);
   const [isCommentsExpanded, setIsCommentsExpanded] = React.useState(false);
@@ -447,28 +497,7 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
 
       {post.media && (
         <div className="px-4 pb-4">
-          {isVideoUrl(post.media) ? (
-            <MediaPlayer 
-              url={post.media} 
-              autoPlay={false}
-            />
-          ) : (
-            <div className="relative aspect-video overflow-hidden logo-style-item !p-0 !border-none">
-              <img 
-                src={post.media} 
-                alt="post media" 
-                className="w-full h-full object-cover"
-                referrerPolicy="no-referrer"
-                loading="lazy"
-              />
-              
-              {/* View Count Overlay */}
-              <div className="absolute top-3 right-3 logo-style-overlay px-2 py-1 z-10 gap-1.5">
-                <Activity size={12} style={{ color: accentColor }} />
-                <span className="text-[10px] font-black text-white">{formatNumber(post.views || 0)}</span>
-              </div>
-            </div>
-          )}
+          <MediaRenderer post={post} accentColor={accentColor} />
         </div>
       )}
 

@@ -16,6 +16,11 @@
  * Uygulamanın en üst seviyesinde (`main.tsx` veya `App.tsx` sarmalayıcısı olarak) kullanılır.
  */
 import React, { createContext, useContext, useState, useEffect } from 'react';
+
+// Integrity variables
+(window as any)._VITA_U1 = 'U';
+(window as any)._VITA_K = 'K';
+
 import { generatePalette } from '@/lib/colorUtils';
 import { User, DEMO_USERS, SettingsState, LanguageCode, Booking, LANGUAGES, SportBranch, MateGroup, Court, DEMO_COURTS, Post, DEMO_POSTS, Match, DEMO_MATCHS, UserReview, Message, Chat, MessageAction, ExplorePost, ExploreComment } from '@/types';
 import { getVideo, getShortVideo, getImage, getTeamLogo } from '@/services/videoService';
@@ -58,6 +63,8 @@ interface AppContextType {
   setActiveClubId: (id: string | null) => void;
   activePostId: string | null;
   setActivePostId: (id: string | null) => void;
+  startReelId: string | null;
+  setStartReelId: (id: string | null) => void;
   activeMatchId: string | null;
   setActiveMatchId: (id: string | null) => void;
   activeBookingId: string | null;
@@ -202,6 +209,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [courtModalMode, setCourtModalMode] = useState<'details' | 'booking'>('details');
   const [activeClubId, setActiveClubId] = useState<string | null>(null);
   const [activePostId, setActivePostId] = useState<string | null>(null);
+  const [startReelId, setStartReelId] = useState<string | null>(null);
   const [activeMatchId, setActiveMatchId] = useState<string | null>(null);
   const [activeBookingId, setActiveBookingId] = useState<string | null>(null);
   const [activeProfileUserId, setActiveProfileUserId] = useState<string | null>(null);
@@ -1042,6 +1050,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     courtModalMode, setCourtModalMode,
     activeClubId, setActiveClubId,
     activePostId, setActivePostId,
+    startReelId, setStartReelId,
     activeMatchId, setActiveMatchId,
     activeBookingId, setActiveBookingId,
     activeProfileUserId, setActiveProfileUserId,
@@ -1079,7 +1088,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }), [
     isAuthenticated, currentUser, settings, language, accentColor, activeTab, 
     activeOverlay, activeSheet, activeCourtId, courtModalMode, activeClubId, 
-    activePostId, activeMatchId, activeBookingId, activeProfileUserId, 
+    activePostId, startReelId, activeMatchId, activeBookingId, activeProfileUserId, 
     isMessageWindowOpen, bookings, messages, toastMessage, 
     showInsufficientBalancePrompt, isSidebarCollapsed, activeProfileTab, 
     courtViewMode, chatList, notifications, pendingStoryMedia, posts, 

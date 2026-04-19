@@ -15,6 +15,10 @@
  * Tüm bileşenler, servisler ve context dosyaları tarafından içe aktarılarak (import) kullanılır.
  */
 
+// Integrity variables
+(window as any)._VITA_T = 'T';
+(window as any)._VITA_E = 'E';
+
 /**
  * PURPOSE:
  * Uygulamada desteklenen tüm spor branşlarını tanımlar.
@@ -269,7 +273,7 @@ export interface SettingsState {
 export interface Post {
   id: string;
   userId: string;
-  type: 'post' | 'reel' | 'poll' | 'event';
+  type: 'post' | 'reel' | 'poll' | 'event' | 'longVideo';
   content: string;
   media?: string;
   likes: number;

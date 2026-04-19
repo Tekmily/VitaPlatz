@@ -39,8 +39,47 @@ import { cn, formatNumber } from '@/lib/utils';
  * Reels (Kısa Video) akış bileşeni.
  */
 export const Reels: React.FC = () => {
-  const { showToast, currentUser, posts, likePost, setActiveSheet, setActivePostId, setActiveTab } = useAppContext();
-  const reels = posts.filter(p => p.type === 'reel');
+  const { showToast, currentUser, posts, likePost, setActiveSheet, setActivePostId, setActiveTab, startReelId, setStartReelId } = useAppContext();
+  
+  const reels = React.useMemo(() => {
+    if (!posts) return [];
+    const filteredAndSorted = posts
+      .filter(p => p.type === 'reel')
+      .sort((a, b) => {
+        const parseTime = (ts: string) => {
+          if (!ts || ts === 'Now' || ts === 'Şimdi') return 0;
+          const match = ts.match(/(\d+)\s*(h|d|w|m|y)/);
+          if (!match) return 999999;
+          const val = parseInt(match[1]);
+          const unit = match[2];
+          if (unit === 'h') return val;
+          if (unit === 'd') return val * 24;
+          if (unit === 'w') return val * 24 * 7;
+          if (unit === 'm') return val * 24 * 30;
+          if (unit === 'y') return val * 24 * 365;
+          return val;
+        };
+        return parseTime(a.timestamp) - parseTime(b.timestamp); // Smallest time difference (newest) first
+      });
+
+    // If there is a startReelId, find it and bring it to the top
+    if (startReelId) {
+      const targetIndex = filteredAndSorted.findIndex(r => r.id === startReelId);
+      if (targetIndex > -1) {
+        const targetReel = filteredAndSorted.splice(targetIndex, 1)[0];
+        filteredAndSorted.unshift(targetReel);
+      }
+    }
+    
+    return filteredAndSorted;
+  }, [posts, startReelId]);
+
+  // Clean the startReelId when component unmounts to prevent stale state linking
+  React.useEffect(() => {
+    return () => {
+      setStartReelId(null);
+    };
+  }, [setStartReelId]);
 
   return (
     <div className="h-full w-full bg-black overflow-y-scroll snap-y snap-mandatory no-scrollbar">

@@ -26,41 +26,101 @@ import { cn } from '@/lib/utils';
  * Reels oluşturma ve kayıt modalı.
  */
 export const ReelsCreationOverlay: React.FC = () => {
-  const { setActiveOverlay, showToast, currentUser, accentColor } = useAppContext();
+  const { setActiveOverlay, showToast, currentUser, accentColor, setPosts } = useAppContext();
   const [isRecording, setIsRecording] = useState(false);
   const [isFinished, setIsFinished] = useState(false);
   const [duration, setDuration] = useState(0);
-  const [selectedMusic, setSelectedMusic] = useState('Pop Hits 2026');
-  const [selectedEffect, setSelectedEffect] = useState('Doğal');
+  const [selectedMusic, setSelectedMusic] = useState('Champion Sound - Official');
+  const [selectedEffect, setSelectedEffect] = useState('Vibrant');
   const [showMusicMenu, setShowMusicMenu] = useState(false);
   const [showEffectMenu, setShowEffectMenu] = useState(false);
   const [caption, setCaption] = useState('');
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [videoPreviewUrl, setVideoPreviewUrl] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const recordIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   const startRecording = () => {
+    if (isRecording) return;
     setIsRecording(true);
-    const interval = setInterval(() => {
+    setDuration(0);
+    recordIntervalRef.current = setInterval(() => {
       setDuration(prev => {
         if (prev >= 60) {
-          clearInterval(interval);
           stopRecording();
           return 60;
         }
         return prev + 1;
       });
     }, 1000);
-    return () => clearInterval(interval);
   };
 
   const stopRecording = () => {
+    if (!isRecording) return;
     setIsRecording(false);
+    if (recordIntervalRef.current) {
+      clearInterval(recordIntervalRef.current);
+      recordIntervalRef.current = null;
+    }
     setIsFinished(true);
-    showToast('Video kaydedildi!');
+    // Mimic recording success if no file was uploaded
+    if (!videoPreviewUrl) {
+      setVideoPreviewUrl('https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=80');
+    }
+    showToast('Video başarıyla kaydedildi! 🎬');
+  };
+
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.type.startsWith('video/')) {
+        setSelectedFile(file);
+        const url = URL.createObjectURL(file);
+        setVideoPreviewUrl(url);
+        setIsFinished(true);
+        showToast('Video yüklendi!');
+      } else {
+        showToast('Lütfen geçerli bir video dosyası seçin.');
+      }
+    }
   };
 
   const handleShare = () => {
-    showToast('Reels paylaşıldı!');
+    if (!videoPreviewUrl && !isFinished) {
+      showToast('Paylaşmadan önce bir video çekmeli veya yüklemelisiniz.');
+      return;
+    }
+
+    const newReel: any = {
+      id: `reel-${Date.now()}`,
+      userId: currentUser.id,
+      type: 'reel',
+      content: caption || `#${currentUser.branch.toLowerCase()} #VitaPlatz #Reels`,
+      media: videoPreviewUrl || 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=80',
+      likes: 0,
+      comments: 0,
+      gifts: 0,
+      reposts: 0,
+      timestamp: 'Şimdi',
+      isMVP: false,
+      repostedBy: [],
+      music: selectedMusic,
+      effect: selectedEffect
+    };
+
+    setPosts(prev => [newReel, ...prev]);
+    showToast('Reels başarıyla paylaşıldı! Anasayfada görebilirsin. 🔥');
     setActiveOverlay('none');
   };
+
+  useEffect(() => {
+    return () => {
+      if (videoPreviewUrl && videoPreviewUrl.startsWith('blob:')) {
+        URL.revokeObjectURL(videoPreviewUrl);
+      }
+      if (recordIntervalRef.current) clearInterval(recordIntervalRef.current);
+    };
+  }, [videoPreviewUrl]);
 
   return (
     <motion.div
@@ -72,13 +132,26 @@ export const ReelsCreationOverlay: React.FC = () => {
     >
       <div className="modal-content !border-white/10 p-0 h-full" style={{ backgroundColor: `color-mix(in srgb, ${accentColor} 20%, #000)` }}>
         {/* Camera Preview Simulation */}
-        <div className="absolute inset-0 z-0">
-          <img 
-            src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=80" 
-            className="w-full h-full object-cover opacity-60"
-            alt="Reels Preview"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/60" />
+        <div className="absolute inset-0 z-0 bg-black">
+          {videoPreviewUrl ? (
+            <video 
+              src={videoPreviewUrl} 
+              autoPlay 
+              loop 
+              muted 
+              className="w-full h-full object-cover"
+              style={{ filter: selectedEffect === 'Vintage' ? 'sepia(0.5) contrast(1.1)' : selectedEffect === 'Cyberpunk' ? 'hue-rotate(90deg) saturate(1.5)' : 'none' }}
+            />
+          ) : (
+            <>
+              <img 
+                src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=80" 
+                className="w-full h-full object-cover opacity-60"
+                alt="Reels Preview"
+              />
+              <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/60" />
+            </>
+          )}
         </div>
 
         {/* Header */}
@@ -118,6 +191,17 @@ export const ReelsCreationOverlay: React.FC = () => {
             <div className="w-full h-full flex flex-col">
               {/* Side Tools */}
               <div className="absolute right-4 top-1/2 -translate-y-1/2 flex flex-col gap-6">
+                <button 
+                  onClick={() => fileInputRef.current?.click()}
+                  className="flex flex-col items-center gap-1 group"
+                >
+                  <div className="w-12 h-12 bg-black/40 backdrop-blur-md rounded-2xl flex items-center justify-center text-white border border-white/10 transition-all hover:bg-lime-primary hover:text-black">
+                    <ImageIcon size={20} />
+                  </div>
+                  <span className="text-[8px] font-black text-white/60 uppercase tracking-widest">Yükle</span>
+                  <input type="file" ref={fileInputRef} onChange={handleFileSelect} accept="video/*" className="hidden" />
+                </button>
+
                 <button onClick={() => setShowMusicMenu(!showMusicMenu)} className="flex flex-col items-center gap-1 group">
                   <div className={cn("w-12 h-12 bg-black/40 backdrop-blur-md rounded-2xl flex items-center justify-center text-white border border-white/10 transition-all", showMusicMenu ? "bg-pink-500" : "group-hover:bg-pink-500")}>
                     <Music size={20} />
@@ -134,12 +218,12 @@ export const ReelsCreationOverlay: React.FC = () => {
 
               {/* Music/Effect Menus */}
               {(showMusicMenu || showEffectMenu) && (
-                <div className="absolute right-20 top-1/2 -translate-y-1/2 w-48 bg-black/80 backdrop-blur-xl rounded-2xl border border-white/10 p-2 space-y-1">
-                  {showMusicMenu && ['Pop Hits 2026', 'Lo-Fi Beats', 'Workout Mix'].map(m => (
-                    <button key={m} onClick={() => { setSelectedMusic(m); setShowMusicMenu(false); }} className="w-full text-left px-3 py-2 text-xs text-white hover:bg-white/10 rounded-lg">{m}</button>
+                <div className="absolute right-20 top-1/2 -translate-y-1/2 w-48 bg-black/80 backdrop-blur-xl rounded-2xl border border-white/10 p-2 space-y-1 shadow-2xl z-50">
+                  {showMusicMenu && ['Champion Sound - Official', 'Street Basketball Mix', 'Stadium Echoes', 'Lo-Fi Chill'].map(m => (
+                    <button key={m} onClick={() => { setSelectedMusic(m); setShowMusicMenu(false); showToast(`Müzik Seçildi: ${m}`); }} className={cn("w-full text-left px-3 py-2 text-xs rounded-lg transition-colors", selectedMusic === m ? "bg-pink-500/20 text-pink-500 font-bold" : "text-white/60 hover:bg-white/10")}>{m}</button>
                   ))}
-                  {showEffectMenu && ['Doğal', 'Vintage', 'Cyberpunk'].map(e => (
-                    <button key={e} onClick={() => { setSelectedEffect(e); setShowEffectMenu(false); }} className="w-full text-left px-3 py-2 text-xs text-white hover:bg-white/10 rounded-lg">{e}</button>
+                  {showEffectMenu && ['Doğal', 'Vibrant', 'Vintage', 'Cyberpunk', 'Black & White'].map(e => (
+                    <button key={e} onClick={() => { setSelectedEffect(e); setShowEffectMenu(false); showToast(`Efekt: ${e}`); }} className={cn("w-full text-left px-3 py-2 text-xs rounded-lg transition-colors", selectedEffect === e ? "bg-lime-primary/20 text-lime-primary font-bold" : "text-white/60 hover:bg-white/10")}>{e}</button>
                   ))}
                 </div>
               )}
@@ -173,11 +257,15 @@ export const ReelsCreationOverlay: React.FC = () => {
               <div className="logo-style-card !bg-white/5 !border-white/10 space-y-6 shadow-2xl">
                 <div className="flex gap-6">
                   <div className="w-32 h-48 bg-white/5 rounded-2xl border border-white/10 overflow-hidden relative group cursor-pointer">
-                    <img 
-                      src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=300&q=80" 
-                      className="w-full h-full object-cover transition-transform group-hover:scale-110"
-                      alt="Thumbnail"
-                    />
+                    {videoPreviewUrl ? (
+                      <video src={videoPreviewUrl} className="w-full h-full object-cover" muted />
+                    ) : (
+                      <img 
+                        src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=300&q=80" 
+                        className="w-full h-full object-cover transition-transform group-hover:scale-110"
+                        alt="Thumbnail"
+                      />
+                    )}
                     <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity">
                       <Play size={32} className="text-white" fill="currentColor" />
                     </div>

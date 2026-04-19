@@ -17,7 +17,7 @@
  */
 import React from 'react';
 import { motion } from 'motion/react';
-import { X, Brain, Activity, Target, Zap, Shield, Download, Mic, MicOff, Volume2, VolumeX, Play, Pause, TrendingUp, TrendingDown, ArrowUpRight, ArrowDownRight, AlertCircle } from 'lucide-react';
+import { X, Brain, Activity, Target, Zap, Shield, Download, Mic, MicOff, Volume2, VolumeX, Play, Pause, TrendingUp, TrendingDown, ArrowUpRight, ArrowDownRight, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, AreaChart, Area, LineChart, Line, ComposedChart } from 'recharts';
 import { Button, Input, Badge, Avatar } from '../ui/UI';
@@ -151,6 +151,45 @@ export const AIScoutContent: React.FC = () => {
 
   // Upload Modal State
   const [showUploadModal, setShowUploadModal] = React.useState(false);
+  const [isDragging, setIsDragging] = React.useState(false);
+  const [selectedFile, setSelectedFile] = React.useState<File | null>(null);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+  };
+
+  const processFile = (file: File) => {
+    if (file.size > 50 * 1024 * 1024) {
+      showToast('Dosya boyutu çok büyük (Max 50MB)');
+      return;
+    }
+    setSelectedFile(file);
+    showToast(`${file.name} hazır! Analiz etmek için 'Yükle ve Analiz Et' butonuna basın.`);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+    const files = e.dataTransfer.files;
+    if (files && files.length > 0) {
+      processFile(files[0]);
+    }
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (files && files.length > 0) {
+      processFile(files[0]);
+    }
+  };
+
   // Report Customization Modal State
   const [showReportModal, setShowReportModal] = React.useState(false);
   const [selectedMetrics, setSelectedMetrics] = React.useState(['Güçlü Yönler', 'Zayıf Yönler', 'Öneri']);
@@ -347,20 +386,51 @@ export const AIScoutContent: React.FC = () => {
               <button onClick={() => setShowUploadModal(false)}><X size={20} /></button>
             </div>
             <div className="space-y-4">
-              <div>
-                <label className="text-xs text-white/60 mb-1 block">Manuel Veri Girişi (CSV/JSON)</label>
-                <input type="file" className="w-full text-sm bg-white/5 border border-white/10 rounded-lg p-2" />
+              <div 
+                className={cn(
+                  "border-2 border-dashed rounded-2xl p-8 transition-all flex flex-col items-center justify-center gap-3 cursor-pointer",
+                  isDragging 
+                    ? "border-lime-primary bg-lime-primary/10 scale-[1.02]" 
+                    : "border-white/10 bg-white/5 hover:border-white/20"
+                )}
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <div className={cn(
+                  "w-12 h-12 rounded-xl flex items-center justify-center transition-colors",
+                  isDragging ? "bg-lime-primary text-black" : (selectedFile ? "bg-emerald-500/20 text-emerald-500" : "bg-white/5 text-white/40")
+                )}>
+                  {selectedFile ? <CheckCircle2 size={24} /> : <Download size={24} />}
+                </div>
+                <div className="text-center">
+                  <p className="text-sm font-bold">
+                    {selectedFile ? selectedFile.name : "Veri Dosyasını Sürükle"}
+                  </p>
+                  <p className="text-[10px] text-white/40 uppercase tracking-widest mt-1">
+                    {selectedFile ? "Değiştirmek için tıkla" : "veya tıklayarak seç"}
+                  </p>
+                </div>
+                <input 
+                  type="file" 
+                  ref={fileInputRef}
+                  onChange={handleFileChange}
+                  className="hidden" 
+                  accept=".csv,.json"
+                />
               </div>
-              <div className="text-center text-white/40 text-xs">veya</div>
+              <div className="text-center text-white/40 text-[10px] font-bold uppercase tracking-[0.2em]">veya</div>
               <div>
-                <label className="text-xs text-white/60 mb-1 block">API Entegrasyonu (Örn: Strava, Garmin)</label>
-                <Input placeholder="API Anahtarı veya Bağlantı URL'si" className="w-full" />
+                <label className="text-[10px] font-black uppercase text-white/40 mb-1.5 block">API Entegrasyonu (Strava, Garmin)</label>
+                <Input placeholder="API Anahtarı veya Bağlantı URL'si" className="w-full h-11 bg-white/5 border-white/10" />
               </div>
               <Button 
                 className="w-full mt-4" 
                 onClick={() => {
                   showToast('Veriler başarıyla yüklendi ve analiz ediliyor.');
                   setShowUploadModal(false);
+                  setSelectedFile(null);
                 }}
               >
                 Yükle ve Analiz Et

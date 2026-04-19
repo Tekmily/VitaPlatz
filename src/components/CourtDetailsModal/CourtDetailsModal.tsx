@@ -18,6 +18,7 @@
  */
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from 'recharts';
 import { X, Calendar, Clock, MapPin, CreditCard, CheckCircle2, User, Star, Heart, Share2, MessageSquare, Map, Navigation, ThumbsUp, Send, Info, Copy, Image as ImageIcon, Search, Users, Brain, Trophy, Mic } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Court, DEMO_USERS, Booking } from '@/types';
@@ -447,6 +448,44 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
     const total = attack + defend;
     if (total === 0) return 50;
     return (attack / total) * 100;
+  };
+
+  const getRadarData = () => {
+    let stats = { Teknik: 0, Hız: 0, Şut: 0, Savunma: 0, Fizik: 0, Pas: 0 };
+    let count = 0;
+
+    selectedPositions.forEach(p => {
+      const user = DEMO_USERS.find(u => u.id === p.userId) || currentUser;
+      if (user?.scoutStats) {
+        stats.Şut += user.scoutStats.shooting;
+        stats.Hız += user.scoutStats.pace;
+        stats.Teknik += user.scoutStats.dribbling;
+        stats.Savunma += user.scoutStats.defending;
+        stats.Fizik += user.scoutStats.physical;
+        stats.Pas += user.scoutStats.passing;
+        count++;
+      }
+    });
+
+    if (count === 0) {
+      return [
+        { subject: 'SVT', A: 0, fullMark: 100 }, // Savunma Toplam
+        { subject: 'HIZ', A: 0, fullMark: 100 },
+        { subject: 'ŞUT', A: 0, fullMark: 100 },
+        { subject: 'TKN', A: 0, fullMark: 100 },
+        { subject: 'FZK', A: 0, fullMark: 100 },
+        { subject: 'PAS', A: 0, fullMark: 100 },
+      ];
+    }
+
+    return [
+      { subject: 'SVT', A: Math.round(stats.Savunma / count), fullMark: 100 },
+      { subject: 'HIZ', A: Math.round(stats.Hız / count), fullMark: 100 },
+      { subject: 'ŞUT', A: Math.round(stats.Şut / count), fullMark: 100 },
+      { subject: 'TKN', A: Math.round(stats.Teknik / count), fullMark: 100 },
+      { subject: 'FZK', A: Math.round(stats.Fizik / count), fullMark: 100 },
+      { subject: 'PAS', A: Math.round(stats.Pas / count), fullMark: 100 },
+    ];
   };
 
   const handleGroupSelect = (groupId: string) => {
@@ -1010,23 +1049,31 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                         </div>
                       </div>
 
-                      <div className="space-y-2">
-                        <div className="flex justify-between text-[10px] font-black uppercase tracking-widest text-text-primary/40">
-                          <span>Savunma</span>
-                          <span style={{ color: accentColor }}>%{Math.round(getTeamBalance())} Ofansif</span>
-                        </div>
-                        <div className="h-1.5 bg-white/5 rounded-full overflow-hidden flex shadow-inner">
-                          <motion.div 
-                            initial={{ width: '50%' }}
-                            animate={{ width: `${100 - getTeamBalance()}%` }}
-                            className="h-full bg-blue-500/50" 
-                          />
-                          <motion.div 
-                            initial={{ width: '50%' }}
-                            animate={{ width: `${getTeamBalance()}%` }}
-                            className="h-full" 
-                            style={{ backgroundColor: accentColor }}
-                          />
+                      <div className="space-y-4">
+                        <div className="flex justify-between items-center bg-white/5 border border-white/10 p-3 rounded-2xl">
+                          <div>
+                            <div className="text-[10px] font-black uppercase tracking-widest text-text-primary/40">Takım Dengesi</div>
+                            <div className="text-xs font-black italic tracking-wider mt-0.5" style={{ color: accentColor }}>
+                              {Math.round(getTeamBalance())}% Ofansif
+                            </div>
+                          </div>
+                          
+                          <div className="w-[120px] h-[90px]">
+                            <ResponsiveContainer width="100%" height="100%">
+                              <RadarChart cx="50%" cy="50%" outerRadius="70%" data={getRadarData()}>
+                                <PolarGrid stroke="rgba(255,255,255,0.1)" />
+                                <PolarAngleAxis dataKey="subject" tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 7, fontWeight: 900 }} />
+                                <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} axisLine={false} />
+                                <Radar
+                                  name="Takım"
+                                  dataKey="A"
+                                  stroke={accentColor}
+                                  fill={accentColor}
+                                  fillOpacity={0.3}
+                                />
+                              </RadarChart>
+                            </ResponsiveContainer>
+                          </div>
                         </div>
                       </div>
                       

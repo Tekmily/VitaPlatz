@@ -25,6 +25,27 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '../ui/UI';
+import { useAppContext } from '@/context/AppContext';
+
+// Helper functions for dynamic theme generation based on accentColor
+const hexToRgb = (hex: string) => {
+  // shorthand regex extension if needed, assuming valid #rrggbb
+  const r = parseInt(hex.slice(1, 3), 16) || 0;
+  const g = parseInt(hex.slice(3, 5), 16) || 0;
+  const b = parseInt(hex.slice(5, 7), 16) || 0;
+  return `${r}, ${g}, ${b}`;
+};
+
+const getLuminance = (hex: string) => {
+  const r = parseInt(hex.slice(1, 3), 16) || 0;
+  const g = parseInt(hex.slice(3, 5), 16) || 0;
+  const b = parseInt(hex.slice(5, 7), 16) || 0;
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+};
+
+const getContrastColor = (hex: string) => {
+  return getLuminance(hex) > 0.6 ? '#000000' : '#ffffff';
+};
 
 interface MediaPlayerProps {
   url: string;
@@ -41,7 +62,8 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
   subtitle,
   autoPlay = false
 }) => {
-  const [playing, setPlaying] = useState(autoPlay);
+  const { accentColor } = useAppContext();
+  const [playing, setPlaying] = useState(false); // Başlangıçta duraklatılmış başlat
   const [muted, setMuted] = useState(true);
   const [volume, setVolume] = useState(0.8);
   const [played, setPlayed] = useState(0);
@@ -55,33 +77,64 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   
+  const lastToggleTime = useRef(0);
+  const playingRef = useRef(playing);
   const playerRef = useRef<any>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Akıllı Medya Yönetimi (Viewport Tabanlı Render)
+  // Keep playingRef in sync
   useEffect(() => {
+    playingRef.current = playing;
+  }, [playing]);
+
+  // Akıllı Medya Yönetimi (Viewport Tabanlı Render) ve Debounce Mantığı
+  useEffect(() => {
+    let isMounted = true;
+    let observerTimeout: NodeJS.Timeout;
+
     if (!containerRef.current) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
+        if (!isMounted) return;
+        const entry = entries[0];
+        
+        // Hızlı scroll geçişlerinde spam play/pause yapmayı engellemek için debounce
+        if (observerTimeout) clearTimeout(observerTimeout);
+        
+        observerTimeout = setTimeout(() => {
+          if (!isMounted) return;
+          const now = Date.now();
+          if (now - lastToggleTime.current < 500) return; // Debounce süresini artırdık
+
           if (entry.isIntersecting) {
             // Ekrana girdiğinde autoplay aktifse ve henüz oynamıyorsa başlat
-            if (autoPlay && ready) {
+            if (autoPlay && ready && !playingRef.current) {
+              lastToggleTime.current = now;
               setPlaying(true);
             }
           } else {
-            // Ekrandan çıktığında durdur (performans için)
-            setPlaying(false);
+            // Ekrandan çıktığında durdur
+            // Interrupt error'ı önlemek için pause çağrısının
+            // kararlı bir şekilde yapıldığından emin olmalıyız.
+            if (playingRef.current) {
+              lastToggleTime.current = now;
+              setPlaying(false);
+            }
           }
-        });
+        }, 300); // 300ms debounce
       },
-      { threshold: 0.3 }
+      { threshold: [0.1, 0.5] } // Hem giriş hem çıkış anlarını daha net izlemek için multiple thresholds
     );
 
     observer.observe(containerRef.current);
-    return () => observer.disconnect();
+    
+    return () => {
+      isMounted = false;
+      if (observerTimeout) clearTimeout(observerTimeout);
+      observer.disconnect();
+    };
   }, [autoPlay, ready]);
 
   useEffect(() => {
@@ -100,7 +153,12 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
 
   const handlePlayPause = () => {
     if (error) return;
-    setPlaying(!playing);
+    
+    const now = Date.now();
+    if (now - lastToggleTime.current < 500) return; // Spam koruması artırıldı
+    lastToggleTime.current = now;
+    
+    setPlaying(prev => !prev);
   };
   
   const handleToggleMute = () => setMuted(!muted);
@@ -152,6 +210,17 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
   };
 
   const qualities = ['4K', '1440p', '1080p', '720p', '480p', '360p', 'Auto'];
+  
+  // Theme Calculations
+  const contrastColor = getContrastColor(accentColor);
+  const rgbAccent = hexToRgb(accentColor);
+  const themeStyles = {
+    primary: accentColor,
+    primaryLight: `rgba(${rgbAccent}, 0.8)`,
+    primaryTransparent: `rgba(${rgbAccent}, 0.2)`,
+    primaryGlow: `rgba(${rgbAccent}, 0.5)`,
+    textContrast: contrastColor,
+  };
 
   return (
     <div 
@@ -191,10 +260,20 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
           config={{
             file: {
               forceVideo: true,
+              forceHLS: url.toLowerCase().includes('.m3u8'),
+              forceDASH: url.toLowerCase().includes('.mpd'),
               attributes: {
                 style: { objectFit: 'cover', width: '100%', height: '100%' },
                 controlsList: 'nodownload',
-                poster: thumbnail
+                poster: thumbnail,
+                playsInline: true,
+                disablePictureInPicture: true,
+                preload: autoPlay ? 'auto' : 'metadata'
+              },
+              hlsOptions: {
+                autoStartLoad: true,
+                startLevel: -1, // Adaptif (ağa göre seçilir)
+                capLevelToPlayerSize: true // Kaliteyi player boyutuna göre optimize et, veri tasarrufu
               }
             }
           }}
@@ -246,12 +325,12 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
             exit={{ x: -100, opacity: 0 }}
             className="absolute top-24 left-0 z-20"
           >
-            <div className="glass-card !p-3 border-lime-primary/30 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-lime-primary/20 flex items-center justify-center">
-                <Brain size={20} className="text-lime-primary" />
+            <div className="glass-card !p-3 flex items-center gap-3" style={{ borderColor: themeStyles.primaryGlow, backgroundImage: `linear-gradient(to right, ${themeStyles.primaryTransparent}, transparent)` }}>
+              <div className="w-10 h-10 rounded-full flex items-center justify-center backdrop-blur-md" style={{ backgroundColor: themeStyles.primaryTransparent, boxShadow: `0 0 20px ${themeStyles.primaryTransparent}` }}>
+                <Brain size={20} style={{ color: themeStyles.primary }} />
               </div>
               <div>
-                <div className="text-[10px] font-black text-lime-primary uppercase tracking-widest">AI Scout Analizi</div>
+                <div className="text-[10px] font-black uppercase tracking-widest" style={{ color: themeStyles.primaryLight }}>AI Scout Analizi</div>
                 <div className="text-xs font-bold text-white">Mükemmel Servis Tekniği</div>
               </div>
             </div>
@@ -262,16 +341,18 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
       {/* Top Info */}
       <div className="absolute top-8 left-8 right-8 flex justify-between items-start z-30">
         <div className="max-w-[70%]">
-          {title && <h3 className="text-white font-bold text-xl leading-tight drop-shadow-lg">{title}</h3>}
-          {subtitle && <p className="text-white/60 text-sm font-medium mt-1">{subtitle}</p>}
+          {title && <h3 className="font-bold text-xl leading-tight drop-shadow-lg" style={{ color: themeStyles.primary }}>{title}</h3>}
+          {subtitle && <p className="text-white/80 text-sm font-medium mt-1">{subtitle}</p>}
         </div>
         <div className="flex gap-3">
           <button 
             onClick={() => setShowSettings(!showSettings)}
-            className={cn(
-              "w-12 h-12 rounded-full backdrop-blur-xl flex items-center justify-center text-white transition-all",
-              showSettings ? "bg-lime-primary text-black" : "bg-white/10 hover:bg-white/20"
-            )}
+            className="w-12 h-12 rounded-full backdrop-blur-xl flex items-center justify-center text-white transition-all shadow-lg"
+            style={{ 
+              backgroundColor: showSettings ? themeStyles.primary : 'rgba(255,255,255,0.1)',
+              color: showSettings ? themeStyles.textContrast : '#fff',
+              boxShadow: showSettings ? `0 0 20px ${themeStyles.primaryGlow}` : 'none'
+            }}
           >
             <Settings size={20} className={showSettings ? "animate-spin-slow" : ""} />
           </button>
@@ -285,10 +366,11 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
             initial={{ opacity: 0, scale: 0.9, x: 20 }}
             animate={{ opacity: 1, scale: 1, x: 0 }}
             exit={{ opacity: 0, scale: 0.9, x: 20 }}
-            className="absolute top-24 right-8 z-50 w-64 glass-card !p-2 border-white/10 overflow-hidden"
+            className="absolute top-24 right-8 z-50 w-64 glass-card !p-2 overflow-hidden shadow-2xl"
+            style={{ borderColor: themeStyles.primaryTransparent }}
           >
-            <div className="p-3 border-b border-white/5 mb-2">
-              <h4 className="text-xs font-black text-white/40 uppercase tracking-widest">Video Ayarları</h4>
+            <div className="p-3 border-b mb-2" style={{ borderColor: 'rgba(255,255,255,0.05)' }}>
+              <h4 className="text-xs font-black uppercase tracking-widest" style={{ color: themeStyles.primaryLight }}>Video Ayarları</h4>
             </div>
             
             <div className="space-y-1">
@@ -302,10 +384,11 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
                     <button
                       key={q}
                       onClick={() => setQuality(q)}
-                      className={cn(
-                        "py-1.5 rounded-lg text-[10px] font-bold transition-all",
-                        quality === q ? "bg-lime-primary text-black" : "bg-white/5 text-white/60 hover:bg-white/10"
-                      )}
+                      className="py-1.5 rounded-lg text-[10px] font-bold transition-all shadow-sm"
+                      style={{
+                        backgroundColor: quality === q ? themeStyles.primary : 'rgba(255,255,255,0.05)',
+                        color: quality === q ? themeStyles.textContrast : 'rgba(255,255,255,0.6)'
+                      }}
                     >
                       {q}
                     </button>
@@ -319,22 +402,26 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
                 className="w-full flex items-center justify-between p-3 rounded-xl hover:bg-white/5 transition-colors group"
               >
                 <div className="flex items-center gap-3">
-                  <div className={cn(
-                    "w-8 h-8 rounded-lg flex items-center justify-center transition-colors",
-                    subtitles ? "bg-lime-primary/20 text-lime-primary" : "bg-white/5 text-white/40"
-                  )}>
+                  <div 
+                    className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors"
+                    style={{ 
+                      backgroundColor: subtitles ? themeStyles.primaryTransparent : 'rgba(255,255,255,0.05)',
+                      color: subtitles ? themeStyles.primary : 'rgba(255,255,255,0.4)',
+                      boxShadow: subtitles ? `inset 0 0 0 1px ${themeStyles.primaryGlow}` : 'none'
+                    }}
+                  >
                     <Type size={16} />
                   </div>
                   <span className="text-xs font-bold text-white/80">Altyazılar</span>
                 </div>
-                <div className={cn(
-                  "w-10 h-5 rounded-full relative transition-colors",
-                  subtitles ? "bg-lime-primary" : "bg-white/10"
-                )}>
+                <div 
+                  className="w-10 h-5 rounded-full relative transition-colors shadow-inner"
+                  style={{ backgroundColor: subtitles ? themeStyles.primary : 'rgba(255,255,255,0.1)' }}
+                >
                   <div className={cn(
-                    "absolute top-1 w-3 h-3 rounded-full bg-white transition-all",
+                    "absolute top-1 w-3 h-3 rounded-full transition-all shadow-md",
                     subtitles ? "left-6" : "left-1"
-                  )} />
+                  )} style={{ backgroundColor: subtitles ? themeStyles.textContrast : '#fff' }} />
                 </div>
               </button>
             </div>
@@ -353,9 +440,13 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
               initial={{ scale: 0.5, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 1.5, opacity: 0 }}
-              className="w-24 h-24 rounded-full bg-lime-primary flex items-center justify-center shadow-[0_0_60px_rgba(212,255,0,0.5)]"
+              className="w-24 h-24 rounded-full flex items-center justify-center"
+              style={{ 
+                backgroundColor: themeStyles.primaryLight,
+                boxShadow: `0 0 60px ${themeStyles.primaryGlow}`
+              }}
             >
-              <Play size={40} fill="black" className="ml-1" />
+              <Play size={40} fill={themeStyles.textContrast} color={themeStyles.textContrast} className="ml-1" />
             </motion.div>
           )}
         </AnimatePresence>
@@ -381,22 +472,37 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
           />
           <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden backdrop-blur-sm">
             <div 
-              className="h-full bg-lime-primary relative transition-all duration-100"
-              style={{ width: `${played * 100}%` }}
+              className="h-full relative transition-all duration-100"
+              style={{ width: `${played * 100}%`, backgroundColor: themeStyles.primary }}
             >
-              <div className="absolute right-0 top-1/2 -translate-y-1/2 w-4 h-4 bg-white rounded-full shadow-[0_0_15px_rgba(255,255,255,0.5)] scale-0 group-hover/progress:scale-100 transition-transform" />
+              <div 
+                className="absolute right-0 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full scale-0 group-hover/progress:scale-100 transition-transform" 
+                style={{ backgroundColor: themeStyles.textContrast, boxShadow: `0 0 15px ${themeStyles.primaryLight}` }}
+              />
             </div>
           </div>
         </div>
 
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-6">
-            <button onClick={handlePlayPause} className="text-white hover:text-lime-primary transition-all hover:scale-110">
+            <button 
+              onClick={handlePlayPause} 
+              className="text-white hover:scale-110 transition-all"
+              style={{ color: '#fff' }}
+              onMouseEnter={(e) => (e.currentTarget.style.color = themeStyles.primaryLight)}
+              onMouseLeave={(e) => (e.currentTarget.style.color = '#fff')}
+            >
               {playing ? <Pause size={28} fill="currentColor" /> : <Play size={28} fill="currentColor" />}
             </button>
             
             <div className="flex items-center gap-3 group/volume">
-              <button onClick={handleToggleMute} className="text-white hover:text-lime-primary transition-colors">
+              <button 
+                onClick={handleToggleMute} 
+                className="text-white transition-colors"
+                style={{ color: '#fff' }}
+                onMouseEnter={(e) => (e.currentTarget.style.color = themeStyles.primaryLight)}
+                onMouseLeave={(e) => (e.currentTarget.style.color = '#fff')}
+              >
                 {muted || volume === 0 ? <VolumeX size={24} /> : <Volume2 size={24} />}
               </button>
               <div className="w-0 group-hover/volume:w-24 overflow-hidden transition-all duration-300 flex items-center">
@@ -407,25 +513,29 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
                   step="any"
                   value={volume}
                   onChange={(e) => setVolume(parseFloat(e.target.value))}
-                  className="w-24 h-1 bg-white/20 rounded-full accent-lime-primary cursor-pointer"
+                  className="w-24 h-1 rounded-full cursor-pointer"
+                  style={{ accentColor: themeStyles.primary, backgroundColor: 'rgba(255,255,255,0.2)' }}
                 />
               </div>
             </div>
 
-            <span className="text-xs font-mono text-white/60 tracking-wider">
-              {formatTime(played * duration)} <span className="mx-1 opacity-30">/</span> {formatTime(duration)}
+            <span className="text-xs font-mono font-bold tracking-wider" style={{ color: themeStyles.primaryLight }}>
+              {formatTime(played * duration)} <span className="mx-1" style={{ color: 'rgba(255,255,255,0.4)' }}>/</span> {formatTime(duration)}
             </span>
           </div>
 
           <div className="flex items-center gap-6">
             <div className="hidden sm:flex items-center gap-2 bg-white/5 backdrop-blur-xl px-3 py-1.5 rounded-full border border-white/10">
-              <Activity size={14} className="text-lime-primary animate-pulse" />
+              <Activity size={14} className="animate-pulse" style={{ color: themeStyles.primary }} />
               <span className="text-[10px] font-black text-white uppercase tracking-widest">{quality} {subtitles && '• CC'}</span>
             </div>
             
             <button 
               onClick={handleToggleFullscreen}
-              className="text-white hover:text-lime-primary transition-all hover:scale-110"
+              className="text-white hover:scale-110 transition-all"
+              style={{ color: '#fff' }}
+              onMouseEnter={(e) => (e.currentTarget.style.color = themeStyles.primaryLight)}
+              onMouseLeave={(e) => (e.currentTarget.style.color = '#fff')}
             >
               <Maximize size={24} />
             </button>

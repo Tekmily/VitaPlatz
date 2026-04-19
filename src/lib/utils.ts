@@ -66,8 +66,11 @@ export const formatNumber = (num: number) => {
  */
 export const isVideoUrl = (url: string) => {
   if (!url) return false;
+  // Handle blob URLs (user local uploads)
+  if (url.startsWith('blob:')) return true;
+  
   const videoExtensions = ['.mp4', '.webm', '.ogg', '.mov'];
   const isVideoExt = videoExtensions.some(ext => url.toLowerCase().includes(ext));
-  const isVideoProvider = url.includes('pexels.com/video') || url.includes('pixabay.com/get') || url.includes('mixkit.co/videos');
+  const isVideoProvider = url.includes('pexels.com/video') || url.includes('pixabay.com/get') || url.includes('mixkit.co/videos') || url.includes('player.vimeo.com') || url.includes('youtube.com/embed');
   return isVideoExt || isVideoProvider;
 };

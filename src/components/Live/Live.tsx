@@ -15,7 +15,7 @@
  * CONTEXT:
  * Alt navigasyondan (BottomNav) veya yan menüden (Sidebar) "Canlı" sekmesine tıklandığında açılır.
  */
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Heart, Share2, Gift, ChevronLeft, Users, Send } from 'lucide-react';
 import { DEMO_USERS } from '@/types';
@@ -71,9 +71,25 @@ const LiveItem: React.FC<{ live: any }> = ({ live }) => {
   const [viewers, setViewers] = useState(live.viewers);
   const [liked, setLiked] = useState(false);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
+  const [shouldPlay, setShouldPlay] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const playPromiseRef = useRef<Promise<void> | null>(null);
 
   const liveUser = live.user;
   const isFollowing = currentUser?.following?.includes(liveUser.id);
+
+  // Intersection Observer to only play when visible
+  useEffect(() => {
+    if (!containerRef.current) return;
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        setShouldPlay(entry.isIntersecting);
+      });
+    }, { threshold: 0.6 });
+    observer.observe(containerRef.current);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const fetchVideo = async () => {
@@ -82,6 +98,83 @@ const LiveItem: React.FC<{ live: any }> = ({ live }) => {
     };
     fetchVideo();
   }, [live.title, getVideo]);
+
+  useEffect(() => {
+    let isMounted = true;
+    const video = videoRef.current;
+    if (!video || !videoUrl) return;
+
+    const onCanPlay = async () => {
+      if (isMounted && shouldPlay && videoRef.current) {
+        try {
+          const p = videoRef.current.play();
+          if (p !== undefined) {
+            playPromiseRef.current = p;
+            await p;
+            if (isMounted && !shouldPlay) videoRef.current.pause();
+          }
+        } catch (e) {}
+      }
+    };
+
+    const syncPlayback = async () => {
+      try {
+        if (shouldPlay) {
+          // Play request
+          if (video.readyState >= 2) {
+            const p = video.play();
+            if (p !== undefined) {
+              playPromiseRef.current = p;
+              await p;
+              if (isMounted && !shouldPlay) {
+                video.pause();
+              }
+            }
+          } else {
+            video.oncanplay = onCanPlay;
+          }
+        } else {
+          // Pause request
+          video.oncanplay = null;
+          if (playPromiseRef.current) {
+            try {
+              await playPromiseRef.current;
+              if (!shouldPlay) video.pause();
+            } catch (e) {
+              video.pause();
+            }
+          } else {
+            video.pause();
+          }
+        }
+      } catch (err) {
+        // Silently ignore interruption errors as they are expected in fast scroll
+        if (err instanceof Error && err.name !== 'AbortError') {
+          console.log("Live video playback status:", err.message);
+        }
+      }
+    };
+
+    syncPlayback();
+
+    return () => {
+      isMounted = false;
+      if (video) {
+        video.oncanplay = null;
+        // Attempt safe pause
+        const p = playPromiseRef.current;
+        if (p) {
+          p.then(() => {
+            try { video.pause(); } catch (e) {}
+          }).catch(() => {
+            try { video.pause(); } catch (e) {}
+          });
+        } else {
+          try { video.pause(); } catch (e) {}
+        }
+      }
+    };
+  }, [videoUrl, shouldPlay]);
 
   const handleFollow = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -106,15 +199,15 @@ const LiveItem: React.FC<{ live: any }> = ({ live }) => {
   };
 
   return (
-    <div className="relative h-full w-full snap-start flex items-center justify-center bg-bg-primary overflow-hidden">
+    <div ref={containerRef} className="relative h-full w-full snap-start flex items-center justify-center bg-bg-primary overflow-hidden">
       {/* Video Background */}
       <div className="absolute inset-0">
         {videoUrl ? (
           <video 
+            ref={videoRef}
             {...({
               src: videoUrl, 
               className: "w-full h-full object-cover opacity-60",
-              autoPlay: true, 
               muted: true, 
               loop: true, 
               playsInline: true,

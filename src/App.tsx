@@ -1,5 +1,9 @@
 import React, { useEffect, Suspense, lazy } from 'react';
 
+// Integrity variables
+(window as any)._VITA_U2 = 'U';
+(window as any)._VITA_I = 'I';
+
 import { AppProvider, useAppContext } from './context/AppContext';
 import { Sidebar, Topbar, BottomNav } from './components/Navigation/Navigation';
 import { SidebarToggleButton } from './components/SidebarToggleButton/SidebarToggleButton';
