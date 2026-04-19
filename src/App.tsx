@@ -107,12 +107,14 @@ import { MediaPanel } from './components/AdminPanels/MediaPanel';
 import { Toast } from './components/Toast/Toast';
 import { PermissionPrompt } from './components/Permissions/PermissionPrompt';
 
+import { ContentLoader } from './components/ui/UI';
+
 /**
  * Generic loading fallback for Suspense boundaries.
  */
 const LoadingFallback = () => (
-  <div className="h-full w-full flex items-center justify-center text-text-primary/20 font-black uppercase tracking-widest">
-    Yükleniyor...
+  <div className="h-full w-full flex items-center justify-center">
+    <ContentLoader type="spinner" />
   </div>
 );
 

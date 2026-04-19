@@ -560,23 +560,25 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
                       <p className="text-[11px] text-text-primary/80 leading-tight">Harika bir içerik olmuş! Bu motivasyonla devam. 🚀</p>
                     </div>
                     <div className="flex items-center gap-4 px-2">
-                      <button className="text-[9px] font-bold text-text-primary/40 flex items-center gap-1" style={{ color: 'inherit' }}>
+                      <button className="btn-base text-[9px] font-bold text-text-primary/40 hover:text-text-primary flex items-center gap-1" style={{ color: 'inherit' }}>
                         <Heart size={10} /> {t('like')}
                       </button>
-                      <button className="text-[9px] font-bold text-text-primary/40">
+                      <button className="btn-base text-[9px] font-bold text-text-primary/40 hover:text-text-primary">
                         {t('reply')}
                       </button>
                     </div>
                   </div>
                 </div>
               ))}
-              <button 
-                className="w-full py-2 text-[10px] font-bold hover:underline rounded-xl"
-                style={{ color: accentColor, backgroundColor: `${accentColor}0d` }}
+              <Button 
+                variant="secondary"
+                size="sm"
+                className="w-full text-[10px] font-bold cut-corner-sm border border-transparent hover:border-text-primary/10"
+                style={{ color: accentColor, backgroundColor: `${accentColor}1a` }}
                 onClick={() => setActiveSheet('comments')}
               >
                 {t('view_all_comments')}
-              </button>
+              </Button>
             </div>
           </motion.div>
         )}

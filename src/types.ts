@@ -1570,6 +1570,50 @@ export const DEMO_MATCHS: Match[] = Array.from({ length: 100 }).map((_, i) => {
 
 export const DEMO_COURTS: Court[] = Array.from({ length: 100 }).map((_, i) => {
   const sport = ['Football', 'Cricket', 'Basketball', 'Hockey', 'Tennis', 'Volleyball', 'Table Tennis', 'Badminton', 'Baseball', 'Rugby', 'Golf', 'American Football', 'Athletics', 'Swimming', 'Fitness', 'Cycling', 'Amateur Football', 'Padel', 'Club Tennis', 'Street Basketball', 'Beach Volleyball', 'Club Badminton', 'Club Table Tennis', 'Squash', 'Handball', 'Boxing', 'Judo', 'Taekwondo', 'Karate', 'Wrestling', 'Weightlifting', 'Rowing', 'Canoeing', 'Sailing', 'Triathlon', 'Archery', 'Shooting', 'Skateboarding', 'Climbing', 'Surfing', 'Figure Skating', 'Speed Skating', 'Curling', 'Snowboarding', 'Alpine Skiing', 'Cross-country Skiing', 'MMA', 'Running', 'Other'][i % 49];
+  
+  let maxPlayers = 10;
+  let positions: Record<string, { available: boolean; role?: string }> = {};
+  
+  if (sport === 'Football' || sport === 'Amateur Football') {
+    maxPlayers = 14;
+    const roles = ['Kaleci', 'Kaleci', 'Defans', 'Defans', 'Defans', 'Defans', 'Orta Saha', 'Orta Saha', 'Orta Saha', 'Orta Saha', 'Forvet', 'Forvet', 'Forvet', 'Forvet'];
+    roles.forEach((r, idx) => {
+        positions[`P${idx+1}`] = { available: (i+idx) % 4 === 0, role: r };
+    });
+  } else if (sport === 'Basketball' || sport === 'Street Basketball') {
+    maxPlayers = 10;
+    const roles = ['Oyun Kurucu', 'Oyun Kurucu', 'Şutör Gard', 'Şutör Gard', 'Kısa Forvet', 'Kısa Forvet', 'Uzun Forvet', 'Uzun Forvet', 'Pivot', 'Pivot'];
+    roles.forEach((r, idx) => {
+        positions[`P${idx+1}`] = { available: (i+idx) % 3 === 0, role: r };
+    });
+  } else if (sport === 'Tennis' || sport === 'Padel') {
+    maxPlayers = 4;
+    const roles = ['Oyuncu 1', 'Oyuncu 2', 'Oyuncu 3', 'Oyuncu 4'];
+    roles.forEach((r, idx) => {
+        positions[`P${idx+1}`] = { available: (i+idx) % 2 === 0, role: r };
+    });
+  } else {
+    maxPlayers = 8 + (i % 6);
+    for(let j=0; j<maxPlayers; j++) {
+        positions[`P${j+1}`] = { available: (i+j) % 3 === 0, role: `Oyuncu ${j+1}` };
+    }
+  }
+
+  if (i % 7 === 0) {
+      Object.keys(positions).forEach(k => positions[k].available = false);
+  }
+  if (i % 11 === 0) {
+      Object.keys(positions).forEach(k => positions[k].available = true);
+  }
+
+  // İlk 5 saha (Flash Deals gibi yerler için) 1-2 kişilik mantıklı "Eksik Kadrolar" olsun.
+  if (i < 5) {
+      Object.keys(positions).forEach(k => positions[k].available = false);
+      const keys = Object.keys(positions);
+      positions[keys[0]].available = true; // Her zaman 1. pozisyon boş
+      if (maxPlayers > 4) positions[keys[maxPlayers > 8 ? 8 : 3]].available = true; 
+  }
+
   return {
     id: `c${i + 1}`,
     name: `${sport} Arena ${i + 1}`,
@@ -1583,10 +1627,10 @@ export const DEMO_COURTS: Court[] = Array.from({ length: 100 }).map((_, i) => {
     occupancy: (i * 5) % 100,
     sport: sport as any,
     description: `Premium ${sport} facility.`,
-    maxPlayers: 10 + (i % 10),
+    maxPlayers: maxPlayers,
     slotDuration: 45,
     pricePerPosition: 10 + (i % 5),
-    positions: { 'P1': { available: true }, 'P2': { available: i % 2 === 0 } }
+    positions: positions
   };
 });
 

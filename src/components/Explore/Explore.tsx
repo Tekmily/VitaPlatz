@@ -114,12 +114,12 @@ export const Explore: React.FC = () => {
 
         {/* Content Type Filters */}
         <div className="flex gap-2 items-center">
-          <div className="flex bg-black/5 p-1 rounded-xl">
+          <div className="flex bg-black/5 p-1 cut-corner-sm">
             <button 
               onClick={() => setContentType('all')}
               className={cn(
-                "px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2",
-                contentType === 'all' ? "bg-white shadow-sm text-black" : "text-text-primary/40 hover:text-text-primary/60"
+                "btn-base px-4 py-2 cut-corner-xs text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2",
+                contentType === 'all' ? "bg-white shadow-sm text-black" : "text-text-primary/40 hover:text-text-primary/60 hover:bg-black/5"
               )}
             >
               <Grid size={14} /> Hepsi
@@ -127,8 +127,8 @@ export const Explore: React.FC = () => {
             <button 
               onClick={() => setContentType('video')}
               className={cn(
-                "px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2",
-                contentType === 'video' ? "bg-white shadow-sm text-black" : "text-text-primary/40 hover:text-text-primary/60"
+                "btn-base px-4 py-2 cut-corner-xs text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2",
+                contentType === 'video' ? "bg-white shadow-sm text-black" : "text-text-primary/40 hover:text-text-primary/60 hover:bg-black/5"
               )}
             >
               <Play size={14} /> Videolar
@@ -136,8 +136,8 @@ export const Explore: React.FC = () => {
             <button 
               onClick={() => setContentType('photo')}
               className={cn(
-                "px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2",
-                contentType === 'photo' ? "bg-white shadow-sm text-black" : "text-text-primary/40 hover:text-text-primary/60"
+                "btn-base px-4 py-2 cut-corner-xs text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2",
+                contentType === 'photo' ? "bg-white shadow-sm text-black" : "text-text-primary/40 hover:text-text-primary/60 hover:bg-black/5"
               )}
             >
               <ImageIcon size={14} /> Fotoğraflar
@@ -145,8 +145,8 @@ export const Explore: React.FC = () => {
             <button 
               onClick={() => setContentType('text')}
               className={cn(
-                "px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2",
-                contentType === 'text' ? "bg-white shadow-sm text-black" : "text-text-primary/40 hover:text-text-primary/60"
+                "btn-base px-4 py-2 cut-corner-xs text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2",
+                contentType === 'text' ? "bg-white shadow-sm text-black" : "text-text-primary/40 hover:text-text-primary/60 hover:bg-black/5"
               )}
             >
               <FileText size={14} /> Metinler
@@ -241,12 +241,14 @@ export const Explore: React.FC = () => {
               className="fixed inset-0 z-[100] flex items-center justify-center bg-bg-primary/95 p-4 backdrop-blur-xl"
               onClick={() => setSelectedSport(null)}
             >
-              <button 
-                className="absolute top-6 right-6 w-12 h-12 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center text-white transition-all z-[110] hover:rotate-90"
+              <Button 
+                variant="glass"
+                size="icon"
+                className="absolute top-6 right-6 w-12 h-12 z-[110] hover:rotate-90"
                 onClick={() => setSelectedSport(null)}
               >
                 <X size={28} />
-              </button>
+              </Button>
               
               <motion.div
                 initial={{ scale: 0.9, y: 40, opacity: 0 }}
@@ -318,7 +320,7 @@ export const Explore: React.FC = () => {
                     <div className="flex items-center gap-6 pt-4 border-t border-white/5">
                       <button 
                         onClick={() => likeExplorePost(selectedSport.id)}
-                        className="flex items-center gap-2 transition-transform active:scale-90"
+                        className="btn-base flex items-center gap-2"
                       >
                         <Heart size={20} className={cn(selectedSport.isLiked ? "text-red-500 fill-red-500" : "text-text-primary/40")} />
                         <span className="text-sm font-bold text-text-primary">{formatNumber(selectedSport.likes)}</span>

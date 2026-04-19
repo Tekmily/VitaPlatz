@@ -23,7 +23,7 @@ import { X, Calendar, Clock, MapPin, CreditCard, CheckCircle2, User, Star, Heart
 import { useAppContext } from '@/context/AppContext';
 import { Court, DEMO_USERS, Booking } from '@/types';
 import { formatCurrency, cn, formatNumber } from '@/lib/utils';
-import { Button, Input, Avatar } from '../ui/UI';
+import { Button, Input, Avatar, ContentLoader } from '../ui/UI';
 import { fetchImages } from '@/services/imageApi';
 import { LiveVoiceRoom } from '../MatchDetails/LiveVoiceRoom';
 
@@ -816,14 +816,13 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                     className="space-y-4"
                   >
                     {isLoadingGallery ? (
-                      <div className="flex flex-col items-center justify-center py-12 text-text-primary/40">
-                        <div className="w-8 h-8 border-2 border-t-transparent rounded-full animate-spin mb-4" style={{ borderColor: accentColor }} />
-                        <span className="text-xs font-bold uppercase tracking-widest">Fotoğraflar Yükleniyor...</span>
+                      <div className="flex flex-col items-center justify-center py-6 w-full">
+                        <ContentLoader type="photo" className="h-[300px]" />
                       </div>
                     ) : galleryImages.length > 0 ? (
                       <div className="grid grid-cols-2 gap-2">
                         {galleryImages.map((img, idx) => (
-                          <div key={idx} className="aspect-square rounded-xl overflow-hidden border border-white/10 group relative">
+                          <div key={idx} className="aspect-square cut-corner-sm overflow-hidden border border-white/10 group relative">
                             <img src={img} alt={`Gallery ${idx}`} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" referrerPolicy="no-referrer" />
                             <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                               <ImageIcon size={24} className="text-white" />

@@ -1,6 +1,6 @@
 import React from 'react';
 import { X, Zap, Brain, Music, Sparkles } from 'lucide-react';
-import { Button } from '../ui/UI';
+import { Button, ContentLoader } from '../ui/UI';
 import { useAppContext } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
 
@@ -32,19 +32,18 @@ export const HighlightCreationModal: React.FC<HighlightCreationModalProps> = ({ 
   };
 
   return (
-    <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
-      <div className="bg-bg-primary border border-white/10 rounded-[2.5rem] p-8 w-full max-w-md shadow-2xl relative overflow-hidden">
+    <div className="modal-overlay">
+      <div className="modal-content max-w-md p-8 relative">
         {isProcessing && (
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-md z-20 flex flex-col items-center justify-center p-8 text-center space-y-6">
-            <div className="relative">
-              <div className="w-24 h-24 border-4 border-lime-primary/20 rounded-full animate-spin border-t-lime-primary" />
-              <Brain size={32} className="absolute inset-0 m-auto text-lime-primary animate-pulse" />
+          <div className="absolute inset-0 bg-black/80 backdrop-blur-md z-20 flex flex-col items-center justify-center p-8 text-center space-y-6">
+            <div className="relative flex justify-center items-center h-24 w-full">
+              <ContentLoader type="video" />
             </div>
             <div>
-              <h4 className="text-xl font-black italic uppercase tracking-tight">AI Analiz Ediyor</h4>
-              <p className="text-xs text-text-primary/40 uppercase tracking-widest font-bold mt-1">En iyi anlar seçiliyor ve müzik ekleniyor...</p>
+              <h4 className="text-xl font-black italic uppercase tracking-tight text-white">AI Analiz Ediyor</h4>
+              <p className="text-[10px] text-white/40 uppercase tracking-widest font-bold mt-1">En iyi anlar seçiliyor ve kurgulanıyor</p>
             </div>
-            <div className="w-full bg-white/5 h-2 rounded-full overflow-hidden">
+            <div className="w-full bg-white/5 h-2 cut-corner-sm overflow-hidden">
               <div className="h-full bg-lime-primary transition-all duration-300" style={{ width: `${progress}%` }} />
             </div>
             <span className="text-[10px] font-black text-lime-primary uppercase tracking-widest">%{Math.floor(progress)} Tamamlandı</span>
@@ -56,17 +55,17 @@ export const HighlightCreationModal: React.FC<HighlightCreationModalProps> = ({ 
             <Zap size={24} className="text-lime-primary" />
             Öne Çıkanlar
           </h3>
-          <button onClick={onClose} className="w-10 h-10 bg-white/5 hover:bg-white/10 rounded-xl flex items-center justify-center transition-all">
+          <button onClick={onClose} className="w-10 h-10 bg-white/5 hover:bg-white/10 cut-corner-sm flex items-center justify-center transition-all">
             <X size={20} />
           </button>
         </div>
 
         <div className="space-y-6">
-          <div className="flex gap-2 p-1 bg-white/5 rounded-2xl border border-white/5">
+          <div className="flex gap-2 p-1 bg-white/5 cut-corner-sm border border-white/5">
             <button 
               onClick={() => setMode('ai')}
               className={cn(
-                "flex-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2",
+                "flex-1 py-3 cut-corner-sm text-[10px] font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2",
                 mode === 'ai' ? "bg-lime-primary text-black shadow-lg" : "text-white/40 hover:bg-white/5"
               )}
             >
@@ -75,7 +74,7 @@ export const HighlightCreationModal: React.FC<HighlightCreationModalProps> = ({ 
             <button 
               onClick={() => setMode('manual')}
               className={cn(
-                "flex-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2",
+                "flex-1 py-3 cut-corner-sm text-[10px] font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2",
                 mode === 'manual' ? "bg-lime-primary text-black shadow-lg" : "text-white/40 hover:bg-white/5"
               )}
             >
@@ -87,7 +86,7 @@ export const HighlightCreationModal: React.FC<HighlightCreationModalProps> = ({ 
             {mode === 'ai' ? (
               <div className="logo-style-card !p-5 space-y-4 bg-lime-primary/5 border-lime-primary/20">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-lime-primary/20 rounded-xl flex items-center justify-center text-lime-primary">
+                  <div className="w-10 h-10 bg-lime-primary/20 cut-corner-sm flex items-center justify-center text-lime-primary">
                     <Music size={20} />
                   </div>
                   <div>

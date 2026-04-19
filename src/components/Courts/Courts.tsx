@@ -20,11 +20,12 @@ import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { MapPin, Star, Calendar, Clock, ChevronRight, Map as MapIcon, List, Navigation, Globe, ExternalLink, ChevronDown, ChevronUp, UserPlus, Users, Handshake, Zap, AlertCircle } from 'lucide-react';
 import { DEMO_COURTS, Court, SportBranch, DEMO_USERS } from '@/types';
 import { SPORTS_DATA } from '@/constants';
-import { Button, Avatar } from '../ui/UI';
+import { Button, Avatar, ContentLoader } from '../ui/UI';
 import { formatCurrency, cn } from '@/lib/utils';
 import { CourtDetailsModal } from '../CourtDetailsModal/CourtDetailsModal';
 import { useAppContext } from '@/context/AppContext';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
+import MarkerClusterGroup from 'react-leaflet-cluster';
 import L from 'leaflet';
 
 // Fix Leaflet icon issue
@@ -49,25 +50,120 @@ const userIcon = L.divIcon({
 const SetViewOnClick: React.FC<{ coords: [number, number] }> = ({ coords }) => {
   const map = useMap();
   useEffect(() => {
-    map.setView(coords, map.getZoom());
+    map.flyTo(coords, map.getZoom(), { animate: true, duration: 1 });
   }, [coords, map]);
   return null;
 };
 
-const CourtCard: React.FC<{ court: Court; onBook: () => void; onDetail: () => void; hasMissingPlayers?: boolean }> = ({ court, onBook, onDetail, hasMissingPlayers }) => {
+// --- OPTIMIZED MAP VIEW COMPONENT ---
+const OptimizedMapView = React.memo(({ 
+  userLocation, 
+  filteredCourts, 
+  tileUrl, 
+  customIcon, 
+  userIcon, 
+  setActiveCourtId, 
+  setCourtModalMode 
+}: any) => {
+  const [isMapReady, setIsMapReady] = useState(false);
+
+  useEffect(() => {
+    // Sekme geçişi tamamlandıktan sonra haritayı oluştur ki UI donmasın.
+    const timer = setTimeout(() => setIsMapReady(true), 350);
+    return () => clearTimeout(timer);
+  }, []);
+
+  return (
+    <div className="w-full h-full bg-black relative" data-swipe-ignore="true">
+      {/* SKELETON / PLACEHOLDER */}
+      <AnimatePresence>
+        {!isMapReady && (
+          <motion.div 
+            exit={{ opacity: 0 }} 
+            className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#0a0a0a]"
+          >
+            <ContentLoader type="map" />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* GERÇEK HARİTA */}
+      {isMapReady && (
+        <MapContainer 
+          center={userLocation || [41.0082, 28.9784]} 
+          zoom={12} 
+          style={{ height: '100%', width: '100%', background: '#0a0a0a' }}
+          zoomControl={false}
+        >
+          <TileLayer
+            url={tileUrl}
+            attribution='&copy; CARTO'
+          />
+          
+          {userLocation && (
+            <>
+              <Marker position={userLocation} icon={userIcon}>
+                <Popup className="custom-popup">
+                  <div className="font-bold text-black border-none text-center">Sizin Konumunuz</div>
+                </Popup>
+              </Marker>
+              <SetViewOnClick coords={userLocation} />
+            </>
+          )}
+
+          <MarkerClusterGroup 
+            chunkedLoading
+            maxClusterRadius={40}
+            spiderfyOnMaxZoom={true}
+          >
+            {filteredCourts.map((court: any) => (
+              <Marker 
+                key={court.id} 
+                position={[court.lat, court.lng]} 
+                icon={customIcon}
+                eventHandlers={{
+                  click: () => {
+                    setActiveCourtId(court.id);
+                    setCourtModalMode('details');
+                  }
+                }}
+              >
+                <Popup className="custom-popup">
+                  <div className="font-bold text-black">{court.name}</div>
+                  <div className="text-[10px] text-gray-500">{court.sport} • {court.price}₺</div>
+                  <Button size="xs" variant="primary" className="w-full mt-2" onClick={(e) => { e.stopPropagation(); setActiveCourtId(court.id); setCourtModalMode('booking'); }}>
+                    Hemen Kirala
+                  </Button>
+                </Popup>
+              </Marker>
+            ))}
+          </MarkerClusterGroup>
+        </MapContainer>
+      )}
+    </div>
+  );
+});
+// -------------------------------------
+
+const CourtCard: React.FC<{ court: Court; onBook: () => void; onDetail: () => void; hasMissingPlayers?: boolean }> = ({ court, onBook, onDetail }) => {
   const { accentColor } = useAppContext();
+  
+  const positions = Object.values(court.positions) as any[];
+  const availablePositions = positions.filter(p => p.available);
+  const takenPositions = positions.filter(p => !p.available);
+  // Kadro "kısmen" doluysa Eksik Kadro durumunu otomatik belirle
+  const isMissingSquad = availablePositions.length > 0 && takenPositions.length > 0;
+  
+  const missingRolesObj = availablePositions.reduce((acc, p) => {
+    const r = p.role || 'Oyuncu';
+    acc[r] = (acc[r] || 0) + 1;
+    return acc;
+  }, {} as Record<string, number>);
+  
+  const missingRolesStr = Object.entries(missingRolesObj).map(([role, count]) => `${count} ${role}`).join(', ');
+
   return (
   <div className="central-card p-4 flex flex-col gap-3 group cursor-pointer relative" onClick={onDetail}>
-    {hasMissingPlayers && (
-      <div className="absolute -top-3 -left-3 bg-yellow-400 text-black text-[11px] font-black uppercase tracking-widest px-3 py-1.5 rounded-xl z-20 shadow-[0_0_20px_rgba(250,204,21,0.4)] flex items-center gap-2 border-2 border-black/10">
-        <motion.div 
-          animate={{ scale: [1, 1.4, 1] }}
-          transition={{ repeat: Infinity, duration: 1.5 }}
-          className="w-2 h-2 bg-black rounded-full" 
-        />
-        Eksik Kadro
-      </div>
-    )}
     <div className="relative aspect-video rounded-xl overflow-hidden">
       <img src={court.image} alt={court.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" referrerPolicy="no-referrer" />
       <div className="absolute top-2 left-2 bg-black/50 backdrop-blur-md px-2 py-1 rounded-lg text-white text-[10px] font-black flex items-center gap-1.5 border border-white/10">
@@ -80,8 +176,30 @@ const CourtCard: React.FC<{ court: Court; onBook: () => void; onDetail: () => vo
     </div>
     <div className="flex-1">
       <h3 className="font-bold text-lg">{court.name}</h3>
-      <div className="flex items-center gap-1 text-text-primary/60 text-xs mt-1">
-        <MapPin size={12} /> {court.location}
+      <div className="flex items-center flex-wrap gap-x-3 gap-y-2 mt-1">
+        <div className="flex items-center gap-1 text-text-primary/60 text-xs">
+          <MapPin size={12} /> {court.location}
+        </div>
+        {isMissingSquad && (
+          <div className="w-full flex-col gap-1 mt-1">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-1 text-yellow-500 text-[10px] font-black uppercase tracking-widest bg-yellow-500/10 px-1.5 py-0.5 rounded">
+                <motion.div 
+                  animate={{ opacity: [0.4, 1, 0.4] }}
+                  transition={{ repeat: Infinity, duration: 1.5 }}
+                  className="w-1.5 h-1.5 bg-yellow-500 rounded-full" 
+                />
+                Eksik Kadro
+              </div>
+              <div className="text-[10px] font-bold text-text-primary/60">
+                {takenPositions.length} / {positions.length} Dolu
+              </div>
+            </div>
+            <div className="text-[9px] font-medium text-text-primary/70 bg-black/5 dark:bg-white/5 p-1.5 rounded mt-1 line-clamp-1" title={missingRolesStr}>
+              Eksik: {missingRolesStr}
+            </div>
+          </div>
+        )}
       </div>
     </div>
     <div className="flex items-center justify-between pt-2 border-t border-text-primary/10">
@@ -323,14 +441,28 @@ export const Courts: React.FC = () => {
                     </h3>
                   </div>
                   <div className="flex gap-4 overflow-x-auto no-scrollbar pb-4" data-swipe-ignore="true">
-                    {flashDeals.map(deal => (
+                    {flashDeals.map(deal => {
+                      const positions = Object.values(deal.positions) as any[];
+                      const availablePositions = positions.filter(p => p.available);
+                      const takenPositions = positions.filter(p => !p.available);
+                      const isMissingSquad = availablePositions.length > 0 && takenPositions.length > 0;
+                      
+                      const missingRolesObj = availablePositions.reduce((acc, p) => {
+                        const r = p.role || 'Oyuncu';
+                        acc[r] = (acc[r] || 0) + 1;
+                        return acc;
+                      }, {} as Record<string, number>);
+                      
+                      const missingRolesStr = Object.entries(missingRolesObj).map(([role, count]) => `${count} ${role}`).join(', ');
+
+                      return (
                       <div key={`flash-${deal.id}`} className="shrink-0 w-[280px] central-card p-3 flex flex-col gap-3 cursor-pointer relative overflow-hidden border-red-500/30" onClick={() => { setActiveCourtId(deal.id); setCourtModalMode('details'); }}>
-                        <div className="absolute top-0 right-0 bg-red-500 text-white text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-bl-xl z-10">
+                        <div className="absolute top-0 right-0 bg-red-500 text-white text-[10px] font-black uppercase tracking-widest px-3 py-1 cut-tr z-10 shadow-lg">
                           %{deal.discount} İndirim
                         </div>
-                        <div className="relative aspect-video rounded-xl overflow-hidden">
+                        <div className="relative aspect-video rounded-xl overflow-hidden cut-corner-sm">
                           <img src={deal.image} alt={deal.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
-                          <div className="absolute top-2 left-2 bg-black/50 backdrop-blur-md px-2 py-1 rounded-lg text-white text-[10px] font-black flex items-center gap-1.5 border border-white/10 z-10">
+                          <div className="absolute top-2 left-2 bg-black/50 backdrop-blur-md px-2 py-1 rounded-lg text-white text-[10px] font-black flex items-center gap-1.5 border border-white/10 z-10 cut-corner-sm">
                             <span>{deal.sport === 'Football' ? '⚽' : deal.sport === 'Basketball' ? '🏀' : deal.sport === 'Tennis' ? '🎾' : deal.sport === 'Volleyball' ? '🏐' : deal.sport === 'Padel' ? '🎾' : '🏆'}</span>
                             <span className="uppercase tracking-widest">{deal.sport}</span>
                           </div>
@@ -342,7 +474,29 @@ export const Courts: React.FC = () => {
                             </div>
                           </div>
                         </div>
-                        <div className="flex items-center justify-between">
+                        
+                        {isMissingSquad && (
+                          <div className="w-full flex-col gap-1">
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-1 text-yellow-500 text-[10px] font-black uppercase tracking-widest bg-yellow-500/10 px-1.5 py-0.5 rounded">
+                                <motion.div 
+                                  animate={{ opacity: [0.4, 1, 0.4] }}
+                                  transition={{ repeat: Infinity, duration: 1.5 }}
+                                  className="w-1.5 h-1.5 bg-yellow-500 rounded-full" 
+                                />
+                                Eksik Kadro
+                              </div>
+                              <div className="text-[10px] font-bold text-text-primary/60">
+                                {takenPositions.length} / {positions.length} Dolu
+                              </div>
+                            </div>
+                            <div className="text-[9px] font-medium text-text-primary/70 bg-black/5 dark:bg-white/5 p-1.5 rounded mt-1 line-clamp-1" title={missingRolesStr}>
+                              Eksik: {missingRolesStr}
+                            </div>
+                          </div>
+                        )}
+
+                        <div className="flex items-center justify-between mt-auto">
                           <div className="flex flex-col">
                             <span className="text-[10px] text-text-primary/40 line-through">{formatCurrency(deal.price)}</span>
                             <span className="font-black" style={{ color: accentColor }}>{formatCurrency(deal.price * (1 - deal.discount / 100))}</span>
@@ -352,7 +506,8 @@ export const Courts: React.FC = () => {
                           </Button>
                         </div>
                       </div>
-                    ))}
+                    );
+                    })}
                   </div>
                 </div>
               )}
@@ -403,46 +558,15 @@ export const Courts: React.FC = () => {
               exit={{ opacity: 0 }}
               className="absolute inset-0 z-0"
             >
-              {userLocation && (
-                <div className="w-full h-full" data-swipe-ignore="true">
-                  <MapContainer 
-                    center={userLocation} 
-                    zoom={13} 
-                    style={{ height: '100%', width: '100%', background: '#0a0a0a' }}
-                    zoomControl={false}
-                  >
-                  <TileLayer
-                    url={tileUrl}
-                    attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-                  />
-                  
-                  <Marker position={userLocation} icon={userIcon}>
-                    <Popup className="custom-popup">
-                      <div className="font-bold text-black">Sizin Konumunuz</div>
-                    </Popup>
-                  </Marker>
-
-                  {filteredCourts.map(court => (
-                    <Marker 
-                      key={court.id} 
-                      position={[court.lat, court.lng]} 
-                      icon={customIcon}
-                      eventHandlers={{
-                        click: () => {
-                          setActiveCourtId(court.id);
-                          setCourtModalMode('details');
-                        }
-                      }}
-                    >
-                      <Popup className="custom-popup">
-                        <div className="font-bold text-black">{court.name}</div>
-                      </Popup>
-                    </Marker>
-                  ))}
-                  <SetViewOnClick coords={userLocation} />
-                  </MapContainer>
-                </div>
-              )}
+              <OptimizedMapView 
+                userLocation={userLocation}
+                filteredCourts={filteredCourts}
+                tileUrl={tileUrl}
+                customIcon={customIcon}
+                userIcon={userIcon}
+                setActiveCourtId={setActiveCourtId}
+                setCourtModalMode={setCourtModalMode}
+              />
             </motion.div>
           ) : activeTab === 'ar' ? (
             <motion.div 

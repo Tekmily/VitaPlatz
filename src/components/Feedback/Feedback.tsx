@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Send, MessageSquare, Star, ThumbsUp, ThumbsDown, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
-import { Button, Textarea, Input } from '../ui/UI';
+import { Button, Textarea, Input, ContentLoader } from '../ui/UI';
 import { cn } from '@/lib/utils';
 
 export const Feedback: React.FC = () => {
@@ -154,7 +154,7 @@ export const Feedback: React.FC = () => {
                 >
                   {isSubmitting ? (
                     <div className="flex items-center gap-2">
-                      <div className="w-4 h-4 border-2 border-black/20 border-t-black rounded-full animate-spin" />
+                      <ContentLoader type="spinner" />
                       GÖNDERİLİYOR...
                     </div>
                   ) : (

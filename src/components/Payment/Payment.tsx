@@ -19,7 +19,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Wallet, CreditCard, ArrowUpRight, ArrowDownLeft, Zap, Trophy, Diamond, History, Clock, Search, Filter, RefreshCcw, CheckCircle2, AlertCircle, X, Lock } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
-import { Button, Badge } from '../ui/UI';
+import { Button, Badge, ContentLoader } from '../ui/UI';
 import { formatCurrency, cn } from '@/lib/utils';
 import { processSecurePayment } from '@/services/paymentService';
 
@@ -354,13 +354,13 @@ export const Payment: React.FC = () => {
                   </div>
 
                   <Button 
-                    className="w-full h-14 rounded-xl font-black text-lg gap-3" 
+                    className="w-full h-14 cut-corner-sm font-black text-lg gap-3" 
                     onClick={handleTopUp}
                     disabled={isProcessing}
                   >
                     {isProcessing ? (
                       <>
-                        <RefreshCcw size={20} className="animate-spin" />
+                        <ContentLoader type="spinner" />
                         BANKA İLE İLETİŞİM KURULUYOR...
                       </>
                     ) : (
@@ -475,13 +475,13 @@ export const Payment: React.FC = () => {
                   </div>
 
                   <Button 
-                    className="w-full h-14 rounded-xl font-black text-lg gap-3" 
+                    className="w-full h-14 cut-corner-sm font-black text-lg gap-3" 
                     onClick={handleWithdraw}
                     disabled={isProcessing}
                   >
                     {isProcessing ? (
                       <>
-                        <RefreshCcw size={20} className="animate-spin" />
+                        <ContentLoader type="spinner" />
                         BANKA İLE İLETİŞİM KURULUYOR...
                       </>
                     ) : (

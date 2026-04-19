@@ -176,12 +176,32 @@
     @apply backdrop-blur-3xl bg-white/5 dark:bg-black/10 border border-white/10 dark:border-white/5 cut-corner-sm;
   }
   .modal-overlay {
-    background-color: color-mix(in srgb, var(--accent-color) 10%, rgba(0, 0, 0, 0.4));
-    @apply fixed inset-0 backdrop-blur-xl z-[100] flex items-end sm:items-center justify-center sm:p-4;
+    background-color: color-mix(in srgb, var(--bg-card) 10%, rgba(0, 0, 0, 0.7));
+    backdrop-filter: blur(20px);
+    @apply fixed inset-0 z-[100] flex flex-col justify-end sm:items-center sm:justify-center sm:p-4 transition-all duration-300;
   }
   .modal-content {
-    background-color: color-mix(in srgb, var(--accent-color) 30%, var(--bg-card));
-    @apply backdrop-blur-3xl border border-white/10 w-full overflow-hidden flex flex-col max-h-[90vh] shadow-[0_0_50px_-12px_rgba(0,0,0,0.5)] relative cut-corner-sm;
+    background-color: color-mix(in srgb, var(--bg-card) 95%, black 5%);
+    @apply border border-white/10 w-full overflow-hidden flex flex-col max-h-[90vh] shadow-[0_0_50px_-12px_rgba(0,0,0,0.5)] relative cut-corner;
+  }
+  .video-loader-card {
+    @apply w-12 h-16 bg-primary/20 border border-primary/30 cut-corner-sm;
+    animation: video-pulse 1.2s infinite ease-in-out;
+  }
+  .shimmer-bg {
+    background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.05) 50%, rgba(255,255,255,0) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 2s infinite linear;
+  }
+  .skeleton-box {
+    @apply bg-black/5 dark:bg-white/5 cut-corner-sm relative overflow-hidden;
+  }
+  .skeleton-box::after {
+    content: '';
+    @apply absolute inset-0;
+    background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.05) 50%, rgba(255,255,255,0) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 2s infinite linear;
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
@@ -377,6 +397,16 @@
 }
 .animate-fade {
   animation: fade 3s ease-in-out infinite;
+}
+
+@keyframes video-pulse {
+  0%, 100% { transform: scale(0.9); opacity: 0.5; }
+  50% { transform: scale(1.1); opacity: 1; }
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
 }
 
 .post-action-group {

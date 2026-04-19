@@ -227,7 +227,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                     avatarInputRef.current?.click();
                   }}
                 >
-                  <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center mb-1">
+                  <div className="w-8 h-8 cut-corner-sm bg-white/20 flex items-center justify-center mb-1">
                     <Camera size={14} />
                   </div>
                   Fotoğrafı<br/>Değiştir
@@ -244,7 +244,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                 <div className="flex items-center gap-2">
                   <Button 
                     variant="primary" 
-                    className="w-[30px] h-[30px] p-0 flex items-center justify-center shadow-lg logo-style-button !rounded-full" 
+                    className="w-[30px] h-[30px] p-0 flex items-center justify-center shadow-lg cut-corner-sm" 
                     style={{ backgroundColor: accentColor, boxShadow: `0 4px 10px ${accentColor}44` }}
                     onClick={() => showToast('Mesajlaşma yakında!')}
                     title="Mesaj"
@@ -254,7 +254,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                   <Button 
                     variant={isFollowing ? "secondary" : "primary"}
                     className={cn(
-                      "h-8 px-4 flex items-center justify-center shadow-lg logo-style-button cut-corner font-black text-[10px] uppercase tracking-widest", 
+                      "h-8 px-4 flex items-center justify-center shadow-lg cut-corner font-black text-[10px] uppercase tracking-widest", 
                       isFollowing ? "bg-red-500/20 text-red-500 border-red-500/30" : ""
                     )} 
                     style={!isFollowing ? { backgroundColor: accentColor, boxShadow: `0 4px 10px ${accentColor}44` } : {}}
@@ -274,7 +274,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                   </Button>
                   <Button 
                     variant="primary"
-                    className="w-[30px] h-[30px] p-0 flex items-center justify-center shadow-lg logo-style-button !rounded-full" 
+                    className="w-[30px] h-[30px] p-0 flex items-center justify-center shadow-lg cut-corner-sm" 
                     style={{ backgroundColor: accentColor, boxShadow: `0 4px 10px ${accentColor}44` }}
                     onClick={() => setActiveTab('ai-scout')}
                     title="AI Scout"
@@ -283,7 +283,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                   </Button>
                   <Button 
                     variant="primary"
-                    className="w-[30px] h-[30px] p-0 flex items-center justify-center shadow-lg logo-style-button !rounded-full" 
+                    className="w-[30px] h-[30px] p-0 flex items-center justify-center shadow-lg cut-corner-sm" 
                     style={{ backgroundColor: accentColor, boxShadow: `0 4px 10px ${accentColor}44` }}
                     onClick={() => setShowReviewModal(true)}
                     title="Değerlendir"
@@ -293,7 +293,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                   {user.lookingForMates && user.lookingForMates.some(l => l.isEnabled) && (
                     <Button 
                       variant="primary"
-                      className="w-[30px] h-[30px] p-0 flex items-center justify-center shadow-lg logo-style-button !rounded-full" 
+                      className="w-[30px] h-[30px] p-0 flex items-center justify-center shadow-lg cut-corner-sm" 
                       style={{ backgroundColor: accentColor, boxShadow: `0 4px 10px ${accentColor}44` }}
                       onClick={() => showToast('Davet gönderildi!')}
                       title="Davet Et"
@@ -310,12 +310,12 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                 <textarea
                   value={editData.motto}
                   onChange={e => setEditData({...editData, motto: e.target.value})}
-                  className="bg-black/60 border border-white/20 rounded-xl p-2 text-[10px] text-white font-bold italic w-full resize-none outline-none backdrop-blur-md transition-colors"
+                  className="bg-black/60 border border-white/20 cut-corner-sm p-2 text-[10px] text-white font-bold italic w-full resize-none outline-none backdrop-blur-md transition-colors"
                   style={{ outlineColor: accentColor }}
                   rows={2}
                 />
               ) : (
-                <div className="logo-style-overlay p-2 shadow-2xl">
+                <div className="bg-black/60 backdrop-blur-md border border-white/10 flex items-center justify-center shadow-2xl p-2 cut-corner-sm">
                   <p className="text-[10px] text-white font-bold italic leading-tight">
                     "{editData.motto}"
                   </p>

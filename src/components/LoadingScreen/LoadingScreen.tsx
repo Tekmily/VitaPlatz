@@ -42,7 +42,7 @@ export const LoadingScreen: React.FC = () => {
         </motion.div>
 
         {/* Loading Bar */}
-        <div className="w-48 h-1 bg-white/5 rounded-full overflow-hidden relative">
+        <div className="w-48 h-1 bg-white/10 overflow-hidden relative cut-corner-sm">
           <motion.div
             initial={{ x: "-100%" }}
             animate={{ x: "100%" }}

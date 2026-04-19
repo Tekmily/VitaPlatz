@@ -228,7 +228,7 @@ const LiveItem: React.FC<{ live: any }> = ({ live }) => {
       {/* Top Header */}
       <div className="absolute top-4 left-4 right-4 flex justify-between items-start z-20">
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 glass p-1 pr-4 rounded-full cursor-pointer" onClick={() => setActiveProfileUserId(liveUser.id)}>
+          <div className="flex items-center gap-2 glass p-1.5 pr-4 cut-corner-sm cursor-pointer" onClick={() => setActiveProfileUserId(liveUser.id)}>
             <Avatar src={liveUser.avatar} size="sm" isLive />
             <div className="flex flex-col">
               <span className="text-[10px] font-bold leading-none">{liveUser.name}</span>
@@ -237,7 +237,7 @@ const LiveItem: React.FC<{ live: any }> = ({ live }) => {
             <Button 
               variant="primary" 
               size="sm" 
-              className={cn("h-6 px-3 text-[8px] ml-2", isFollowing ? "bg-red-500 hover:bg-red-600 border-none" : "")} 
+              className={cn("h-6 px-3 text-[8px] ml-2 cut-corner-sm", isFollowing ? "bg-red-500 hover:bg-red-600 border-none" : "")} 
               onClick={handleFollow}
             >
               {isFollowing ? 'Unfollow' : 'Follow'}
@@ -246,11 +246,11 @@ const LiveItem: React.FC<{ live: any }> = ({ live }) => {
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="glass px-3 py-1 rounded-full flex items-center gap-2">
+          <div className="glass px-3 py-1 cut-corner-sm flex items-center gap-2">
             <Users size={14} className="text-white/60" />
             <span className="text-xs font-bold text-white">{viewers.toLocaleString()}</span>
           </div>
-          <div className="bg-red-500 px-3 py-1 rounded-full text-[10px] font-bold live-pulse text-white">
+          <div className="bg-red-500 px-3 py-1 cut-corner-sm text-[10px] font-bold live-pulse text-white">
             LIVE
           </div>
         </div>
@@ -267,7 +267,7 @@ const LiveItem: React.FC<{ live: any }> = ({ live }) => {
               className="flex items-start gap-2"
             >
               <Avatar src={`https://i.pravatar.cc/150?u=${msg.user}`} size="xs" />
-              <div className="glass px-3 py-1.5 rounded-2xl max-w-full">
+              <div className="glass px-3 py-1.5 cut-corner-sm max-w-full">
                 <span className="text-[10px] font-bold text-lime-primary mr-2">{msg.user}</span>
                 <span className="text-xs text-white/90">{msg.text}</span>
               </div>
@@ -278,7 +278,7 @@ const LiveItem: React.FC<{ live: any }> = ({ live }) => {
 
       {/* Bottom Actions */}
       <div className="absolute bottom-6 left-4 right-4 flex items-center gap-3 z-20">
-        <div className="flex-1 flex items-center glass rounded-full px-4 py-2">
+        <div className="flex-1 flex items-center glass cut-corner-sm px-4 py-2">
           <input 
             type="text" 
             placeholder="Say something..." 
@@ -287,7 +287,7 @@ const LiveItem: React.FC<{ live: any }> = ({ live }) => {
             onChange={(e) => setInput(e.target.value)}
             onKeyPress={(e) => e.key === 'Enter' && handleSend()}
           />
-          <button onClick={handleSend} className="text-lime-primary">
+          <button onClick={handleSend} className="text-lime-primary pl-2">
             <Send size={18} />
           </button>
         </div>
@@ -295,7 +295,7 @@ const LiveItem: React.FC<{ live: any }> = ({ live }) => {
         <Button 
           variant="glass" 
           size="icon" 
-          className={cn("rounded-full shrink-0 transition-colors", liked && "text-red-500")}
+          className={cn("shrink-0 transition-colors cut-corner-sm", liked && "text-red-500")}
           onClick={() => {
             setLiked(true);
             showToast('Beğenildi!');
@@ -304,10 +304,10 @@ const LiveItem: React.FC<{ live: any }> = ({ live }) => {
         >
           <Heart size={22} fill={liked ? "currentColor" : "none"} />
         </Button>
-        <Button variant="glass" size="icon" className="rounded-full shrink-0" onClick={() => setActiveSheet('gift')}>
+        <Button variant="glass" size="icon" className="shrink-0 cut-corner-sm" onClick={() => setActiveSheet('gift')}>
           <Gift size={22} className="text-yellow-400" />
         </Button>
-        <Button variant="glass" size="icon" className="rounded-full shrink-0" onClick={() => setActiveSheet('share')}>
+        <Button variant="glass" size="icon" className="shrink-0 cut-corner-sm" onClick={() => setActiveSheet('share')}>
           <Share2 size={22} />
         </Button>
       </div>

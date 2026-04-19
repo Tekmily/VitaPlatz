@@ -19,7 +19,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Image, Video, BarChart2, MapPin, Send, Music, Sparkles, Type, Camera, Mic, CheckCircle2, Play, Trash2, ShieldCheck, TrendingUp, Brain, ArrowRight, Upload, Film } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
-import { Button, Avatar } from '../ui/UI';
+import { Button, Avatar, ContentLoader } from '../ui/UI';
 import { cn } from '@/lib/utils';
 import { Post } from '@/types';
 
@@ -309,7 +309,7 @@ export const NewPostOverlay: React.FC = () => {
                 
                 {isSearching && (
                   <div className="absolute inset-0 bg-black/60 backdrop-blur-md flex flex-col items-center justify-center gap-4 z-50">
-                    <div className="w-12 h-12 border-4 border-lime-primary border-t-transparent rounded-full animate-spin" />
+                    <ContentLoader type="video" />
                     <p className="text-lime-primary font-black uppercase tracking-widest text-xs animate-pulse">AI İçerik Hazırlıyor...</p>
                   </div>
                 )}
