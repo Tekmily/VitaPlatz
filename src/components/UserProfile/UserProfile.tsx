@@ -56,7 +56,18 @@ interface UserProfileProps {
 export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onClose, initialTab = 'posts' }) => {
   const { showToast, currentUser, followUser, unfollowUser, t, logout, settings, updateSetting, language, setLanguage, accentColor, setAccentColor, setActiveOverlay, setActiveTab: setGlobalTab, updateCurrentUser, isSidebarCollapsed, setActiveProfileTab, bookings, cancelBooking, setActivePostId, createMateGroup, notifications, clearAllNotifications, markNotificationAsRead, posts, setActiveClubId, addUserReview, deleteUserReview } = useAppContext();
   const [user, setUser] = React.useState(initialUser);
-  const [activeTab, setActiveTab] = React.useState<'posts' | 'saved' | 'admin' | 'settings' | 'history' | 'ai-scout' | 'bookings' | 'mates' | 'notifications' | 'card' | 'health' | 'player-card' | 'followed-clubs' | 'reviews'>(initialTab as any);
+  // ... inside UserProfile component
+  const [activeTab, setActiveTab] = React.useState<'posts' | 'saved' | 'admin' | 'settings' | 'history' | 'ai-scout' | 'bookings' | 'mates' | 'notifications' | 'card' | 'health' | 'player-card' | 'followed-clubs' | 'reviews' | 'facilities' | 'team'>(initialTab as any);
+
+  // Example of dynamic tab logic (simplified for implementation)
+  const getTabs = () => {
+    let tabs = ['posts'];
+    if (user.userType === 'creator') tabs.push('reels');
+    if (user.userType === 'club') tabs.push('team');
+    if (user.userType === 'facility') tabs.push('facilities');
+    tabs.push('about', 'stats', 'reviews');
+    return tabs;
+  };
   const [isEditing, setIsEditing] = React.useState(false);
   const [sportSearch, setSportSearch] = React.useState('');
 

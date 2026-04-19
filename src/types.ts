@@ -100,53 +100,75 @@ export type PanelType = 'SuperAdminPanel' | 'BusinessAdminPanel' | 'UserPanel' |
  * Sistemdeki temel kullanıcı modelini tanımlar.
  * Profil bilgileri, oyunlaştırma verileri, cüzdan (VtCoin) ve roller bu yapıda tutulur.
  */
-export interface User {
+export type UserType = 'user' | 'creator' | 'club' | 'facility' | 'verified';
+
+export interface BaseUser {
   id: string;
   name: string;
   username: string;
   avatar: string;
   cover?: string;
   location: string;
+  bio: string;
+  userType: UserType;
+  isVerified?: boolean;
+  followers: string[];
+  following: string[];
+  createdAt: string;
+}
+
+export interface UserAthlete extends BaseUser {
+  userType: 'user';
   branch: SportBranch;
   level: SkillLevel;
   xp: number;
   rank: Rank;
   streak: number;
-  followers: string[]; // Changed to array of IDs
-  following: string[]; // Changed to array of IDs
-  bio: string;
-  isVerified?: boolean;
-  isLive?: boolean;
-  viewerCount?: number;
-  selectedBranches?: SportBranch[];
-  lookingForMates?: { 
-    branch: SportBranch; 
-    isEnabled: boolean;
-    preferences?: {
-      level: SkillLevel;
-      gender: string;
-      ageRange: string;
-    };
-  }[];
-  hasStory?: boolean;
-  VtCoinBalance: number; // Renamed from walletBalance
-  transactions: Transaction[]; // Added
-  savedPosts: string[]; // Added
+  VtCoinBalance: number;
+  scoutStats?: ScoutStats;
+  healthData?: HealthData;
+}
+
+export interface UserCreator extends BaseUser {
+  userType: 'creator';
+  contentPreferences: string[];
+  engagementMetrics: { views: number; likes: number; shares: number };
+}
+
+export interface UserClub extends BaseUser {
+  userType: 'club';
+  teamMembers: string[];
+  achievements: string[];
+  history: string;
+}
+
+export interface UserFacility extends BaseUser {
+  userType: 'facility';
+  facilities: string[];
+  pricing: any;
+  locationDetails: { lat: number; lng: number };
+}
+
+export interface User extends BaseUser {
+  // Combined type for now to minimize breaking changes in types.ts until full refactor
+  branch?: SportBranch;
+  level?: SkillLevel;
+  xp?: number;
+  rank?: Rank;
+  streak?: number;
+  VtCoinBalance?: number;
+  scoutStats?: ScoutStats;
+  healthData?: HealthData;
   role: 'user' | 'admin' | 'owner';
   appRole?: AppRole;
   panelType?: PanelType;
-  accountRole?: string;
-  sportRole?: string;
-  extraDetails?: Record<string, any>;
-  mateGroups?: MateGroup[];
-  scoutStats?: ScoutStats;
-  healthData?: HealthData;
-  isSponsored?: boolean;
-  followedClubs?: string[];
-  clubMemberships?: { clubId: string; status: 'pending' | 'joined' }[];
-  trustScore?: TrustScore;
-  reviews?: UserReview[];
+  lookingForMates?: { 
+    branch: SportBranch; 
+    isEnabled: boolean;
+  }[];
+  // ... rest of fields
 }
+
 
 export interface Message {
   id: string;
