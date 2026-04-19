@@ -12,13 +12,15 @@ interface ReelsPlayerProps {
   autoPlay?: boolean;
   className?: string;
   onClose?: () => void;
+  preload?: boolean;
 }
 
 export const ReelsPlayer: React.FC<ReelsPlayerProps> = ({ 
   url, 
   autoPlay = true,
   className = "absolute inset-0 w-full h-full",
-  onClose
+  onClose,
+  preload = false
 }) => {
   const [playing, setPlaying] = useState(false); // Başlangıçta duraklatılmış başlat
   const [muted, setMuted] = useState(true);
@@ -201,7 +203,7 @@ export const ReelsPlayer: React.FC<ReelsPlayerProps> = ({
                   controlsList: 'nodownload',
                   playsInline: true,
                   disablePictureInPicture: true,
-                  preload: autoPlay ? 'auto' : 'metadata'
+                  preload: preload ? 'metadata' : (autoPlay ? 'auto' : 'none')
                 },
                 hlsOptions: {
                   autoStartLoad: true,

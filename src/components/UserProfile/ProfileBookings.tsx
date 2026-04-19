@@ -83,6 +83,38 @@ export const ProfileBookings: React.FC<ProfileBookingsProps> = ({ onDiscoverCour
                 </button>
               </div>
 
+              {/* Locker Room Shortcut */}
+              {(() => {
+                const courtPositions = Object.values(court?.positions || {}) as any[];
+                const isCourtFull = courtPositions.length > 0 && courtPositions.every(p => !p.available);
+                if (!isCourtFull || booking.status !== 'confirmed') return null;
+
+                return (
+                  <motion.div 
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="p-3 bg-blue-500/10 border border-blue-500/20 rounded-xl flex items-center justify-between"
+                  >
+                    <div className="flex items-center gap-2 text-blue-500">
+                      <div className="w-8 h-8 bg-blue-500/20 rounded-lg flex items-center justify-center animate-pulse">
+                        <PauseCircle size={16} className="rotate-90" />
+                      </div>
+                      <div>
+                        <div className="text-[10px] font-black uppercase tracking-widest">Soyunma Odası Aktif</div>
+                        <div className="text-[8px] font-bold opacity-70 italic">Taktikleri konuşmaya başla!</div>
+                      </div>
+                    </div>
+                    <Button 
+                      size="xs" 
+                      className="bg-blue-500 hover:bg-blue-600 text-white border-none shadow-lg text-[9px] font-black uppercase px-2 h-7"
+                      onClick={() => showToast('Soyunma Odası Sesli Bağlantısı Kuruluyor...')}
+                    >
+                      KATIL
+                    </Button>
+                  </motion.div>
+                );
+              })()}
+
               {booking.status === 'confirmed' && (
                 <div className="flex gap-2 pt-2">
                   <Button 

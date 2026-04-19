@@ -22,7 +22,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 (window as any)._VITA_K = 'K';
 
 import { generatePalette } from '@/lib/colorUtils';
-import { User, DEMO_USERS, SettingsState, LanguageCode, Booking, LANGUAGES, SportBranch, MateGroup, Court, DEMO_COURTS, Post, DEMO_POSTS, Match, DEMO_MATCHS, UserReview, Message, Chat, MessageAction, ExplorePost, ExploreComment } from '@/types';
+import { User, DEMO_USERS, SettingsState, LanguageCode, Booking, LANGUAGES, SportBranch, MateGroup, Court, DEMO_COURTS, Post, DEMO_POSTS, Match, DEMO_MATCHS, UserReview, Message, Chat, MessageAction, ExplorePost, ExploreComment, Tournament, DEMO_TOURNAMENTS } from '@/types';
 import { getVideo, getShortVideo, getImage, getTeamLogo } from '@/services/videoService';
 import { SPORTS_DATA as INITIAL_SPORTS_DATA } from '@/constants';
 import { calculateTrustScore, filterProfanity } from '@/lib/trustUtils';
@@ -67,6 +67,8 @@ interface AppContextType {
   setStartReelId: (id: string | null) => void;
   activeMatchId: string | null;
   setActiveMatchId: (id: string | null) => void;
+  activeTournamentId: string | null;
+  setActiveTournamentId: (id: string | null) => void;
   activeBookingId: string | null;
   setActiveBookingId: (id: string | null) => void;
   
@@ -118,6 +120,8 @@ interface AppContextType {
   posts: Post[];
   setPosts: React.Dispatch<React.SetStateAction<Post[]>>;
   isAppLoading: boolean;
+  tournaments: Tournament[];
+  setTournaments: React.Dispatch<React.SetStateAction<Tournament[]>>;
   courts: Court[];
   setCourts: React.Dispatch<React.SetStateAction<Court[]>>;
   matches: Match[];
@@ -146,6 +150,8 @@ interface AppContextType {
   requestPermission: (type: 'location' | 'camera' | 'notifications') => Promise<boolean>;
   activePermissionRequest: 'location' | 'camera' | 'notifications' | 'none';
   setActivePermissionRequest: (type: 'location' | 'camera' | 'notifications' | 'none') => void;
+  hasBeenDismissedPermissions: boolean;
+  setHasBeenDismissedPermissions: (val: boolean) => void;
   
   // Creative Features
   predictMatch: (matchId: string, scoreA: number, scoreB: number) => void;
@@ -174,14 +180,7 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [currentUser, setCurrentUser] = useState<User>({
-    ...DEMO_USERS[0],
-    followedClubs: DEMO_USERS[0].followedClubs || [],
-    clubMemberships: DEMO_USERS[0].clubMemberships || [],
-    savedPosts: DEMO_USERS[0].savedPosts || [],
-    following: DEMO_USERS[0].following || [],
-    followers: DEMO_USERS[0].followers || []
-  });
+  const [currentUser, setCurrentUser] = useState<User>(DEMO_USERS[0]);
 
   const [settings, setSettings] = useState<SettingsState>(DEFAULT_SETTINGS);
   const getInitialLanguage = (): LanguageCode => {
@@ -211,6 +210,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [activePostId, setActivePostId] = useState<string | null>(null);
   const [startReelId, setStartReelId] = useState<string | null>(null);
   const [activeMatchId, setActiveMatchId] = useState<string | null>(null);
+  const [activeTournamentId, setActiveTournamentId] = useState<string | null>(null);
   const [activeBookingId, setActiveBookingId] = useState<string | null>(null);
   const [activeProfileUserId, setActiveProfileUserId] = useState<string | null>(null);
   const [isMessageWindowOpen, setIsMessageWindowOpen] = useState(false);
@@ -237,6 +237,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const [pendingStoryMedia, setPendingStoryMedia] = useState<string | null>(null);
   const [activePermissionRequest, setActivePermissionRequest] = useState<'location' | 'camera' | 'notifications' | 'none'>('none');
+  const [hasBeenDismissedPermissions, setHasBeenDismissedPermissions] = useState(false);
   const [permissions, setPermissions] = useState<{
     location: 'granted' | 'denied' | 'prompt';
     camera: 'granted' | 'denied' | 'prompt';
@@ -246,6 +247,29 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     camera: 'prompt',
     notifications: 'prompt'
   });
+
+  useEffect(() => {
+    const checkPermissions = async () => {
+      try {
+        if ('permissions' in navigator) {
+          const [loc, cam, notif] = await Promise.all([
+            navigator.permissions.query({ name: 'geolocation' as any }).catch(() => null),
+            navigator.permissions.query({ name: 'camera' as any }).catch(() => null),
+            navigator.permissions.query({ name: 'notifications' as any }).catch(() => null)
+          ]);
+
+          setPermissions({
+            location: loc?.state === 'granted' ? 'granted' : loc?.state === 'denied' ? 'denied' : 'prompt',
+            camera: cam?.state === 'granted' ? 'granted' : cam?.state === 'denied' ? 'denied' : 'prompt',
+            notifications: notif?.state === 'granted' ? 'granted' : notif?.state === 'denied' ? 'denied' : 'prompt'
+          });
+        }
+      } catch (e) {
+        console.warn("Permission query failed:", e);
+      }
+    };
+    checkPermissions();
+  }, []);
 
   /**
    * PERMISSIONS MANAGEMENT
@@ -257,6 +281,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const requestPermission = async (type: 'location' | 'camera' | 'notifications'): Promise<boolean> => {
     try {
       if (type === 'location') {
+        if (!('geolocation' in navigator)) {
+          setPermissions(prev => ({ ...prev, location: 'denied' }));
+          return false;
+        }
         return new Promise((resolve) => {
           navigator.geolocation.getCurrentPosition(
             () => {
@@ -266,31 +294,45 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             () => {
               setPermissions(prev => ({ ...prev, location: 'denied' }));
               resolve(false);
-            }
+            },
+            { timeout: 5000 }
           );
         });
       } else if (type === 'camera') {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          setPermissions(prev => ({ ...prev, camera: 'denied' }));
+          return false;
+        }
         try {
           const stream = await navigator.mediaDevices.getUserMedia({ video: true });
           stream.getTracks().forEach(track => track.stop());
           setPermissions(prev => ({ ...prev, camera: 'granted' }));
           return true;
-        } catch {
+        } catch (err) {
+          console.warn("Camera access failed:", err);
           setPermissions(prev => ({ ...prev, camera: 'denied' }));
           return false;
         }
       } else if (type === 'notifications') {
-        if (!('Notification' in window)) {
+        if (!('Notification' in window) || !Notification.requestPermission) {
           setPermissions(prev => ({ ...prev, notifications: 'denied' }));
           return false;
         }
-        const result = await Notification.requestPermission();
-        setPermissions(prev => ({ ...prev, notifications: result as any }));
-        return result === 'granted';
+        try {
+          const result = await Notification.requestPermission();
+          setPermissions(prev => ({ ...prev, notifications: result as any }));
+          return result === 'granted';
+        } catch (err) {
+          console.warn("Notification request failed:", err);
+          setPermissions(prev => ({ ...prev, notifications: 'denied' }));
+          return false;
+        }
       }
       return false;
     } catch (err) {
       console.error(`Permission request failed for ${type}:`, err);
+      // Ensure we don't stay in prompt state on crash
+      setPermissions(prev => ({ ...prev, [type]: 'denied' }));
       return false;
     }
   };
@@ -298,6 +340,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [isAppLoading, setIsAppLoading] = useState(false);
   const [posts, setPosts] = useState<Post[]>(DEMO_POSTS);
   const [courts, setCourts] = useState<Court[]>(DEMO_COURTS);
+  const [tournaments, setTournaments] = useState<Tournament[]>(DEMO_TOURNAMENTS);
   const [matches, setMatches] = useState<Match[]>(DEMO_MATCHS);
   const [sportsData, setSportsData] = useState<any[]>(INITIAL_SPORTS_DATA);
   const [explorePosts, setExplorePosts] = useState<ExplorePost[]>([]);
@@ -329,9 +372,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }));
       setPosts(updatedPosts);
 
-      // 2. Hydrate Courts & Matches
+      // 2. Hydrate Courts, Matches & Tournaments
       try {
-        const [uCourts, uMatches, uSports] = await Promise.all([
+        const [uCourts, uMatches, uTournaments, uSports] = await Promise.all([
           Promise.all(DEMO_COURTS.map(async (court) => {
             if (court.image?.includes('unsplash') || court.image?.includes('picsum')) {
               const img = await getImage(`${court.sport} court arena`);
@@ -346,6 +389,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             }
             return match;
           })),
+          Promise.all(DEMO_TOURNAMENTS.map(async (tournament) => {
+            if (tournament.image?.includes('unsplash') || tournament.image?.includes('picsum')) {
+              const img = await getImage(`${tournament.sport} ${tournament.name} stadium`);
+              return img ? { ...tournament, image: img } : tournament;
+            }
+            return tournament;
+          })),
           Promise.all(INITIAL_SPORTS_DATA.map(async (sport) => {
             if (sport.image?.includes('unsplash') || sport.image?.includes('picsum')) {
               const img = await getImage(`${sport.name} sports action`);
@@ -356,6 +406,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         ]);
         setCourts(uCourts);
         setMatches(uMatches);
+        setTournaments(uTournaments);
         setSportsData(uSports);
       } catch (e) {
         console.error("Hydration error for non-post entities:", e);
@@ -538,6 +589,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return () => mediaQuery.removeEventListener('change', handleChange);
     }
   }, [settings.theme]);
+
+  useEffect(() => {
+    if (!settings.animations) {
+      document.documentElement.classList.add('reduced-motion');
+    } else {
+      document.documentElement.classList.remove('reduced-motion');
+    }
+  }, [settings.animations]);
 
   const updateSetting = <K extends keyof SettingsState>(key: K, value: SettingsState[K]) => {
     setSettings(prev => ({ ...prev, [key]: value }));
@@ -1003,7 +1062,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const updatedReviews = [...(currentUser.reviews || []), newReview];
       updateCurrentUser({
         reviews: updatedReviews,
-        trustScore: calculateTrustScore(updatedReviews)
+        trustScore: calculateTrustScore(updatedReviews) as any
       });
     } else {
       const userIndex = DEMO_USERS.findIndex(u => u.id === reviewData.targetUserId);
@@ -1011,7 +1070,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         const user = DEMO_USERS[userIndex];
         const updatedReviews = [...(user.reviews || []), newReview];
         user.reviews = updatedReviews;
-        user.trustScore = calculateTrustScore(updatedReviews);
+        user.trustScore = calculateTrustScore(updatedReviews) as any;
       }
     }
     showToast('Değerlendirme gönderildi.');
@@ -1052,6 +1111,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     activePostId, setActivePostId,
     startReelId, setStartReelId,
     activeMatchId, setActiveMatchId,
+    activeTournamentId, setActiveTournamentId,
     activeBookingId, setActiveBookingId,
     activeProfileUserId, setActiveProfileUserId,
     isMessageWindowOpen, setIsMessageWindowOpen,
@@ -1076,10 +1136,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     chatList, setChatList,
     notifications, setNotifications, markNotificationAsRead, clearAllNotifications,
     pendingStoryMedia, setPendingStoryMedia,
-    posts, setPosts, isAppLoading, courts, setCourts, matches, setMatches, sportsData, setSportsData,
+    posts, setPosts, isAppLoading, tournaments, setTournaments, courts, setCourts, matches, setMatches, sportsData, setSportsData,
     repostPost, likePost, togglePinPost, refreshFeed, getVideo, getShortVideo, getImage, getTeamLogo,
     permissions, requestPermission,
     activePermissionRequest, setActivePermissionRequest,
+    hasBeenDismissedPermissions, setHasBeenDismissedPermissions,
     predictMatch, syncHealthData, runScoutAnalysis,
     followClub, unfollowClub, requestClubMembership, leaveClubMembership,
     addUserReview, deleteUserReview,
@@ -1088,12 +1149,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }), [
     isAuthenticated, currentUser, settings, language, accentColor, activeTab, 
     activeOverlay, activeSheet, activeCourtId, courtModalMode, activeClubId, 
-    activePostId, startReelId, activeMatchId, activeBookingId, activeProfileUserId, 
+    activePostId, startReelId, activeMatchId, activeTournamentId, activeBookingId, activeProfileUserId, 
     isMessageWindowOpen, bookings, messages, toastMessage, 
     showInsufficientBalancePrompt, isSidebarCollapsed, activeProfileTab, 
     courtViewMode, chatList, notifications, pendingStoryMedia, posts, 
-    isAppLoading, courts, matches, sportsData, explorePosts, permissions, 
-    activePermissionRequest, t, showToast, updateCurrentUser, likeExplorePost, 
+    isAppLoading, tournaments, courts, matches, sportsData, explorePosts, permissions, 
+    activePermissionRequest, hasBeenDismissedPermissions, t, showToast, updateCurrentUser, likeExplorePost, 
     addExploreComment, bookCourt, bookMultiplePositions, cancelBooking, 
     sendMessage, deductVtCoin, reportTransaction, updateBooking, addXp, 
     followUser, unfollowUser, savePost, createMateGroup, addMateToGroup, 
@@ -1101,7 +1162,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     likePost, togglePinPost, refreshFeed, predictMatch, syncHealthData, 
     runScoutAnalysis, followClub, unfollowClub, requestClubMembership, 
     leaveClubMembership, addUserReview, deleteUserReview, 
-    createAutomaticMatchGroup, sendChallenge, updateMessageAction
+    createAutomaticMatchGroup, sendChallenge, updateMessageAction, setActiveTournamentId
   ]);
 
   return (

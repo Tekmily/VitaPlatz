@@ -29,7 +29,7 @@ import { LANGUAGES, DEMO_MATCHS } from '@/types';
 import { cn } from '@/lib/utils';
 import { Avatar, Button, Input } from '../ui/UI';
 import { LastMinuteDealsMarquee } from './LastMinuteDealsMarquee';
-import { loadReels, loadLive, loadMatches, loadCourts, loadClubs, loadLeaderboard, loadPayment } from '@/App';
+import { loadReels, loadLive, loadMatches, loadCourts, loadClubs, loadLeaderboard, loadPayment, loadTournaments } from '@/App';
 
 /**
  * PURPOSE:
@@ -66,6 +66,7 @@ export const Sidebar: React.FC = () => {
     { icon: MessageSquare, label: 'Fan Hubları', id: 7 },
     { icon: BarChart3, label: t('leaderboard'), id: 8, preload: loadLeaderboard },
     { icon: CreditCard, label: t('payment'), id: 9, preload: loadPayment },
+    { icon: Trophy, label: t('tournaments'), id: 10, preload: loadTournaments },
   ];
 
   /**
@@ -88,11 +89,11 @@ export const Sidebar: React.FC = () => {
    * Provides management tools for platform owners and administrators.
    */
   const adminMenuItems = [
-    { icon: RefreshCcw, label: t('admin_refunds'), id: 10 },
-    { icon: ArrowRightLeft, label: t('admin_transfer'), id: 11 },
-    { icon: Calculator, label: t('admin_expenses'), id: 12 },
-    { icon: Megaphone, label: t('admin_ads'), id: 13 },
-    { icon: Smile, label: t('admin_reviews'), id: 14 },
+    { icon: RefreshCcw, label: t('admin_refunds'), id: 11 },
+    { icon: ArrowRightLeft, label: t('admin_transfer'), id: 12 },
+    { icon: Calculator, label: t('admin_expenses'), id: 13 },
+    { icon: Megaphone, label: t('admin_ads'), id: 14 },
+    { icon: Smile, label: t('admin_reviews'), id: 15 },
   ];
 
   return (
@@ -243,6 +244,7 @@ export const BottomNav: React.FC = () => {
     { icon: MessageSquare, id: 7, label: 'Fan Hubları' },
     { icon: BarChart3, id: 8, label: t('leaderboard'), preload: loadLeaderboard },
     { icon: CreditCard, id: 9, label: t('payment'), preload: loadPayment },
+    { icon: Trophy, id: 10, label: t('tournaments'), preload: loadTournaments },
   ];
 
   /**

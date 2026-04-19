@@ -53,6 +53,9 @@ interface MediaPlayerProps {
   title?: string;
   subtitle?: string;
   autoPlay?: boolean;
+  muted?: boolean;
+  loop?: boolean;
+  className?: string;
 }
 
 export const MediaPlayer: React.FC<MediaPlayerProps> = ({ 
@@ -60,11 +63,15 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
   thumbnail, 
   title, 
   subtitle,
-  autoPlay = false
+  autoPlay = false,
+  muted: initialMuted = true,
+  loop: initialLoop = false,
+  className
 }) => {
   const { accentColor } = useAppContext();
-  const [playing, setPlaying] = useState(false); // Başlangıçta duraklatılmış başlat
-  const [muted, setMuted] = useState(true);
+  const [playing, setPlaying] = useState(autoPlay); 
+  const [muted, setMuted] = useState(initialMuted);
+  const [loop, setLoop] = useState(initialLoop);
   const [volume, setVolume] = useState(0.8);
   const [played, setPlayed] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -82,8 +89,7 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
   const playerRef = useRef<any>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-
-  // Keep playingRef in sync
+// ...
   useEffect(() => {
     playingRef.current = playing;
   }, [playing]);
@@ -228,7 +234,8 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
       className={cn(
         "relative group overflow-hidden bg-black transition-all duration-500",
         isFullscreen ? "w-screen h-screen rounded-0" : "aspect-video rounded-[2rem]",
-        "border border-white/5 shadow-2xl"
+        "border border-white/5 shadow-2xl",
+        className
       )}
       onMouseMove={handleMouseMove}
       onMouseLeave={() => playing && !showSettings && setShowControls(false)}
@@ -241,6 +248,7 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
           height="100%"
           playing={playing}
           muted={muted}
+          loop={loop}
           volume={volume}
           onProgress={handleProgress as any}
           onReady={() => {

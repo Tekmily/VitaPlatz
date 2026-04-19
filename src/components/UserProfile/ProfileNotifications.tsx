@@ -23,7 +23,7 @@ export const ProfileNotifications: React.FC = () => {
         <Button variant="secondary" size="sm" onClick={() => clearAllNotifications()}>Tümünü Temizle</Button>
       </div>
       <div className="space-y-6">
-        {(Object.entries(groupedNotifications) as [string, any[]][]).map(([type, group]) => (
+        {(Object.entries(groupedNotifications || {}) as [string, any[]][]).map(([type, group]) => (
           <div key={type} className="space-y-2">
             <h3 className="text-xs font-bold text-text-primary/40 uppercase tracking-widest px-2">{t(type)}</h3>
             {group.map((notif) => (

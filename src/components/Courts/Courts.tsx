@@ -148,11 +148,24 @@ const OptimizedMapView = React.memo(({
 const CourtCard: React.FC<{ court: Court; onBook: () => void; onDetail: () => void; hasMissingPlayers?: boolean }> = ({ court, onBook, onDetail }) => {
   const { accentColor } = useAppContext();
   
-  const positions = Object.values(court.positions) as any[];
+  const positions = Object.values(court.positions || {}) as any[];
   const availablePositions = positions.filter(p => p.available);
   const takenPositions = positions.filter(p => !p.available);
-  // Kadro "kısmen" doluysa Eksik Kadro durumunu otomatik belirle
-  const isMissingSquad = availablePositions.length > 0 && takenPositions.length > 0;
+  
+  const getStatusInfo = () => {
+    if (court.isFullyBookedToday) {
+      return { label: 'TAMAMI DOLU', color: 'text-red-500', dotColor: 'bg-red-500', bgColor: 'bg-red-500/10' };
+    }
+    if (takenPositions.length === 0) {
+      return { label: 'HİÇ KİRALANMADI', color: 'text-blue-500', dotColor: 'bg-blue-500', bgColor: 'bg-blue-500/10' };
+    }
+    if (availablePositions.length > 0) {
+      return { label: 'EKSİK KADRO', color: 'text-yellow-500', dotColor: 'bg-yellow-500', bgColor: 'bg-yellow-500/10' };
+    }
+    return { label: 'DİĞER SAATLERİ İNCELE', color: 'text-orange-500', dotColor: 'bg-orange-500', bgColor: 'bg-orange-500/10' };
+  };
+
+  const status = getStatusInfo();
   
   const missingRolesObj = availablePositions.reduce((acc, p) => {
     const r = p.role || 'Oyuncu';
@@ -180,26 +193,38 @@ const CourtCard: React.FC<{ court: Court; onBook: () => void; onDetail: () => vo
         <div className="flex items-center gap-1 text-text-primary/60 text-xs">
           <MapPin size={12} /> {court.location}
         </div>
-        {isMissingSquad && (
-          <div className="w-full flex-col gap-1 mt-1">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1 text-yellow-500 text-[10px] font-black uppercase tracking-widest bg-yellow-500/10 px-1.5 py-0.5 rounded">
-                <motion.div 
-                  animate={{ opacity: [0.4, 1, 0.4] }}
-                  transition={{ repeat: Infinity, duration: 1.5 }}
-                  className="w-1.5 h-1.5 bg-yellow-500 rounded-full" 
-                />
-                Eksik Kadro
-              </div>
-              <div className="text-[10px] font-bold text-text-primary/60">
-                {takenPositions.length} / {positions.length} Dolu
-              </div>
+        
+        <div className="w-full flex-col gap-1 mt-2">
+          <div className="flex items-center justify-between">
+            <div className={cn(
+              "flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded-lg border",
+              status.color,
+              status.bgColor
+            )} style={{ borderColor: 'currentColor' }}>
+              <motion.div 
+                animate={{ opacity: [0.4, 1, 0.4] }}
+                transition={{ repeat: Infinity, duration: 1.5 }}
+                className={cn("w-1.5 h-1.5 rounded-full shadow-lg", status.dotColor)} 
+              />
+              {status.label}
             </div>
-            <div className="text-[9px] font-medium text-text-primary/70 bg-black/5 dark:bg-white/5 p-1.5 rounded mt-1 line-clamp-1" title={missingRolesStr}>
-              Eksik: {missingRolesStr}
+            <div className="text-[10px] font-bold text-text-primary/60">
+              {takenPositions.length} / {positions.length} Dolu
             </div>
           </div>
-        )}
+          
+          {availablePositions.length > 0 && availablePositions.length < positions.length && missingRolesStr && (
+            <div className="text-[9px] font-medium text-text-primary/70 bg-black/5 dark:bg-white/5 p-2 rounded-lg mt-1 line-clamp-1 border border-text-primary/5 italic" title={missingRolesStr}>
+              Eksik: {missingRolesStr}
+            </div>
+          )}
+
+          {takenPositions.length === 0 && (
+            <div className="text-[9px] font-medium text-blue-500/70 bg-blue-500/5 p-2 rounded-lg mt-1 border border-blue-500/10 italic">
+              İlk kadroyu sen kur, avantajı yakala!
+            </div>
+          )}
+        </div>
       </div>
     </div>
     <div className="flex items-center justify-between pt-2 border-t border-text-primary/10">
@@ -273,7 +298,7 @@ export const Courts: React.FC = () => {
     
     let lookingMatch = true;
     if (lookingForPlayers) {
-      const positions = Object.values(c.positions) as any[];
+      const positions = Object.values(c.positions || {}) as any[];
       const hasAvailable = positions.some(p => p.available);
       const hasTaken = positions.some(p => !p.available);
       lookingMatch = hasAvailable && hasTaken; // Partially filled
@@ -442,10 +467,24 @@ export const Courts: React.FC = () => {
                   </div>
                   <div className="flex gap-4 overflow-x-auto no-scrollbar pb-4" data-swipe-ignore="true">
                     {flashDeals.map(deal => {
-                      const positions = Object.values(deal.positions) as any[];
+                      const positions = Object.values(deal.positions || {}) as any[];
                       const availablePositions = positions.filter(p => p.available);
                       const takenPositions = positions.filter(p => !p.available);
-                      const isMissingSquad = availablePositions.length > 0 && takenPositions.length > 0;
+                      
+                      const getStatusInfo = () => {
+                        if (deal.isFullyBookedToday) {
+                          return { label: 'TAMAMI DOLU', color: 'text-red-500', dotColor: 'bg-red-500', bgColor: 'bg-red-500/10' };
+                        }
+                        if (takenPositions.length === 0) {
+                          return { label: 'HİÇ KİRALANMADI', color: 'text-blue-500', dotColor: 'bg-blue-500', bgColor: 'bg-blue-500/10' };
+                        }
+                        if (availablePositions.length > 0) {
+                          return { label: 'EKSİK KADRO', color: 'text-yellow-500', dotColor: 'bg-yellow-500', bgColor: 'bg-yellow-500/10' };
+                        }
+                        return { label: 'DİĞER SAATLERİ İNCELE', color: 'text-orange-500', dotColor: 'bg-orange-500', bgColor: 'bg-orange-500/10' };
+                      };
+
+                      const status = getStatusInfo();
                       
                       const missingRolesObj = availablePositions.reduce((acc, p) => {
                         const r = p.role || 'Oyuncu';
@@ -475,28 +514,33 @@ export const Courts: React.FC = () => {
                           </div>
                         </div>
                         
-                        {isMissingSquad && (
-                          <div className="w-full flex-col gap-1">
-                            <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-1 text-yellow-500 text-[10px] font-black uppercase tracking-widest bg-yellow-500/10 px-1.5 py-0.5 rounded">
-                                <motion.div 
-                                  animate={{ opacity: [0.4, 1, 0.4] }}
-                                  transition={{ repeat: Infinity, duration: 1.5 }}
-                                  className="w-1.5 h-1.5 bg-yellow-500 rounded-full" 
-                                />
-                                Eksik Kadro
-                              </div>
-                              <div className="text-[10px] font-bold text-text-primary/60">
-                                {takenPositions.length} / {positions.length} Dolu
-                              </div>
+                        <div className="w-full flex flex-col gap-1 mt-1">
+                          <div className="flex items-center justify-between">
+                            <div className={cn(
+                              "flex items-center gap-1.5 text-[9px] font-black uppercase tracking-widest px-2 py-1 rounded-lg border",
+                              status.color,
+                              status.bgColor
+                            )} style={{ borderColor: 'currentColor' }}>
+                              <motion.div 
+                                animate={{ opacity: [0.4, 1, 0.4] }}
+                                transition={{ repeat: Infinity, duration: 1.5 }}
+                                className={cn("w-1.5 h-1.5 rounded-full shadow-lg", status.dotColor)} 
+                              />
+                              {status.label}
                             </div>
-                            <div className="text-[9px] font-medium text-text-primary/70 bg-black/5 dark:bg-white/5 p-1.5 rounded mt-1 line-clamp-1" title={missingRolesStr}>
-                              Eksik: {missingRolesStr}
+                            <div className="text-[9px] font-bold text-text-primary/60">
+                              {takenPositions.length} / {positions.length} Dolu
                             </div>
                           </div>
-                        )}
+                          
+                          {availablePositions.length > 0 && availablePositions.length < positions.length && missingRolesStr && (
+                            <div className="text-[8px] font-medium text-text-primary/70 bg-black/5 dark:bg-white/5 p-1.5 rounded-lg mt-1 line-clamp-1 italic border border-text-primary/5" title={missingRolesStr}>
+                              Eksik: {missingRolesStr}
+                            </div>
+                          )}
+                        </div>
 
-                        <div className="flex items-center justify-between mt-auto">
+                        <div className="flex items-center justify-between mt-auto pt-2 border-t border-text-primary/10">
                           <div className="flex flex-col">
                             <span className="text-[10px] text-text-primary/40 line-through">{formatCurrency(deal.price)}</span>
                             <span className="font-black" style={{ color: accentColor }}>{formatCurrency(deal.price * (1 - deal.discount / 100))}</span>
@@ -520,7 +564,7 @@ export const Courts: React.FC = () => {
                 }}
               >
                 {filteredCourts.map(court => {
-                  const positions = Object.values(court.positions) as any[];
+                  const positions = Object.values(court.positions || {}) as any[];
                   const hasAvailable = positions.some(p => p.available);
                   const hasTaken = positions.some(p => !p.available);
                   const hasMissingPlayers = hasAvailable && hasTaken;

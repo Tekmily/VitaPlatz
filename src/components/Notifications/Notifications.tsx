@@ -125,7 +125,7 @@ export const Notifications: React.FC = () => {
               <p className="text-sm font-bold uppercase tracking-widest">{t('no_data')}</p>
             </div>
           ) : (
-            (Object.entries(groupedNotifications) as [string, any[]][]).map(([type, group]) => (
+            (Object.entries(groupedNotifications || {}) as [string, any[]][]).map(([type, group]) => (
               <div key={type} className="space-y-3">
                 <div className="flex items-center gap-2 px-2">
                   <div className="w-1 h-4 rounded-full" style={{ backgroundColor: accentColor }} />

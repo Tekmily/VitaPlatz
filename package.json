@@ -23,6 +23,7 @@
     "express": "^4.22.1",
     "fabric": "^7.2.0",
     "framer-motion": "^12.38.0",
+    "hls.js": "^1.6.16",
     "jsencrypt": "^3.5.4",
     "leaflet": "^1.9.4",
     "lucide-react": "^0.546.0",

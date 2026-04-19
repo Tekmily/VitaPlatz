@@ -104,53 +104,27 @@ const LiveItem: React.FC<{ live: any }> = ({ live }) => {
     const video = videoRef.current;
     if (!video || !videoUrl) return;
 
-    const onCanPlay = async () => {
-      if (isMounted && shouldPlay && videoRef.current) {
-        try {
-          const p = videoRef.current.play();
-          if (p !== undefined) {
-            playPromiseRef.current = p;
-            await p;
-            if (isMounted && !shouldPlay) videoRef.current.pause();
-          }
-        } catch (e) {}
-      }
-    };
-
     const syncPlayback = async () => {
       try {
         if (shouldPlay) {
-          // Play request
-          if (video.readyState >= 2) {
+          if (video.paused) {
+            // Play request
             const p = video.play();
             if (p !== undefined) {
-              playPromiseRef.current = p;
-              await p;
-              if (isMounted && !shouldPlay) {
-                video.pause();
-              }
+              await p.catch(err => {
+                if (err.name !== 'AbortError') console.error("Playback error:", err);
+              });
             }
-          } else {
-            video.oncanplay = onCanPlay;
           }
         } else {
           // Pause request
-          video.oncanplay = null;
-          if (playPromiseRef.current) {
-            try {
-              await playPromiseRef.current;
-              if (!shouldPlay) video.pause();
-            } catch (e) {
-              video.pause();
-            }
-          } else {
-            video.pause();
+          if (!video.paused) {
+             video.pause();
           }
         }
       } catch (err) {
-        // Silently ignore interruption errors as they are expected in fast scroll
         if (err instanceof Error && err.name !== 'AbortError') {
-          console.log("Live video playback status:", err.message);
+          console.log("Live video playback status error:", err.message);
         }
       }
     };
@@ -159,19 +133,8 @@ const LiveItem: React.FC<{ live: any }> = ({ live }) => {
 
     return () => {
       isMounted = false;
-      if (video) {
-        video.oncanplay = null;
-        // Attempt safe pause
-        const p = playPromiseRef.current;
-        if (p) {
-          p.then(() => {
-            try { video.pause(); } catch (e) {}
-          }).catch(() => {
-            try { video.pause(); } catch (e) {}
-          });
-        } else {
-          try { video.pause(); } catch (e) {}
-        }
+      if (video && !video.paused) {
+          video.pause();
       }
     };
   }, [videoUrl, shouldPlay]);

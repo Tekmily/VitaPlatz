@@ -38,7 +38,7 @@ import { useAppContext } from '@/context/AppContext';
  */
 export const Feed: React.FC = () => {
   const context = useAppContext();
-  const { showToast, setActiveTab, setActiveOverlay, activePostId, currentUser, posts, repostPost, togglePinPost, refreshFeed, accentColor, setPendingStoryMedia } = context;
+  const { showToast, setActiveTab, setActiveOverlay, activePostId, currentUser, posts, repostPost, togglePinPost, refreshFeed, accentColor, setPendingStoryMedia, setStartReelId } = context;
   const t = context.t;
   const [selectedStoryUser, setSelectedStoryUser] = React.useState<any | null>(null);
   const stories = DEMO_USERS.filter(u => u.hasStory || u.isLive);
@@ -87,25 +87,12 @@ export const Feed: React.FC = () => {
     });
   }, [posts]);
 
-  // Reels injection system
+  // Reels injection system removed to keep main feed focused on Posts and Long Videos
   const { mainFeed, pureReels } = React.useMemo(() => {
     const purePosts = sortedPosts.filter(p => p.type !== 'reel');
-    const pureReels = sortedPosts.filter(p => p.type === 'reel');
+    const pureReelsList = sortedPosts.filter(p => p.type === 'reel');
     
-    if (pureReels.length === 0) return { mainFeed: purePosts, pureReels: [] };
-
-    let result = [...purePosts];
-    const initialThreshold = 30;
-    const interval = 40;
-    
-    // Inject reels cyclically
-    for (let i = initialThreshold; i < result.length; i += interval) {
-        const reel = pureReels[(i / interval) % pureReels.length];
-        result.splice(i, 0, reel);
-        // Skip index i
-        i++;
-    }
-    return { mainFeed: result, pureReels };
+    return { mainFeed: purePosts, pureReels: pureReelsList };
   }, [sortedPosts]);
 
 
@@ -258,7 +245,13 @@ export const Feed: React.FC = () => {
                       setActiveTab(2);
                     }}
                   >
-                    <img src={post.media.replace('.mp4', '.jpg')} className="w-full h-full object-cover" alt="reel" />
+                    <video 
+                      src={`${post.media}#t=0.1`} 
+                      className="w-full h-full object-cover" 
+                      muted 
+                      playsInline
+                      preload="metadata"
+                    />
                     <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/80 to-transparent">
                        <p className="text-[10px] font-bold text-white truncate">{DEMO_USERS.find(u => u.id === post.userId)?.name}</p>
                     </div>

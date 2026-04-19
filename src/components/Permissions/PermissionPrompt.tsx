@@ -6,7 +6,15 @@ import { Button } from '../ui/UI';
 import { cn } from '@/lib/utils';
 
 export const PermissionPrompt: React.FC = () => {
-  const { permissions, requestPermission, isAuthenticated, activePermissionRequest, setActivePermissionRequest } = useAppContext();
+  const { 
+    permissions, 
+    requestPermission, 
+    isAuthenticated, 
+    activePermissionRequest, 
+    setActivePermissionRequest,
+    hasBeenDismissedPermissions: hasBeenDismissed,
+    setHasBeenDismissedPermissions: setHasBeenDismissed
+  } = useAppContext();
   const [show, setShow] = useState(false);
   const [step, setStep] = useState(0);
 
@@ -49,8 +57,8 @@ export const PermissionPrompt: React.FC = () => {
 
   useEffect(() => {
     // Show initial prompt if authenticated and any permission is still in 'prompt' state
-    // But only if we are not in a specific request
-    if (isAuthenticated && activePermissionRequest === 'none') {
+    // But only if we are not in a specific request and haven't dismissed it yet
+    if (isAuthenticated && activePermissionRequest === 'none' && !hasBeenDismissed) {
       const needsPermission = 
         permissions.location === 'prompt' || 
         permissions.camera === 'prompt' || 
@@ -60,7 +68,7 @@ export const PermissionPrompt: React.FC = () => {
         setShow(true);
       }
     }
-  }, [isAuthenticated, permissions, activePermissionRequest]);
+  }, [isAuthenticated, permissions, activePermissionRequest, hasBeenDismissed]);
 
   const handleRequest = async () => {
     const currentStep = steps[step];
@@ -73,6 +81,7 @@ export const PermissionPrompt: React.FC = () => {
       setStep(step + 1);
     } else {
       setShow(false);
+      setHasBeenDismissed(true);
     }
   };
 
@@ -84,6 +93,7 @@ export const PermissionPrompt: React.FC = () => {
       setStep(step + 1);
     } else {
       setShow(false);
+      setHasBeenDismissed(true);
     }
   };
 
@@ -180,6 +190,7 @@ export const PermissionPrompt: React.FC = () => {
                     }
                   }
                   setShow(false);
+                  setHasBeenDismissed(true);
                 }}
               >
                 Tümüne İzin Ver

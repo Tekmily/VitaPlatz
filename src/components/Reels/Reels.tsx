@@ -15,7 +15,9 @@
  * CONTEXT:
  * Alt navigasyondan (BottomNav) veya yan menüden (Sidebar) "Reels" sekmesine tıklandığında açılır.
  */
-import React from 'react';
+import React, { useRef, useState } from 'react';
+import { List } from 'react-window';
+import { AutoSizer } from 'react-virtualized-auto-sizer';
 import { motion } from 'motion/react';
 import { 
   Flame, 
@@ -26,7 +28,8 @@ import {
   Heart,
   MoreVertical,
   Zap,
-  Activity
+  Activity,
+  Plus
 } from 'lucide-react';
 import { ReelsPlayer } from '../MediaPlayer/ReelsPlayer';
 import { DEMO_POSTS, DEMO_USERS } from '@/types';
@@ -37,9 +40,12 @@ import { cn, formatNumber } from '@/lib/utils';
 /**
  * PURPOSE:
  * Reels (Kısa Video) akış bileşeni.
+ * Virtualization ile performans optimize edilmiştir.
  */
 export const Reels: React.FC = () => {
-  const { showToast, currentUser, posts, likePost, setActiveSheet, setActivePostId, setActiveTab, startReelId, setStartReelId } = useAppContext();
+  const { showToast, currentUser, posts, likePost, setActiveSheet, setActivePostId, setActiveTab, startReelId, setStartReelId, setActiveOverlay } = useAppContext();
+  const [activeIndex, setActiveIndex] = useState(0);
+  const listRef = useRef<any>(null);
   
   const reels = React.useMemo(() => {
     if (!posts) return [];
@@ -59,10 +65,9 @@ export const Reels: React.FC = () => {
           if (unit === 'y') return val * 24 * 365;
           return val;
         };
-        return parseTime(a.timestamp) - parseTime(b.timestamp); // Smallest time difference (newest) first
+        return parseTime(a.timestamp) - parseTime(b.timestamp);
       });
 
-    // If there is a startReelId, find it and bring it to the top
     if (startReelId) {
       const targetIndex = filteredAndSorted.findIndex(r => r.id === startReelId);
       if (targetIndex > -1) {
@@ -74,104 +79,114 @@ export const Reels: React.FC = () => {
     return filteredAndSorted;
   }, [posts, startReelId]);
 
-  // Clean the startReelId when component unmounts to prevent stale state linking
   React.useEffect(() => {
     return () => {
       setStartReelId(null);
     };
   }, [setStartReelId]);
 
-  return (
-    <div className="h-full w-full bg-black overflow-y-scroll snap-y snap-mandatory no-scrollbar">
-      {reels.map((reel, index) => {
-        const user = DEMO_USERS.find(u => u.id === reel.userId) || DEMO_USERS[0];
-        const isLiked = reel.likedBy?.includes(currentUser.id);
-        
-        return (
-          <div key={reel.id} className="h-full w-full snap-start relative">
-            <ReelsPlayer 
-              url={reel.media || ''} 
-              autoPlay={index === 0}
-              className="absolute inset-0 w-full h-full"
-              onClose={() => setActiveTab(0)}
-            />
+  // Virtual Row Renderer
+  const Row = ({ index, style }: any) => {
+    const reel = reels[index];
+    if (!reel) return null;
 
-            {/* Reels Sidebar */}
-            <div className="absolute right-4 bottom-32 flex flex-col gap-6 z-30 pointer-events-auto">
-              <div className="flex flex-col items-center gap-1">
-                <button 
-                  onClick={() => likePost(reel.id)}
-                  className={cn(
-                    "w-12 h-12 rounded-full bg-black/20 backdrop-blur-md border border-white/10 flex items-center justify-center transition-colors",
-                    isLiked ? "text-lime-primary" : "text-white hover:text-lime-primary"
-                  )}
-                >
-                  <Heart size={28} fill={isLiked ? "currentColor" : "none"} />
-                </button>
-                <span className="text-[10px] font-bold text-white drop-shadow-md" title={reel.likes.toString()}>{formatNumber(reel.likes)}</span>
-              </div>
-              
-              <div className="flex flex-col items-center gap-1">
-                <button 
-                  onClick={() => {
-                    setActivePostId(reel.id);
-                    setActiveSheet('comments');
-                  }}
-                  className="w-12 h-12 rounded-full bg-black/20 backdrop-blur-md border border-white/10 flex items-center justify-center text-white hover:text-lime-primary transition-colors"
-                >
-                  <MessageCircle size={28} />
-                </button>
-                <span className="text-[10px] font-bold text-white drop-shadow-md" title={reel.comments.toString()}>{formatNumber(reel.comments)}</span>
-              </div>
+    const user = DEMO_USERS.find(u => u.id === reel.userId) || DEMO_USERS[0];
+    const isLiked = reel.likedBy?.includes(currentUser.id);
 
-              <div className="flex flex-col items-center gap-1">
-                <button 
-                  onClick={() => {
-                    setActivePostId(reel.id);
-                    setActiveSheet('share');
-                  }}
-                  className="w-12 h-12 rounded-full bg-black/20 backdrop-blur-md border border-white/10 flex items-center justify-center text-white hover:text-lime-primary transition-colors"
-                >
-                  <Share2 size={28} />
-                </button>
-                <span className="text-[10px] font-bold text-white drop-shadow-md">Paylaş</span>
-              </div>
+    return (
+      <div style={style} className="relative w-full h-full snap-start">
+        <ReelsPlayer 
+          url={reel.media || ''} 
+          autoPlay={index === activeIndex}
+          preload={Math.abs(index - activeIndex) <= 2}
+          className="absolute inset-0 w-full h-full"
+          onClose={() => setActiveTab(0)}
+        />
 
-              <button className="w-12 h-12 rounded-full bg-black/20 backdrop-blur-md border border-white/10 flex items-center justify-center text-white hover:text-lime-primary transition-colors">
-                <MoreVertical size={24} />
-              </button>
-            </div>
+        {/* Reels Sidebar */}
+        <div className="absolute right-4 bottom-32 flex flex-col gap-6 z-30 pointer-events-auto">
+          <div className="flex flex-col items-center gap-1">
+            <button 
+              onClick={() => likePost(reel.id)}
+              className={cn(
+                "w-12 h-12 rounded-full bg-black/20 backdrop-blur-md border border-white/10 flex items-center justify-center transition-colors",
+                isLiked ? "text-lime-primary" : "text-white hover:text-lime-primary"
+              )}
+            >
+              <Heart size={28} fill={isLiked ? "currentColor" : "none"} />
+            </button>
+            <span className="text-[10px] font-bold text-white drop-shadow-md" title={reel.likes.toString()}>{formatNumber(reel.likes)}</span>
+          </div>
+          
+          <div className="flex flex-col items-center gap-1">
+            <button 
+              onClick={() => {
+                setActivePostId(reel.id);
+                setActiveSheet('comments');
+              }}
+              className="w-12 h-12 rounded-full bg-black/20 backdrop-blur-md border border-white/10 flex items-center justify-center text-white hover:text-lime-primary transition-colors"
+            >
+              <MessageCircle size={28} />
+            </button>
+            <span className="text-[10px] font-bold text-white drop-shadow-md" title={reel.comments.toString()}>{formatNumber(reel.comments)}</span>
+          </div>
 
-            {/* Reels Bottom Info */}
-            <div className="absolute bottom-6 left-6 right-20 z-30 space-y-4 pointer-events-auto">
-              <div className="flex items-center gap-3">
-                <Avatar src={user.avatar} size="md" className="border-2 border-lime-primary shadow-lg" />
-                <div className="flex items-center gap-2">
-                  <span className="text-white font-bold text-sm drop-shadow-md">@{user.username}</span>
-                  <Button variant="primary" size="xs" className="h-7 px-3 text-[10px] font-black uppercase tracking-widest shadow-lg">Takip Et</Button>
-                </div>
-              </div>
+          <div className="flex flex-col items-center gap-1">
+            <button 
+              onClick={() => {
+                setActivePostId(reel.id);
+                setActiveSheet('share');
+              }}
+              className="w-12 h-12 rounded-full bg-black/20 backdrop-blur-md border border-white/10 flex items-center justify-center text-white hover:text-lime-primary transition-colors"
+            >
+              <Share2 size={28} />
+            </button>
+            <span className="text-[10px] font-bold text-white drop-shadow-md">Paylaş</span>
+          </div>
+        </div>
 
-              <p className="text-white/90 text-sm line-clamp-2 leading-relaxed drop-shadow-md">
-                {reel.content}
-              </p>
-
-              <div className="flex items-center gap-2 bg-black/40 backdrop-blur-md w-fit px-3 py-1.5 rounded-full border border-white/10 shadow-lg">
-                <Music size={12} className="text-lime-primary animate-spin-slow" />
-                <span className="text-[10px] font-medium text-white/90">Orijinal Ses - {user.name}</span>
-              </div>
-            </div>
-
-            {/* AI Scout Badge */}
-            <div className="absolute top-24 left-6 z-30 pointer-events-auto">
-              <div className="flex items-center gap-2 bg-lime-primary text-black px-3 py-1.5 rounded-full font-black text-[10px] uppercase tracking-widest shadow-[0_0_20px_rgba(212,255,0,0.3)]">
-                <Zap size={14} fill="black" />
-                AI Scout Highlight
-              </div>
+        {/* Info */}
+        <div className="absolute bottom-6 left-6 right-20 z-30 space-y-4 pointer-events-auto">
+          <div className="flex items-center gap-3">
+            <Avatar src={user.avatar} size="md" className="border-2 border-lime-primary shadow-lg" />
+            <div className="flex items-center gap-2">
+              <span className="text-white font-bold text-sm drop-shadow-md">@{user.username}</span>
+              <Button variant="primary" size="xs" className="h-7 px-3 text-[10px] font-black uppercase tracking-widest shadow-lg">Takip Et</Button>
             </div>
           </div>
-        );
-      })}
+          <p className="text-white/90 text-sm line-clamp-2 leading-relaxed drop-shadow-md">{reel.content}</p>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="h-full w-full bg-black overflow-hidden relative">
+      {/* Create Button Overlay */}
+      <div className="absolute top-6 left-6 z-40">
+        <button 
+          onClick={() => setActiveOverlay('reels-create')}
+          className="group flex items-center gap-3 bg-black/40 backdrop-blur-md border border-white/10 pl-2 pr-5 py-2 rounded-full hover:bg-lime-primary hover:text-black transition-all shadow-2xl"
+        >
+          <div className="w-10 h-10 rounded-full bg-lime-primary text-black flex items-center justify-center group-hover:bg-black group-hover:text-lime-primary transition-colors">
+            <Plus size={24} strokeWidth={3} />
+          </div>
+          <span className="text-xs font-black uppercase tracking-widest">Reels Oluştur</span>
+        </button>
+      </div>
+
+      <AutoSizer
+        renderProp={({ height, width }: any) => (
+          <List
+            style={{ height, width }}
+            rowCount={reels.length}
+            rowHeight={height || '100%'}
+            rowComponent={Row}
+            rowProps={{}}
+            onRowsRendered={({ startIndex }: any) => setActiveIndex(startIndex)}
+          />
+        )}
+      />
     </div>
   );
 };

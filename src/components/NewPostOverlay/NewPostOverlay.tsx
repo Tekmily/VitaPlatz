@@ -139,10 +139,11 @@ export const NewPostOverlay: React.FC = () => {
       return;
     }
     
+    const isReel = contentType === 'video';
     const newPost: Post = {
       id: `post-${Date.now()}`,
       userId: currentUser.id,
-      type: showPollEditor ? 'poll' : (contentType === 'video' ? 'reel' : (contentType === 'longVideo' ? 'longVideo' : 'post')),
+      type: showPollEditor ? 'poll' : (isReel ? 'reel' : (contentType === 'longVideo' ? 'longVideo' : 'post')),
       content: content,
       media: selectedMedia || undefined,
       likes: 0,
@@ -155,7 +156,12 @@ export const NewPostOverlay: React.FC = () => {
       pollOptions: showPollEditor ? pollOptions.filter(o => o.trim()).map(text => ({ text, votes: 0 })) : undefined
     };
 
+    // Feed'e ekle
     setPosts(prev => [newPost, ...prev]);
+
+    // Eğer reels ise, reels sistemine de yansıtılması için (eğer ayrı bir setter varsa) burada tetiklenebilir
+    // Şuan setPosts hem feed hem de uygulama genelindeki gönderi kaynağı olduğu için zaten güncellenmiş olacak.
+    
     showToast('Gönderin başarıyla paylaşıldı! 🚀');
     setActiveOverlay('none');
   };

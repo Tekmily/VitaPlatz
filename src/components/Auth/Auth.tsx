@@ -263,7 +263,6 @@ export const Auth: React.FC = () => {
       cover: cover || 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=80',
       location,
       branch: branch as any,
-      selectedBranches: selectedBranches as any[],
       level: level as any,
       xp: 0,
       rank: 'BRONZE',
@@ -271,7 +270,15 @@ export const Auth: React.FC = () => {
       followers: [],
       following: [],
       bio,
-      lookingForMates: lookingForMatesSports.map(s => ({ branch: s.branch as any, isEnabled: s.isEnabled })),
+      lookingForMates: lookingForMatesSports.map(s => ({ 
+        branch: s.branch as any, 
+        isEnabled: s.isEnabled,
+        preferences: {
+          level: 'Intermediate' as any,
+          gender: 'Any',
+          ageRange: '18-35'
+        }
+      })),
       VtCoinBalance: 0,
       transactions: [],
       savedPosts: [],

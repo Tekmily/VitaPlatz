@@ -35,6 +35,7 @@ export const loadLive = () => import('./components/Live/Live').then(m => ({ defa
 export const loadMatches = () => import('./components/Matches/Matches').then(m => ({ default: m.Matches }));
 export const loadCourts = () => import('./components/Courts/Courts').then(m => ({ default: m.Courts }));
 export const loadClubs = () => import('./components/Clubs/Clubs').then(m => ({ default: m.Clubs }));
+export const loadTournaments = () => import('./components/Tournaments/Tournaments').then(m => ({ default: m.Tournaments }));
 export const loadFanHubs = () => import('./components/Clubs/FanHubs').then(m => ({ default: m.FanHubs }));
 export const loadLeaderboard = () => import('./components/Leaderboard/Leaderboard').then(m => ({ default: m.Leaderboard }));
 export const loadPayment = () => import('./components/Payment/Payment').then(m => ({ default: m.Payment }));
@@ -68,6 +69,7 @@ const Live = lazy(loadLive);
 const Matches = lazy(loadMatches);
 const Courts = lazy(loadCourts);
 const Clubs = lazy(loadClubs); // FIXED: Was loadTeams, changed to loadClubs to match the export
+const Tournaments = lazy(loadTournaments);
 const FanHubs = lazy(loadFanHubs);
 const Leaderboard = lazy(loadLeaderboard);
 const Payment = lazy(loadPayment);
@@ -77,6 +79,7 @@ const Notifications = lazy(loadNotifications);
 const UserProfile = lazy(loadUserProfile);
 const NewPostOverlay = lazy(loadNewPostOverlay);
 const MatchDetails = lazy(loadMatchDetails);
+const TournamentDetails = lazy(() => import('./components/Tournaments/TournamentDetails').then(m => ({ default: m.TournamentDetails })));
 const CommentsSheet = lazy(loadCommentsSheet);
 const ShareSheet = lazy(loadShareSheet);
 const GiftSheet = lazy(loadGiftSheet);
@@ -98,7 +101,7 @@ const ReelsCreationOverlay = lazy(loadReelsCreationOverlay);
 // FIXED: Imported DEMO_CLUBS instead of DEMO_TEAMS to prevent runtime error
 import { DEMO_USERS, DEMO_COURTS, DEMO_CLUBS, DEMO_MATCHS } from './types';
 import { useSwipe } from './hooks/useSwipe';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, MotionConfig } from 'motion/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from './lib/utils';
 import { SuperAdminPanel } from './components/AdminPanels/SuperAdmin/SuperAdminPanel';
@@ -151,6 +154,8 @@ const AppContent: React.FC = () => {
     setActivePostId,
     activeMatchId,
     setActiveMatchId,
+    activeTournamentId,
+    setActiveTournamentId,
     activeProfileUserId, 
     setActiveProfileUserId,
     isSidebarCollapsed,
@@ -158,13 +163,14 @@ const AppContent: React.FC = () => {
     showToast,
     courtViewMode,
     accentColor,
-    isAppLoading
+    isAppLoading,
+    settings
   } = useAppContext();
   
   // Determine if the user has admin privileges
   const isAdmin = currentUser?.role === 'admin' || currentUser?.role === 'owner';
-  // Total tabs available depends on admin status
-  const totalTabs = isAdmin ? 14 : 10; 
+  // Total tabs available depends on admin status (11 regular tabs + 5 admin tabs)
+  const totalTabs = isAdmin ? 16 : 11; 
 
   /**
    * Resolve the user profile to display in the UserProfile overlay.
@@ -253,225 +259,241 @@ const AppContent: React.FC = () => {
 
   // 4. Main Application UI
   return (
-    <div className="app-main-container" style={{ '--accent-color': accentColor } as any}>
-      <Sidebar />
-      
-      {/* Floating Toggle Button for Desktop Sidebar */}
-      <button
-        onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-        className="hidden md:flex fixed top-1/2 -translate-y-1/2 z-50 w-8 h-16 backdrop-blur-xl bg-white/10 border border-white/20 text-white items-center justify-center shadow-2xl hover:bg-white/20 transition-all duration-300"
-        style={{ 
-          left: isSidebarCollapsed ? '0' : '256px',
-          clipPath: 'polygon(0% 0%, 85% 0%, 100% 15%, 100% 85%, 85% 100%, 0% 100%)'
-        }}
-        aria-label={isSidebarCollapsed ? "Menüyü Genişlet" : "Menüyü Daralt"}
-      >
-        {isSidebarCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
-      </button>
-
-      <main className={cn(
-        "flex-1 relative h-screen w-full overflow-hidden transition-all duration-300",
-        activeTab !== 2 && activeTab !== 3 ? "pb-20 md:pb-0" : "", // Adjust padding for BottomNav except on full-screen tabs
-        isSidebarCollapsed ? "md:ml-0" : "md:ml-64"
-      )}>
-        {/* Topbar is hidden for Reels (2) and Live (3) to give full screen feel */}
-        {activeTab !== 2 && activeTab !== 3 && <Topbar />}
+    <MotionConfig reducedMotion={!settings.animations ? 'always' : 'user'}>
+      <div className="app-main-container" style={{ '--accent-color': accentColor } as any}>
+        <Sidebar />
         
-        <div className={cn("h-full w-full", activeTab !== 2 && activeTab !== 3 ? 'pt-24' : '')}>
-          {/* 
-            HORIZONTAL SLIDING TABS
-            We render all tabs side-by-side in a flex container and translate the container
-            based on the activeTab index. This creates a smooth sliding animation.
-          */}
-          <motion.div 
-            className="flex h-full w-full"
-            animate={{ x: `-${activeTab * 100}%` }}
-            transition={{ type: "spring", stiffness: 300, damping: 30 }}
-          >
-            {/* Tab 0: Feed */}
-            <div className="min-w-full h-full overflow-y-auto no-scrollbar">
-              <div className="w-full h-full">
-                <Suspense fallback={<FeedSkeleton />}>
-                  <Feed />
-                </Suspense>
-              </div>
-            </div>
-            {/* Tab 1: Explore */}
-            <div className="min-w-full h-full overflow-y-auto no-scrollbar">
-              <div className="w-full h-full">
-                <Suspense fallback={<GridSkeleton columns="grid-cols-1 md:grid-cols-2 lg:grid-cols-3" />}>
-                  <Explore />
-                </Suspense>
-              </div>
-            </div>
-            {/* Tab 2: Reels */}
-            <div className="min-w-full h-full overflow-y-auto no-scrollbar">
-              <div className="w-full h-full">
-                <Suspense fallback={<LoadingFallback />}>
-                  <Reels />
-                </Suspense>
-              </div>
-            </div>
-            {/* Tab 3: Live */}
-            <div className="min-w-full h-full overflow-y-auto no-scrollbar">
-              <div className="w-full h-full">
-                <Suspense fallback={<LoadingFallback />}>
-                  <Live />
-                </Suspense>
-              </div>
-            </div>
-            {/* Tab 4: Matches */}
-            <div className="min-w-full h-full overflow-y-auto no-scrollbar">
-              <div className="w-full h-full">
-                <Suspense fallback={<MatchesSkeleton />}>
-                  <Matches />
-                </Suspense>
-              </div>
-            </div>
-            {/* Tab 5: Courts */}
-            <div className="min-w-full h-full overflow-y-auto no-scrollbar">
-              <div className="w-full h-full">
-                <Suspense fallback={<GridSkeleton columns="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4" />}>
-                  <Courts />
-                </Suspense>
-              </div>
-            </div>
-            {/* Tab 6: Clubs */}
-            <div className="min-w-full h-full overflow-y-auto no-scrollbar">
-              <div className="w-full h-full">
-                <Suspense fallback={<GridSkeleton columns="grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" />}>
-                  <Clubs />
-                </Suspense>
-              </div>
-            </div>
-            {/* Tab 7: FanHubs */}
-            <div className="min-w-full h-full overflow-y-auto no-scrollbar">
-              <div className="w-full h-full">
-                <Suspense fallback={<LoadingFallback />}>
-                  <FanHubs />
-                </Suspense>
-              </div>
-            </div>
-            {/* Tab 8: Leaderboard */}
-            <div className="min-w-full h-full overflow-y-auto no-scrollbar">
-              <div className="w-full h-full">
-                <Suspense fallback={<LoadingFallback />}>
-                  <Leaderboard />
-                </Suspense>
-              </div>
-            </div>
-            {/* Tab 9: Payment */}
-            <div className="min-w-full h-full overflow-y-auto no-scrollbar">
-              <div className="max-w-7xl mx-auto h-full">
-                <Suspense fallback={<LoadingFallback />}>
-                  <Payment />
-                </Suspense>
-              </div>
-            </div>
-            
-            {/* Admin Tabs (Only rendered if user is admin) */}
-            {isAdmin && (
-              <>
-                <div className="min-w-full h-full overflow-y-auto no-scrollbar">
-                  <Suspense fallback={<LoadingFallback />}><PlatzAdminRefunds /></Suspense>
-                </div>
-                <div className="min-w-full h-full overflow-y-auto no-scrollbar">
-                  <Suspense fallback={<LoadingFallback />}><PlatzAdminTransfer /></Suspense>
-                </div>
-                <div className="min-w-full h-full overflow-y-auto no-scrollbar">
-                  <Suspense fallback={<LoadingFallback />}><PlatzAdminExpenses /></Suspense>
-                </div>
-                <div className="min-w-full h-full overflow-y-auto no-scrollbar">
-                  <Suspense fallback={<LoadingFallback />}><PlatzAdminAds /></Suspense>
-                </div>
-                <div className="min-w-full h-full overflow-y-auto no-scrollbar">
-                  <Suspense fallback={<LoadingFallback />}><PlatzAdminReviews /></Suspense>
-                </div>
-              </>
-            )}
-          </motion.div>
-        </div>
-      </main>
+        {/* Floating Toggle Button for Desktop Sidebar */}
+        <button
+          onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
+          className="hidden md:flex fixed top-1/2 -translate-y-1/2 z-50 w-8 h-16 backdrop-blur-xl bg-white/10 border border-white/20 text-white items-center justify-center shadow-2xl hover:bg-white/20 transition-all duration-300"
+          style={{ 
+            left: isSidebarCollapsed ? '0' : '256px',
+            clipPath: 'polygon(0% 0%, 85% 0%, 100% 15%, 100% 85%, 85% 100%, 0% 100%)'
+          }}
+          aria-label={isSidebarCollapsed ? "Menüyü Genişlet" : "Menüyü Daralt"}
+        >
+          {isSidebarCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
+        </button>
 
-      <BottomNav />
+        <main className={cn(
+          "flex-1 relative h-screen w-full overflow-hidden transition-all duration-300",
+          activeTab !== 2 && activeTab !== 3 ? "pb-20 md:pb-0" : "", // Adjust padding for BottomNav except on full-screen tabs
+          isSidebarCollapsed ? "md:ml-0" : "md:ml-64"
+        )}>
+          {/* Topbar is hidden for Reels (2) and Live (3) to give full screen feel */}
+          {activeTab !== 2 && activeTab !== 3 && <Topbar />}
+          
+          <div className={cn("h-full w-full", activeTab !== 2 && activeTab !== 3 ? 'pt-24' : '')}>
+            {/* 
+              HORIZONTAL SLIDING TABS
+              We render all tabs side-by-side in a flex container and translate the container
+              based on the activeTab index. This creates a smooth sliding animation.
+            */}
+            <motion.div 
+              className="flex h-full w-full"
+              animate={{ x: `-${activeTab * 100}%` }}
+              transition={{ type: "spring", stiffness: 300, damping: 30 }}
+            >
+              {/* Tab 0: Feed */}
+              <div className="min-w-full h-full overflow-y-auto no-scrollbar">
+                <div className="w-full h-full">
+                  <Suspense fallback={<FeedSkeleton />}>
+                    <Feed />
+                  </Suspense>
+                </div>
+              </div>
+              {/* Tab 1: Explore */}
+              <div className="min-w-full h-full overflow-y-auto no-scrollbar">
+                <div className="w-full h-full">
+                  <Suspense fallback={<GridSkeleton columns="grid-cols-1 md:grid-cols-2 lg:grid-cols-3" />}>
+                    <Explore />
+                  </Suspense>
+                </div>
+              </div>
+              {/* Tab 2: Reels */}
+              <div className="min-w-full h-full overflow-y-auto no-scrollbar">
+                <div className="w-full h-full">
+                  <Suspense fallback={<LoadingFallback />}>
+                    <Reels />
+                  </Suspense>
+                </div>
+              </div>
+              {/* Tab 3: Live */}
+              <div className="min-w-full h-full overflow-y-auto no-scrollbar">
+                <div className="w-full h-full">
+                  <Suspense fallback={<LoadingFallback />}>
+                    <Live />
+                  </Suspense>
+                </div>
+              </div>
+              {/* Tab 4: Matches */}
+              <div className="min-w-full h-full overflow-y-auto no-scrollbar">
+                <div className="w-full h-full">
+                  <Suspense fallback={<MatchesSkeleton />}>
+                    <Matches />
+                  </Suspense>
+                </div>
+              </div>
+              {/* Tab 5: Courts */}
+              <div className="min-w-full h-full overflow-y-auto no-scrollbar">
+                <div className="w-full h-full">
+                  <Suspense fallback={<GridSkeleton columns="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4" />}>
+                    <Courts />
+                  </Suspense>
+                </div>
+              </div>
+              {/* Tab 6: Clubs */}
+              <div className="min-w-full h-full overflow-y-auto no-scrollbar">
+                <div className="w-full h-full">
+                  <Suspense fallback={<GridSkeleton columns="grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" />}>
+                    <Clubs />
+                  </Suspense>
+                </div>
+              </div>
+              {/* Tab 7: FanHubs */}
+              <div className="min-w-full h-full overflow-y-auto no-scrollbar">
+                <div className="w-full h-full">
+                  <Suspense fallback={<LoadingFallback />}>
+                    <FanHubs />
+                  </Suspense>
+                </div>
+              </div>
+              {/* Tab 8: Leaderboard */}
+              <div className="min-w-full h-full overflow-y-auto no-scrollbar">
+                <div className="w-full h-full">
+                  <Suspense fallback={<LoadingFallback />}>
+                    <Leaderboard />
+                  </Suspense>
+                </div>
+              </div>
+              {/* Tab 9: Payment */}
+              <div className="min-w-full h-full overflow-y-auto no-scrollbar">
+                <div className="max-w-7xl mx-auto h-full">
+                  <Suspense fallback={<LoadingFallback />}>
+                    <Payment />
+                  </Suspense>
+                </div>
+              </div>
 
-      {/* 
-        OVERLAYS
-        Full-screen or modal components that sit on top of the main UI.
-        Managed by the `activeOverlay` state.
-      */}
-      <AnimatePresence>
-        {activeOverlay === 'ai-scout' && <Suspense fallback={null}><AIScout /></Suspense>}
-        {activeOverlay === 'notifs' && <Suspense fallback={null}><Notifications /></Suspense>}
-        {activeOverlay === 'newpost' && <Suspense fallback={null}><NewPostOverlay /></Suspense>}
-        {activeOverlay === 'story-create' && <Suspense fallback={null}><StoryCreate /></Suspense>}
-        {activeOverlay === 'create-menu' && <Suspense fallback={null}><CreateMenu /></Suspense>}
-        {activeOverlay === 'live-stream' && <Suspense fallback={null}><LiveStreamOverlay /></Suspense>}
-        {activeOverlay === 'reels-create' && <Suspense fallback={null}><ReelsCreationOverlay /></Suspense>}
-        {activeOverlay === 'admin-refunds' && isAdmin && <Suspense fallback={null}><PlatzAdminRefunds /></Suspense>}
-        {activeOverlay === 'admin-transfer' && isAdmin && <Suspense fallback={null}><PlatzAdminTransfer /></Suspense>}
-        {activeOverlay === 'admin-expenses' && isAdmin && <Suspense fallback={null}><PlatzAdminExpenses /></Suspense>}
-        {activeOverlay === 'admin-ads' && isAdmin && <Suspense fallback={null}><PlatzAdminAds /></Suspense>}
-        {activeOverlay === 'admin-reviews' && isAdmin && <Suspense fallback={null}><PlatzAdminReviews /></Suspense>}
-        {activeOverlay === 'feedback' && <Suspense fallback={null}><Feedback /></Suspense>}
-        {activeOverlay === 'help-center' && <Suspense fallback={null}><HelpCenter /></Suspense>}
-        
-        {/* Dynamic Overlays that depend on selected IDs */}
-        {profileUser && (
-          <Suspense fallback={null}>
-            <UserProfile 
-              user={profileUser} 
-              onClose={() => {
-                setActiveProfileUserId(null);
-                setActiveOverlay('none');
-              }}
-              initialTab={activeOverlay === 'settings' ? 'settings' : 'posts'}
-            />
-          </Suspense>
-        )}
-        {activeClub && (
-          <Suspense fallback={null}>
-            <ClubProfile 
-              team={activeClub} 
-              onClose={() => setActiveClubId(null)} 
-            />
-          </Suspense>
-        )}
-        {activeMatchId && (
-          <Suspense fallback={null}>
-            <MatchDetails 
-              match={DEMO_MATCHS.find(m => m.id === activeMatchId) || DEMO_MATCHS[0]} 
-              onClose={() => setActiveMatchId(null)} 
-            />
-          </Suspense>
-        )}
-        {activeCourt && (
-          <Suspense fallback={null}>
-            <CourtDetailsModal 
-              court={activeCourt} 
-              initialMode={courtModalMode}
-              onClose={() => setActiveCourtId(null)} 
-            />
-          </Suspense>
-        )}
-      </AnimatePresence>
+               {/* Tab 10: Tournaments */}
+               <div className="min-w-full h-full overflow-y-auto no-scrollbar">
+                <div className="w-full h-full">
+                  <Suspense fallback={<LoadingFallback />}>
+                    <Tournaments />
+                  </Suspense>
+                </div>
+              </div>
+              
+              {/* Admin Tabs (Only rendered if user is admin) */}
+              {isAdmin && (
+                <>
+                  <div className="min-w-full h-full overflow-y-auto no-scrollbar">
+                    <Suspense fallback={<LoadingFallback />}><PlatzAdminRefunds /></Suspense>
+                  </div>
+                  <div className="min-w-full h-full overflow-y-auto no-scrollbar">
+                    <Suspense fallback={<LoadingFallback />}><PlatzAdminTransfer /></Suspense>
+                  </div>
+                  <div className="min-w-full h-full overflow-y-auto no-scrollbar">
+                    <Suspense fallback={<LoadingFallback />}><PlatzAdminExpenses /></Suspense>
+                  </div>
+                  <div className="min-w-full h-full overflow-y-auto no-scrollbar">
+                    <Suspense fallback={<LoadingFallback />}><PlatzAdminAds /></Suspense>
+                  </div>
+                  <div className="min-w-full h-full overflow-y-auto no-scrollbar">
+                    <Suspense fallback={<LoadingFallback />}><PlatzAdminReviews /></Suspense>
+                  </div>
+                </>
+              )}
+            </motion.div>
+          </div>
+        </main>
 
-      {/* 
-        GLOBAL SHEETS
-        Bottom sheets for quick actions. Managed by `activeSheet` state.
-      */}
-      <AnimatePresence>
-        {activeSheet === 'comments' && <Suspense fallback={null}><CommentsSheet /></Suspense>}
-        {activeSheet === 'share' && <Suspense fallback={null}><ShareSheet /></Suspense>}
-        {activeSheet === 'gift' && <Suspense fallback={null}><GiftSheet /></Suspense>}
-      </AnimatePresence>
+        <BottomNav />
 
-      {/* Global Utility Components */}
-      <Toast />
-      <Suspense fallback={null}><MessageWindow /></Suspense>
-      <Suspense fallback={null}><InsufficientBalanceModal /></Suspense>
-      <PermissionPrompt />
-    </div>
+        {/* 
+          OVERLAYS
+          Full-screen or modal components that sit on top of the main UI.
+          Managed by the `activeOverlay` state.
+        */}
+        <AnimatePresence>
+          {activeOverlay === 'ai-scout' && <Suspense fallback={null}><AIScout /></Suspense>}
+          {activeOverlay === 'notifs' && <Suspense fallback={null}><Notifications /></Suspense>}
+          {activeOverlay === 'newpost' && <Suspense fallback={null}><NewPostOverlay /></Suspense>}
+          {activeOverlay === 'story-create' && <Suspense fallback={null}><StoryCreate /></Suspense>}
+          {activeOverlay === 'create-menu' && <Suspense fallback={null}><CreateMenu /></Suspense>}
+          {activeOverlay === 'live-stream' && <Suspense fallback={null}><LiveStreamOverlay /></Suspense>}
+          {activeOverlay === 'reels-create' && <Suspense fallback={null}><ReelsCreationOverlay /></Suspense>}
+          {activeOverlay === 'admin-refunds' && isAdmin && <Suspense fallback={null}><PlatzAdminRefunds /></Suspense>}
+          {activeOverlay === 'admin-transfer' && isAdmin && <Suspense fallback={null}><PlatzAdminTransfer /></Suspense>}
+          {activeOverlay === 'admin-expenses' && isAdmin && <Suspense fallback={null}><PlatzAdminExpenses /></Suspense>}
+          {activeOverlay === 'admin-ads' && isAdmin && <Suspense fallback={null}><PlatzAdminAds /></Suspense>}
+          {activeOverlay === 'admin-reviews' && isAdmin && <Suspense fallback={null}><PlatzAdminReviews /></Suspense>}
+          {activeOverlay === 'feedback' && <Suspense fallback={null}><Feedback /></Suspense>}
+          {activeOverlay === 'help-center' && <Suspense fallback={null}><HelpCenter /></Suspense>}
+          
+          {/* Dynamic Overlays that depend on selected IDs */}
+          {profileUser && (
+            <Suspense fallback={null}>
+              <UserProfile 
+                user={profileUser} 
+                onClose={() => {
+                  setActiveProfileUserId(null);
+                  setActiveOverlay('none');
+                }}
+                initialTab={activeOverlay === 'settings' ? 'settings' : 'posts'}
+              />
+            </Suspense>
+          )}
+          {activeClub && (
+            <Suspense fallback={null}>
+              <ClubProfile 
+                team={activeClub} 
+                onClose={() => setActiveClubId(null)} 
+              />
+            </Suspense>
+          )}
+          {activeMatchId && (
+            <Suspense fallback={null}>
+              <MatchDetails 
+                match={DEMO_MATCHS.find(m => m.id === activeMatchId) || DEMO_MATCHS[0]} 
+                onClose={() => setActiveMatchId(null)} 
+              />
+            </Suspense>
+          )}
+          {activeCourt && (
+            <Suspense fallback={null}>
+              <CourtDetailsModal 
+                court={activeCourt} 
+                initialMode={courtModalMode}
+                onClose={() => setActiveCourtId(null)} 
+              />
+            </Suspense>
+          )}
+          {activeTournamentId && (
+            <Suspense fallback={null}>
+              <TournamentDetails />
+            </Suspense>
+          )}
+        </AnimatePresence>
+
+        {/* 
+          GLOBAL SHEETS
+          Bottom sheets for quick actions. Managed by `activeSheet` state.
+        */}
+        <AnimatePresence>
+          {activeSheet === 'comments' && <Suspense fallback={null}><CommentsSheet /></Suspense>}
+          {activeSheet === 'share' && <Suspense fallback={null}><ShareSheet /></Suspense>}
+          {activeSheet === 'gift' && <Suspense fallback={null}><GiftSheet /></Suspense>}
+        </AnimatePresence>
+
+        {/* Global Utility Components */}
+        <Toast />
+        <Suspense fallback={null}><MessageWindow /></Suspense>
+        <Suspense fallback={null}><InsufficientBalanceModal /></Suspense>
+        <PermissionPrompt />
+      </div>
+    </MotionConfig>
   );
 };
 

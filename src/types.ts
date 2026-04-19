@@ -108,13 +108,14 @@ export interface BaseUser {
   username: string;
   avatar: string;
   cover?: string;
+  coverPosition?: { x: number; y: number };
   location: string;
   bio: string;
-  userType: UserType;
+  userType?: UserType;
   isVerified?: boolean;
   followers: string[];
   following: string[];
-  createdAt: string;
+  createdAt?: string;
 }
 
 export interface UserAthlete extends BaseUser {
@@ -150,7 +151,8 @@ export interface UserFacility extends BaseUser {
 }
 
 export interface User extends BaseUser {
-  // Combined type for now to minimize breaking changes in types.ts until full refactor
+  userType?: UserType;
+  createdAt?: string;
   branch?: SportBranch;
   level?: SkillLevel;
   xp?: number;
@@ -159,14 +161,32 @@ export interface User extends BaseUser {
   VtCoinBalance?: number;
   scoutStats?: ScoutStats;
   healthData?: HealthData;
-  role: 'user' | 'admin' | 'owner';
+  role?: 'user' | 'admin' | 'owner';
   appRole?: AppRole;
   panelType?: PanelType;
+  selectedBranches?: SportBranch[];
   lookingForMates?: { 
     branch: SportBranch; 
     isEnabled: boolean;
+    preferences?: {
+      level: SkillLevel;
+      gender: string;
+      ageRange: string;
+    };
   }[];
-  // ... rest of fields
+  followedClubs?: string[];
+  clubMemberships?: { clubId: string; status: 'joined' | 'pending' }[];
+  savedPosts?: string[];
+  mateGroups?: MateGroup[];
+  hasStory?: boolean;
+  isLive?: boolean;
+  viewerCount?: number;
+  sportRole?: string;
+  accountRole?: string;
+  extraDetails?: Record<string, string>;
+  transactions?: any[];
+  reviews?: any[];
+  trustScore?: number | TrustScore;
 }
 
 
@@ -345,6 +365,7 @@ export interface Court {
   maxPlayers: number;
   slotDuration?: number; // in minutes, e.g., 45
   pricePerPosition?: number;
+  isFullyBookedToday?: boolean;
   positions: {
     [key: string]: {
       available: boolean;
@@ -1594,46 +1615,81 @@ export const DEMO_COURTS: Court[] = Array.from({ length: 100 }).map((_, i) => {
   const sport = ['Football', 'Cricket', 'Basketball', 'Hockey', 'Tennis', 'Volleyball', 'Table Tennis', 'Badminton', 'Baseball', 'Rugby', 'Golf', 'American Football', 'Athletics', 'Swimming', 'Fitness', 'Cycling', 'Amateur Football', 'Padel', 'Club Tennis', 'Street Basketball', 'Beach Volleyball', 'Club Badminton', 'Club Table Tennis', 'Squash', 'Handball', 'Boxing', 'Judo', 'Taekwondo', 'Karate', 'Wrestling', 'Weightlifting', 'Rowing', 'Canoeing', 'Sailing', 'Triathlon', 'Archery', 'Shooting', 'Skateboarding', 'Climbing', 'Surfing', 'Figure Skating', 'Speed Skating', 'Curling', 'Snowboarding', 'Alpine Skiing', 'Cross-country Skiing', 'MMA', 'Running', 'Other'][i % 49];
   
   let maxPlayers = 10;
-  let positions: Record<string, { available: boolean; role?: string }> = {};
+  let positions: Record<string, { available: boolean; role?: string; userId?: string }> = {};
   
   if (sport === 'Football' || sport === 'Amateur Football') {
     maxPlayers = 14;
     const roles = ['Kaleci', 'Kaleci', 'Defans', 'Defans', 'Defans', 'Defans', 'Orta Saha', 'Orta Saha', 'Orta Saha', 'Orta Saha', 'Forvet', 'Forvet', 'Forvet', 'Forvet'];
     roles.forEach((r, idx) => {
-        positions[`P${idx+1}`] = { available: (i+idx) % 4 === 0, role: r };
+        const available = (i+idx) % 4 === 0;
+        positions[`P${idx+1}`] = { 
+          available: available, 
+          role: r,
+          userId: !available ? `${(idx % 12) + 2}` : undefined 
+        };
     });
   } else if (sport === 'Basketball' || sport === 'Street Basketball') {
     maxPlayers = 10;
     const roles = ['Oyun Kurucu', 'Oyun Kurucu', 'Şutör Gard', 'Şutör Gard', 'Kısa Forvet', 'Kısa Forvet', 'Uzun Forvet', 'Uzun Forvet', 'Pivot', 'Pivot'];
     roles.forEach((r, idx) => {
-        positions[`P${idx+1}`] = { available: (i+idx) % 3 === 0, role: r };
+        const available = (i+idx) % 3 === 0;
+        positions[`P${idx+1}`] = { 
+          available: available, 
+          role: r,
+          userId: !available ? `${(idx % 12) + 2}` : undefined 
+        };
     });
   } else if (sport === 'Tennis' || sport === 'Padel') {
     maxPlayers = 4;
     const roles = ['Oyuncu 1', 'Oyuncu 2', 'Oyuncu 3', 'Oyuncu 4'];
     roles.forEach((r, idx) => {
-        positions[`P${idx+1}`] = { available: (i+idx) % 2 === 0, role: r };
+        const available = (i+idx) % 2 === 0;
+        positions[`P${idx+1}`] = { 
+          available: available, 
+          role: r,
+          userId: !available ? `${(idx % 12) + 2}` : undefined 
+        };
     });
   } else {
     maxPlayers = 8 + (i % 6);
     for(let j=0; j<maxPlayers; j++) {
-        positions[`P${j+1}`] = { available: (i+j) % 3 === 0, role: `Oyuncu ${j+1}` };
+        const available = (i+j) % 3 === 0;
+        positions[`P${j+1}`] = { 
+          available: available, 
+          role: `Oyuncu ${j+1}`,
+          userId: !available ? `${(j % 12) + 2}` : undefined 
+        };
     }
   }
 
-  if (i % 7 === 0) {
-      Object.keys(positions).forEach(k => positions[k].available = false);
+  const isFullyBookedToday = i % 13 === 0;
+
+  if (isFullyBookedToday && positions) {
+      Object.keys(positions).forEach((k, idx) => {
+        positions[k].available = false;
+        positions[k].userId = idx === 0 ? '1' : `${(idx % 48) + 2}`;
+      });
   }
-  if (i % 11 === 0) {
+
+  if (i % 7 === 0 && !isFullyBookedToday && positions) {
+      Object.keys(positions).forEach((k, idx) => {
+        positions[k].available = false;
+        // User 1(Yusuf) is in every 7th court's team
+        positions[k].userId = idx === 0 ? '1' : `${(idx % 48) + 2}`;
+      });
+  }
+  if (i % 11 === 0 && !isFullyBookedToday && positions) {
       Object.keys(positions).forEach(k => positions[k].available = true);
   }
 
   // İlk 5 saha (Flash Deals gibi yerler için) 1-2 kişilik mantıklı "Eksik Kadrolar" olsun.
-  if (i < 5) {
+  if (i < 5 && !isFullyBookedToday && positions) {
       Object.keys(positions).forEach(k => positions[k].available = false);
       const keys = Object.keys(positions);
-      positions[keys[0]].available = true; // Her zaman 1. pozisyon boş
-      if (maxPlayers > 4) positions[keys[maxPlayers > 8 ? 8 : 3]].available = true; 
+      if (keys.length > 0) {
+        positions[keys[0]].available = true; // Her zaman 1. pozisyon boş
+        if (maxPlayers > 4 && keys.length > (maxPlayers > 8 ? 8 : 3)) positions[keys[maxPlayers > 8 ? 8 : 3]].available = true;
+      }
   }
 
   return {
@@ -1652,6 +1708,7 @@ export const DEMO_COURTS: Court[] = Array.from({ length: 100 }).map((_, i) => {
     maxPlayers: maxPlayers,
     slotDuration: 45,
     pricePerPosition: 10 + (i % 5),
+    isFullyBookedToday,
     positions: positions
   };
 });
@@ -1664,6 +1721,103 @@ import es from '@/locales/es.json';
 import fr from '@/locales/fr.json';
 import ru from '@/locales/ru.json';
 import zh from '@/locales/zh.json';
+
+export interface Tournament {
+  id: string;
+  name: string;
+  sport: SportBranch;
+  location: string;
+  lat: number;
+  lng: number;
+  reward: string;
+  startDate: string;
+  endDate: string;
+  image: string;
+  participants: number;
+  maxParticipants: number;
+  status: 'upcoming' | 'ongoing' | 'finished';
+  organizer: string;
+  ranking?: { teamId: string; rank: number; points: number; wins: number; losses: number; matchesPlayed: number }[];
+}
+
+export const DEMO_TOURNAMENTS: Tournament[] = [
+  {
+    id: 't1',
+    name: 'İstanbul Cup 2026',
+    sport: 'Football',
+    location: 'Beşiktaş, İstanbul',
+    lat: 41.0422,
+    lng: 29.0083,
+    reward: '50,000 VtCoin + Kupa',
+    startDate: '2026-05-10',
+    endDate: '2026-05-20',
+    image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80',
+    participants: 12,
+    maxParticipants: 16,
+    status: 'upcoming',
+    organizer: 'VITA Sports Agency',
+    ranking: [
+      { teamId: 't1', rank: 1, points: 15, wins: 5, losses: 0, matchesPlayed: 5 },
+      { teamId: 't2', rank: 2, points: 12, wins: 4, losses: 1, matchesPlayed: 5 },
+      { teamId: 't3', rank: 3, points: 9, wins: 3, losses: 2, matchesPlayed: 5 },
+    ]
+  },
+  {
+    id: 't2',
+    name: 'Ankara Basketbol Zirvesi',
+    sport: 'Basketball',
+    location: 'Çankaya, Ankara',
+    lat: 39.9334,
+    lng: 32.8597,
+    reward: '25,000 VtCoin',
+    startDate: '2026-06-15',
+    endDate: '2026-06-25',
+    image: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=800&q=80',
+    participants: 8,
+    maxParticipants: 8,
+    status: 'ongoing',
+    organizer: 'Ankara Gençlik Spor',
+    ranking: [
+      { teamId: 't4', rank: 1, points: 18, wins: 6, losses: 0, matchesPlayed: 6 },
+      { teamId: 't5', rank: 2, points: 15, wins: 5, losses: 1, matchesPlayed: 6 },
+    ]
+  },
+  {
+    id: 't3',
+    name: 'Ege Tenis Open',
+    sport: 'Tennis',
+    location: 'Bornova, İzmir',
+    lat: 38.4622,
+    lng: 27.2161,
+    reward: '10,000 VtCoin + Sponsorluk',
+    startDate: '2026-04-01',
+    endDate: '2026-04-10',
+    image: 'https://images.unsplash.com/photo-1595435063755-927644365c1a?auto=format&fit=crop&w=800&q=80',
+    participants: 32,
+    maxParticipants: 32,
+    status: 'finished',
+    organizer: 'Bornova Tenis Kulübü',
+    ranking: [
+      { teamId: 't6', rank: 1, points: 30, wins: 10, losses: 0, matchesPlayed: 10 },
+    ]
+  },
+  {
+    id: 't4',
+    name: 'Kadıköy Plaj Voleybolu',
+    sport: 'Beach Volleyball',
+    location: 'Caddebostan, İstanbul',
+    lat: 40.9634,
+    lng: 29.0573,
+    reward: '15,000 VtCoin',
+    startDate: '2026-07-05',
+    endDate: '2026-07-12',
+    image: 'https://images.unsplash.com/photo-1623169389280-9284242687c4?auto=format&fit=crop&w=800&q=80',
+    participants: 4,
+    maxParticipants: 12,
+    status: 'upcoming',
+    organizer: 'Kadıköy Belediyesi'
+  }
+];
 
 export type LanguageCode = 'TR' | 'EN' | 'DE' | 'AR' | 'ES' | 'FR' | 'RU' | 'ZH';
 

@@ -70,8 +70,9 @@ export const SettingsPanel: React.FC = () => {
           </div>
         </div>
         <ToggleRow 
-          label="Animasyonlar" 
-          checked={settings.animations} 
+          label="Animasyonları Kapat" 
+          description="Uygulama genelindeki tüm hareketli geçişleri devre dışı bırakır."
+          checked={!settings.animations} 
           onChange={() => updateSetting('animations', !settings.animations)} 
         />
         <div className="pt-4 mt-4 border-t border-text-primary/10">

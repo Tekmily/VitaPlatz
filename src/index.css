@@ -215,6 +215,16 @@
   }
 }
 
+/* Global Animation Control */
+.reduced-motion *, 
+.reduced-motion *::before, 
+.reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
 @utility cut-corner {
   clip-path: polygon(min(var(--cut-size), 30%) 0, 100% 0, 100% calc(100% - min(var(--cut-size), 30%)), calc(100% - min(var(--cut-size), 30%)) 100%, 0 100%, 0 min(var(--cut-size), 30%));
   border-radius: 0;

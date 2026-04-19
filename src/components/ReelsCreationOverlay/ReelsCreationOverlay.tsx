@@ -231,21 +231,42 @@ export const ReelsCreationOverlay: React.FC = () => {
               <div className="flex-1" />
 
               {/* Record Button */}
-              <div className="p-12 flex flex-col items-center gap-4">
-                <button 
-                  onMouseDown={startRecording}
-                  onMouseUp={stopRecording}
-                  className={cn(
-                    "w-24 h-24 rounded-full border-4 flex items-center justify-center transition-all active:scale-95",
-                    isRecording ? "border-pink-500 p-2" : "border-white p-1"
+              <div className="p-12 flex flex-col items-center gap-6">
+                <div className="flex items-center gap-8">
+                  <button 
+                    onClick={() => fileInputRef.current?.click()}
+                    className="w-16 h-16 rounded-full bg-white/5 border border-white/10 flex flex-col items-center justify-center text-white hover:bg-lime-primary hover:text-black transition-all group active:scale-90"
+                  >
+                    <ImageIcon size={24} />
+                  </button>
+
+                  <button 
+                    onMouseDown={startRecording}
+                    onMouseUp={stopRecording}
+                    className={cn(
+                      "w-24 h-24 rounded-full border-4 flex items-center justify-center transition-all active:scale-95",
+                      isRecording ? "border-pink-500 p-2" : "border-white p-1"
+                    )}
+                  >
+                    <div className={cn(
+                      "w-full h-full transition-all",
+                      isRecording ? "bg-pink-500 rounded-xl scale-75" : "bg-white rounded-full"
+                    )} />
+                  </button>
+
+                  <button className="w-16 h-16 rounded-full bg-white/5 border border-white/10 flex flex-center text-white/20 cursor-not-allowed">
+                    <Zap size={24} />
+                  </button>
+                </div>
+                
+                <div className="text-center space-y-1">
+                  <p className="text-white font-black text-xs uppercase tracking-widest">
+                    {isRecording ? 'KAYDEDİLİYOR...' : 'BAŞLAMAK İÇİN BASILI TUT'}
+                  </p>
+                  {!isRecording && (
+                    <p className="text-white/40 text-[10px] font-bold uppercase tracking-widest">veya cihazından yüklemek için soldaki butona tıkla</p>
                   )}
-                >
-                  <div className={cn(
-                    "w-full h-full transition-all",
-                    isRecording ? "bg-pink-500 rounded-xl scale-75" : "bg-white rounded-full"
-                  )} />
-                </button>
-                <p className="text-white/60 text-[10px] font-black uppercase tracking-widest">Kaydetmek için basılı tut</p>
+                </div>
               </div>
             </div>
           ) : (

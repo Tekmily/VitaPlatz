@@ -492,8 +492,8 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
     const group = currentUser.mateGroups?.find(g => g.id === groupId);
     if (!group) return;
 
-    const availablePositions = Object.keys(court.positions).filter(pos => 
-      !court.positions[pos].userId && !selectedPositions.some(p => p.pos === pos)
+    const availablePositions = Object.keys(court.positions || {}).filter(pos => 
+      !court.positions?.[pos]?.userId && !selectedPositions.some(p => p.pos === pos)
     );
 
     const membersToSelect = group.userIds.filter(uid => !selectedPositions.some(p => p.userId === uid));
@@ -725,25 +725,54 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                       </div>
                     </div>
 
-                    {/* Locker Room */}
-                    <div className="central-card !p-5 border-blue-500/30 bg-blue-500/5">
-                      <div className="flex items-start gap-4">
-                        <div className="w-12 h-12 bg-blue-500/20 rounded-2xl flex items-center justify-center text-blue-500 shrink-0">
-                          <Mic size={24} />
+                    {/* Locker Room Feature Implementation */}
+                    {(() => {
+                      const courtPositions = Object.values(court.positions || {}) as any[];
+                      const isCourtFull = courtPositions.length > 0 && courtPositions.every(p => !p.available);
+                      const userHasPosition = courtPositions.some(p => p.userId === currentUser.id) || bookings.some(b => b.courtId === court.id && b.userId === currentUser.id);
+
+                      return (
+                        <div className={cn(
+                          "central-card !p-5 border-2 transition-all duration-500",
+                          isCourtFull ? "border-blue-500/50 bg-blue-500/10 shadow-[0_0_20px_rgba(59,130,246,0.2)]" : "border-slate-500/10 bg-slate-500/5 opacity-60 grayscale"
+                        )}>
+                          <div className="flex items-start gap-4">
+                            <div className={cn(
+                              "w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 transition-colors",
+                              isCourtFull ? "bg-blue-500/20 text-blue-500 animate-pulse" : "bg-slate-500/20 text-slate-400"
+                            )}>
+                              <Mic size={24} />
+                            </div>
+                            <div className="flex-1">
+                              <div className="flex items-center justify-between">
+                                <h3 className={cn("font-bold text-lg", isCourtFull ? "text-blue-500" : "text-slate-400")}>Soyunma Odası</h3>
+                                {isCourtFull ? (
+                                  <span className="text-[10px] font-black bg-blue-500 text-white px-2 py-0.5 rounded uppercase tracking-widest animate-bounce">AKTİF</span>
+                                ) : (
+                                  <span className="text-[10px] font-black bg-slate-500/20 text-slate-400 px-2 py-0.5 rounded uppercase tracking-widest italic">KADRO BEKLENİYOR</span>
+                                )}
+                              </div>
+                              <p className="text-xs text-text-primary/60 mt-1 mb-4">
+                                {isCourtFull 
+                                  ? (userHasPosition ? "Tüm kadro doldu! Odadaki arkadaşlarını duyabiliyorsun. Hemen katıl ve taktikleri belirle." : "Bu saha tam kapasite dolu. Sadece kadrodaki oyuncular odaya giriş yapabilir.")
+                                  : "Soyunma odası sesli kanalı tüm pozisyonlar kiralandığında otomatik olarak aktifleşecektir."}
+                              </p>
+                              <Button 
+                                variant={isCourtFull && userHasPosition ? "primary" : "secondary"}
+                                disabled={!isCourtFull || !userHasPosition}
+                                className={cn(
+                                  "w-full font-black uppercase tracking-widest text-xs h-12 py-0 transition-all",
+                                  isCourtFull && userHasPosition ? "bg-blue-500 hover:bg-blue-600 text-white shadow-lg" : "bg-white/5 text-white/20"
+                                )}
+                                onClick={() => setShowVoiceRoom(true)}
+                              >
+                                {isCourtFull ? (userHasPosition ? "ODAYA GİRİŞ YAP" : "ERİŞİM YOK") : "KADRO DOLUNCA AÇILACAK"}
+                              </Button>
+                            </div>
+                          </div>
                         </div>
-                        <div className="flex-1">
-                          <h3 className="font-bold text-lg text-blue-500">Soyunma Odası</h3>
-                          <p className="text-xs text-text-primary/60 mt-1 mb-3">Saha oyuncularına özel sesli sohbet odasına katıl ve taktikleri konuş.</p>
-                          <Button 
-                            variant="primary" 
-                            className="w-full bg-blue-500 hover:bg-blue-600 text-white font-black uppercase tracking-widest text-xs"
-                            onClick={() => setShowVoiceRoom(true)}
-                          >
-                            Odaya Katıl
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
+                      );
+                    })()}
 
                     <div className="space-y-3">
                       <h4 className="text-xs font-black text-text-primary/40 uppercase tracking-widest">Özellikler</h4>
@@ -1361,7 +1390,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                         ) : (
                           <div className="p-6 logo-style-item">
                             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                              {Object.keys(court.positions).map(pos => (
+                              {Object.keys(court.positions || {}).map(pos => (
                                 <div key={pos} className="flex flex-col items-center gap-2">
                                   {renderPositionButton(pos)}
                                   <span className="text-[8px] font-black text-text-primary/40 uppercase truncate w-full text-center">{pos}</span>

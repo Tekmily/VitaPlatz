@@ -87,6 +87,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
     motto: user.motto || 'Hayallerinin peşinden git! ⚽',
     avatar: user.avatar,
     cover: user.cover || 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=80',
+    coverPosition: user.coverPosition || { x: 50, y: 50 },
     extraDetails: user.extraDetails,
     sportRole: user.sportRole,
     branch: user.branch,
@@ -117,6 +118,24 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
     }
     setIsEditing(false);
     showToast('Profil güncellendi!');
+  };
+
+  const handleCancelEditing = () => {
+    setEditData({
+      name: user.name,
+      username: user.username,
+      bio: user.bio,
+      location: user.location,
+      motto: user.motto || 'Hayallerinin peşinden git! ⚽',
+      avatar: user.avatar,
+      cover: user.cover || 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=80',
+      coverPosition: user.coverPosition || { x: 50, y: 50 },
+      extraDetails: user.extraDetails,
+      sportRole: user.sportRole,
+      branch: user.branch,
+      lookingForMates: user.lookingForMates || []
+    });
+    setIsEditing(false);
   };
 
   /**
@@ -178,7 +197,10 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
         style={{ backgroundColor: `color-mix(in srgb, ${accentColor} 20%, var(--bg-card))` }}
       >
         {/* Header Cover */}
-        <div className="relative h-48 shrink-0 group">
+        <div className={cn(
+          "relative h-48 shrink-0 group overflow-hidden",
+          isEditing && "cursor-grab active:cursor-grabbing"
+        )}>
           <input 
             type="file" 
             ref={coverInputRef} 
@@ -186,21 +208,97 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
             accept="image/*" 
             onChange={(e) => handleFileChange(e, 'cover')} 
           />
-          <img 
-            src={editData.cover} 
-            className="w-full h-full object-cover" 
+          <motion.img 
+            src={isEditing ? editData.cover : (displayUser.cover || 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=80')} 
+            className="w-full h-full object-cover select-none pointer-events-none" 
             alt="cover"
             referrerPolicy="no-referrer"
+            animate={{ 
+              objectPosition: isEditing 
+                ? `${editData.coverPosition.x}% ${editData.coverPosition.y}%`
+                : `${(displayUser.coverPosition?.x ?? 50)}% ${(displayUser.coverPosition?.y ?? 50)}%`,
+              scale: isEditing ? 1.05 : 1
+            }}
+            transition={{ type: 'spring', damping: 25, stiffness: 200 }}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
           
           {isEditing && (
-            <button 
-              className="absolute inset-0 flex items-center justify-center bg-black/40 text-white font-black text-xs uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity"
-              onClick={() => coverInputRef.current?.click()}
-            >
-              Kapağı Değiştir
-            </button>
+            <div 
+              className="absolute inset-0 z-10"
+              onMouseDown={(e) => {
+                const startX = e.clientX;
+                const startY = e.clientY;
+                const initialX = editData.coverPosition.x;
+                const initialY = editData.coverPosition.y;
+
+                const onMouseMove = (moveEvent: MouseEvent) => {
+                  const deltaX = (moveEvent.clientX - startX) / 5;
+                  const deltaY = (moveEvent.clientY - startY) / 5;
+                  
+                  setEditData(prev => ({
+                    ...prev,
+                    coverPosition: {
+                      x: Math.max(0, Math.min(100, initialX - deltaX)),
+                      y: Math.max(0, Math.min(100, initialY - deltaY))
+                    }
+                  }));
+                };
+
+                const onMouseUp = () => {
+                  window.removeEventListener('mousemove', onMouseMove);
+                  window.removeEventListener('mouseup', onMouseUp);
+                };
+
+                window.addEventListener('mousemove', onMouseMove);
+                window.addEventListener('mouseup', onMouseUp);
+              }}
+              onTouchStart={(e) => {
+                const touch = e.touches[0];
+                const startX = touch.clientX;
+                const startY = touch.clientY;
+                const initialX = editData.coverPosition.x;
+                const initialY = editData.coverPosition.y;
+
+                const onTouchMove = (moveEvent: TouchEvent) => {
+                  const moveTouch = moveEvent.touches[0];
+                  const deltaX = (moveTouch.clientX - startX) / 5;
+                  const deltaY = (moveTouch.clientY - startY) / 5;
+                  
+                  setEditData(prev => ({
+                    ...prev,
+                    coverPosition: {
+                      x: Math.max(0, Math.min(100, initialX - deltaX)),
+                      y: Math.max(0, Math.min(100, initialY - deltaY))
+                    }
+                  }));
+                };
+
+                const onTouchEnd = () => {
+                  window.removeEventListener('touchmove', onTouchMove);
+                  window.removeEventListener('touchend', onTouchEnd);
+                };
+
+                window.addEventListener('touchmove', onTouchMove);
+                window.addEventListener('touchend', onTouchEnd);
+              }}
+            />
+          )}
+
+          <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent pointer-events-none" />
+          
+          {isEditing && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-20">
+              <div className="bg-black/60 backdrop-blur-md px-4 py-2 rounded-full border border-white/20 text-[10px] font-black uppercase tracking-widest text-white flex items-center gap-2 mb-2">
+                <RefreshCcw size={12} className="animate-spin-slow" />
+                Sürükleyerek Pozisyonu Ayarla
+              </div>
+              <button 
+                className="bg-white text-black px-4 py-1.5 rounded-full font-black text-[10px] uppercase tracking-widest pointer-events-auto hover:bg-gray-200 transition-colors"
+                onClick={() => coverInputRef.current?.click()}
+              >
+                Görseli Değiştir
+              </button>
+            </div>
           )}
 
           <Button 
@@ -395,7 +493,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                           variant="glass" 
                           size="sm" 
                           className="h-8 px-4 cut-corner text-[10px] font-black uppercase tracking-widest"
-                          onClick={() => setIsEditing(false)}
+                          onClick={handleCancelEditing}
                         >
                           İptal
                         </Button>
