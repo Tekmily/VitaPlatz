@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Calendar, MapPin, Copy, PauseCircle, Trash2 } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Button } from '../ui/UI';
-import { DEMO_COURTS } from '@/types';
 import { cn } from '@/lib/utils';
 
 interface ProfileBookingsProps {
@@ -11,7 +10,7 @@ interface ProfileBookingsProps {
 }
 
 export const ProfileBookings: React.FC<ProfileBookingsProps> = ({ onDiscoverCourts }) => {
-  const { bookings, currentUser, accentColor, showToast, cancelBooking } = useAppContext();
+  const { bookings, currentUser, accentColor, showToast, cancelBooking, courts } = useAppContext();
   const [cancellingBookingId, setCancellingBookingId] = useState<string | null>(null);
 
   const userBookings = bookings
@@ -26,7 +25,7 @@ export const ProfileBookings: React.FC<ProfileBookingsProps> = ({ onDiscoverCour
       </h3>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {userBookings.map(booking => {
-          const court = DEMO_COURTS.find(c => c.id === booking.courtId);
+          const court = courts.find(c => c.id === booking.courtId);
           return (
             <div key={booking.id} className="logo-style-card space-y-4 relative overflow-hidden group">
               {booking.status === 'cancelled' && (

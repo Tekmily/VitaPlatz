@@ -19,12 +19,13 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ChevronRight, ArrowLeft, Eye, EyeOff, Info, AlertCircle, CheckCircle2, Palette, Sparkles, Camera, Image as ImageIcon, CreditCard, Lock, ShieldCheck } from 'lucide-react';
-import { useAppContext } from '@/context/AppContext';
+import { useAuth, useUI, useSettings, useAppContext } from '@/context/AppContext';
 import { Button, Input, Select } from '@/components/ui/UI';
 import { cn } from '@/lib/utils';
-import { DEMO_USERS } from '@/types';
+import { User, SportBranch } from '@/types';
 import { processSecurePayment } from '@/services/paymentService';
-import { getImage } from '@/services/videoService';
+import { getImage, fetchImages } from '@/services/videoService';
+import { VIRTUAL_DB } from '@/services/auth/virtualAuth';
 
 const INITIAL_BACKGROUND_IMAGES = [
   'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1920&q=80', // Football
@@ -39,7 +40,9 @@ import { SPORTS_DATA, THEME_COLORS } from '@/constants';
 import { SPORT_ROLES, ACCOUNT_ROLES } from '@/constants/roles';
 
 export const Auth: React.FC = () => {
-  const { setIsAuthenticated, setCurrentUser, setAccentColor, accentColor } = useAppContext();
+  const { login, setCurrentUser, setIsAuthenticated } = useAuth();
+  const { setAccentColor, accentColor } = useSettings();
+  const { showToast } = useAppContext();
   const [showSplash, setShowSplash] = useState(true);
   const [step, setStep] = useState<'login' | 'register-1' | 'register-role' | 'register-2' | 'register-photos' | 'register-role-select' | 'register-2.5' | 'register-2.7' | 'register-3' | 'register-payment' | 'register-4' | 'forgot-password'>('login');
   const [backgroundImages, setBackgroundImages] = useState<string[]>(INITIAL_BACKGROUND_IMAGES);
@@ -210,8 +213,9 @@ export const Auth: React.FC = () => {
     }
   };
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrors({});
     
     const newErrors: Record<string, string> = {};
     if (!email.trim()) newErrors.loginEmail = 'E-posta veya kullanıcı adı gereklidir';
@@ -222,37 +226,47 @@ export const Auth: React.FC = () => {
       return;
     }
 
-    const credentials: Record<string, string> = {
-      'yusuftekmil@vitaplatz.app': 'vita123',
-      'admin@vitaplatz.app': 'admin123',
-      'owner@vitaplatz.app': 'owner123',
-      'user@vitaplatz.app': 'user123',
-      'superadmin@test.com': '123456',
-      'club@test.com': '123456',
-      'facility@test.com': '123456',
-      'event@test.com': '123456',
-      'sponsor@test.com': '123456'
-    };
-
-    if (credentials[email] === password) {
-      // Find corresponding user in DEMO_USERS
-      const user = DEMO_USERS.find(u => {
-        if (email === 'yusuftekmil@vitaplatz.app') return u.username === 'yusuftekmil';
-        if (email === 'admin@vitaplatz.app') return u.role === 'admin';
-        if (email === 'owner@vitaplatz.app') return u.role === 'owner';
-        if (email === 'superadmin@test.com') return u.id === 'superadmin';
-        if (email === 'club@test.com') return u.id === 'clubmanager';
-        if (email === 'facility@test.com') return u.id === 'facilitymanager';
-        if (email === 'event@test.com') return u.id === 'eventmanager';
-        if (email === 'sponsor@test.com') return u.id === 'sponsor';
-        return u.role === 'user';
-      });
-      if (user) setCurrentUser(user);
-      setIsAuthenticated(true);
-    } else {
-      setErrors({ login: 'Geçersiz e-posta veya şifre.' });
+    try {
+      const { virtualAuthService } = await import('@/services/auth/virtualAuth');
+      const user = await virtualAuthService.login(email, password);
+      
+      await login(user.email);
+      showToast(`${user.name} olarak giriş yapıldı.`);
+    } catch (err: any) {
+      setErrors({ login: err.message });
     }
   };
+
+  const TestCredentials = () => (
+    <div className="mt-8 p-4 bg-white/5 rounded-2xl border border-white/5">
+      <h3 className="text-[10px] font-black text-white/20 uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
+        <ShieldCheck size={14} /> Test Hesapları
+      </h3>
+      <div className="space-y-3 max-h-[300px] overflow-y-auto pr-2 no-scrollbar">
+        {VIRTUAL_DB.users.map(cred => (
+          <div key={cred.email} className="flex flex-col gap-1 p-2 hover:bg-white/5 rounded-xl border border-transparent hover:border-white/5 transition-all group">
+            <div className="flex justify-between items-center">
+               <span className="text-[10px] font-bold text-white/60">{cred.name || cred.role}</span>
+               <button 
+                 onClick={() => {
+                   setEmail(cred.email);
+                   setPassword(cred.password);
+                   showToast('Bilgiler kopyalandı.');
+                 }}
+                 className="text-[9px] px-2 py-1 bg-white/5 hover:bg-white/10 rounded font-black text-white/40 group-hover:text-white transition-colors"
+               >
+                 DOLDUR
+               </button>
+            </div>
+            <div className="flex justify-between text-[9px]">
+              <span className="text-white/30 truncate mr-2">{cred.email}</span>
+              <span className="font-bold shrink-0" style={{ color: accentColor }}>{cred.password}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 
   const completeRegistration = () => {
     setCurrentUser({
@@ -520,19 +534,7 @@ export const Auth: React.FC = () => {
                 </button>
               </div>
 
-              <div className="mt-8 p-4 bg-white/5 rounded-2xl border border-white/5">
-                <h3 className="text-[10px] font-black text-white/20 uppercase tracking-[0.2em] mb-3">Test Hesapları</h3>
-                <div className="space-y-2">
-                  <div className="flex justify-between text-[10px]">
-                    <span className="text-white/40">Kullanıcı: yusuftekmil@vitaplatz.app</span>
-                    <span className="font-bold" style={{ color: accentColor }}>vita123</span>
-                  </div>
-                  <div className="flex justify-between text-[10px]">
-                    <span className="text-white/40">Admin: admin@vitaplatz.app</span>
-                    <span className="font-bold" style={{ color: accentColor }}>admin123</span>
-                  </div>
-                </div>
-              </div>
+              <TestCredentials />
             </motion.div>
           )}
 

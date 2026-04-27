@@ -1,3 +1,4 @@
+/* © Yusuf Tekmil - All Rights Reserved */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=SF+Pro+Display:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 @import url('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css');
@@ -304,11 +305,20 @@
     @apply w-full bg-text-primary/5 border border-text-primary/10 cut-corner-sm p-3 text-text-primary outline-none appearance-none cursor-pointer focus:border-primary transition-all;
   }
 
+  .settings-radio-btn {
+    @apply flex-1 flex items-center justify-center p-2 text-xs font-bold transition-all cursor-pointer bg-text-primary/5 text-text-primary/50 hover:bg-text-primary/10 hover:text-text-primary border border-transparent cut-corner-sm;
+  }
+  .settings-radio-btn[data-selected="true"] {
+    background-color: color-mix(in srgb, var(--accent-color) 15%, transparent);
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+  }
+
   .toggle-base {
-    @apply w-12 h-6 rounded-full transition-all duration-300 relative cursor-pointer border border-text-primary/5;
+    @apply w-12 h-6 transition-all duration-300 relative cursor-pointer border border-text-primary/5 cut-corner-sm;
   }
   .toggle-thumb {
-    @apply w-5 h-5 bg-white rounded-full absolute top-0.5 transition-all duration-300 shadow-sm;
+    @apply w-5 h-5 bg-white absolute top-0.5 transition-all duration-300 shadow-sm cut-corner-sm;
   }
 
   .badge-base {
@@ -389,8 +399,26 @@
 }
 
 @keyframes pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: .5; transform: scale(1.2); }
+  0%, 100% { opacity: 1; transform: translateX(-50%) translateY(50%) scale(1); }
+  50% { opacity: .5; transform: translateX(-50%) translateY(50%) scale(1.2); }
+}
+
+@keyframes presence-pulse-key {
+  0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0px currentColor; }
+  50% { opacity: 0.8; transform: scale(1.1); box-shadow: 0 0 0 4px transparent; }
+}
+
+@keyframes presence-bounce-key {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+.presence-pulse {
+  animation: presence-pulse-key 2s ease-in-out infinite;
+}
+
+.presence-bounce {
+  animation: presence-bounce-key 1s ease-in-out infinite;
 }
 
 @keyframes blink {

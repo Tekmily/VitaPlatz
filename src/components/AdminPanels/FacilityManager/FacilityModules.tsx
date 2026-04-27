@@ -216,7 +216,7 @@ export const InlineReviews: React.FC = () => {
                   </div>
                   <div className="flex gap-0.5">
                     {[...Array(5)].map((_, i) => (
-                      <Star key={i} size={12} className={cn(i < review.rating ? "fill-lime-primary text-lime-primary" : "text-text-primary/10")} />
+                      <Star key={`${review.id}-${i}`} size={12} className={cn(i < review.rating ? "fill-lime-primary text-lime-primary" : "text-text-primary/10")} />
                     ))}
                   </div>
                 </div>
@@ -329,7 +329,7 @@ export const FacilityDashboard: React.FC = () => {
                     <span className="text-xs font-bold">Müşteri {i}</span>
                   </div>
                   <div className="flex gap-0.5">
-                    {[...Array(5)].map((_, j) => <Star key={j} size={8} className="fill-lime-primary text-lime-primary" />)}
+                    {[...Array(5)].map((_, j) => <Star key={`${i}-${j}`} size={8} className="fill-lime-primary text-lime-primary" />)}
                   </div>
                 </div>
                 <p className="text-[10px] text-text-primary/60 italic">"Harika bir deneyimdi, her şey çok düzenliydi."</p>

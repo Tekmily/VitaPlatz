@@ -36,10 +36,15 @@ interface MatchDetailsProps {
  * Maç detayları modal bileşeni.
  */
 export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) => {
-  const { showToast, accentColor, requestPermission, permissions } = useAppContext();
+  const { showToast, accentColor, requestPermission, permissions, updatePresence } = useAppContext();
   const [showHighlightModal, setShowHighlightModal] = React.useState(false);
   const [showVoiceRoom, setShowVoiceRoom] = React.useState(false);
   const [mercenaryRequested, setMercenaryRequested] = React.useState(false);
+
+  React.useEffect(() => {
+    updatePresence('in-match');
+    return () => updatePresence('online');
+  }, [updatePresence]);
 
   const isUpcoming = match.status === 'upcoming';
   const isFinished = match.status === 'finished';

@@ -18,131 +18,16 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { MapPin, Star, Calendar, Clock, ChevronRight, Map as MapIcon, List, Navigation, Globe, ExternalLink, ChevronDown, ChevronUp, UserPlus, Users, Handshake, Zap, AlertCircle } from 'lucide-react';
-import { DEMO_COURTS, Court, SportBranch, DEMO_USERS } from '@/types';
+import { Court, SportBranch } from '@/types';
 import { SPORTS_DATA } from '@/constants';
 import { Button, Avatar, ContentLoader } from '../ui/UI';
 import { formatCurrency, cn } from '@/lib/utils';
 import { CourtDetailsModal } from '../CourtDetailsModal/CourtDetailsModal';
 import { useAppContext } from '@/context/AppContext';
-import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
-import MarkerClusterGroup from 'react-leaflet-cluster';
-import L from 'leaflet';
 
-// Fix Leaflet icon issue
-const customIcon = L.divIcon({
-  className: 'custom-div-icon',
-  html: `<div class="w-8 h-8 bg-lime-primary rounded-full border-4 border-bg-primary shadow-[0_0_15px_rgba(163,230,53,0.5)] flex items-center justify-center transform -translate-x-1/2 -translate-y-1/2">
-          <div class="w-2 h-2 bg-black rounded-full"></div>
-        </div>`,
-  iconSize: [32, 32],
-  iconAnchor: [16, 16]
-});
+// Lazy load map component
+const CourtsMap = React.lazy(() => import('./CourtsMap'));
 
-const userIcon = L.divIcon({
-  className: 'user-div-icon',
-  html: `<div class="w-6 h-6 bg-blue-500 rounded-full border-2 border-white shadow-[0_0_10px_rgba(59,130,246,0.5)] flex items-center justify-center transform -translate-x-1/2 -translate-y-1/2">
-          <div class="w-2 h-2 bg-white rounded-full animate-ping"></div>
-        </div>`,
-  iconSize: [24, 24],
-  iconAnchor: [12, 12]
-});
-
-const SetViewOnClick: React.FC<{ coords: [number, number] }> = ({ coords }) => {
-  const map = useMap();
-  useEffect(() => {
-    map.flyTo(coords, map.getZoom(), { animate: true, duration: 1 });
-  }, [coords, map]);
-  return null;
-};
-
-// --- OPTIMIZED MAP VIEW COMPONENT ---
-const OptimizedMapView = React.memo(({ 
-  userLocation, 
-  filteredCourts, 
-  tileUrl, 
-  customIcon, 
-  userIcon, 
-  setActiveCourtId, 
-  setCourtModalMode 
-}: any) => {
-  const [isMapReady, setIsMapReady] = useState(false);
-
-  useEffect(() => {
-    // Sekme geçişi tamamlandıktan sonra haritayı oluştur ki UI donmasın.
-    const timer = setTimeout(() => setIsMapReady(true), 350);
-    return () => clearTimeout(timer);
-  }, []);
-
-  return (
-    <div className="w-full h-full bg-black relative" data-swipe-ignore="true">
-      {/* SKELETON / PLACEHOLDER */}
-      <AnimatePresence>
-        {!isMapReady && (
-          <motion.div 
-            exit={{ opacity: 0 }} 
-            className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#0a0a0a]"
-          >
-            <ContentLoader type="map" />
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* GERÇEK HARİTA */}
-      {isMapReady && (
-        <MapContainer 
-          center={userLocation || [41.0082, 28.9784]} 
-          zoom={12} 
-          style={{ height: '100%', width: '100%', background: '#0a0a0a' }}
-          zoomControl={false}
-        >
-          <TileLayer
-            url={tileUrl}
-            attribution='&copy; CARTO'
-          />
-          
-          {userLocation && (
-            <>
-              <Marker position={userLocation} icon={userIcon}>
-                <Popup className="custom-popup">
-                  <div className="font-bold text-black border-none text-center">Sizin Konumunuz</div>
-                </Popup>
-              </Marker>
-              <SetViewOnClick coords={userLocation} />
-            </>
-          )}
-
-          <MarkerClusterGroup 
-            chunkedLoading
-            maxClusterRadius={40}
-            spiderfyOnMaxZoom={true}
-          >
-            {filteredCourts.map((court: any) => (
-              <Marker 
-                key={court.id} 
-                position={[court.lat, court.lng]} 
-                icon={customIcon}
-                eventHandlers={{
-                  click: () => {
-                    setActiveCourtId(court.id);
-                    setCourtModalMode('details');
-                  }
-                }}
-              >
-                <Popup className="custom-popup">
-                  <div className="font-bold text-black">{court.name}</div>
-                  <div className="text-[10px] text-gray-500">{court.sport} • {court.price}₺</div>
-                  <Button size="xs" variant="primary" className="w-full mt-2" onClick={(e) => { e.stopPropagation(); setActiveCourtId(court.id); setCourtModalMode('booking'); }}>
-                    Hemen Kirala
-                  </Button>
-                </Popup>
-              </Marker>
-            ))}
-          </MarkerClusterGroup>
-        </MapContainer>
-      )}
-    </div>
-  );
-});
 // -------------------------------------
 
 const CourtCard: React.FC<{ court: Court; onBook: () => void; onDetail: () => void; hasMissingPlayers?: boolean }> = ({ court, onBook, onDetail }) => {
@@ -157,12 +42,12 @@ const CourtCard: React.FC<{ court: Court; onBook: () => void; onDetail: () => vo
       return { label: 'TAMAMI DOLU', color: 'text-red-500', dotColor: 'bg-red-500', bgColor: 'bg-red-500/10' };
     }
     if (takenPositions.length === 0) {
-      return { label: 'HİÇ KİRALANMADI', color: 'text-blue-500', dotColor: 'bg-blue-500', bgColor: 'bg-blue-500/10' };
+      return { label: 'TÜM KADRO BOŞ', color: 'text-blue-500', dotColor: 'bg-blue-500', bgColor: 'bg-blue-500/10' };
     }
-    if (availablePositions.length > 0) {
-      return { label: 'EKSİK KADRO', color: 'text-yellow-500', dotColor: 'bg-yellow-500', bgColor: 'bg-yellow-500/10' };
+    if (availablePositions.length === 0) {
+      return { label: 'BU SAAT DOLU', color: 'text-orange-500', dotColor: 'bg-orange-500', bgColor: 'bg-orange-500/10' };
     }
-    return { label: 'DİĞER SAATLERİ İNCELE', color: 'text-orange-500', dotColor: 'bg-orange-500', bgColor: 'bg-orange-500/10' };
+    return { label: `${availablePositions.length} BOŞ POZİSYON`, color: 'text-yellow-500', dotColor: 'bg-yellow-500', bgColor: 'bg-yellow-500/10' };
   };
 
   const status = getStatusInfo();
@@ -221,7 +106,7 @@ const CourtCard: React.FC<{ court: Court; onBook: () => void; onDetail: () => vo
 
           {takenPositions.length === 0 && (
             <div className="text-[9px] font-medium text-blue-500/70 bg-blue-500/5 p-2 rounded-lg mt-1 border border-blue-500/10 italic">
-              İlk kadroyu sen kur, avantajı yakala!
+              İlk kadroyu sen kur! {positions.length} pozisyonun tamamı kiralanabilir.
             </div>
           )}
         </div>
@@ -265,7 +150,7 @@ const PermissionWarning: React.FC<{ type: 'location' | 'camera' | 'notifications
 };
 
 export const Courts: React.FC = () => {
-  const { showToast, t, activeCourtId, setActiveCourtId, setCourtModalMode, settings, courtViewMode, setCourtViewMode, setActiveProfileUserId, currentUser, addMateToGroup, courts, accentColor, permissions, requestPermission, setActivePermissionRequest } = useAppContext();
+  const { showToast, t, activeCourtId, setActiveCourtId, setCourtModalMode, settings, courtViewMode, setCourtViewMode, setActiveProfileUserId, currentUser, addMateToGroup, courts, accentColor, permissions, requestPermission, setActivePermissionRequest, users } = useAppContext();
   const [mapType, setMapType] = useState<'vector' | 'satellite'>('vector');
 
   const handleTabChange = (tab: 'list' | 'map' | 'players' | 'ar') => {
@@ -276,16 +161,6 @@ export const Courts: React.FC = () => {
     setActiveTab(tab);
   };
   const shouldReduceMotion = useReducedMotion();
-
-  // Fix Leaflet icon issue
-  const customIcon = L.divIcon({
-    className: 'custom-div-icon',
-    html: `<div class="w-8 h-8 rounded-full border-4 border-bg-primary shadow-[0_0_15px_rgba(163,230,53,0.5)] flex items-center justify-center transform -translate-x-1/2 -translate-y-1/2" style="background-color: ${accentColor}">
-            <div class="w-2 h-2 bg-black rounded-full"></div>
-          </div>`,
-    iconSize: [32, 32],
-    iconAnchor: [16, 16]
-  });
 
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [isCardsVisible, setIsCardsVisible] = useState(true);
@@ -306,13 +181,6 @@ export const Courts: React.FC = () => {
 
     return sportMatch && lookingMatch;
   });
-
-  const lookingForMatesUsers = DEMO_USERS.filter(u => u.lookingForMates?.some(lfm => lfm.isEnabled && (selectedSport === 'All' || lfm.branch === selectedSport)))
-    .sort((a, b) => {
-      // Simple proximity simulation based on location string for demo purposes
-      // In a real app, you would use actual coordinates
-      return a.location.length - b.location.length;
-    });
 
   const flashDeals = courts.slice(0, 3).map(c => ({
     ...c,
@@ -426,7 +294,7 @@ export const Courts: React.FC = () => {
           >
             Tümü
           </Button>
-          {SPORTS_DATA.filter(s => activeTab === 'players' ? DEMO_USERS.some(u => u.lookingForMates?.some(lfm => lfm.branch === s.id && lfm.isEnabled)) : DEMO_COURTS.some(c => c.sport === s.id)).map(sport => (
+          {SPORTS_DATA.filter(s => activeTab === 'players' ? users.some(u => u.lookingForMates?.some(lfm => lfm.branch === s.id && lfm.isEnabled)) : courts.some(c => c.sport === s.id)).map(sport => (
             <Button 
               key={sport.id}
               variant={selectedSport === sport.id ? 'primary' : 'secondary'}
@@ -602,15 +470,16 @@ export const Courts: React.FC = () => {
               exit={{ opacity: 0 }}
               className="absolute inset-0 z-0"
             >
-              <OptimizedMapView 
-                userLocation={userLocation}
-                filteredCourts={filteredCourts}
-                tileUrl={tileUrl}
-                customIcon={customIcon}
-                userIcon={userIcon}
-                setActiveCourtId={setActiveCourtId}
-                setCourtModalMode={setCourtModalMode}
-              />
+              <React.Suspense fallback={<div className="w-full h-full flex items-center justify-center bg-[#0a0a0a]"><ContentLoader type="map" /></div>}>
+                <CourtsMap 
+                  userLocation={userLocation}
+                  filteredCourts={filteredCourts}
+                  tileUrl={tileUrl}
+                  setActiveCourtId={setActiveCourtId}
+                  setCourtModalMode={setCourtModalMode}
+                  accentColor={accentColor}
+                />
+              </React.Suspense>
             </motion.div>
           ) : activeTab === 'ar' ? (
             <motion.div 
@@ -675,8 +544,10 @@ export const Courts: React.FC = () => {
               exit={{ opacity: 0, y: -20 }}
               className="absolute inset-0 overflow-y-auto no-scrollbar px-4 md:px-8 pb-24 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 auto-rows-max"
             >
-              {lookingForMatesUsers.map(user => (
-                <div key={user.id} className="central-card group cursor-pointer flex flex-col items-center text-center" onClick={() => setActiveProfileUserId(user.id)}>
+              {users.filter(u => u.lookingForMates?.some(lfm => lfm.isEnabled && (selectedSport === 'All' || lfm.branch === selectedSport)))
+                .sort((a, b) => a.location.length - b.location.length)
+                .map(user => (
+                  <div key={user.id} className="central-card group cursor-pointer flex flex-col items-center text-center" onClick={() => setActiveProfileUserId(user.id)}>
                   <Avatar src={user.avatar} size="lg" className="mb-4" />
                   <h3 className="font-bold text-lg">{user.name}</h3>
                   <div className="text-xs text-text-primary/60 mb-2">@{user.username}</div>

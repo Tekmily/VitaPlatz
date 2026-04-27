@@ -13,20 +13,27 @@
  * CONTEXT:
  * Yan menüden (Sidebar), üst menüden (Topbar) veya profil ekranından tıklandığında modal (overlay) olarak açılır.
  */
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
-import { X, Moon, Sun, Bell, Lock, PlayCircle, Accessibility, ChevronRight } from 'lucide-react';
+import { X, Moon, Sun, Bell, Lock, PlayCircle, Accessibility, ChevronRight, Activity, ShieldCheck, Heart } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
-import { SettingsState, LanguageCode, LANGUAGES } from '@/types';
+import { DataRepository } from '@/services/api/repository';
+import { SettingsState, LanguageCode, PresenceStatus } from '@/types';
 import { Button, Select, Toggle } from '../ui/UI';
 import { cn } from '@/lib/utils';
+import { THEME_COLORS, PRESENCE_CONFIG } from '@/constants';
 
 /**
  * PURPOSE:
  * Ayarlar yönetim modalı.
  */
 export const Settings: React.FC = () => {
-  const { settings, updateSetting, language, setLanguage, accentColor, setAccentColor, setActiveOverlay, showToast, setActiveProfileTab, setActiveProfileUserId, currentUser, t } = useAppContext();
+  const { settings, updateSetting, language, setLanguage, accentColor, setAccentColor, setActiveOverlay, showToast, setActiveProfileTab, setActiveProfileUserId, currentUser, t, updatePresence } = useAppContext();
+  const [license, setLicense] = useState<any>(null);
+
+  useEffect(() => {
+    DataRepository.getLicense().then(setLicense).catch(console.error);
+  }, []);
 
   const Section = ({ title, icon: Icon, children }: any) => (
     <div className="mb-8">
@@ -87,35 +94,64 @@ export const Settings: React.FC = () => {
             />
             <div className="pt-4 mt-4 border-t border-text-primary/10">
               <div className="font-medium mb-3">{t('theme_color')}</div>
-              <div className="flex gap-3 flex-wrap">
-                {['#5ca815', '#3b82f6', '#ef4444', '#eab308', '#ec4899', '#8b5cf6', '#06b6d4', '#f97316', '#10b981', '#a855f7'].map(color => (
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {THEME_COLORS.map(color => (
                   <button
-                    key={color}
-                    onClick={() => { setAccentColor(color); showToast(t('theme_updated')); }}
-                    className={cn(
-                      "theme-color-btn",
-                      accentColor === color ? "border-white scale-110" : "border-transparent hover:scale-105"
-                    )}
-                    style={{ backgroundColor: color }}
-                  />
+                    key={color.color}
+                    onClick={() => { setAccentColor(color.color); showToast(t('theme_updated')); }}
+                    className="settings-radio-btn flex items-center gap-2 justify-start px-3"
+                    data-selected={accentColor === color.color}
+                  >
+                    <div className="w-3 h-3 cut-corner-sm" style={{ backgroundColor: color.color }} />
+                    <span className="truncate">{color.name}</span>
+                  </button>
                 ))}
               </div>
             </div>
             <div className="pt-4 mt-4 border-t border-text-primary/10">
               <div className="font-medium mb-3">{t('language')}</div>
-              <Select 
-                value={language}
-                onChange={(e) => { setLanguage(e.target.value as LanguageCode); showToast(t('language_updated')); }}
-              >
-                <option value="TR">🇹🇷 TR</option>
-                <option value="EN">🇬🇧 EN</option>
-                <option value="DE">🇩🇪 DE</option>
-                <option value="ES">🇪🇸 ES</option>
-                <option value="FR">🇫🇷 FR</option>
-                <option value="RU">🇷🇺 RU</option>
-                <option value="AR">🇸🇦 AR</option>
-                <option value="ZH">🇨🇳 ZH</option>
-              </Select>
+              <div className="grid grid-cols-4 gap-2">
+                {[
+                  { code: 'TR', label: '🇹🇷 TR' },
+                  { code: 'EN', label: '🇬🇧 EN' },
+                  { code: 'DE', label: '🇩🇪 DE' },
+                  { code: 'ES', label: '🇪🇸 ES' },
+                  { code: 'FR', label: '🇫🇷 FR' },
+                  { code: 'RU', label: '🇷🇺 RU' },
+                  { code: 'AR', label: '🇸🇦 AR' },
+                  { code: 'ZH', label: '🇨🇳 ZH' }
+                ].map(lang => (
+                  <button
+                    key={lang.code}
+                    onClick={() => { setLanguage(lang.code as LanguageCode); showToast(t('language_updated')); }}
+                    className="settings-radio-btn"
+                    data-selected={language === lang.code}
+                  >
+                    {lang.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </Section>
+
+          <Section title="Aktivite Durumu" icon={Activity}>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              {(Object.entries(PRESENCE_CONFIG) as [PresenceStatus, typeof PRESENCE_CONFIG[PresenceStatus]][]).map(([key, config]) => (
+                <button
+                  key={key}
+                  onClick={() => { updatePresence(key); showToast('Aktivite durumu güncellendi'); }}
+                  className="settings-radio-btn flex items-center justify-start gap-2 px-3 py-2"
+                  data-selected={currentUser.presence === key || (key === 'online' && !currentUser.presence)}
+                >
+                  <div 
+                    className={cn("w-3 h-3 rounded-full flex-shrink-0", config.animationClass)} 
+                    style={{ backgroundColor: config.color }} 
+                  />
+                  <span className="flex-1 text-left text-sm whitespace-nowrap overflow-hidden text-ellipsis">
+                    {config.emoji} {config.label}
+                  </span>
+                </button>
+              ))}
             </div>
           </Section>
 
@@ -168,6 +204,44 @@ export const Settings: React.FC = () => {
             <ToggleRow label={t('autoplay')} checked={settings.autoPlay} onChange={() => updateSetting('autoPlay', !settings.autoPlay)} />
             <ToggleRow label={t('start_muted')} checked={settings.startMuted} onChange={() => updateSetting('startMuted', !settings.startMuted)} />
             <ToggleRow label={t('data_saver')} description={t('data_saver_desc')} checked={settings.dataSaver} onChange={() => updateSetting('dataSaver', !settings.dataSaver)} />
+          </Section>
+
+          <Section title="Hakkında & Lisans" icon={ShieldCheck}>
+            <div className="p-4 bg-white/5 rounded-2xl border border-white/5 space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-text-primary/40 uppercase font-bold tracking-widest">Geliştirici</span>
+                <span className="font-bold text-sm">{license?.leadDeveloper || 'Yusuf Tekmil'}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-text-primary/40 uppercase font-bold tracking-widest">Sürüm</span>
+                <span className="font-mono text-xs text-lime-primary">{license?.appVersion || '4.2.0'}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-text-primary/40 uppercase font-bold tracking-widest">Build</span>
+                <span className="font-mono text-[10px] opacity-60">{license?.buildTag || 'B20260426'}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-text-primary/40 uppercase font-bold tracking-widest">Lisans Durumu</span>
+                <div className="flex items-center gap-1 text-[10px] font-bold text-green-500 bg-green-500/10 px-2 py-0.5 rounded-full">
+                  <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
+                  {license?.licenseStatus || 'ACTIVE'}
+                </div>
+              </div>
+              <div className="pt-3 border-t border-white/5">
+                <p className="text-[9px] text-text-primary/30 leading-relaxed italic">
+                  {license?.legalRights || '© 2026 Yusuf Tekmil. Tüm hakları saklıdır.'}
+                </p>
+              </div>
+            </div>
+            
+            <div className="mt-4 flex flex-col items-center justify-center gap-2 opacity-20 hover:opacity-100 transition-opacity">
+               <div className="flex items-center gap-2 font-display text-sm tracking-widest">
+                  <span style={{ color: accentColor }}>VITA</span>PLATZ
+               </div>
+               <div className="flex items-center gap-1 text-[8px] uppercase font-black">
+                  Made with <Heart size={8} className="fill-red-500 text-red-500" /> by YT
+               </div>
+            </div>
           </Section>
 
         </div>

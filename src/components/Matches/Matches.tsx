@@ -19,7 +19,7 @@ import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Radio, Calendar, CheckCircle2, ChevronRight, Activity } from 'lucide-react';
-import { DEMO_MATCHS, SportBranch } from '@/types';
+import { SportBranch } from '@/types';
 import { SPORTS_DATA } from '@/constants';
 import { Button } from '../ui/UI';
 import { cn } from '@/lib/utils';

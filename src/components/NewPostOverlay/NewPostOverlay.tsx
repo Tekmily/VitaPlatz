@@ -142,15 +142,20 @@ export const NewPostOverlay: React.FC = () => {
     const isReel = contentType === 'video';
     const newPost: Post = {
       id: `post-${Date.now()}`,
-      userId: currentUser.id,
+      authorId: currentUser.id,
       type: showPollEditor ? 'poll' : (isReel ? 'reel' : (contentType === 'longVideo' ? 'longVideo' : 'post')),
+      visibility: 'public',
       content: content,
       media: selectedMedia || undefined,
+      mediaType: selectedMedia ? (isReel || contentType === 'longVideo' ? 'video' : 'image') : undefined,
+      hashtags: content.match(/#[\p{L}0-9_]+/gu)?.map(t => t.substring(1)) || [],
       likes: 0,
       comments: 0,
-      gifts: 0,
+      shares: 0,
       reposts: 0,
-      timestamp: 'Şimdi',
+      views: 0,
+      likedBy: [],
+      timestamp: new Date().toISOString(),
       isMVP: false,
       repostedBy: [],
       pollOptions: showPollEditor ? pollOptions.filter(o => o.trim()).map(text => ({ text, votes: 0 })) : undefined

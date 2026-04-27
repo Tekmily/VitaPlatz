@@ -1,3 +1,4 @@
+// © Yusuf Tekmil - All Rights Reserved
 /**
  * PURPOSE:
  * Uygulama genelinde tekrar tekrar kullanılan temel UI bileşenlerini (Button, Card, Avatar, Input vb.) barındırır.
@@ -97,8 +98,11 @@ export const Card: React.FC<React.HTMLAttributes<HTMLDivElement> & { cut?: boole
  * `isLive` (canlı yayın) ve `hasStory` (hikaye) proplarına göre etrafında
  * renkli halkalar veya etiketler gösterir.
  */
-export const Avatar: React.FC<{ src: string; size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'; isLive?: boolean; hasStory?: boolean; className?: string; cut?: boolean; roleEmoji?: string; roleName?: string; style?: React.CSSProperties }> = ({
-  src, size = 'md', isLive, hasStory, className, cut = true, roleEmoji, roleName, style
+import { PresenceStatus } from '@/types';
+import { PRESENCE_CONFIG } from '@/constants';
+
+export const Avatar: React.FC<{ src: string; size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'; isLive?: boolean; hasStory?: boolean; className?: string; cut?: boolean; roleEmoji?: string; roleName?: string; style?: React.CSSProperties; presence?: PresenceStatus }> = ({
+  src, size = 'md', isLive, hasStory, className, cut = true, roleEmoji, roleName, style, presence
 }) => {
   const sizes = {
     xs: 'w-9 h-9',
@@ -107,6 +111,8 @@ export const Avatar: React.FC<{ src: string; size?: 'xs' | 'sm' | 'md' | 'lg' | 
     lg: 'w-16 h-16',
     xl: 'w-24 h-24'
   };
+
+  const presenceConfig = presence ? PRESENCE_CONFIG[presence] : null;
 
   return (
     <div className={cn('relative inline-block shrink-0 bg-transparent border-none group', sizes[size], className)} style={style}>
@@ -124,12 +130,30 @@ export const Avatar: React.FC<{ src: string; size?: 'xs' | 'sm' | 'md' | 'lg' | 
         )}
         referrerPolicy="no-referrer"
       />
+      {presenceConfig && (
+        <div 
+          className={cn(
+            "absolute -top-1 -right-1 z-20 w-4 h-4 rounded-full border-2 border-bg-primary flex items-center justify-center shadow-lg group/presence",
+            presenceConfig.animationClass
+          )}
+          style={{ backgroundColor: presenceConfig.color }}
+          title={presenceConfig.label}
+        >
+          {presenceConfig.emoji && (
+            <span className="text-[8px] leading-none">{presenceConfig.emoji}</span>
+          )}
+          
+          <div className="absolute top-full mb-1 right-0 opacity-0 group-hover/presence:opacity-100 transition-opacity whitespace-nowrap bg-black/90 text-white text-[10px] font-bold px-2 py-1 rounded pointer-events-none z-50">
+            {presenceConfig.label}
+          </div>
+        </div>
+      )}
       {isLive && (
         <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 z-20 bg-red-500 text-[8px] font-bold px-1 rounded live-pulse">
           LIVE
         </div>
       )}
-      {roleEmoji && (
+      {roleEmoji && !presenceConfig && (
         <div 
           className="absolute -bottom-1 -right-1 z-20 bg-bg-card border border-primary/30 w-5 h-5 rounded-full flex items-center justify-center shadow-lg"
           title={roleName}
@@ -274,6 +298,25 @@ export const Skeleton: React.FC<{ className?: string; variant?: 'rect' | 'circle
         className
       )}
     />
+  );
+};
+
+export const GridSkeleton: React.FC<{ items?: number; columns?: string }> = ({ 
+  items = 6, 
+  columns = "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" 
+}) => {
+  return (
+    <div className={cn("grid gap-4 p-4", columns)}>
+      {Array.from({ length: items }).map((_, i) => (
+        <div key={i} className="logo-style-card h-64 w-full flex flex-col gap-4">
+          <Skeleton className="h-40 w-full" />
+          <div className="space-y-2">
+             <Skeleton className="h-4 w-[75%]" variant="text" />
+             <Skeleton className="h-3 w-[50%]" variant="text" />
+          </div>
+        </div>
+      ))}
+    </div>
   );
 };
 

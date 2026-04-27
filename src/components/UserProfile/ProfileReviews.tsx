@@ -3,7 +3,6 @@ import { Star, Trash2 } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Button, Avatar } from '../ui/UI';
 import { cn, formatNumber } from '@/lib/utils';
-import { DEMO_USERS } from '@/types';
 
 interface ProfileReviewsProps {
   user: any;
@@ -13,7 +12,7 @@ interface ProfileReviewsProps {
 }
 
 export const ProfileReviews: React.FC<ProfileReviewsProps> = ({ user, isOwnProfile, accentColor, onShowReviewModal }) => {
-  const { currentUser, deleteUserReview } = useAppContext();
+  const { currentUser, deleteUserReview, users } = useAppContext();
 
   return (
     <div className="p-6 space-y-6 pb-24">
@@ -38,7 +37,7 @@ export const ProfileReviews: React.FC<ProfileReviewsProps> = ({ user, isOwnProfi
       {user.reviews && user.reviews.length > 0 ? (
         <div className="space-y-4">
           {user.reviews.map((review: any) => {
-            const reviewer = DEMO_USERS.find(u => u.id === review.reviewerId) || currentUser;
+            const reviewer = users.find(u => u.id === review.reviewerId) || currentUser;
             return (
               <div key={review.id} className="bg-white/5 border border-white/10 rounded-2xl p-4 relative group">
                 <div className="flex items-start justify-between mb-3">

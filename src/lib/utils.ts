@@ -1,3 +1,4 @@
+// © Yusuf Tekmil - All Rights Reserved
 /**
  * PURPOSE:
  * Uygulama genelinde kullanılan yardımcı (utility) fonksiyonları barındırır.
@@ -10,7 +11,6 @@
  * Tüm bileşenler ve servisler tarafından import edilerek kullanılabilir.
  */
 import { clsx, type ClassValue } from 'clsx';
-(window as any)._VITA_S = 'S';
 import { twMerge } from 'tailwind-merge';
 
 /**

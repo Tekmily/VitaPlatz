@@ -91,17 +91,23 @@ export const ReelsCreationOverlay: React.FC = () => {
       return;
     }
 
+    const contentStr = caption || `#${currentUser.branch.toLowerCase()} #VitaPlatz #Reels`;
     const newReel: any = {
       id: `reel-${Date.now()}`,
-      userId: currentUser.id,
+      authorId: currentUser.id,
       type: 'reel',
-      content: caption || `#${currentUser.branch.toLowerCase()} #VitaPlatz #Reels`,
+      visibility: 'public',
+      content: contentStr,
       media: videoPreviewUrl || 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=80',
+      mediaType: 'video',
+      hashtags: contentStr.match(/#[\p{L}0-9_]+/gu)?.map(t => t.substring(1)) || [],
       likes: 0,
       comments: 0,
-      gifts: 0,
+      shares: 0,
       reposts: 0,
-      timestamp: 'Şimdi',
+      views: 0,
+      likedBy: [],
+      timestamp: new Date().toISOString(),
       isMVP: false,
       repostedBy: [],
       music: selectedMusic,

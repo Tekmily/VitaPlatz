@@ -1,3 +1,4 @@
+// © Yusuf Tekmil - All Rights Reserved
 /**
  * PURPOSE:
  * Uygulamanın temel navigasyon bileşenlerini (Sidebar, Topbar, BottomNav) barındırır.
@@ -22,14 +23,14 @@ import {
   MapPin, Users, BarChart3, CreditCard, Handshake,
   MessageSquare, Bell, PlusSquare, Menu, Brain, Settings as SettingsIcon, MoreHorizontal,
   RefreshCcw, ArrowRightLeft, Calculator, Megaphone, PieChart, Smile, ShieldCheck, LogOut, User,
-  Zap
+  Zap, ChevronLeft
 } from 'lucide-react';
 import { useAppContext, OverlayType } from '@/context/AppContext';
-import { LANGUAGES, DEMO_MATCHS } from '@/types';
+import { LANGUAGES } from '@/types';
 import { cn } from '@/lib/utils';
 import { Avatar, Button, Input } from '../ui/UI';
 import { LastMinuteDealsMarquee } from './LastMinuteDealsMarquee';
-import { loadReels, loadLive, loadMatches, loadCourts, loadClubs, loadLeaderboard, loadPayment, loadTournaments } from '@/App';
+import { loadReels, loadLive, loadMatches, loadCourts, loadClubs, loadLeaderboard, loadPayment, loadTournaments } from '@/services/loaders';
 
 /**
  * PURPOSE:
@@ -46,7 +47,8 @@ import { loadReels, loadLive, loadMatches, loadCourts, loadClubs, loadLeaderboar
  */
 export const Sidebar: React.FC = () => {
   const { activeTab, setActiveTab, language, currentUser, setActiveOverlay, activeOverlay, setActiveProfileUserId, showToast, isSidebarCollapsed, setIsSidebarCollapsed, logout, accentColor, t } = useAppContext();
-  const isAdmin = currentUser.role === 'admin' || currentUser.role === 'owner';
+  const adminRoles = ['admin', 'owner', 'superadmin', 'facility_manager', 'event_manager', 'sponsor'];
+  const isAdmin = adminRoles.includes(currentUser.role);
 
   /**
    * PURPOSE:
@@ -60,13 +62,14 @@ export const Sidebar: React.FC = () => {
     { icon: Search, label: t('explore'), id: 1 },
     { icon: PlaySquare, label: t('reels'), id: 2, preload: loadReels },
     { icon: Radio, label: t('live'), id: 3, preload: loadLive },
-    { icon: Trophy, label: t('matches'), id: 4, preload: loadMatches },
-    { icon: MapPin, label: t('courts'), id: 5, preload: loadCourts },
-    { icon: Users, label: t('clubs'), id: 6, preload: loadClubs },
-    { icon: MessageSquare, label: 'Fan Hubları', id: 7 },
-    { icon: BarChart3, label: t('leaderboard'), id: 8, preload: loadLeaderboard },
-    { icon: CreditCard, label: t('payment'), id: 9, preload: loadPayment },
-    { icon: Trophy, label: t('tournaments'), id: 10, preload: loadTournaments },
+    { icon: Trophy, label: 'Spor Merkezi', id: 4 },
+    { icon: Trophy, label: t('matches'), id: 5, preload: loadMatches },
+    { icon: MapPin, label: t('courts'), id: 6, preload: loadCourts },
+    { icon: Users, label: t('clubs'), id: 7, preload: loadClubs },
+    { icon: MessageSquare, label: 'Fan Hubları', id: 8 },
+    { icon: BarChart3, label: t('leaderboard'), id: 9, preload: loadLeaderboard },
+    { icon: CreditCard, label: t('payment'), id: 10, preload: loadPayment },
+    { icon: Trophy, label: t('tournaments'), id: 11, preload: loadTournaments },
   ];
 
   /**
@@ -77,8 +80,9 @@ export const Sidebar: React.FC = () => {
    * Ensures admins have access to specific management tools while regular users
    * see the standard navigation.
    */
+  // Adminler Live(3), Matches(5), Fan Hubları(8), Leaderboard(9) gibi şeyleri görmesin isteyebilir
   const filteredMenuItems = isAdmin 
-    ? menuItems.filter(item => typeof item.id === 'number' && ![3, 4, 7, 8].includes(item.id)) 
+    ? menuItems.filter(item => typeof item.id === 'number' && ![3, 5, 8, 9].includes(item.id)) 
     : menuItems;
 
   /**
@@ -89,74 +93,133 @@ export const Sidebar: React.FC = () => {
    * Provides management tools for platform owners and administrators.
    */
   const adminMenuItems = [
-    { icon: RefreshCcw, label: t('admin_refunds'), id: 11 },
-    { icon: ArrowRightLeft, label: t('admin_transfer'), id: 12 },
-    { icon: Calculator, label: t('admin_expenses'), id: 13 },
-    { icon: Megaphone, label: t('admin_ads'), id: 14 },
-    { icon: Smile, label: t('admin_reviews'), id: 15 },
+    { icon: RefreshCcw, label: t('admin_refunds'), id: 12 },
+    { icon: ArrowRightLeft, label: t('admin_transfer'), id: 13 },
+    { icon: Calculator, label: t('admin_expenses'), id: 14 },
+    { icon: Megaphone, label: t('admin_ads'), id: 15 },
+    { icon: Smile, label: t('admin_reviews'), id: 16 },
   ];
 
   return (
     <>
       <aside className={cn(
-        "hidden md:flex flex-col w-64 h-screen nav-glass text-text-sidebar border-r border-text-sidebar/10 fixed left-0 top-0 z-40 transition-transform duration-300",
-        isSidebarCollapsed ? "-translate-x-full" : "translate-x-0"
+        "hidden md:flex flex-col h-screen nav-glass text-text-sidebar border-r border-text-sidebar/10 fixed left-0 top-0 z-40 transition-all duration-300",
+        isSidebarCollapsed ? "w-20" : "w-64"
       )}>
-        <div 
-          className="flex items-center gap-3 p-6 shrink-0 bg-transparent m-4 cursor-pointer"
-          onClick={() => {
-            setActiveTab(0);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-        >
-          <div className="w-[45px] h-[35px] cut-corner flex items-center justify-center font-display text-2xl text-black" style={{ backgroundColor: accentColor }}>
-            V
-          </div>
-          <div className="flex items-center gap-1">
-            <span className="font-display text-2xl tracking-wider" style={{ color: accentColor }}>VITA</span>
-            <span className="font-display text-2xl tracking-wider text-text-sidebar">PLATZ</span>
+        <div className="relative flex flex-col pt-6 px-4 shrink-0 overflow-hidden">
+          {/* Creative Toggle Button */}
+          <button
+            onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
+            className="absolute -right-1 top-[26px] z-50 w-[23px] h-[30px] cut-corner flex items-center justify-center backdrop-blur-xl bg-text-sidebar/10 border border-text-sidebar/20 text-text-sidebar shadow-xl hover:bg-text-sidebar/20 transition-all group"
+            style={{ clipPath: 'polygon(100% 0%, 0% 15%, 0% 85%, 100% 100%)' }}
+          >
+            <motion.div
+              animate={{ rotate: isSidebarCollapsed ? 180 : 0 }}
+              className="group-hover:scale-110 transition-transform"
+            >
+              <ChevronLeft size={14} />
+            </motion.div>
+          </button>
+
+          <div 
+            className={cn(
+              "flex items-center gap-3 bg-transparent cursor-pointer transition-all duration-300",
+              isSidebarCollapsed ? "justify-center mb-6" : "mb-8 px-2"
+            )}
+            onClick={() => {
+              setActiveTab(0);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          >
+            <div className="w-[45px] min-w-[45px] h-[35px] cut-corner flex items-center justify-center font-display text-2xl text-black shrink-0" style={{ backgroundColor: accentColor }}>
+              V
+            </div>
+            {!isSidebarCollapsed && (
+              <motion.div 
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                className="flex items-center gap-1 overflow-hidden"
+              >
+                <span className="font-display text-2xl tracking-wider" style={{ color: accentColor }}>VITA</span>
+                <span className="font-display text-2xl tracking-wider text-text-sidebar">PLATZ</span>
+              </motion.div>
+            )}
           </div>
         </div>
 
-      <nav className="flex-1 overflow-y-auto no-scrollbar px-4 space-y-1 pb-6">
+      <nav className="flex-1 overflow-y-auto no-scrollbar px-3 space-y-2 pb-6">
         {filteredMenuItems.map((item: any) => (
           <button
             key={item.id}
             onClick={() => item.isOverlay ? setActiveOverlay(item.id) : setActiveTab(item.id)}
             onMouseEnter={() => item.preload && item.preload()}
             onTouchStart={() => item.preload && item.preload()}
+            title={isSidebarCollapsed ? item.label : undefined}
             className={cn(
-              'nav-button',
-              (activeTab === item.id || activeOverlay === item.id) ? 'nav-button-active' : 'nav-button-inactive'
+              'nav-button w-full relative group transition-all duration-300',
+              (activeTab === item.id || activeOverlay === item.id) ? 'nav-button-active' : 'nav-button-inactive',
+              isSidebarCollapsed ? 'justify-center px-0 h-14' : 'justify-start px-4 h-12'
             )}
           >
-            <item.icon size={22} className={cn((activeTab === item.id || activeOverlay === item.id) ? 'text-black' : 'group-hover:scale-110 transition-transform')} />
-            <span className="font-medium">{item.label}</span>
+            <item.icon size={22} className={cn(
+              'transition-transform duration-300',
+              (activeTab === item.id || activeOverlay === item.id) ? 'scale-110' : 'group-hover:scale-110',
+              isSidebarCollapsed ? '' : 'mr-3'
+            )} />
+            {!isSidebarCollapsed && (
+              <motion.span 
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                className="font-medium truncate"
+              >
+                {item.label}
+              </motion.span>
+            )}
             {(activeTab === item.id || activeOverlay === item.id) && (
-              <motion.div layoutId="active-pill" className="ml-auto w-1 h-6 bg-black rounded-full" />
+              <motion.div 
+                layoutId="active-pill" 
+                className={cn(
+                  "absolute bg-white rounded-full transition-all",
+                  isSidebarCollapsed ? "right-1 w-1 h-8" : "right-3 w-2 h-2"
+                )} 
+              />
             )}
           </button>
         ))}
 
         {isAdmin && (
-          <div className="pt-4 mt-4 border-t border-text-sidebar/10 space-y-1">
-            <div className="px-4 mb-2 text-[10px] font-bold text-text-sidebar/40 uppercase tracking-widest flex items-center gap-2">
-              <ShieldCheck size={12} />
-              {t('owner_panel')}
-            </div>
+          <div className={cn("pt-4 mt-2 border-t border-text-sidebar/10 space-y-1", isSidebarCollapsed ? "px-0" : "px-1")}>
+            {!isSidebarCollapsed && (
+              <div className="px-4 mb-2 text-[10px] font-bold text-text-sidebar/40 uppercase tracking-widest flex items-center gap-2">
+                <ShieldCheck size={12} />
+                {t('owner_panel')}
+              </div>
+            )}
             {adminMenuItems.map((item: any) => (
               <button
                 key={item.label}
                 onClick={() => setActiveTab(item.id)}
+                title={isSidebarCollapsed ? item.label : undefined}
                 className={cn(
-                  'nav-button',
-                  activeTab === item.id ? 'nav-button-active' : 'nav-button-inactive'
+                  'nav-button w-full relative group transition-all duration-300',
+                  activeTab === item.id ? 'nav-button-active' : 'nav-button-inactive',
+                  isSidebarCollapsed ? 'justify-center px-0 h-14' : 'justify-start px-4 h-11'
                 )}
               >
-                <item.icon size={22} className={cn(activeTab === item.id ? 'text-black' : 'group-hover:scale-110 transition-transform')} />
-                <span className="font-medium">{item.label}</span>
+                <item.icon size={22} className={cn(
+                  'transition-transform duration-300',
+                  activeTab === item.id ? 'scale-110' : 'group-hover:scale-110',
+                  isSidebarCollapsed ? '' : 'mr-3'
+                )} />
+                {!isSidebarCollapsed && <span className="font-medium truncate">{item.label}</span>}
                 {activeTab === item.id && (
-                  <motion.div layoutId="active-pill-admin" className="ml-auto w-1 h-6 bg-black rounded-full" />
+                  <motion.div 
+                    layoutId="active-pill-admin" 
+                    className={cn(
+                      "absolute bg-white rounded-full transition-all",
+                      isSidebarCollapsed ? "right-1 w-1 h-8" : "right-3 w-2 h-2"
+                    )} 
+                  />
                 )}
               </button>
             ))}
@@ -164,44 +227,72 @@ export const Sidebar: React.FC = () => {
         )}
       </nav>
 
-      <div className="shrink-0">
-        <div className="px-4 mb-4">
+      <div className="p-3 shrink-0 flex flex-col gap-4">
+        <div className="w-full">
           <Button 
             style={{ backgroundColor: accentColor }}
-            className="w-full py-6 cut-corner font-medium tracking-normal gap-3 border-none text-white hover:opacity-90 shadow-none transition-all"
+            className={cn(
+              "w-full cut-corner font-bold tracking-tight gap-3 border-none text-black hover:opacity-90 shadow-xl transition-all",
+              isSidebarCollapsed ? "aspect-square h-14 p-0 justify-center" : "py-6 px-4 justify-center"
+            )}
             onClick={() => setActiveOverlay('create-menu')}
+            title={isSidebarCollapsed ? t('create') : undefined}
           >
-            <PlusSquare size={20} className="text-black" /> {t('create')}
+            <PlusSquare size={22} className="text-black" /> 
+            {!isSidebarCollapsed && <span>{t('create')}</span>}
           </Button>
         </div>
 
-        <div className="p-4 border-t border-text-sidebar/10 space-y-4">
-          <div className="central-card !p-2 flex items-center gap-3 cursor-pointer hover:bg-text-sidebar/5 transition-colors group" onClick={() => setActiveProfileUserId(currentUser.id)}>
-            <Avatar src={currentUser.avatar} size="md" />
-            <div className="flex flex-col flex-1 min-w-0">
+        <div 
+          className={cn(
+            "nav-glass border border-text-sidebar/10 flex cursor-pointer hover:bg-text-sidebar/5 transition-all group overflow-hidden relative",
+            isSidebarCollapsed ? "flex-col justify-center items-center rounded-2xl p-2" : "items-center gap-3 p-3 rounded-2xl"
+          )} 
+          onClick={() => setActiveProfileUserId(currentUser.id)}
+        >
+          <Avatar src={currentUser.avatar} size="md" cut={isSidebarCollapsed} />
+          
+          {!isSidebarCollapsed && (
+            <motion.div 
+              initial={{ opacity: 0, x: -10 }}
+              animate={{ opacity: 1, x: 0 }}
+              className="flex flex-col flex-1 min-w-0"
+            >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-bold truncate">{currentUser.name}</span>
               </div>
               <button 
-                onClick={(e) => { e.stopPropagation(); setActiveTab(9); }}
+                onClick={(e) => { e.stopPropagation(); setActiveTab(10); }}
                 className="text-[10px] font-bold hover:underline flex items-center gap-1"
                 style={{ color: accentColor }}
               >
                 <CreditCard size={10} />
                 {currentUser.VtCoinBalance} VtCoin
               </button>
-            </div>
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              className="w-[30px] h-[40px] cut-corner flex items-center justify-center p-0 bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition-all shadow-lg shrink-0" 
-              onClick={(e) => { e.stopPropagation(); logout(); }}
-              title={t('logout')}
-            >
-              <LogOut size={16} />
-            </Button>
-          </div>
+            </motion.div>
+          )}
+
+          <button 
+            onClick={(e) => { e.stopPropagation(); logout(); }}
+            className={cn(
+              "w-[30px] h-[30px] cut-corner flex items-center justify-center bg-red-500/20 text-red-500 hover:bg-red-500 hover:text-white transition-all",
+              isSidebarCollapsed ? "mt-2" : "ml-auto"
+            )}
+            title={t('logout')}
+          >
+            <LogOut size={14} />
+          </button>
         </div>
+        {!isSidebarCollapsed && (
+          <div className="hidden mt-auto pt-6 pb-2 text-center">
+            <p className="text-[9px] font-bold text-text-sidebar/30 uppercase tracking-[0.2em]">
+              © 2026 Yusuf Tekmil
+            </p>
+            <p className="text-[8px] text-text-sidebar/20 mt-1 uppercase tracking-widest">
+              All Rights Reserved
+            </p>
+          </div>
+        )}
       </div>
     </aside>
     </>
@@ -238,13 +329,14 @@ export const BottomNav: React.FC = () => {
     { icon: Search, id: 1, label: t('explore') },
     { icon: PlaySquare, id: 2, label: t('reels'), preload: loadReels },
     { icon: Radio, id: 3, label: t('live'), preload: loadLive },
-    { icon: Trophy, id: 4, label: t('matches'), preload: loadMatches },
-    { icon: MapPin, id: 5, label: t('courts'), preload: loadCourts },
-    { icon: Users, id: 6, label: t('clubs'), preload: loadClubs },
-    { icon: MessageSquare, id: 7, label: 'Fan Hubları' },
-    { icon: BarChart3, id: 8, label: t('leaderboard'), preload: loadLeaderboard },
-    { icon: CreditCard, id: 9, label: t('payment'), preload: loadPayment },
-    { icon: Trophy, id: 10, label: t('tournaments'), preload: loadTournaments },
+    { icon: Trophy, id: 4, label: 'Spor Merkezi' },
+    { icon: Trophy, id: 5, label: t('matches'), preload: loadMatches },
+    { icon: MapPin, id: 6, label: t('courts'), preload: loadCourts },
+    { icon: Users, id: 7, label: t('clubs'), preload: loadClubs },
+    { icon: MessageSquare, id: 8, label: 'Fan Hubları' },
+    { icon: BarChart3, id: 9, label: t('leaderboard'), preload: loadLeaderboard },
+    { icon: CreditCard, id: 10, label: t('payment'), preload: loadPayment },
+    { icon: Trophy, id: 11, label: t('tournaments'), preload: loadTournaments },
   ];
 
   /**
@@ -383,7 +475,7 @@ export const Topbar: React.FC = () => {
   return (
     <header className={cn(
       "fixed top-0 left-0 right-0 h-24 nav-glass text-text-sidebar flex flex-col z-40 transition-all duration-300",
-      isSidebarCollapsed ? "md:left-0" : "md:left-64"
+      isSidebarCollapsed ? "md:left-20" : "md:left-64"
     )}>
       <div className="h-16 flex items-center justify-between px-4 md:px-6">
         {/* Mobile Logo */}
@@ -466,7 +558,7 @@ export const Topbar: React.FC = () => {
               key={m.id} 
               className="flex items-center gap-3 text-[10px] font-bold cursor-pointer transition-colors group"
               onClick={() => {
-                setActiveTab(4);
+                setActiveTab(5);
                 setActiveMatchId(m.id);
               }}
               style={{ '--hover-color': accentColor } as any}
@@ -489,7 +581,7 @@ export const Topbar: React.FC = () => {
               key={`${m.id}-dup`} 
               className="flex items-center gap-3 text-[10px] font-bold cursor-pointer transition-colors group"
               onClick={() => {
-                setActiveTab(4);
+                setActiveTab(5);
                 setActiveMatchId(m.id);
               }}
               style={{ '--hover-color': accentColor } as any}

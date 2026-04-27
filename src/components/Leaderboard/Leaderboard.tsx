@@ -17,7 +17,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Trophy, ChevronRight, MapPin } from 'lucide-react';
-import { DEMO_USERS, DEMO_CLUBS } from '@/types';
 import { Avatar, Button, Badge } from '../ui/UI';
 import { cn } from '@/lib/utils';
 import { useAppContext } from '@/context/AppContext';
@@ -27,10 +26,10 @@ import { useAppContext } from '@/context/AppContext';
  * Liderlik tablosu bileşeni.
  */
 export const Leaderboard: React.FC = () => {
-  const { showToast, setActiveProfileUserId, accentColor, tournaments } = useAppContext();
+  const { showToast, setActiveProfileUserId, accentColor, tournaments, users, clubs } = useAppContext();
   const [filter, setFilter] = useState<'xp' | 'wins' | 'streak' | 'tournaments'>('xp');
   const shouldReduceMotion = useReducedMotion();
-  const sortedUsers = [...DEMO_USERS].sort((a, b) => b.xp - a.xp);
+  const sortedUsers = [...users].sort((a, b) => b.xp - a.xp);
   const top3 = sortedUsers.slice(0, 3);
   const rest = sortedUsers.slice(3);
 
@@ -93,7 +92,7 @@ export const Leaderboard: React.FC = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {tournament.ranking?.map((rank, i) => {
-                    const team = DEMO_CLUBS.find(c => c.id === rank.teamId);
+                    const team = clubs.find(c => c.id === rank.teamId);
                     return (
                       <div 
                         key={rank.teamId}

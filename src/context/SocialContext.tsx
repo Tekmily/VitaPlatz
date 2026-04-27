@@ -1,0 +1,341 @@
+// © Yusuf Tekmil - All Rights Reserved
+import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import { useAuth } from './AuthContext';
+import { useData } from './DataContext';
+import { DataRepository } from '@/services/api/repository';
+import { Booking, UserReview, MessageAction, Message, Chat, SportBranch, MateGroup } from '@/types';
+
+interface SocialContextType {
+  // Gamification
+  addXp: (amount: number) => void;
+  
+  // Social Actions
+  followUser: (userId: string) => void;
+  unfollowUser: (userId: string) => void;
+  savePost: (postId: string) => void;
+  createMateGroup: (name: string, branch: SportBranch) => void;
+  addMateToGroup: (groupId: string, userId: string) => void;
+  repostPost: (postId: string) => void;
+  likePost: (postId: string) => void;
+  togglePinPost: (postId: string) => void;
+  
+  // Follow/Unfollow Entities
+  followClub: (clubId: string) => void;
+  unfollowClub: (clubId: string) => void;
+  followTournament: (tournamentId: string) => void;
+  unfollowTournament: (tournamentId: string) => void;
+  followCourt: (courtId: string) => void;
+  unfollowCourt: (courtId: string) => void;
+  
+  // Memberships & Matches
+  requestClubMembership: (clubId: string) => void;
+  leaveClubMembership: (clubId: string) => void;
+  predictMatch: (matchId: string, scoreA: number, scoreB: number) => void;
+  
+  // Reviews
+  addUserReview: (review: Omit<UserReview, 'id' | 'timestamp'>) => void;
+  deleteUserReview: (reviewId: string) => void;
+  
+  // Payments & Bookings
+  bookings: Booking[];
+  bookCourt: (booking: Booking) => void;
+  bookMultiplePositions: (bookings: Booking[]) => void;
+  cancelBooking: (bookingId: string) => void;
+  updateBooking: (bookingId: string, data: Partial<Booking>) => void;
+  deductVtCoin: (amount: number, description: string, type: 'withdrawal' | 'booking') => boolean;
+  reportTransaction: (transaction: any) => void;
+  
+  // Health
+  syncHealthData: () => Promise<void>;
+  
+  // Messages & Notifications Logic
+  messages: Message[];
+  chatList: Chat[];
+  setChatList: React.Dispatch<React.SetStateAction<Chat[]>>;
+  notifications: any[];
+  setNotifications: React.Dispatch<React.SetStateAction<any[]>>;
+  sendMessage: (text: string, sender?: string, receiverId?: string | number, action?: MessageAction, type?: Message['type'], audioFilter?: Message['audioFilter']) => void;
+  markNotificationAsRead: (id: number) => void;
+  clearAllNotifications: () => void;
+  createAutomaticMatchGroup: (matchId: string, courtId: string, userIds: string[]) => void;
+  sendChallenge: (receiverId: string, challengeType: '1v1' | 'performance') => void;
+  updateMessageAction: (messageId: string, action: MessageAction) => void;
+  
+  // Toast Helper
+  showToast: (msg: string) => void;
+  toastMessage: string | null;
+  showInsufficientBalancePrompt: boolean;
+  setShowInsufficientBalancePrompt: (val: boolean) => void;
+}
+
+const SocialContext = createContext<SocialContextType | undefined>(undefined);
+
+export const SocialProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { currentUser, setCurrentUser, updateCurrentUser } = useAuth();
+  const { posts, setPosts, courts, setMatches } = useData();
+
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const showToast = useCallback((msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3000);
+  }, []);
+
+  const [showInsufficientBalancePrompt, setShowInsufficientBalancePrompt] = useState(false);
+  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [chatList, setChatList] = useState<Chat[]>([]);
+  const [notifications, setNotifications] = useState<any[]>([]);
+
+  // INITIALIZATION: Sync with backend
+  useEffect(() => {
+    if (currentUser?.id) {
+       DataRepository.getNotifications(currentUser.id).then(setNotifications).catch(console.error);
+       DataRepository.getChats(currentUser.id).then(setChatList).catch(console.error);
+    }
+  }, [currentUser?.id]);
+
+  const addXp = useCallback((amount: number) => {
+    setCurrentUser((prev: any) => ({ ...prev, xp: (prev.xp || 0) + amount }));
+  }, [setCurrentUser]);
+
+  const followUser = useCallback((userId: string) => {
+    if (userId === currentUser.id) return;
+    DataRepository.socialAction('follow_user', { followerId: currentUser.id, followingId: userId });
+    setCurrentUser((prev: any) => ({ ...prev, following: [...prev.following, userId] }));
+    showToast('Kullanıcı takip edildi');
+  }, [currentUser.id, setCurrentUser, showToast]);
+
+  const unfollowUser = useCallback((userId: string) => {
+    DataRepository.socialAction('unfollow_user', { followerId: currentUser.id, followingId: userId });
+    setCurrentUser((prev: any) => ({ ...prev, following: prev.following.filter((id: string) => id !== userId) }));
+    showToast('Takip bırakıldı');
+  }, [currentUser.id, setCurrentUser, showToast]);
+
+  const savePost = useCallback((postId: string) => {
+    const isSaved = currentUser.savedPosts?.includes(postId);
+    if (isSaved) {
+      setCurrentUser((prev: any) => ({ ...prev, savedPosts: prev.savedPosts?.filter((id: string) => id !== postId) }));
+      showToast('Gönderi kaydedilenlerden çıkarıldı');
+    } else {
+      setCurrentUser((prev: any) => ({ ...prev, savedPosts: [...(prev.savedPosts || []), postId] }));
+      showToast('Gönderi kaydedildi');
+    }
+  }, [currentUser.savedPosts, setCurrentUser, showToast]);
+
+  const likePost = useCallback((postId: string) => {
+    const post = posts.find(p => p.id === postId);
+    const isLiked = post?.likedBy.includes(currentUser.id);
+    DataRepository.socialAction(isLiked ? 'unlike_post' : 'like_post', { postId, userId: currentUser.id });
+    
+    setPosts(prev => prev.map(post => {
+      if (post.id === postId) {
+        const isLiked = post.likedBy.includes(currentUser.id);
+        const newLikedBy = isLiked 
+          ? post.likedBy.filter(id => id !== currentUser.id)
+          : [...post.likedBy, currentUser.id];
+        return { ...post, likedBy: newLikedBy, likes: isLiked ? post.likes - 1 : post.likes + 1 };
+      }
+      return post;
+    }));
+  }, [currentUser.id, posts, setPosts]);
+
+  const repostPost = useCallback((postId: string) => {
+    setPosts(prev => prev.map(post => {
+      if (post.id === postId) {
+        const isReposted = post.repostedBy.includes(currentUser.id);
+        const newRepostedBy = isReposted 
+          ? post.repostedBy.filter(id => id !== currentUser.id)
+          : [...post.repostedBy, currentUser.id];
+        return { ...post, repostedBy: newRepostedBy, reposts: isReposted ? post.reposts - 1 : post.reposts + 1 };
+      }
+      return post;
+    }));
+    showToast('Gönderi repost edildi');
+  }, [currentUser.id, setPosts, showToast]);
+
+  const togglePinPost = useCallback((postId: string) => {
+    setPosts(prev => prev.map(post => post.id === postId ? { ...post, isPinned: !post.isPinned } : post));
+    showToast('Gönderi durumu güncellendi');
+  }, [setPosts, showToast]);
+
+  const createMateGroup = useCallback((name: string, branch: SportBranch) => {
+    const newGroup: MateGroup = { id: Math.random().toString(36).substring(7), name, branch, userIds: [] };
+    updateCurrentUser({ mateGroups: [...(currentUser.mateGroups || []), newGroup] });
+    showToast('Grup oluşturuldu');
+  }, [currentUser.mateGroups, updateCurrentUser, showToast]);
+
+  const addMateToGroup = useCallback((groupId: string, userId: string) => {
+    const updatedGroups = (currentUser.mateGroups || []).map(group => {
+      if (group.id === groupId) return { ...group, userIds: [...group.userIds, userId] };
+      return group;
+    });
+    updateCurrentUser({ mateGroups: updatedGroups });
+    showToast('Arkadaş gruba eklendi');
+  }, [currentUser.mateGroups, updateCurrentUser, showToast]);
+
+  const followClub = useCallback((id: string) => {
+    setCurrentUser((prev: any) => ({ ...prev, followedClubs: [...(prev.followedClubs || []), id] }));
+    showToast('Kulüp takip edildi');
+  }, [setCurrentUser, showToast]);
+
+  const unfollowClub = useCallback((id: string) => {
+    setCurrentUser((prev: any) => ({ ...prev, followedClubs: (prev.followedClubs || []).filter((cid: string) => cid !== id) }));
+    showToast('Kulüp takibi bırakıldı');
+  }, [setCurrentUser, showToast]);
+
+  const followTournament = useCallback((id: string) => {
+    setCurrentUser((prev: any) => ({ ...prev, followedTournaments: [...(prev.followedTournaments || []), id] }));
+    showToast('Turnuva takip edildi');
+  }, [setCurrentUser, showToast]);
+
+  const unfollowTournament = useCallback((id: string) => {
+    setCurrentUser((prev: any) => ({ ...prev, followedTournaments: (prev.followedTournaments || []).filter((tid: string) => tid !== id) }));
+    showToast('Turnuva takibi bırakıldı');
+  }, [setCurrentUser, showToast]);
+
+  const followCourt = useCallback((id: string) => {
+    setCurrentUser((prev: any) => ({ ...prev, followedCourts: [...(prev.followedCourts || []), id] }));
+    showToast('Saha takip edildi');
+  }, [setCurrentUser, showToast]);
+
+  const unfollowCourt = useCallback((id: string) => {
+    setCurrentUser((prev: any) => ({ ...prev, followedCourts: (prev.followedCourts || []).filter((cid: string) => cid !== id) }));
+    showToast('Saha takibi bırakıldı');
+  }, [setCurrentUser, showToast]);
+
+  const requestClubMembership = useCallback((id: string) => {
+    setCurrentUser((prev: any) => ({ ...prev, clubMemberships: [...(prev.clubMemberships || []), { clubId: id, status: 'pending' }] }));
+    showToast('Üyelik isteği gönderildi');
+  }, [setCurrentUser, showToast]);
+
+  const leaveClubMembership = useCallback((id: string) => {
+    setCurrentUser((prev: any) => ({ ...prev, clubMemberships: (prev.clubMemberships || []).filter((m: any) => m.clubId !== id) }));
+    showToast('Kulüp üyeliğinden ayrıldınız');
+  }, [setCurrentUser, showToast]);
+
+  const predictMatch = useCallback((id: string, sa: number, sb: number) => {
+    setMatches(prev => prev.map(m => m.id === id ? { ...m, predictions: [...(m.predictions || []), { userId: currentUser.id, teamA: sa, teamB: sb }] } : m));
+    showToast('Tahmin kaydedildi');
+  }, [currentUser.id, setMatches, showToast]);
+
+  const addUserReview = useCallback((review: Omit<UserReview, 'id' | 'timestamp'>) => {
+    setCurrentUser((prev: any) => ({ ...prev, reviews: [...(prev.reviews || []), { ...review, id: Date.now().toString(), timestamp: new Date().toISOString() }] }));
+    showToast('Yorum eklendi');
+  }, [setCurrentUser, showToast]);
+
+  const deleteUserReview = useCallback((id: string) => {
+    setCurrentUser((prev: any) => ({ ...prev, reviews: (prev.reviews || []).filter((r: any) => r.id !== id) }));
+    showToast('Yorum silindi');
+  }, [setCurrentUser, showToast]);
+
+  const deductVtCoin = useCallback((amount: number, description: string, type: 'withdrawal' | 'booking') => {
+    if ((currentUser.VtCoinBalance || 0) < amount) {
+      setShowInsufficientBalancePrompt(true);
+      return false;
+    }
+    const newTransaction = { id: Math.random().toString(36).substr(2, 9), type, amount: -amount, description, timestamp: new Date().toISOString() };
+    setCurrentUser((prev: any) => ({ ...prev, VtCoinBalance: (prev.VtCoinBalance || 0) - amount, transactions: [newTransaction, ...(prev.transactions || [])] }));
+    return true;
+  }, [currentUser.VtCoinBalance, setCurrentUser]);
+
+  const reportTransaction = useCallback((tx: any) => {
+    setCurrentUser((prev: any) => ({ ...prev, transactions: [tx, ...(prev.transactions || [])] }));
+  }, [setCurrentUser]);
+
+  const syncHealthData = useCallback(async () => {
+    showToast('Sağlık verileri senkronize ediliyor...');
+    await new Promise(r => setTimeout(r, 1500));
+    setCurrentUser((prev: any) => ({ 
+      ...prev, 
+      healthData: { ...prev.healthData, lastSync: new Date().toISOString(), steps: (prev.healthData?.steps || 0) + 500 } 
+    }));
+    showToast('Veriler güncellendi! ✅');
+  }, [setCurrentUser, showToast]);
+
+  const sendMessage = useCallback((text: string, sender: string = 'System', receiverId?: string | number, action?: MessageAction, type: Message['type'] = 'text', audioFilter: Message['audioFilter'] = 'none') => {
+    const newMessage: Message = { id: Math.random().toString(36).substr(2, 9), text, sender, receiverId: receiverId?.toString(), action, type, audioFilter, timestamp: new Date().toISOString(), isRead: false };
+    setMessages(prev => [newMessage, ...prev]);
+    if (receiverId) {
+      setChatList(prev => {
+        const chatIndex = prev.findIndex(c => String(c.id) === String(receiverId) || c.name === sender);
+        if (chatIndex > -1) {
+          const newChatList = [...prev];
+          newChatList[chatIndex] = { ...newChatList[chatIndex], lastMsg: text, time: 'Şimdi' };
+          const chat = newChatList.splice(chatIndex, 1)[0];
+          return [chat, ...newChatList];
+        }
+        return prev;
+      });
+    }
+  }, []);
+
+  const createAutomaticMatchGroup = useCallback((matchId: string, courtId: string, userIds: string[]) => {
+    const court = courts.find(c => c.id === courtId);
+    const newChat: Chat = { id: `match-group-${matchId}`, name: `${court?.name || 'Maç'} Grubu`, type: 'match', lastMsg: 'Sistem: Maç grubu oluşturuldu.', time: 'Şimdi', unread: 1, avatar: '🏟️', isTemporary: true, matchId };
+    setChatList(prev => [newChat, ...prev]);
+    sendMessage('Maç grubu oluşturuldu. Hadi toplanalım!', 'Sistem', newChat.id);
+  }, [courts, sendMessage]);
+
+  const sendChallenge = useCallback((receiverId: string, challengeType: '1v1' | 'performance') => {
+    sendMessage(`${currentUser.name} sana meydan okudu!`, currentUser.name, receiverId, { type: 'challenge', challengeType, branch: currentUser.branch, status: 'pending' });
+    showToast('Meydan okuma gönderildi! ⚔️');
+  }, [currentUser.name, currentUser.branch, sendMessage, showToast]);
+
+  const updateMessageAction = useCallback((messageId: string, action: MessageAction) => {
+    setMessages(prev => prev.map(m => m.id === messageId ? { ...m, action } : m));
+  }, []);
+
+  const markNotificationAsRead = useCallback((id: number) => {
+    setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
+  }, []);
+
+  const clearAllNotifications = useCallback(() => setNotifications([]), []);
+
+  const bookMultiplePositions = useCallback((newBookings: Booking[]) => {
+    const totalPrice = newBookings.reduce((sum, b) => sum + b.price, 0);
+    const success = deductVtCoin(totalPrice, 'Rezervasyon', 'booking');
+    if (success) {
+      setBookings(prev => [...prev, ...newBookings]);
+      showToast('Rezervasyon başarılı');
+    }
+  }, [deductVtCoin, showToast]);
+
+  const bookCourt = useCallback((booking: Booking) => bookMultiplePositions([booking]), [bookMultiplePositions]);
+
+  const cancelBooking = useCallback((bookingId: string) => {
+    const booking = bookings.find(b => b.id === bookingId);
+    if (!booking) return;
+    setBookings(prev => prev.map(b => b.id === bookingId ? { ...b, status: 'cancelled' } : b));
+    setCurrentUser((prev: any) => ({ ...prev, VtCoinBalance: (prev.VtCoinBalance || 0) + booking.price }));
+    showToast('Rezervasyon iptal edildi');
+  }, [bookings, setCurrentUser, showToast]);
+
+  const updateBooking = useCallback((id: string, data: Partial<Booking>) => {
+    setBookings(prev => prev.map(b => b.id === id ? { ...b, ...data } : b));
+    showToast('Rezervasyon güncellendi');
+  }, [showToast]);
+
+  return (
+    <SocialContext.Provider value={{
+      addXp, followUser, unfollowUser, savePost, createMateGroup, addMateToGroup,
+      repostPost, likePost, togglePinPost, followClub, unfollowClub,
+      followTournament, unfollowTournament, followCourt, unfollowCourt,
+      requestClubMembership, leaveClubMembership, predictMatch,
+      addUserReview, deleteUserReview,
+      bookings, bookCourt, bookMultiplePositions, cancelBooking, updateBooking, deductVtCoin, reportTransaction,
+      syncHealthData,
+      messages, chatList, setChatList, notifications, setNotifications,
+      sendMessage, markNotificationAsRead, clearAllNotifications,
+      createAutomaticMatchGroup, sendChallenge, updateMessageAction,
+      showToast, toastMessage, showInsufficientBalancePrompt, setShowInsufficientBalancePrompt
+    }}>
+      {children}
+    </SocialContext.Provider>
+  );
+};
+
+export const useSocial = () => {
+  const context = useContext(SocialContext);
+  if (!context) throw new Error('useSocial must be used within SocialProvider');
+  return context;
+};

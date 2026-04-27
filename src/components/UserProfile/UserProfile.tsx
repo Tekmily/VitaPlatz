@@ -1,3 +1,4 @@
+// © Yusuf Tekmil - All Rights Reserved
 /**
  * PURPOSE:
  * Kullanıcı profilini, ayarlarını, geçmişini ve diğer kişisel verilerini gösteren ve yöneten ana bileşen.
@@ -23,7 +24,7 @@ import { useAppContext } from '@/context/AppContext';
 import { Avatar, Button, Input, Textarea, Select, Toggle } from '../ui/UI';
 import { ClubLogo } from '../ui/ClubLogo';
 import { cn, isVideoUrl, formatNumber } from '@/lib/utils';
-import { DEMO_POSTS, DEMO_COURTS, LanguageCode, LANGUAGES, Transaction, DEMO_USERS, DEMO_CLUBS } from '@/types';
+import { LanguageCode, LANGUAGES, Transaction } from '@/types';
 import { AIScoutContent } from '../AIScout/AIScout';
 import { PlatzAdmin } from '../PlatzAdmin/PlatzAdmin';
 import { TrophyCabinet } from './TrophyCabinet';
@@ -34,8 +35,9 @@ import { SettingsPanel } from './SettingsPanel';
 import { ProfileBookings } from './ProfileBookings';
 import { ProfileHealth } from './ProfileHealth';
 import { ProfileReviews } from './ProfileReviews';
+import { ProfileComments } from './ProfileComments';
 import { ProfileMates } from './ProfileMates';
-import { ProfileClubs } from './ProfileClubs';
+import { ProfileFollowing } from './ProfileFollowing';
 import { ProfileHistory } from './ProfileHistory';
 import { ProfileNotifications } from './ProfileNotifications';
 import { ScoutCard } from '../ScoutCard/ScoutCard';
@@ -54,10 +56,10 @@ interface UserProfileProps {
  * Kullanıcı profil bileşeni.
  */
 export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onClose, initialTab = 'posts' }) => {
-  const { showToast, currentUser, followUser, unfollowUser, t, logout, settings, updateSetting, language, setLanguage, accentColor, setAccentColor, setActiveOverlay, setActiveTab: setGlobalTab, updateCurrentUser, isSidebarCollapsed, setActiveProfileTab, bookings, cancelBooking, setActivePostId, createMateGroup, notifications, clearAllNotifications, markNotificationAsRead, posts, setActiveClubId, addUserReview, deleteUserReview } = useAppContext();
+  const { showToast, currentUser, followUser, unfollowUser, t, logout, settings, updateSetting, language, setLanguage, accentColor, setAccentColor, setActiveOverlay, setActiveTab: setGlobalTab, updateCurrentUser, isSidebarCollapsed, setActiveProfileTab, bookings, cancelBooking, setActivePostId, createMateGroup, notifications, clearAllNotifications, markNotificationAsRead, posts, users, setActiveClubId, addUserReview, deleteUserReview } = useAppContext();
   const [user, setUser] = React.useState(initialUser);
   // ... inside UserProfile component
-  const [activeTab, setActiveTab] = React.useState<'posts' | 'saved' | 'admin' | 'settings' | 'history' | 'ai-scout' | 'bookings' | 'mates' | 'notifications' | 'card' | 'health' | 'player-card' | 'followed-clubs' | 'reviews' | 'facilities' | 'team'>(initialTab as any);
+  const [activeTab, setActiveTab] = React.useState<'posts' | 'saved' | 'admin' | 'settings' | 'history' | 'ai-scout' | 'bookings' | 'mates' | 'notifications' | 'card' | 'health' | 'player-card' | 'followed-clubs' | 'reviews' | 'facilities' | 'team' | 'comments'>(initialTab as any);
 
   // Example of dynamic tab logic (simplified for implementation)
   const getTabs = () => {
@@ -99,8 +101,8 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
   const [showHistoryModal, setShowHistoryModal] = React.useState(false);
   const [showReviewModal, setShowReviewModal] = React.useState(false);
 
-  const isFollowing = currentUser.following?.includes(user.id);
-  const isOwnProfile = currentUser.id === user.id;
+  const isFollowing = currentUser.following?.includes(user?.id);
+  const isOwnProfile = currentUser.id === user?.id;
   const displayUser = isOwnProfile ? currentUser : user;
   const isManagementVisible = isOwnProfile && (displayUser.role === 'admin' || displayUser.role === 'owner');
 
@@ -182,21 +184,16 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="modal-overlay"
-    >
+    <>
       <motion.div
-        initial={{ y: '100%' }}
-        animate={{ y: 0 }}
-        exit={{ y: '100%' }}
+        initial={{ opacity: 0, scale: 0.98 }}
+        animate={{ opacity: 1, scale: 1 }}
+        exit={{ opacity: 0, scale: 0.98 }}
         transition={{ type: "spring", damping: 25, stiffness: 200 }}
-        className="modal-content w-full h-full"
+        className="fixed inset-0 z-50 w-full h-full flex flex-col overflow-y-auto no-scrollbar"
         style={{ backgroundColor: `color-mix(in srgb, ${accentColor} 20%, var(--bg-card))` }}
       >
-        {/* Header Cover */}
+      {/* Header Cover */}
         <div className={cn(
           "relative h-48 shrink-0 group overflow-hidden",
           isEditing && "cursor-grab active:cursor-grabbing"
@@ -311,7 +308,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
           </Button>
 
           {/* Avatar Overlay */}
-          <div className="absolute -bottom-4 left-8 z-20">
+          <div className="absolute -bottom-4 left-8 z-[60]">
             <div className="relative group">
               <input 
                 type="file" 
@@ -785,7 +782,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                 style={activeTab === 'followed-clubs' ? { color: accentColor, borderColor: accentColor } : {}}
                 onClick={() => { setActiveTab('followed-clubs'); setActiveProfileTab('followed-clubs' as any); }}
               >
-                Takip Edilen Kulüpler
+                Takip Edilenler
               </button>
               <button 
                 className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'saved' ? "border-current" : "border-transparent text-text-primary/40")}
@@ -811,9 +808,16 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
               <button 
                 className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'reviews' ? "border-current" : "border-transparent text-text-primary/40")}
                 style={activeTab === 'reviews' ? { color: accentColor, borderColor: accentColor } : {}}
-                onClick={() => { setActiveTab('reviews'); setActiveProfileTab('reviews'); }}
+                onClick={() => { setActiveTab('reviews'); setActiveProfileTab('reviews' as any); }}
               >
                 Değerlendirmeler
+              </button>
+              <button 
+                className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'comments' ? "border-current" : "border-transparent text-text-primary/40")}
+                style={activeTab === 'comments' ? { color: accentColor, borderColor: accentColor } : {}}
+                onClick={() => { setActiveTab('comments'); setActiveProfileTab('comments' as any); }}
+              >
+                Yorumlar
               </button>
               {isOwnProfile && (
                 <>
@@ -845,7 +849,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
             ) : activeTab === 'notifications' ? (
                 <ProfileNotifications />
               ) : activeTab === 'followed-clubs' ? (
-                <ProfileClubs user={displayUser} accentColor={accentColor} />
+                <ProfileFollowing user={displayUser} accentColor={accentColor} />
             ) : activeTab === 'settings' ? (
               <SettingsPanel />
             ) : activeTab === 'bookings' ? (
@@ -895,6 +899,8 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                 accentColor={accentColor} 
                 onShowReviewModal={() => setShowReviewModal(true)} 
               />
+            ) : activeTab === 'comments' ? (
+              <ProfileComments user={displayUser} accentColor={accentColor} />
             ) : activeTab === 'player-card' ? (
               <div className="pb-20 flex flex-col items-center justify-center min-h-[400px] space-y-8">
                 <div className="relative group">
@@ -926,7 +932,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
               <ProfileMates user={displayUser} />
             ) : (
               <ProfilePosts 
-                posts={activeTab === 'posts' ? posts.filter(p => p.userId === displayUser.id) : posts.filter(p => (displayUser.savedPosts || []).includes(p.id))}
+                posts={activeTab === 'posts' ? posts.filter(p => p.authorId === displayUser.id) : posts.filter(p => (displayUser.savedPosts || []).includes(p.id))}
                 accentColor={accentColor}
                 onPostClick={(postId) => {
                   setActivePostId(postId);
@@ -937,7 +943,6 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
             )}
           </div>
         </div>
-      </motion.div>
 
       {/* Follow Modal */}
       {followModalType && (
@@ -971,7 +976,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
             </div>
             <div className="p-4 overflow-y-auto no-scrollbar flex-1 space-y-4">
               {(followModalType === 'followers' ? displayUser.followers : displayUser.following).map((id: string) => {
-                const followUser = DEMO_USERS.find(u => u.id === id);
+                const followUser = users.find(u => u.id === id);
                 if (!followUser) {
                   // Fallback for demo data
                   return (
@@ -1086,5 +1091,6 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
         />
       )}
     </motion.div>
+    </>
   );
 };

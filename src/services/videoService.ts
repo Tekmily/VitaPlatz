@@ -15,8 +15,10 @@
  * Bileşenler (örn. Reels, Feed) medya yüklemek istediklerinde bu servisi çağırır.
  */
 
-const PEXELS_KEY = (import.meta as any).env.VITE_PEXELS_API_KEY || "vm17B5v2LvF9Q5n24LolqhbLx8nAOzpZoMeDesqcwgNGOn48YqwknBwN";
-const PIXABAY_KEY = (import.meta as any).env.VITE_PIXABAY_API_KEY || "48619609-af38b3f146887737c64c49670";
+import { env } from '@/config/envResolver';
+
+const PEXELS_KEY = env.PexelsKey();
+const PIXABAY_KEY = env.PixabayKey();
 
 // Simple in-memory cache to prevent redundant API calls during the same session.
 const cache: Record<string, string | null> = {};
@@ -178,6 +180,52 @@ export async function getImage(query: string): Promise<string | null> {
   const fallbackUrl = `https://picsum.photos/seed/${encodeURIComponent(query)}/800/600`;
   cache[cacheKey] = fallbackUrl;
   return fallbackUrl;
+}
+
+/**
+ * PURPOSE:
+ * Verilen sorguyla birden fazla resim getirir. Court detaylarında kullanılır.
+ */
+export async function fetchImages(query: string, count: number = 3): Promise<string[]> {
+  const unsplashKey = env.UnsplashKey();
+  const pixabayKey = env.PixabayKey();
+  const pexelsKey = env.PexelsKey();
+
+  let images: string[] = [];
+
+  try {
+    let resp = await fetch(`https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&per_page=${count}`, {
+      headers: { 'Authorization': pexelsKey }
+    });
+    if (resp.ok) {
+      let data = await resp.json();
+      if (data.photos && data.photos.length > 0) {
+        images = [...images, ...data.photos.map((p: any) => p.src.large)];
+      }
+    }
+  } catch (e) {
+    console.warn('Pexels fetch failed...');
+  }
+
+  if (images.length >= count) return images.slice(0, count);
+
+  try {
+    let resp = await fetch(`https://pixabay.com/api/?key=${pixabayKey}&q=${encodeURIComponent(query)}&image_type=photo&per_page=${count}&category=sports`);
+    if (resp.ok) {
+      let data = await resp.json();
+      if (data.hits && data.hits.length > 0) {
+        images = [...images, ...data.hits.map((h: any) => h.largeImageURL)];
+      }
+    }
+  } catch (e) {
+    console.warn('Pixabay fetch failed...');
+  }
+
+  while (images.length < count) {
+    images.push(`https://picsum.photos/seed/${encodeURIComponent(query)}_${images.length}/800/600`);
+  }
+
+  return images.slice(0, count);
 }
 
 /**

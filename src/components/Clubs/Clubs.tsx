@@ -8,7 +8,7 @@
  * 
  * HOW:
  * - `selectedSport` state'i ile branş bazlı filtreleme yapar.
- * - `DEMO_CLUBS` verisini kullanarak kulüp kartlarını (`ClubCard`) grid yapısında listeler.
+ * - `clubs` verisini kullanarak kulüp kartlarını (`ClubCard`) grid yapısında listeler.
  * - Kulüp kartına tıklandığında `setActiveClubId` ile kulüp profilini açar.
  * 
  * CONTEXT:
@@ -19,7 +19,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Users, Trophy, Star, Shield, ChevronRight, Brain, UserPlus, MapPin } from 'lucide-react';
 import { Button, Avatar } from '../ui/UI';
 import { ClubLogo } from '../ui/ClubLogo';
-import { SportBranch, DEMO_CLUBS, DEMO_USERS } from '@/types';
+import { SportBranch } from '@/types';
 import { SPORTS_DATA } from '@/constants';
 import { useAppContext } from '@/context/AppContext';
 import { cn, formatNumber } from '@/lib/utils';
@@ -29,7 +29,7 @@ import { cn, formatNumber } from '@/lib/utils';
  * Kulüpleri listeleme ve filtreleme bileşeni.
  */
 export const Clubs: React.FC = () => {
-  const { showToast, setActiveClubId } = useAppContext();
+  const { showToast, setActiveProfileUserId, clubs } = useAppContext();
   const [selectedSport, setSelectedSport] = useState<SportBranch | 'All'>('All');
   const shouldReduceMotion = useReducedMotion();
 
@@ -42,8 +42,8 @@ export const Clubs: React.FC = () => {
    * - Otherwise, filters clubs where `branch` matches `selectedSport`.
    */
   const filteredTeams = selectedSport === 'All' 
-    ? DEMO_CLUBS 
-    : DEMO_CLUBS.filter(t => t.branch === selectedSport);
+    ? clubs 
+    : clubs.filter(t => t.branch === selectedSport);
 
   return (
     <div className="w-full py-4 space-y-6">
@@ -62,7 +62,7 @@ export const Clubs: React.FC = () => {
         >
           Tümü
         </Button>
-        {SPORTS_DATA.filter(s => DEMO_CLUBS.some(t => t.branch === s.id)).map(sport => (
+        {SPORTS_DATA.filter(s => clubs.some(t => t.branch === s.id)).map(sport => (
           <Button 
             key={sport.id}
             variant={selectedSport === sport.id ? 'primary' : 'secondary'}
@@ -90,7 +90,7 @@ export const Clubs: React.FC = () => {
             viewport={{ once: false, margin: "-10% 0px -10% 0px" }}
             transition={{ duration: shouldReduceMotion ? 0 : 0.5, type: "spring", bounce: 0.2 }}
           >
-            <ClubCard team={team} onClick={() => setActiveClubId(team.id)} />
+            <ClubCard team={team} onClick={() => setActiveProfileUserId(team.id)} />
           </motion.div>
         ))}
       </div>

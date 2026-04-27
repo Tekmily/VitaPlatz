@@ -1,59 +1,97 @@
-/**
- * PURPOSE:
- * Kullanıcıların yeni içerikler (video, fotoğraf, metin) ve spor branşları keşfetmesini sağlayan ana bileşen.
- * 
- * WHY:
- * Kullanıcıların sadece takip ettikleri kişilerin değil, platformdaki popüler ve ilgi çekici
- * diğer içeriklere de ulaşabilmesi için bir "Keşfet" (Explore) ekranı sunar.
- * 
- * HOW:
- * - `explorePosts` verisini `AppContext`'ten alır.
- * - `selectedTag` (hashtag) ve `contentType` (video, fotoğraf, metin) state'leri ile içerikleri filtreler.
- * - İçerikleri Pinterest benzeri (masonry) bir grid yapısında listeler.
- * - Bir içeriğe tıklandığında, detayları tam ekran bir modal içinde gösterir.
- * 
- * CONTEXT:
- * Alt navigasyondan (BottomNav) veya yan menüden (Sidebar) "Keşfet" sekmesine tıklandığında açılır.
- */
-import React, { useState, useEffect } from 'react';
+// © Yusuf Tekmil - All Rights Reserved
+import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
-import { Search, TrendingUp, Grid, MapPin, Users, Heart, MessageCircle, X, Play, Image as ImageIcon, FileText, Filter, Send } from 'lucide-react';
-import { Avatar, Badge, Button } from '../ui/UI';
+import { motion, AnimatePresence } from 'motion/react';
+import { Search, TrendingUp, Grid, Play, Image as ImageIcon, FileText, Send, Heart, MessageCircle, X } from 'lucide-react';
+import { Avatar, Button } from '../ui/UI';
 import { cn, formatNumber } from '@/lib/utils';
 import { useAppContext } from '@/context/AppContext';
-import { MediaPlayer } from '../MediaPlayer/MediaPlayer';
-import { ExplorePost } from '@/types';
+import { ContentItem } from '@/types';
 
-import { SPORTS_DATA } from '@/constants';
+const getTrendingHashtags = (posts: ContentItem[]): string[] => {
+  const tagCounts: Record<string, number> = {};
+  posts.forEach(post => {
+    post.hashtags.forEach(tag => {
+      tagCounts[tag] = (tagCounts[tag] || 0) + 1;
+    });
+  });
+  return Object.entries(tagCounts)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 15)
+    .map(([tag]) => `#${tag}`);
+}
 
-const TRENDING_HASHTAGS = SPORTS_DATA.slice(0, 12).map(s => `#${s.id.toLowerCase().replace(/\s+/g, '')}`);
-
-/**
- * PURPOSE:
- * Keşfet ekranı bileşeni. İçerikleri filtreleme ve listeleme işlevlerini yönetir.
- */
 export const Explore: React.FC = () => {
-  const { showToast, t, getVideo, sportsData, explorePosts, likeExplorePost, addExploreComment } = useAppContext();
-  const [selectedSport, setSelectedSport] = useState<ExplorePost | null>(null);
+  const { showToast, t, posts, likePost, accentColor, currentUser, users } = useAppContext();
+  const [selectedContent, setSelectedContent] = useState<ContentItem | null>(null);
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [contentType, setContentType] = useState<'all' | 'video' | 'photo' | 'text'>('all');
   const [commentText, setCommentText] = useState('');
-  const shouldReduceMotion = useReducedMotion();
+  
+  const TRENDING_HASHTAGS = useMemo(() => getTrendingHashtags(posts), [posts]);
 
-  const filteredItems = explorePosts.filter(item => {
-    const matchesTag = !selectedTag || `#${item.sport.id.toLowerCase().replace(/\s+/g, '')}` === selectedTag;
-    const matchesType = contentType === 'all' || item.type === contentType;
-    return matchesTag && matchesType;
-  });
+  // Explore Algorithm: Recency, Engagement, Hashtag Relevance
+  const exploreFeed = useMemo(() => {
+    // 1. Regular posts
+    const postScores = posts
+      .filter(p => p.visibility === 'public')
+      .map(post => {
+        const now = new Date().getTime();
+        const postTime = new Date(post.timestamp).getTime();
+        const ageHours = (now - postTime) / (1000 * 60 * 60);
+        const recencyScore = Math.max(0, 24 - ageHours) * 2;
+        
+        const engagementScore = (post.likes * 1) + (post.comments * 2) + (post.shares * 3) + (post.reposts * 1.5);
+        const hashtagBonus = selectedTag && post.hashtags.includes(selectedTag.replace('#', '')) ? 5000 : 0;
+        
+        const userTrustModifier = parseInt(post.authorId || '0') * 10;
+        let score = recencyScore + engagementScore + hashtagBonus + userTrustModifier;
+        if (post.isMVP) score *= 1.5;
 
-  // Update selectedSport when explorePosts changes (to reflect new comments/likes)
+        return { item: post, score, isLiveCard: false };
+      });
+
+    // 2. Live streams
+    const liveScores = users
+      .filter(u => u.isLive)
+      .map(user => {
+         const trustScore = typeof user.trustScore === 'number' ? user.trustScore : 50;
+         const viewers = user.viewerCount || 0;
+         const hashtagBonus = selectedTag ? 0 : 2000; 
+         const score = (viewers * 10) + trustScore * 5 + hashtagBonus + 10000; 
+
+         return { item: user, score, isLiveCard: true };
+      });
+
+    // 3. Combine and sort
+    return [...postScores, ...liveScores]
+      .sort((a, b) => b.score - a.score)
+      .map(f => ({ ...f.item, _isLiveCard: f.isLiveCard })) // inject flag
+      .filter((mixedItem: any) => {
+        if (mixedItem._isLiveCard) {
+           if (contentType !== 'all' && contentType !== 'video') return false;
+           return true; 
+        }
+
+        const post = mixedItem as ContentItem;
+        if (selectedTag) {
+          if (!post.hashtags.includes(selectedTag.replace('#', ''))) return false;
+        }
+        if (contentType !== 'all') {
+           if (contentType === 'video' && post.mediaType !== 'video') return false;
+           if (contentType === 'photo' && post.mediaType !== 'image') return false;
+           if (contentType === 'text' && post.mediaType !== undefined) return false;
+        }
+        return true;
+      });
+  }, [posts, selectedTag, contentType]);
+
   useEffect(() => {
-    if (selectedSport) {
-      const updated = explorePosts.find(p => p.id === selectedSport.id);
-      if (updated) setSelectedSport(updated);
+    if (selectedContent) {
+      const updated = posts.find(p => p.id === selectedContent.id);
+      if (updated) setSelectedContent(updated);
     }
-  }, [explorePosts, selectedSport?.id]);
+  }, [posts, selectedContent?.id]);
 
   return (
     <div className="w-full py-4 space-y-6 px-4 md:px-8 relative">
@@ -63,7 +101,6 @@ export const Explore: React.FC = () => {
         <div className="h-px bg-text-primary/10 flex-1" />
       </div>
 
-      {/* Search Bar Mobile */}
       <div className="md:hidden flex items-center bg-bg-primary border border-text-primary/10 rounded-2xl px-4 py-3">
         <Search size={20} className="text-text-primary/40" />
         <input 
@@ -78,7 +115,6 @@ export const Explore: React.FC = () => {
         />
       </div>
 
-      {/* Trending */}
       <div className="space-y-4">
         <div className="flex gap-2 overflow-x-auto no-scrollbar" style={{ touchAction: 'pan-y' }} data-swipe-ignore="true">
           <Button 
@@ -100,129 +136,152 @@ export const Explore: React.FC = () => {
               variant="ghost"
               size="sm"
               className={cn(
-                "shrink-0 px-6 py-3 text-[11px] font-bold uppercase tracking-widest cut-corner transition-colors",
+                "shrink-0 px-6 py-3 text-[11px] font-bold tracking-widest cut-corner transition-colors uppercase",
                 selectedTag === tag 
                   ? "bg-lime-primary text-black hover:bg-lime-primary/90" 
                   : "bg-black/5 hover:bg-black/10 text-text-primary"
               )}
-              onClick={() => setSelectedTag(tag)}
+              onClick={() => setSelectedTag(tag === selectedTag ? null : tag)}
             >
               {tag}
             </Button>
           ))}
         </div>
+      </div>
 
-        {/* Content Type Filters */}
-        <div className="flex gap-2 items-center">
-          <div className="flex bg-black/5 p-1 cut-corner-sm">
-            <button 
-              onClick={() => setContentType('all')}
-              className={cn(
-                "btn-base px-4 py-2 cut-corner-xs text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2",
-                contentType === 'all' ? "bg-white shadow-sm text-black" : "text-text-primary/40 hover:text-text-primary/60 hover:bg-black/5"
-              )}
-            >
-              <Grid size={14} /> Hepsi
-            </button>
-            <button 
-              onClick={() => setContentType('video')}
-              className={cn(
-                "btn-base px-4 py-2 cut-corner-xs text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2",
-                contentType === 'video' ? "bg-white shadow-sm text-black" : "text-text-primary/40 hover:text-text-primary/60 hover:bg-black/5"
-              )}
-            >
-              <Play size={14} /> Videolar
-            </button>
-            <button 
-              onClick={() => setContentType('photo')}
-              className={cn(
-                "btn-base px-4 py-2 cut-corner-xs text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2",
-                contentType === 'photo' ? "bg-white shadow-sm text-black" : "text-text-primary/40 hover:text-text-primary/60 hover:bg-black/5"
-              )}
-            >
-              <ImageIcon size={14} /> Fotoğraflar
-            </button>
-            <button 
-              onClick={() => setContentType('text')}
-              className={cn(
-                "btn-base px-4 py-2 cut-corner-xs text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2",
-                contentType === 'text' ? "bg-white shadow-sm text-black" : "text-text-primary/40 hover:text-text-primary/60 hover:bg-black/5"
-              )}
-            >
-              <FileText size={14} /> Metinler
-            </button>
-          </div>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-2">
+          <TrendingUp size={16} className="text-lime-primary" />
+          <h2 className="text-sm font-black uppercase tracking-widest text-text-primary">Gündemdekiler</h2>
+        </div>
+        <div className="flex bg-black/5 p-1 cut-corner">
+          <button 
+            onClick={() => setContentType('all')}
+            className={cn("p-2 transition-all hover:bg-black/5", contentType === 'all' && "bg-bg-primary shadow-sm text-lime-primary")}
+            title={t('all')}
+          >
+            <Grid size={16} />
+          </button>
+          <button 
+            onClick={() => setContentType('video')}
+            className={cn("p-2 transition-all hover:bg-black/5", contentType === 'video' && "bg-bg-primary shadow-sm text-lime-primary")}
+            title="Video"
+          >
+            <Play size={16} />
+          </button>
+          <button 
+            onClick={() => setContentType('photo')}
+            className={cn("p-2 transition-all hover:bg-black/5", contentType === 'photo' && "bg-bg-primary shadow-sm text-lime-primary")}
+            title="Fotoğraf"
+          >
+            <ImageIcon size={16} />
+          </button>
+          <button 
+            onClick={() => setContentType('text')}
+            className={cn("p-2 transition-all hover:bg-black/5", contentType === 'text' && "bg-bg-primary shadow-sm text-lime-primary")}
+            title="Metin"
+          >
+            <FileText size={16} />
+          </button>
         </div>
       </div>
 
-      {/* Grid */}
-      <div 
-        className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 md:gap-4"
-        style={{
-          maskImage: 'linear-gradient(to bottom, transparent, black 20px, black calc(100% - 20px), transparent)',
-          WebkitMaskImage: 'linear-gradient(to bottom, transparent, black 20px, black calc(100% - 20px), transparent)'
-        }}
-      >
-        {filteredItems.map((item, i) => {
+      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 md:grid-cols-3">
+        {exploreFeed.map((item: any, index) => {
+          if (item._isLiveCard) {
+            const user = item;
+            return (
+              <motion.div
+                key={`live-${user.id}`}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.05 }}
+                className="relative aspect-[3/4] cut-corner overflow-hidden group hover:scale-105 cursor-pointer border border-red-500/30 transition-all duration-300 shadow-sm hover:shadow-xl live-pulse"
+              >
+                <div className="w-full h-full relative p-[2px] bg-gradient-to-tr from-red-600 to-orange-500">
+                  <div className="w-full h-full cut-corner overflow-hidden border border-background bg-black">
+                    <img 
+                      src={user.avatar} 
+                      alt={user.name} 
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-80" 
+                    />
+                  </div>
+                </div>
+                
+                <div className="absolute top-2 left-2 right-2 flex justify-between items-start">
+                  <div className="bg-red-600 text-[10px] font-black text-white px-2 py-1 rounded-sm border border-background shadow-lg flex items-center gap-1 uppercase tracking-widest">
+                    LIVE
+                  </div>
+                  <div className="bg-black/80 backdrop-blur-md px-2 py-1 text-[10px] font-bold text-white rounded-sm">
+                    <span className="flex items-center gap-1 opacity-80">
+                      <Search size={10} /> {formatNumber(user.viewerCount || 0)}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/90 via-black/40 to-transparent flex flex-col justify-end">
+                   <h3 className="text-white font-black text-sm uppercase tracking-wider mb-1 drop-shadow-md truncate">{user.name}</h3>
+                   <span className="text-[10px] text-white/50">{user.branch}</span>
+                </div>
+              </motion.div>
+            );
+          }
+
+          const post = item as ContentItem;
+          const user = users.find(u => u.id === post.authorId) || users[0];
           return (
             <motion.div
-              key={item.id}
-              initial={shouldReduceMotion ? { opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' } : { opacity: 0, scale: 0.8, y: 50, filter: 'blur(10px)' }}
-              whileInView={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
-              viewport={{ once: false, margin: "-10% 0px -10% 0px" }}
-              transition={{ duration: shouldReduceMotion ? 0 : 0.5, type: "spring", bounce: 0.2 }}
-              className={cn(
-                'explore-card aspect-square group relative overflow-hidden bg-white/5',
-                i % 7 === 0 ? 'sm:col-span-2 sm:row-span-2' : ''
-              )}
-              onClick={() => setSelectedSport(item)}
+              key={post.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.05 }}
+              onClick={() => setSelectedContent(post)}
+              className="relative aspect-[3/4] cut-corner overflow-hidden group cursor-pointer bg-bg-card border border-text-primary/10 hover:border-lime-primary/50 transition-all duration-300 shadow-sm hover:shadow-xl"
             >
-              {item.type === 'text' ? (
+              {post.mediaType === 'video' ? (
                 <div className="w-full h-full relative">
-                  {item.image && (
-                    <img 
-                      src={item.image} 
-                      alt={item.title} 
-                      referrerPolicy="no-referrer"
-                      className="absolute inset-0 w-full h-full object-cover opacity-40 group-hover:opacity-60 transition-opacity"
-                    />
+                  {post.thumbnailUrl || post.media ? (
+                    <img src={post.thumbnailUrl || post.media} alt={post.content} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                  ) : (
+                    <div className="w-full h-full bg-black/10 flex items-center justify-center">
+                       <Play className="opacity-20 w-16 h-16" />
+                    </div>
                   )}
-                  <div className="absolute inset-0 p-6 flex flex-col justify-center items-center text-center bg-gradient-to-br from-lime-primary/20 to-black/60">
-                    <FileText size={32} className="text-lime-primary mb-4 opacity-80" />
-                    <p className="text-xs font-bold leading-relaxed line-clamp-4 text-white drop-shadow-md">
-                      {item.content}
-                    </p>
+                  <div className="absolute top-2 right-2 p-1.5 bg-black/50 backdrop-blur-md cut-corner text-white shadow-lg">
+                    <Play size={14} className="fill-current" />
                   </div>
                 </div>
-              ) : (
+              ) : post.mediaType === 'image' ? (
                 <img 
-                  src={item.image} 
-                  alt={item.title} 
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover"
+                  src={post.media} 
+                  alt={post.content}
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                 />
+              ) : (
+                <div className="w-full h-full bg-gradient-to-br from-bg-primary to-bg-card p-4 flex flex-col items-center justify-center text-center relative overflow-hidden group-hover:from-bg-primary group-hover:to-lime-primary/10 transition-colors">
+                  <div className="absolute -right-4 -bottom-4 opacity-5 rotate-12 transition-transform duration-700 group-hover:scale-150 group-hover:rotate-45">
+                    <FileText size={120} />
+                  </div>
+                  <FileText className="opacity-40 mb-3" size={32} style={{ color: accentColor }} />
+                  <p className="text-sm font-bold opacity-80 leading-snug line-clamp-4 relative z-10">{post.content}</p>
+                </div>
               )}
-
-              {/* Type Indicator */}
-              <div className="absolute top-3 right-3 z-10">
-                <div className="w-8 h-8 rounded-full bg-black/60 backdrop-blur-md flex items-center justify-center text-white border border-white/10">
-                  {item.type === 'video' && <Play size={14} fill="white" />}
-                  {item.type === 'photo' && <ImageIcon size={14} />}
-                  {item.type === 'text' && <FileText size={14} />}
+              
+              <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/90 via-black/40 to-transparent flex flex-col justify-end">
+                <div className="flex items-center gap-2 mb-2">
+                  <Avatar src={user.avatar} size="xs" />
+                  <span className="text-[10px] font-bold text-white drop-shadow-md truncate">{user.name}</span>
                 </div>
-              </div>
-
-              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2">
-                <div className="text-xs font-black uppercase tracking-[0.2em] text-lime-primary drop-shadow-lg">
-                  {item.sport.name}
-                </div>
-                <div className="flex items-center gap-4">
-                  <div className="flex items-center gap-1 text-xs font-bold text-white">
-                    <Heart size={14} className={cn(item.isLiked ? "text-red-500 fill-red-500" : "text-white")} /> {formatNumber(item.likes)}
-                  </div>
-                  <div className="flex items-center gap-1 text-xs font-bold text-white">
-                    <MessageCircle size={14} fill="white" /> {formatNumber(item.comments.length)}
-                  </div>
+                <h3 className="text-white font-black text-sm uppercase tracking-wider mb-2 drop-shadow-md line-clamp-1">{post.hashtags.length > 0 ? `#${post.hashtags[0]}` : 'Feed'}</h3>
+                <div className="flex items-center gap-4 text-white/90">
+                  <span className="flex items-center gap-1.5 text-[11px] font-bold">
+                    <Heart size={14} className={post.likedBy.includes(currentUser?.id || '') ? "fill-red-500 text-red-500" : ""} />
+                    {formatNumber(post.likes)}
+                  </span>
+                  <span className="flex items-center gap-1.5 text-[11px] font-bold">
+                    <MessageCircle size={14} />
+                    {formatNumber(post.comments)}
+                  </span>
                 </div>
               </div>
             </motion.div>
@@ -230,156 +289,124 @@ export const Explore: React.FC = () => {
         })}
       </div>
 
-      {/* Scoped Modal - Stays within Explore */}
-      {typeof document !== 'undefined' && createPortal(
+      {exploreFeed.length === 0 && (
+        <div className="py-20 text-center">
+          <div className="inline-flex items-center justify-center w-20 h-20 bg-lime-primary/10 rounded-full mb-6">
+            <Search size={40} className="text-lime-primary opacity-50" />
+          </div>
+          <h3 className="text-xl font-black uppercase tracking-widest text-text-primary mb-2">İçerik Bulunamadı</h3>
+          <p className="text-text-primary/60 max-w-md mx-auto">
+            Seçtiğiniz filtrelere uygun içerik bulunmuyor. Lütfen farklı etiketler deneyin.
+          </p>
+          <Button variant="outline" className="mt-8" onClick={() => { setSelectedTag(null); setContentType('all'); }}>
+            Filtreleri Temizle
+          </Button>
+        </div>
+      )}
+
+      {selectedContent && createPortal(
         <AnimatePresence>
-          {selectedSport && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[100] flex items-center justify-center bg-bg-primary/95 p-4 backdrop-blur-xl"
-              onClick={() => setSelectedSport(null)}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 backdrop-blur-md p-0 md:p-4 lg:p-8"
+          >
+            <button 
+              onClick={() => setSelectedContent(null)}
+              className="absolute top-4 right-4 md:top-8 md:right-8 z-50 text-white/50 hover:text-white transition-colors bg-white/10 hover:bg-white/20 p-2 rounded-full"
             >
-              <Button 
-                variant="glass"
-                size="icon"
-                className="absolute top-6 right-6 w-12 h-12 z-[110] hover:rotate-90"
-                onClick={() => setSelectedSport(null)}
-              >
-                <X size={28} />
-              </Button>
-              
-              <motion.div
-                initial={{ scale: 0.9, y: 40, opacity: 0 }}
-                animate={{ scale: 1, y: 0, opacity: 1 }}
-                exit={{ scale: 0.9, y: 40, opacity: 0 }}
-                className="relative max-w-5xl w-full flex flex-col md:flex-row items-stretch bg-bg-primary cut-corner overflow-hidden border border-white/10 shadow-2xl"
-                onClick={(e) => e.stopPropagation()}
-              >
-                {/* Media Section */}
-                <div className="flex-1 bg-bg-primary flex items-center justify-center min-h-[300px] relative">
-                  {selectedSport.type === 'video' && selectedSport.videoUrl ? (
-                    <div className="w-full h-full">
-                      <MediaPlayer 
-                        url={selectedSport.videoUrl} 
-                        autoPlay 
-                        thumbnail={selectedSport.image}
-                        title={selectedSport.title}
-                        subtitle={`${selectedSport.sport.name} Highlights`}
-                      />
-                    </div>
-                  ) : selectedSport.type === 'text' ? (
-                    <div className="w-full h-full relative flex flex-col justify-center p-12 overflow-hidden">
-                      {selectedSport.image && (
-                        <img 
-                          src={selectedSport.image} 
-                          alt="" 
-                          className="absolute inset-0 w-full h-full object-cover opacity-20 blur-sm"
-                          referrerPolicy="no-referrer"
-                        />
-                      )}
-                      <div className="relative z-10">
-                        <FileText size={48} className="text-lime-primary mb-6" />
-                        <h3 className="text-2xl font-black uppercase tracking-widest mb-4 italic">{selectedSport.title}</h3>
-                        <p className="text-lg text-white/80 leading-relaxed italic">
-                          {selectedSport.content}
-                        </p>
+              <X size={24} />
+            </button>
+
+            <motion.div 
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              className="w-full max-w-5xl h-[100dvh] md:h-[85vh] bg-bg-card md:rounded-3xl overflow-hidden flex flex-col md:flex-row shadow-2xl relative"
+            >
+              <div className="w-full md:w-3/5 bg-black h-[50vh] md:h-full relative flex items-center justify-center shrink-0">
+                {selectedContent.mediaType === 'video' ? (
+                  <video 
+                     src={selectedContent.media} 
+                     className="w-full h-full object-contain"
+                     controls
+                     autoPlay
+                     loop
+                  />
+                ) : selectedContent.mediaType === 'image' ? (
+                  <img src={selectedContent.media} alt={selectedContent.content} className="w-full h-full object-contain" />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-br from-bg-primary to-bg-card text-text-primary p-8 flex flex-col items-center justify-center text-center">
+                     <p className="text-xl md:text-2xl font-bold leading-relaxed">{selectedContent.content}</p>
+                  </div>
+                )}
+              </div>
+
+              <div className="w-full md:w-2/5 h-[50vh] md:h-full flex flex-col bg-bg-primary">
+                <div className="p-4 md:p-6 border-b border-text-primary/10">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-3">
+                      <Avatar src={users.find(u => u.id === selectedContent.authorId)?.avatar || ''} size="md" />
+                      <div>
+                        <div className="font-bold text-sm text-text-primary uppercase tracking-wider">{users.find(u => u.id === selectedContent.authorId)?.name}</div>
+                        <div className="text-[10px] text-text-primary/60">{new Date(selectedContent.timestamp).toLocaleString()}</div>
                       </div>
                     </div>
-                  ) : (
-                    <img
-                      src={selectedSport.image}
-                      alt={selectedSport.title}
-                      className="w-full h-full object-contain"
-                      referrerPolicy="no-referrer"
+                  </div>
+                  <p className="text-sm font-medium text-text-primary/90 leading-relaxed max-h-32 overflow-y-auto no-scrollbar">{selectedContent.content}</p>
+                  
+                  <div className="flexflex-wrap gap-2 mt-3">
+                    {selectedContent.hashtags.map(t => (
+                      <span key={t} className="text-xs text-lime-primary font-bold mr-2">#{t}</span>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center gap-6 mt-6">
+                    <button 
+                      onClick={() => likePost(selectedContent.id)}
+                      className="btn-base flex items-center gap-2 group"
+                    >
+                      <Heart size={20} className={cn("transition-transform group-hover:scale-110", selectedContent.likedBy.includes(currentUser?.id || '') ? "text-red-500 fill-red-500" : "text-text-primary/40")} />
+                      <span className="text-sm font-bold text-text-primary">{formatNumber(selectedContent.likes)}</span>
+                    </button>
+                    <div className="flex items-center gap-2 text-text-primary/40">
+                      <MessageCircle size={20} className="text-lime-primary" />
+                      <span className="text-sm font-bold text-text-primary">{formatNumber(selectedContent.comments)}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="p-4 bg-bg-card mt-auto border-t border-text-primary/10 shrink-0">
+                  <form 
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (commentText.trim()) {
+                        showToast('Yorum başarıyla gönderildi (Demo)');
+                        setCommentText('');
+                      }
+                    }}
+                    className="flex items-center gap-2 bg-bg-primary border border-text-primary/10 rounded-full pl-4 pr-1.5 py-1.5 focus-within:border-lime-primary/50 transition-colors"
+                  >
+                    <input 
+                      type="text" 
+                      placeholder="Bir yorum yaz..." 
+                      className="bg-transparent border-none outline-none text-sm w-full text-text-primary"
+                      value={commentText}
+                      onChange={(e) => setCommentText(e.target.value)}
                     />
-                  )}
+                    <button 
+                      type="submit"
+                      disabled={!commentText.trim()}
+                      className="btn-base w-8 h-8 rounded-full bg-lime-primary text-black flex items-center justify-center shrink-0 disabled:opacity-50 transition-transform active:scale-95 hover:bg-lime-primary/90"
+                    >
+                      <Send size={14} className="ml-[-2px] mt-[1px]" />
+                    </button>
+                  </form>
                 </div>
-
-                {/* Info Section */}
-                <div className="w-full md:w-80 p-8 flex flex-col bg-bg-primary backdrop-blur-md border-l border-white/10">
-                  <div className="flex items-center gap-3 mb-6">
-                    <Avatar src={`https://i.pravatar.cc/150?u=${selectedSport.sport.id}`} size="md" />
-                    <div>
-                      <div className="text-sm font-bold text-text-primary">{selectedSport.sport.name} Uzmanı</div>
-                      <div className="text-[10px] text-lime-primary font-bold uppercase tracking-widest">PRO ATHLETE</div>
-                    </div>
-                  </div>
-
-                  <div className="flex-1 space-y-4 overflow-hidden flex flex-col">
-                    <Badge variant="black" className="uppercase tracking-widest text-[10px] py-1 px-3 w-fit">
-                      {selectedTag || `#${selectedSport.sport.id.toLowerCase().replace(/\s+/g, '')}`}
-                    </Badge>
-                    <p className="text-sm text-text-primary/70 leading-relaxed italic">
-                      {selectedSport.type === 'text' 
-                        ? "Bu analiz yazısı sporun geleceğine ışık tutuyor." 
-                        : "Bu harika anı keşfet ekranında görüntülüyorsunuz. Sporun her anı değerli ve paylaşılmaya değer."}
-                    </p>
-                    
-                    <div className="flex items-center gap-6 pt-4 border-t border-white/5">
-                      <button 
-                        onClick={() => likeExplorePost(selectedSport.id)}
-                        className="btn-base flex items-center gap-2"
-                      >
-                        <Heart size={20} className={cn(selectedSport.isLiked ? "text-red-500 fill-red-500" : "text-text-primary/40")} />
-                        <span className="text-sm font-bold text-text-primary">{formatNumber(selectedSport.likes)}</span>
-                      </button>
-                      <div className="flex items-center gap-2 text-text-primary/40">
-                        <MessageCircle size={20} className="text-lime-primary" />
-                        <span className="text-sm font-bold text-text-primary">{formatNumber(selectedSport.comments.length)}</span>
-                      </div>
-                    </div>
-
-                    {/* Comments Section */}
-                    <div className="mt-6 flex-1 overflow-hidden flex flex-col">
-                      <h4 className="text-[10px] font-black uppercase tracking-widest text-text-primary/40 mb-3">Yorumlar</h4>
-                      <div className="flex-1 overflow-y-auto no-scrollbar space-y-3 pr-2 mb-4">
-                        {selectedSport.comments.map((comment, idx) => (
-                          <div key={comment.id} className="flex gap-2 items-start">
-                            <Avatar src={`https://i.pravatar.cc/150?u=${comment.userId}`} size="xs" />
-                            <div className="flex-1">
-                              <div className="text-[10px] font-bold text-text-primary">{comment.userName}</div>
-                              <div className="text-[11px] text-text-primary/60 leading-tight">{comment.text}</div>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-
-                      {/* Comment Input */}
-                      <div className="flex items-center gap-2 bg-black/5 rounded-xl p-1 pl-3 border border-white/5">
-                        <input 
-                          type="text" 
-                          value={commentText}
-                          onChange={(e) => setCommentText(e.target.value)}
-                          placeholder="Yorum yap..."
-                          className="flex-1 bg-transparent border-none outline-none text-[10px] text-text-primary"
-                          onKeyPress={(e) => {
-                            if (e.key === 'Enter' && commentText.trim()) {
-                              addExploreComment(selectedSport.id, commentText);
-                              setCommentText('');
-                            }
-                          }}
-                        />
-                        <Button 
-                          size="icon" 
-                          className="w-7 h-7 rounded-lg bg-lime-primary text-black"
-                          onClick={() => {
-                            if (commentText.trim()) {
-                              addExploreComment(selectedSport.id, commentText);
-                              setCommentText('');
-                            }
-                          }}
-                        >
-                          <Send size={12} />
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
+              </div>
             </motion.div>
-          )}
+          </motion.div>
         </AnimatePresence>,
         document.body
       )}

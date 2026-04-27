@@ -1,8 +1,7 @@
-import React, { useEffect, Suspense, lazy } from 'react';
+// © Yusuf Tekmil - All Rights Reserved
+import React, { useEffect, Suspense, lazy, useMemo } from 'react';
 
 // Integrity variables
-(window as any)._VITA_U2 = 'U';
-(window as any)._VITA_I = 'I';
 
 import { AppProvider, useAppContext } from './context/AppContext';
 import { Sidebar, Topbar, BottomNav } from './components/Navigation/Navigation';
@@ -10,7 +9,7 @@ import { SidebarToggleButton } from './components/SidebarToggleButton/SidebarTog
 import { LoadingScreen } from './components/LoadingScreen/LoadingScreen';
 import { FeedSkeleton } from './components/Feed/FeedSkeleton';
 import { MatchesSkeleton } from './components/Matches/MatchesSkeleton';
-import { GridSkeleton } from './components/ui/GridSkeleton';
+import { GridSkeleton, ContentLoader } from './components/ui/UI';
 import { Feedback } from './components/Feedback/Feedback';
 import { HelpCenter } from './components/HelpCenter/HelpCenter';
 
@@ -29,39 +28,16 @@ const Feed = lazy(() => import('./components/Feed/Feed').then(m => ({ default: m
 const Explore = lazy(() => import('./components/Explore/Explore').then(m => ({ default: m.Explore })));
 const Auth = lazy(() => import('./components/Auth/Auth').then(m => ({ default: m.Auth })));
 
-// Exported loader functions for prefetching if needed
-export const loadReels = () => import('./components/Reels/Reels').then(m => ({ default: m.Reels }));
-export const loadLive = () => import('./components/Live/Live').then(m => ({ default: m.Live }));
-export const loadMatches = () => import('./components/Matches/Matches').then(m => ({ default: m.Matches }));
-export const loadCourts = () => import('./components/Courts/Courts').then(m => ({ default: m.Courts }));
-export const loadClubs = () => import('./components/Clubs/Clubs').then(m => ({ default: m.Clubs }));
-export const loadTournaments = () => import('./components/Tournaments/Tournaments').then(m => ({ default: m.Tournaments }));
-export const loadFanHubs = () => import('./components/Clubs/FanHubs').then(m => ({ default: m.FanHubs }));
-export const loadLeaderboard = () => import('./components/Leaderboard/Leaderboard').then(m => ({ default: m.Leaderboard }));
-export const loadPayment = () => import('./components/Payment/Payment').then(m => ({ default: m.Payment }));
-export const loadAIScout = () => import('./components/AIScout/AIScout').then(m => ({ default: m.AIScout }));
-export const loadSettings = () => import('./components/Settings/Settings').then(m => ({ default: m.Settings }));
-export const loadNotifications = () => import('./components/Notifications/Notifications').then(m => ({ default: m.Notifications }));
-export const loadUserProfile = () => import('./components/UserProfile/UserProfile').then(m => ({ default: m.UserProfile }));
-export const loadNewPostOverlay = () => import('./components/NewPostOverlay/NewPostOverlay').then(m => ({ default: m.NewPostOverlay }));
-export const loadMatchDetails = () => import('./components/MatchDetails/MatchDetails').then(m => ({ default: m.MatchDetails }));
-export const loadCommentsSheet = () => import('./components/CommentsSheet/CommentsSheet').then(m => ({ default: m.CommentsSheet }));
-export const loadShareSheet = () => import('./components/ShareSheet/ShareSheet').then(m => ({ default: m.ShareSheet }));
-export const loadGiftSheet = () => import('./components/GiftSheet/GiftSheet').then(m => ({ default: m.GiftSheet }));
-export const loadMessageWindow = () => import('./components/MessageWindow/MessageWindow').then(m => ({ default: m.MessageWindow }));
-export const loadCourtDetailsModal = () => import('./components/CourtDetailsModal/CourtDetailsModal').then(m => ({ default: m.CourtDetailsModal }));
-export const loadClubProfile = () => import('./components/ClubProfile/ClubProfile').then(m => ({ default: m.ClubProfile }));
-export const loadInsufficientBalanceModal = () => import('./components/InsufficientBalanceModal/InsufficientBalanceModal').then(m => ({ default: m.InsufficientBalanceModal }));
-export const loadPlatzAdminRefunds = () => import('./components/PlatzAdmin/PlatzAdminRefunds').then(m => ({ default: m.PlatzAdminRefunds }));
-export const loadPlatzAdminTransfer = () => import('./components/PlatzAdmin/PlatzAdminTransfer').then(m => ({ default: m.PlatzAdminTransfer }));
-export const loadPlatzAdminPayments = () => import('./components/PlatzAdmin/PlatzAdminPayments').then(m => ({ default: m.PlatzAdminPayments }));
-export const loadPlatzAdminExpenses = () => import('./components/PlatzAdmin/PlatzAdminExpenses').then(m => ({ default: m.PlatzAdminExpenses }));
-export const loadPlatzAdminAds = () => import('./components/PlatzAdmin/PlatzAdminAds').then(m => ({ default: m.PlatzAdminAds }));
-export const loadPlatzAdminReviews = () => import('./components/PlatzAdmin/PlatzAdminReviews').then(m => ({ default: m.PlatzAdminReviews }));
-export const loadStoryCreate = () => import('./components/StoryCreate/StoryCreate').then(m => ({ default: m.StoryCreate }));
-export const loadCreateMenu = () => import('./components/CreateMenu/CreateMenu').then(m => ({ default: m.CreateMenu }));
-export const loadLiveStreamOverlay = () => import('./components/LiveStreamOverlay/LiveStreamOverlay').then(m => ({ default: m.LiveStreamOverlay }));
-export const loadReelsCreationOverlay = () => import('./components/ReelsCreationOverlay/ReelsCreationOverlay').then(m => ({ default: m.ReelsCreationOverlay }));
+import { 
+  loadReels, loadLive, loadMatches, loadCourts, loadClubs, loadTournaments,
+  loadFanHubs, loadLeaderboard, loadPayment, loadAIScout, loadSettings,
+  loadNotifications, loadUserProfile, loadNewPostOverlay, loadMatchDetails,
+  loadCommentsSheet, loadShareSheet, loadGiftSheet, loadMessageWindow,
+  loadCourtDetailsModal, loadInsufficientBalanceModal, loadPlatzAdminRefunds,
+  loadPlatzAdminTransfer, loadPlatzAdminPayments, loadPlatzAdminExpenses,
+  loadPlatzAdminAds, loadPlatzAdminReviews, loadStoryCreate, loadCreateMenu,
+  loadLiveStreamOverlay, loadReelsCreationOverlay 
+} from './services/loaders';
 
 // Lazy loaded components
 const Reels = lazy(loadReels);
@@ -69,6 +45,7 @@ const Live = lazy(loadLive);
 const Matches = lazy(loadMatches);
 const Courts = lazy(loadCourts);
 const Clubs = lazy(loadClubs); // FIXED: Was loadTeams, changed to loadClubs to match the export
+const SportsCenter = lazy(() => import('./components/SportsCenter/SportsCenterPage').then(m => ({ default: m.SportsCenterPage })));
 const Tournaments = lazy(loadTournaments);
 const FanHubs = lazy(loadFanHubs);
 const Leaderboard = lazy(loadLeaderboard);
@@ -85,7 +62,6 @@ const ShareSheet = lazy(loadShareSheet);
 const GiftSheet = lazy(loadGiftSheet);
 const MessageWindow = lazy(loadMessageWindow);
 const CourtDetailsModal = lazy(loadCourtDetailsModal);
-const ClubProfile = lazy(loadClubProfile);
 const InsufficientBalanceModal = lazy(loadInsufficientBalanceModal);
 const PlatzAdminRefunds = lazy(loadPlatzAdminRefunds);
 const PlatzAdminTransfer = lazy(loadPlatzAdminTransfer);
@@ -98,8 +74,7 @@ const CreateMenu = lazy(loadCreateMenu);
 const LiveStreamOverlay = lazy(loadLiveStreamOverlay);
 const ReelsCreationOverlay = lazy(loadReelsCreationOverlay);
 
-// FIXED: Imported DEMO_CLUBS instead of DEMO_TEAMS to prevent runtime error
-import { DEMO_USERS, DEMO_COURTS, DEMO_CLUBS, DEMO_MATCHS } from './types';
+// FIXED: Unified data resolution using context states instead of direct demo imports
 import { useSwipe } from './hooks/useSwipe';
 import { motion, AnimatePresence, MotionConfig } from 'motion/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -109,8 +84,6 @@ import { BusinessAdminPanel } from './components/AdminPanels/BusinessAdminPanel'
 import { MediaPanel } from './components/AdminPanels/MediaPanel';
 import { Toast } from './components/Toast/Toast';
 import { PermissionPrompt } from './components/Permissions/PermissionPrompt';
-
-import { ContentLoader } from './components/ui/UI';
 
 /**
  * Generic loading fallback for Suspense boundaries.
@@ -164,28 +137,57 @@ const AppContent: React.FC = () => {
     courtViewMode,
     accentColor,
     isAppLoading,
-    settings
+    settings,
+    users,
+    courts,
+    clubs,
+    matches
   } = useAppContext();
   
   // Determine if the user has admin privileges
-  const isAdmin = currentUser?.role === 'admin' || currentUser?.role === 'owner';
-  // Total tabs available depends on admin status (11 regular tabs + 5 admin tabs)
-  const totalTabs = isAdmin ? 16 : 11; 
+  const adminRoles = ['admin', 'owner', 'superadmin', 'facility_manager', 'event_manager', 'sponsor'];
+  const isAdmin = currentUser && adminRoles.includes(currentUser.role);
+  // Total tabs available depends on admin status (12 regular tabs + 5 admin tabs)
+  const totalTabs = isAdmin ? 17 : 12; 
 
   /**
-   * Resolve the user profile to display in the UserProfile overlay.
+   * Resolve the user profile to display in the UserProfile.
    * If viewing own profile or settings, use currentUser.
-   * Otherwise, find the user from DEMO_USERS.
+   * Otherwise, find the user from context data.
    */
+  const unifiedProfileData = useMemo(() => {
+    const list = [
+      ...users.map(u => ({ ...u, userType: u.appRole === 'SuperAdmin' ? 'admin' : (u.appRole === 'FacilityManager' ? 'facility' : 'user') })),
+      ...clubs.map((c): any => ({
+        id: c.id,
+        name: c.name,
+        username: c.id,
+        avatar: c.logo,
+        cover: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=80',
+        coverPosition: { x: 50, y: 50 },
+        bio: c.bio || 'Resmi Kulüp Hesabı',
+        location: 'Merkez Tesisler',
+        followers: Array(c.members || 0).fill(''),
+        following: [],
+        isVerified: c.isVerified,
+        appRole: 'ClubManager',
+        userType: 'club',
+        clubData: c
+      }))
+    ];
+    return list;
+  }, [users, clubs]);
+
   const profileUser = (activeProfileUserId || activeOverlay === 'settings') 
     ? (activeProfileUserId === currentUser?.id || (!activeProfileUserId && activeOverlay === 'settings') 
         ? currentUser 
-        : DEMO_USERS.find(u => u.id === activeProfileUserId)) 
+        : unifiedProfileData.find(u => u.id === activeProfileUserId)) 
     : null;
 
   // Resolve active entities for modals
-  const activeCourt = activeCourtId ? DEMO_COURTS.find(c => c.id === activeCourtId) : null;
-  const activeClub = activeClubId ? DEMO_CLUBS.find(t => t.id === activeClubId) : null;
+  const activeCourt = activeCourtId ? courts.find(c => c.id === activeCourtId) : null;
+  const activeClub = activeClubId ? clubs.find(t => t.id === activeClubId) : null;
+  const activeMatch = activeMatchId ? matches.find(m => m.id === activeMatchId) : null;
 
   /**
    * SECURITY: Protect admin overlays
@@ -220,7 +222,7 @@ const AppContent: React.FC = () => {
    * Allows users to swipe left/right to change tabs on touch devices.
    * Disabled when interacting with the map (tab 5) to prevent accidental navigation.
    */
-  const isSwipeDisabled = !isAuthenticated || (activeTab === 5 && courtViewMode === 'map');
+  const isSwipeDisabled = !isAuthenticated || (activeTab === 6 && courtViewMode === 'map');
 
   useSwipe({
     onSwipeLeft: () => {
@@ -263,23 +265,10 @@ const AppContent: React.FC = () => {
       <div className="app-main-container" style={{ '--accent-color': accentColor } as any}>
         <Sidebar />
         
-        {/* Floating Toggle Button for Desktop Sidebar */}
-        <button
-          onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-          className="hidden md:flex fixed top-1/2 -translate-y-1/2 z-50 w-8 h-16 backdrop-blur-xl bg-white/10 border border-white/20 text-white items-center justify-center shadow-2xl hover:bg-white/20 transition-all duration-300"
-          style={{ 
-            left: isSidebarCollapsed ? '0' : '256px',
-            clipPath: 'polygon(0% 0%, 85% 0%, 100% 15%, 100% 85%, 85% 100%, 0% 100%)'
-          }}
-          aria-label={isSidebarCollapsed ? "Menüyü Genişlet" : "Menüyü Daralt"}
-        >
-          {isSidebarCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
-        </button>
-
         <main className={cn(
           "flex-1 relative h-screen w-full overflow-hidden transition-all duration-300",
           activeTab !== 2 && activeTab !== 3 ? "pb-20 md:pb-0" : "", // Adjust padding for BottomNav except on full-screen tabs
-          isSidebarCollapsed ? "md:ml-0" : "md:ml-64"
+          isSidebarCollapsed ? "md:ml-20" : "md:ml-64"
         )}>
           {/* Topbar is hidden for Reels (2) and Live (3) to give full screen feel */}
           {activeTab !== 2 && activeTab !== 3 && <Topbar />}
@@ -327,7 +316,15 @@ const AppContent: React.FC = () => {
                   </Suspense>
                 </div>
               </div>
-              {/* Tab 4: Matches */}
+              {/* Tab 4: SportsCenter */}
+              <div className="min-w-full h-full overflow-y-auto no-scrollbar">
+                <div className="w-full h-full">
+                  <Suspense fallback={<LoadingFallback />}>
+                    <SportsCenter />
+                  </Suspense>
+                </div>
+              </div>
+              {/* Tab 5: Matches */}
               <div className="min-w-full h-full overflow-y-auto no-scrollbar">
                 <div className="w-full h-full">
                   <Suspense fallback={<MatchesSkeleton />}>
@@ -335,7 +332,8 @@ const AppContent: React.FC = () => {
                   </Suspense>
                 </div>
               </div>
-              {/* Tab 5: Courts */}
+
+              {/* Tab 6: Courts */}
               <div className="min-w-full h-full overflow-y-auto no-scrollbar">
                 <div className="w-full h-full">
                   <Suspense fallback={<GridSkeleton columns="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4" />}>
@@ -343,7 +341,7 @@ const AppContent: React.FC = () => {
                   </Suspense>
                 </div>
               </div>
-              {/* Tab 6: Clubs */}
+              {/* Tab 7: Clubs */}
               <div className="min-w-full h-full overflow-y-auto no-scrollbar">
                 <div className="w-full h-full">
                   <Suspense fallback={<GridSkeleton columns="grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" />}>
@@ -351,7 +349,7 @@ const AppContent: React.FC = () => {
                   </Suspense>
                 </div>
               </div>
-              {/* Tab 7: FanHubs */}
+              {/* Tab 8: FanHubs */}
               <div className="min-w-full h-full overflow-y-auto no-scrollbar">
                 <div className="w-full h-full">
                   <Suspense fallback={<LoadingFallback />}>
@@ -359,7 +357,7 @@ const AppContent: React.FC = () => {
                   </Suspense>
                 </div>
               </div>
-              {/* Tab 8: Leaderboard */}
+              {/* Tab 9: Leaderboard */}
               <div className="min-w-full h-full overflow-y-auto no-scrollbar">
                 <div className="w-full h-full">
                   <Suspense fallback={<LoadingFallback />}>
@@ -367,7 +365,7 @@ const AppContent: React.FC = () => {
                   </Suspense>
                 </div>
               </div>
-              {/* Tab 9: Payment */}
+              {/* Tab 10: Payment */}
               <div className="min-w-full h-full overflow-y-auto no-scrollbar">
                 <div className="max-w-7xl mx-auto h-full">
                   <Suspense fallback={<LoadingFallback />}>
@@ -375,9 +373,8 @@ const AppContent: React.FC = () => {
                   </Suspense>
                 </div>
               </div>
-
-               {/* Tab 10: Tournaments */}
-               <div className="min-w-full h-full overflow-y-auto no-scrollbar">
+              {/* Tab 11: Tournaments */}
+              <div className="min-w-full h-full overflow-y-auto no-scrollbar">
                 <div className="w-full h-full">
                   <Suspense fallback={<LoadingFallback />}>
                     <Tournaments />
@@ -445,18 +442,10 @@ const AppContent: React.FC = () => {
               />
             </Suspense>
           )}
-          {activeClub && (
-            <Suspense fallback={null}>
-              <ClubProfile 
-                team={activeClub} 
-                onClose={() => setActiveClubId(null)} 
-              />
-            </Suspense>
-          )}
-          {activeMatchId && (
+          {activeMatch && (
             <Suspense fallback={null}>
               <MatchDetails 
-                match={DEMO_MATCHS.find(m => m.id === activeMatchId) || DEMO_MATCHS[0]} 
+                match={activeMatch} 
                 onClose={() => setActiveMatchId(null)} 
               />
             </Suspense>
@@ -502,6 +491,7 @@ const AppContent: React.FC = () => {
  * Wraps the application with the global Context Provider.
  */
 export default function App() {
+  console.log("App rendering");
   return (
     <AppProvider>
       <AppContent />

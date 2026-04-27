@@ -3,10 +3,9 @@ import { motion, AnimatePresence } from 'motion/react';
 import { X, Calendar, MapPin, Trophy, Users, Info, ChevronRight, Share2, Star } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Badge, Button, Avatar } from '../ui/UI';
-import { DEMO_CLUBS } from '@/types';
 
 export const TournamentDetails: React.FC = () => {
-  const { activeTournamentId, setActiveTournamentId, tournaments, accentColor } = useAppContext();
+  const { activeTournamentId, setActiveTournamentId, tournaments, accentColor, currentUser, followTournament, unfollowTournament, clubs } = useAppContext();
   
   const tournament = tournaments.find(t => t.id === activeTournamentId);
 
@@ -40,6 +39,24 @@ export const TournamentDetails: React.FC = () => {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-bg-card via-bg-card/20 to-transparent" />
               
+              <div className="absolute top-6 right-16 flex gap-2 z-10">
+                <button 
+                  onClick={() => {
+                     const isFollowing = currentUser?.followedTournaments?.includes(tournament.id);
+                     if (isFollowing) unfollowTournament(tournament.id);
+                     else followTournament(tournament.id);
+                  }}
+                  className="px-4 h-10 rounded-full backdrop-blur-md border flex items-center justify-center font-bold text-sm transition-all"
+                  style={{ 
+                    backgroundColor: currentUser?.followedTournaments?.includes(tournament.id) ? 'transparent' : accentColor,
+                    color: currentUser?.followedTournaments?.includes(tournament.id) ? 'white' : 'black',
+                    borderColor: currentUser?.followedTournaments?.includes(tournament.id) ? 'rgba(255,255,255,0.2)' : accentColor
+                  }}
+                >
+                  {currentUser?.followedTournaments?.includes(tournament.id) ? 'Takip Ediyorsun' : 'Takip Et'}
+                </button>
+              </div>
+
               <button 
                 onClick={() => setActiveTournamentId(null)}
                 className="absolute top-6 right-6 w-10 h-10 rounded-full bg-black/20 backdrop-blur-md border border-white/10 flex items-center justify-center text-white hover:bg-black/40 transition-all z-10"
@@ -104,7 +121,7 @@ export const TournamentDetails: React.FC = () => {
                       </h3>
                       <div className="space-y-3">
                         {tournament.ranking.map((rank) => {
-                          const team = DEMO_CLUBS.find(c => c.id === rank.teamId);
+                          const team = clubs.find(c => c.id === rank.teamId);
                           return (
                             <div key={rank.teamId} className="flex items-center gap-4 p-4 bg-text-primary/5 rounded-2xl border border-text-primary/5 hover:bg-text-primary/10 transition-all">
                               <div className="text-2xl font-black italic text-text-primary/20 w-8">#{rank.rank}</div>

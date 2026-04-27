@@ -1,0 +1,33 @@
+// © Yusuf Tekmil - All Rights Reserved
+
+export const loadReels = () => import('../components/Reels/Reels').then(m => ({ default: m.Reels }));
+export const loadLive = () => import('../components/Live/Live').then(m => ({ default: m.Live }));
+export const loadMatches = () => import('../components/Matches/Matches').then(m => ({ default: m.Matches }));
+export const loadCourts = () => import('../components/Courts/Courts').then(m => ({ default: m.Courts }));
+export const loadClubs = () => import('../components/Clubs/Clubs').then(m => ({ default: m.Clubs }));
+export const loadTournaments = () => import('../components/Tournaments/Tournaments').then(m => ({ default: m.Tournaments }));
+export const loadFanHubs = () => import('../components/Clubs/FanHubs').then(m => ({ default: m.FanHubs }));
+export const loadLeaderboard = () => import('../components/Leaderboard/Leaderboard').then(m => ({ default: m.Leaderboard }));
+export const loadPayment = () => import('../components/Payment/Payment').then(m => ({ default: m.Payment }));
+export const loadAIScout = () => import('../components/AIScout/AIScout').then(m => ({ default: m.AIScout }));
+export const loadSettings = () => import('../components/Settings/Settings').then(m => ({ default: m.Settings }));
+export const loadNotifications = () => import('../components/Notifications/Notifications').then(m => ({ default: m.Notifications }));
+export const loadUserProfile = () => import('../components/UserProfile/UserProfile').then(m => ({ default: m.UserProfile }));
+export const loadNewPostOverlay = () => import('../components/NewPostOverlay/NewPostOverlay').then(m => ({ default: m.NewPostOverlay }));
+export const loadMatchDetails = () => import('../components/MatchDetails/MatchDetails').then(m => ({ default: m.MatchDetails }));
+export const loadCommentsSheet = () => import('../components/CommentsSheet/CommentsSheet').then(m => ({ default: m.CommentsSheet }));
+export const loadShareSheet = () => import('../components/ShareSheet/ShareSheet').then(m => ({ default: m.ShareSheet }));
+export const loadGiftSheet = () => import('../components/GiftSheet/GiftSheet').then(m => ({ default: m.GiftSheet }));
+export const loadMessageWindow = () => import('../components/MessageWindow/MessageWindow').then(m => ({ default: m.MessageWindow }));
+export const loadCourtDetailsModal = () => import('../components/CourtDetailsModal/CourtDetailsModal').then(m => ({ default: m.CourtDetailsModal }));
+export const loadInsufficientBalanceModal = () => import('../components/InsufficientBalanceModal/InsufficientBalanceModal').then(m => ({ default: m.InsufficientBalanceModal }));
+export const loadPlatzAdminRefunds = () => import('../components/PlatzAdmin/PlatzAdminRefunds').then(m => ({ default: m.PlatzAdminRefunds }));
+export const loadPlatzAdminTransfer = () => import('../components/PlatzAdmin/PlatzAdminTransfer').then(m => ({ default: m.PlatzAdminTransfer }));
+export const loadPlatzAdminPayments = () => import('../components/PlatzAdmin/PlatzAdminPayments').then(m => ({ default: m.PlatzAdminPayments }));
+export const loadPlatzAdminExpenses = () => import('../components/PlatzAdmin/PlatzAdminExpenses').then(m => ({ default: m.PlatzAdminExpenses }));
+export const loadPlatzAdminAds = () => import('../components/PlatzAdmin/PlatzAdminAds').then(m => ({ default: m.PlatzAdminAds }));
+export const loadPlatzAdminReviews = () => import('../components/PlatzAdmin/PlatzAdminReviews').then(m => ({ default: m.PlatzAdminReviews }));
+export const loadStoryCreate = () => import('../components/StoryCreate/StoryCreate').then(m => ({ default: m.StoryCreate }));
+export const loadCreateMenu = () => import('../components/CreateMenu/CreateMenu').then(m => ({ default: m.CreateMenu }));
+export const loadLiveStreamOverlay = () => import('../components/LiveStreamOverlay/LiveStreamOverlay').then(m => ({ default: m.LiveStreamOverlay }));
+export const loadReelsCreationOverlay = () => import('../components/ReelsCreationOverlay/ReelsCreationOverlay').then(m => ({ default: m.ReelsCreationOverlay }));

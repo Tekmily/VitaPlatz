@@ -70,7 +70,7 @@ export const CommentsSheet: React.FC = () => {
         exit={{ y: '100%' }}
         transition={{ type: "spring", damping: 25, stiffness: 200 }}
         className="modal-content max-w-md h-[70vh] sm:h-[80vh]"
-        style={{ backgroundColor: `color-mix(in srgb, ${accentColor} 20%, var(--bg-card))` }}
+        style={{ backgroundColor: 'transparent' }}
       >
         {/* Handle for mobile */}
         <div className="w-full flex justify-center pt-3 pb-1 sm:hidden">

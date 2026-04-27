@@ -21,10 +21,10 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from 'recharts';
 import { X, Calendar, Clock, MapPin, CreditCard, CheckCircle2, User, Star, Heart, Share2, MessageSquare, Map, Navigation, ThumbsUp, Send, Info, Copy, Image as ImageIcon, Search, Users, Brain, Trophy, Mic } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
-import { Court, DEMO_USERS, Booking } from '@/types';
+import { Court, Booking } from '@/types';
 import { formatCurrency, cn, formatNumber } from '@/lib/utils';
 import { Button, Input, Avatar, ContentLoader } from '../ui/UI';
-import { fetchImages } from '@/services/imageApi';
+import { getImage, fetchImages } from '@/services/videoService';
 import { LiveVoiceRoom } from '../MatchDetails/LiveVoiceRoom';
 
 interface Review {
@@ -111,13 +111,13 @@ const PositionPopover: React.FC<{
   currentSelection?: string;
   selectedPositions: { pos: string; userId: string }[];
 }> = ({ pos, onClose, onSelect, currentUser, currentSelection, selectedPositions }) => {
-  const { accentColor } = useAppContext();
+  const { accentColor, users } = useAppContext();
   const [search, setSearch] = useState('');
   const [tab, setTab] = useState<'me' | 'groups' | 'friends'>('me');
   
   const selectedUserIds = selectedPositions.map(p => p.userId);
   
-  const friends = DEMO_USERS.filter(u => 
+  const friends = users.filter(u => 
     u.id !== currentUser.id && 
     (u.name.toLowerCase().includes(search.toLowerCase()) || u.username.toLowerCase().includes(search.toLowerCase())) &&
     (!selectedUserIds.includes(u.id) || u.id === currentSelection)
@@ -238,7 +238,7 @@ const PositionPopover: React.FC<{
                     Grubu Doldur
                   </button>
                 </div>
-                {DEMO_USERS.filter(u => group.userIds.includes(u.id)).map(member => {
+                {users.filter(u => group.userIds.includes(u.id)).map(member => {
                   const isAlreadySelected = selectedUserIds.includes(member.id) && currentSelection !== member.id;
                   return (
                     <button 
@@ -285,7 +285,10 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
     setActiveBookingId,
     updateBooking,
     deductVtCoin,
-    accentColor
+    accentColor,
+    followCourt,
+    unfollowCourt,
+    users
   } = useAppContext();
 
   const [mode, setMode] = useState<'details' | 'booking' | 'invite'>(initialMode);
@@ -438,7 +441,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
     let defend = 0;
     
     selectedPositions.forEach(p => {
-      const user = DEMO_USERS.find(u => u.id === p.userId) || currentUser;
+      const user = users.find(u => u.id === p.userId) || currentUser;
       if (user?.scoutStats) {
         attack += user.scoutStats.shooting + user.scoutStats.pace + user.scoutStats.dribbling;
         defend += user.scoutStats.defending + user.scoutStats.physical + user.scoutStats.passing;
@@ -455,7 +458,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
     let count = 0;
 
     selectedPositions.forEach(p => {
-      const user = DEMO_USERS.find(u => u.id === p.userId) || currentUser;
+      const user = users.find(u => u.id === p.userId) || currentUser;
       if (user?.scoutStats) {
         stats.Şut += user.scoutStats.shooting;
         stats.Hız += user.scoutStats.pace;
@@ -535,7 +538,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
     // Enforce single selection per user
     const alreadySelectedUser = selectedPositions.some(p => p.userId === userId && p.pos !== pos);
     if (alreadySelectedUser) {
-      const userName = userId === currentUser.id ? 'Kendiniz' : (DEMO_USERS.find(u => u.id === userId)?.name || 'Bu kullanıcı');
+      const userName = userId === currentUser.id ? 'Kendiniz' : (users.find(u => u.id === userId)?.name || 'Bu kullanıcı');
       showToast(`${userName} için zaten bir pozisyon seçtiniz.`);
       return;
     }
@@ -551,7 +554,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
   const renderPositionButton = (pos: string) => {
     const status = getPositionStatus(pos);
     const selected = selectedPositions.find(p => p.pos === pos);
-    const selectedUser = selected ? (DEMO_USERS.find(u => u.id === selected.userId) || currentUser) : undefined;
+    const selectedUser = selected ? (users.find(u => u.id === selected.userId) || currentUser) : undefined;
 
     return (
       <div className="relative">
@@ -578,7 +581,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
         exit={{ y: '100%' }}
         transition={{ type: "spring", damping: 25, stiffness: 200 }}
         className="modal-content max-w-lg"
-        style={{ backgroundColor: `color-mix(in srgb, ${accentColor} 20%, var(--bg-card))` }}
+        style={{ backgroundColor: 'transparent' }}
       >
         <div className="p-5 sm:p-6 border-b border-white/5 flex items-center justify-between">
           <h2 className="text-base font-black tracking-tight uppercase italic">
@@ -587,6 +590,21 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
           <div className="flex items-center gap-2">
             {mode === 'details' && (
               <>
+                <button 
+                  onClick={() => {
+                     const following = currentUser?.followedCourts?.includes(court.id);
+                     if (following) unfollowCourt(court.id);
+                     else followCourt(court.id);
+                  }}
+                  className="px-3 h-8 rounded-lg flex items-center justify-center font-bold text-xs transition-all border"
+                  style={{
+                    backgroundColor: currentUser?.followedCourts?.includes(court.id) ? 'transparent' : accentColor,
+                    color: currentUser?.followedCourts?.includes(court.id) ? accentColor : 'black',
+                    borderColor: accentColor
+                  }}
+                >
+                  {currentUser?.followedCourts?.includes(court.id) ? 'Takip Ediyorsun' : 'Takip Et'}
+                </button>
                 <button 
                   onClick={() => setIsFavorite(!isFavorite)}
                   className={cn(
@@ -615,24 +633,30 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
 
         <div className="p-6 overflow-y-auto no-scrollbar">
           {/* Court Cover Photo */}
-          <div className="relative mb-6">
+          <div className="relative mb-6 z-0">
             <img src={court.image} alt={court.name} className="w-full h-48 rounded-2xl object-cover border border-white/10" />
+            
+            {/* Image Overlay - User requested positioning in front */}
+            <div className="absolute top-4 left-4 z-10 p-2 bg-black/50 rounded-full backdrop-blur-sm">
+                <ImageIcon size={20} className="text-white" />
+            </div>
           </div>
 
           {/* Court Header */}
-          <div className="flex gap-4 mb-6">
+          {/* User requested div background and text color styling */}
+          <div className="flex gap-4 mb-6 p-4 rounded-xl" style={{ backgroundColor: `${accentColor}33` }}>
             <img src={court.image} alt={court.name} className="w-24 h-24 rounded-xl object-cover border border-white/10" />
-            <div>
-              <h3 className="font-bold text-xl">{court.name}</h3>
-              <div className="flex items-center gap-1 text-text-primary/60 text-sm mb-2">
+            <div className="text-black/90">
+              <h3 className="font-bold text-xl text-black">{court.name}</h3>
+              <div className="flex items-center gap-1 text-black/70 text-sm mb-2">
                 <MapPin size={14} /> {court.location}
               </div>
               <div className="flex items-center gap-2">
                 <div className="text-black px-2 py-0.5 rounded text-[10px] font-black" style={{ backgroundColor: accentColor }}>
                   {court.sport.toUpperCase()}
                 </div>
-                <div className="flex items-center gap-1 text-yellow-400 text-xs font-bold">
-                  <Star size={12} className="fill-yellow-400" /> {court.rating}
+                <div className="flex items-center gap-1 text-black/80 text-xs font-bold">
+                  <Star size={12} className="fill-yellow-600" /> {court.rating}
                 </div>
               </div>
             </div>
@@ -1446,7 +1470,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                       <div className="space-y-1 mt-2">
                         <span className="text-text-primary/60 text-xs uppercase font-black tracking-widest">Seçili Pozisyonlar</span>
                         {selectedPositions.map(p => {
-                          const user = DEMO_USERS.find(u => u.id === p.userId) || currentUser;
+                          const user = users.find(u => u.id === p.userId) || currentUser;
                           return (
                             <div key={p.pos} className="flex justify-between items-center bg-white/5 p-2 rounded-lg">
                               <div className="flex items-center gap-2">
@@ -1496,7 +1520,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                     <div className="text-xs text-text-primary/40 mb-1 text-left w-full px-1">Rezervasyon Kodları</div>
                     {selectedPositions.map((p, idx) => {
                       const booking = bookings[bookings.length - selectedPositions.length + idx];
-                      const user = DEMO_USERS.find(u => u.id === p.userId) || currentUser;
+                      const user = users.find(u => u.id === p.userId) || currentUser;
                       return (
                         <div key={p.pos} className="logo-style-item flex items-center justify-between group py-2">
                           <div className="flex items-center gap-2">

@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Moon, Palette, Bell, Lock, MessageSquare, Settings as SettingsIcon, LogOut } from 'lucide-react';
+import { Moon, Palette, Bell, Lock, MessageSquare, Settings as SettingsIcon, LogOut, Activity } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Button, Toggle, Select } from '../ui/UI';
-import { THEME_COLORS } from '@/constants';
-import { LanguageCode } from '@/types';
+import { THEME_COLORS, PRESENCE_CONFIG } from '@/constants';
+import { LanguageCode, PresenceStatus } from '@/types';
 import { cn } from '@/lib/utils';
 import { AccountHistoryModal } from './AccountHistoryModal';
 
@@ -20,7 +20,8 @@ export const SettingsPanel: React.FC = () => {
     logout, 
     showToast, 
     t, 
-    currentUser 
+    currentUser,
+    updatePresence
   } = useAppContext();
 
   const [showColorPicker, setShowColorPicker] = useState(false);
@@ -53,16 +54,13 @@ export const SettingsPanel: React.FC = () => {
       <Section title="Görünüm & Dil" icon={Moon}>
         <div className="mb-4">
           <div className="font-medium mb-3">Tema</div>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="flex gap-2">
             {(['system', 'light', 'dark'] as const).map(t_val => (
               <button
                 key={t_val}
                 onClick={() => updateSetting('theme', t_val)}
-                className={cn(
-                  "py-2 cut-corner text-xs font-bold border transition-all",
-                  settings.theme === t_val ? "" : "bg-text-primary/5 border-text-primary/10 text-text-primary/40 hover:bg-text-primary/10"
-                )}
-                style={settings.theme === t_val ? { backgroundColor: `${accentColor}33`, borderColor: accentColor, color: accentColor } : {}}
+                className="settings-radio-btn"
+                data-selected={settings.theme === t_val}
               >
                 {t_val.charAt(0).toUpperCase() + t_val.slice(1)}
               </button>
@@ -80,34 +78,26 @@ export const SettingsPanel: React.FC = () => {
             <div className="font-medium">Tema Rengi</div>
             <div className="text-[10px] font-black uppercase tracking-widest text-text-primary/40">10 Renk</div>
           </div>
-          <div className="flex gap-3 flex-wrap relative">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {THEME_COLORS.map(color => (
               <button
                 key={color.color}
                 onClick={() => { setAccentColor(color.color); showToast('Tema rengi güncellendi'); }}
-                className={cn(
-                  "theme-color-btn relative group flex items-center justify-center",
-                  accentColor === color.color ? "border-white scale-110 shadow-lg" : "border-transparent hover:scale-105 hover:border-white/20"
-                )}
-                style={{ backgroundColor: color.color }}
+                className="settings-radio-btn flex items-center gap-2 justify-start px-3"
+                data-selected={accentColor === color.color}
               >
-                {accentColor === color.color && (
-                  <div className="w-1.5 h-1.5 bg-white rounded-full" />
-                )}
-                <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 text-[8px] font-black uppercase tracking-tighter opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap text-text-primary/60 z-10">
-                  {color.name}
-                </div>
+                <div className="w-3 h-3 cut-corner-sm" style={{ backgroundColor: color.color }} />
+                <span>{color.name}</span>
               </button>
             ))}
             <div className="relative">
               <button
                 onClick={() => setShowColorPicker(!showColorPicker)}
-                className="theme-color-btn relative group flex items-center justify-center border-white/20 hover:scale-105 hover:border-white/40 bg-text-primary/5"
+                className="settings-radio-btn flex items-center gap-2 justify-start px-3 w-full h-full"
+                data-selected={showColorPicker}
               >
                 <Palette size={14} className="text-text-primary/60" />
-                <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 text-[8px] font-black uppercase tracking-tighter opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap text-text-primary/60 z-10">
-                  Özel Renk
-                </div>
+                <span>Özel Renk</span>
               </button>
               <AnimatePresence>
                 {showColorPicker && (
@@ -140,19 +130,48 @@ export const SettingsPanel: React.FC = () => {
         </div>
         <div className="pt-4 mt-4 border-t border-text-primary/10">
           <div className="font-medium mb-3">Dil</div>
-          <Select 
-            value={language}
-            onChange={(e) => { setLanguage(e.target.value as LanguageCode); showToast('Dil güncellendi'); }}
-          >
-            <option value="TR">🇹🇷 TR</option>
-            <option value="EN">🇬🇧 EN</option>
-            <option value="DE">🇩🇪 DE</option>
-            <option value="ES">🇪🇸 ES</option>
-            <option value="FR">🇫🇷 FR</option>
-            <option value="RU">🇷🇺 RU</option>
-            <option value="AR">🇸🇦 AR</option>
-            <option value="ZH">🇨🇳 ZH</option>
-          </Select>
+          <div className="grid grid-cols-4 gap-2">
+            {[
+              { code: 'TR', label: '🇹🇷 TR' },
+              { code: 'EN', label: '🇬🇧 EN' },
+              { code: 'DE', label: '🇩🇪 DE' },
+              { code: 'ES', label: '🇪🇸 ES' },
+              { code: 'FR', label: '🇫🇷 FR' },
+              { code: 'RU', label: '🇷🇺 RU' },
+              { code: 'AR', label: '🇸🇦 AR' },
+              { code: 'ZH', label: '🇨🇳 ZH' }
+            ].map(lang => (
+              <button
+                key={lang.code}
+                onClick={() => { setLanguage(lang.code as LanguageCode); showToast('Dil güncellendi'); }}
+                className="settings-radio-btn"
+                data-selected={language === lang.code}
+              >
+                {lang.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </Section>
+
+      <Section title="Aktivite Durumu" icon={Activity}>
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          {(Object.entries(PRESENCE_CONFIG) as [PresenceStatus, typeof PRESENCE_CONFIG[PresenceStatus]][]).map(([key, config]) => (
+            <button
+              key={key}
+              onClick={() => { updatePresence(key); showToast('Aktivite durumu güncellendi'); }}
+              className="settings-radio-btn flex items-center justify-start gap-2 px-3 py-2"
+              data-selected={currentUser.presence === key || (key === 'online' && !currentUser.presence)}
+            >
+              <div 
+                className={cn("w-3 h-3 rounded-full flex-shrink-0", config.animationClass)} 
+                style={{ backgroundColor: config.color }} 
+              />
+              <span className="flex-1 text-left text-sm whitespace-nowrap overflow-hidden text-ellipsis">
+                {config.emoji} {config.label}
+              </span>
+            </button>
+          ))}
         </div>
       </Section>
 

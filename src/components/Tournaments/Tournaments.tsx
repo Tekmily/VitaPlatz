@@ -1,11 +1,25 @@
-import React from 'react';
-import { Trophy, MapPin, Calendar, Users, Star, ArrowRight } from 'lucide-react';
-import { motion } from 'motion/react';
+import React, { useState } from 'react';
+import { Trophy, MapPin, Calendar, Users, Star, ArrowRight, Expand } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
 import { useAppContext } from '@/context/AppContext';
 import { Badge, Button, Avatar } from '../ui/UI';
+import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import MarkerClusterGroup from 'react-leaflet-cluster';
+import L from 'leaflet';
 
 export const Tournaments: React.FC = () => {
   const { tournaments, accentColor, t, setActiveTournamentId, showToast } = useAppContext();
+  const [isMapExpanded, setIsMapExpanded] = useState(false);
+
+  // Custom map icon for tournaments
+  const createTournamentIcon = (color: string) => L.divIcon({
+    className: 'custom-tournament-icon',
+    html: `<div class="w-8 h-8 rounded-full border-4 shadow-xl flex items-center justify-center transform -translate-x-1/2 -translate-y-1/2 bg-black transition-transform duration-300 hover:scale-110" style="border-color: ${color}">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+          </div>`,
+    iconSize: [32, 32],
+    iconAnchor: [16, 16]
+  });
 
   return (
     <div className="p-4 md:p-6 space-y-6 pb-24 md:pb-6">
@@ -101,7 +115,7 @@ export const Tournaments: React.FC = () => {
                 <Button 
                   size="sm" 
                   className="gap-2 cut-corner-sm h-8 text-[10px]"
-                  style={{ backgroundColor: accentColor, color: 'white' }}
+                  style={{ backgroundColor: accentColor, color: 'black' }}
                 >
                   {tournament.status === 'finished' ? 'Sonuçlar' : 'Kayıt Ol'}
                   <ArrowRight size={12} />
@@ -112,30 +126,113 @@ export const Tournaments: React.FC = () => {
         ))}
       </div>
 
-      {/* Location Centric Map Section Placeholder */}
-      <div className="card-base p-6 bg-primary/5 border-primary/20">
-        <div className="flex items-center justify-between mb-4">
+      {/* Location Centric Map Section */}
+      <div className={`card-base p-6 bg-primary/5 border-primary/20 transition-all duration-500 ease-in-out ${isMapExpanded ? 'fixed inset-4 z-50 overflow-hidden !m-0 !bg-bg-card flex flex-col' : ''}`}>
+        <div className="flex items-center justify-between mb-4 flex-shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 cut-corner flex items-center justify-center text-white" style={{ backgroundColor: accentColor }}>
+            <div className="w-10 h-10 cut-corner flex items-center justify-center text-black" style={{ backgroundColor: accentColor }}>
               <MapPin size={20} />
             </div>
             <div>
-              <h3 className="font-bold">Konum Merkezli Turnuvalar</h3>
+              <h3 className="font-bold text-lg">Konum Merkezli Turnuvalar</h3>
               <p className="text-xs text-text-primary/60">Size en yakın turnuvaları harita üzerinde keşfedin.</p>
             </div>
           </div>
-          <Button variant="outline" className="cut-corner-sm text-xs">Haritada Aç</Button>
+          <Button 
+            variant="outline" 
+            className="cut-corner-sm text-xs gap-2 flex items-center" 
+            onClick={() => setIsMapExpanded(!isMapExpanded)}
+          >
+            <Expand size={14} />
+            {isMapExpanded ? 'Küçült' : 'Haritada Büyüt'}
+          </Button>
         </div>
-        <div className="h-48 bg-text-primary/5 rounded-xl border border-text-primary/10 flex items-center justify-center overflow-hidden relative">
-          <div className="absolute inset-0 opacity-20 grayscale" style={{ backgroundImage: 'url(https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?auto=format&fit=crop&w=1200&q=80)', backgroundSize: 'cover' }} />
-          <div className="relative z-10 flex flex-col items-center gap-2">
-            <div className="w-12 h-12 rounded-full flex items-center justify-center animate-bounce shadow-2xl" style={{ backgroundColor: accentColor }}>
-              <MapPin size={24} className="text-white" />
-            </div>
-            <span className="text-sm font-bold bg-bg-card/80 px-3 py-1 rounded-full backdrop-blur-md">Yakınınızda 3 Turnuva Var</span>
-          </div>
+        
+        <div className={`transition-all duration-500 ease-in-out rounded-xl overflow-hidden border border-text-primary/10 relative ${isMapExpanded ? 'h-full flex-1' : 'h-[300px]'}`}>
+          <MapContainer 
+            center={[41.0082, 28.9784]} 
+            zoom={10} 
+            style={{ height: '100%', width: '100%', zIndex: 1 }}
+            zoomControl={false}
+          >
+            <TileLayer
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+              url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+            />
+            <MarkerClusterGroup
+              chunkedLoading
+              iconCreateFunction={(cluster: any) => {
+                return L.divIcon({
+                  html: `<div class="bg-black text-white font-bold w-10 h-10 rounded-full flex items-center justify-center border-2" style="border-color: ${accentColor}">${cluster.getChildCount()}</div>`,
+                  className: 'custom-cluster-icon',
+                  iconSize: [40, 40]
+                });
+              }}
+            >
+              {tournaments.map(tournament => {
+                if (!tournament.lat || !tournament.lng) return null;
+                return (
+                  <Marker 
+                    key={tournament.id}
+                    position={[tournament.lat, tournament.lng]}
+                    icon={createTournamentIcon(accentColor)}
+                    eventHandlers={{
+                      click: () => {
+                        if (!isMapExpanded) {
+                           setIsMapExpanded(true);
+                        }
+                      }
+                    }}
+                  >
+                    <Popup className="custom-popup" closeButton={false}>
+                      <div className="p-1 min-w-[200px]" onClick={(e) => e.stopPropagation()}>
+                        <div className="h-24 rounded-lg overflow-hidden relative mb-3">
+                          <img src={tournament.image} alt={tournament.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
+                          <Badge className="absolute bottom-2 left-2 !text-[10px] !bg-black uppercase border-white/20">
+                            {tournament.sport}
+                          </Badge>
+                        </div>
+                        <h4 className="font-bold text-sm text-white mb-1 leading-tight">{tournament.name}</h4>
+                        <p className="text-xs text-white/60 mb-2 truncate">{tournament.location}</p>
+                        
+                        <div className="flex items-center gap-1 text-[10px] text-white/50 mb-3 font-mono">
+                          <Calendar size={10} />
+                          {tournament.startDate}
+                        </div>
+                        
+                        <Button 
+                          className="w-full h-8 text-[10px] cut-corner-sm text-black" 
+                          style={{ backgroundColor: accentColor }}
+                          onClick={() => {
+                            setActiveTournamentId(tournament.id);
+                            setIsMapExpanded(false); // Close map overlay when opening details
+                          }}
+                        >
+                          Detayları Gör
+                        </Button>
+                      </div>
+                    </Popup>
+                  </Marker>
+                );
+              })}
+            </MarkerClusterGroup>
+          </MapContainer>
         </div>
       </div>
+      
+      {/* Background Dimmer when map is expanded */}
+      <AnimatePresence>
+        {isMapExpanded && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/80 backdrop-blur-sm z-40"
+            onClick={() => setIsMapExpanded(false)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 };

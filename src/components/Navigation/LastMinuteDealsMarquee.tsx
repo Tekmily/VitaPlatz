@@ -1,14 +1,13 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { Flame, Clock, MapPin } from 'lucide-react';
-import { DEMO_COURTS } from '@/types';
 import { useAppContext } from '@/context/AppContext';
 
 export const LastMinuteDealsMarquee: React.FC = () => {
-  const { setActiveTab, setActiveCourtId, setCourtModalMode } = useAppContext();
+  const { setActiveTab, setActiveCourtId, setCourtModalMode, courts } = useAppContext();
   
   // Generate some fake deals from courts
-  const deals = DEMO_COURTS.slice(0, 8).map((court, index) => ({
+  const deals = courts.slice(0, 8).map((court, index) => ({
     id: `deal-${index}`,
     courtId: court.id,
     courtName: court.name,

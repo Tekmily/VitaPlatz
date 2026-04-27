@@ -33,7 +33,7 @@ export const HighlightCreationModal: React.FC<HighlightCreationModalProps> = ({ 
 
   return (
     <div className="modal-overlay">
-      <div className="modal-content max-w-md p-8 relative">
+      <div className="modal-content max-w-md p-8 relative" style={{ backgroundColor: 'transparent', backdropFilter: 'blur(10px)' }}>
         {isProcessing && (
           <div className="absolute inset-0 bg-black/80 backdrop-blur-md z-20 flex flex-col items-center justify-center p-8 text-center space-y-6">
             <div className="relative flex justify-center items-center h-24 w-full">

@@ -5,13 +5,6 @@ import { useAppContext } from '@/context/AppContext';
 import { Avatar, Button, Badge } from '../ui/UI';
 import { cn, formatNumber } from '@/lib/utils';
 
-const DEMO_NOTIFICATIONS = [
-  { id: 1, type: 'like', user: 'Kaan Demir', text: 'gönderini beğendi.', time: '2d', read: false },
-  { id: 2, type: 'comment', user: 'Sude Yılmaz', text: 'gönderine yorum yaptı: "Harika maçtı!"', time: '1s', read: false },
-  { id: 3, type: 'follow', user: 'Ali Vefa', text: 'seni takip etmeye başladı.', time: '3s', read: true },
-  { id: 4, type: 'match', user: 'VitaPlatz', text: 'Yaklaşan maçın 1 saat sonra başlıyor.', time: '5s', read: true },
-];
-
 export const Notifications: React.FC = () => {
   const { activeOverlay, setActiveOverlay, setActiveTab, setActiveProfileUserId, setActivePostId, showToast, notifications, markNotificationAsRead, t, accentColor } = useAppContext();
 

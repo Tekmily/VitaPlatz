@@ -18,33 +18,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Heart, Share2, Gift, ChevronLeft, Users, Send } from 'lucide-react';
-import { DEMO_USERS } from '@/types';
 import { Avatar, Button } from '../ui/UI';
 import { cn } from '@/lib/utils';
 import { useAppContext } from '@/context/AppContext';
-
-const LIVE_DATA = [
-  { id: 'l1', user: DEMO_USERS[5], title: 'Elite MMA Training', viewers: 1240, image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1920&q=80' },
-  { id: 'l2', user: DEMO_USERS[0], title: 'Morning Football Drills', viewers: 850, image: 'https://images.unsplash.com/photo-1551958219-acbc608c6377?auto=format&fit=crop&w=1920&q=80' },
-  { id: 'l3', user: DEMO_USERS[1], title: 'Basketball Skills Lab', viewers: 2100, image: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=1920&q=80' },
-  { id: 'l4', user: DEMO_USERS[2], title: 'Street Ball Session', viewers: 560, image: 'https://images.unsplash.com/photo-1519861531473-920036214751?auto=format&fit=crop&w=1920&q=80' },
-  { id: 'l5', user: DEMO_USERS[3], title: 'Tennis Pro Practice', viewers: 1100, image: 'https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?auto=format&fit=crop&w=1920&q=80' },
-  { id: 'l6', user: DEMO_USERS[4], title: 'Goalie Masterclass', viewers: 420, image: 'https://images.unsplash.com/photo-1510566337590-2fc1f21d0faa?auto=format&fit=crop&w=1920&q=80' },
-  { id: 'l7', user: DEMO_USERS[6], title: 'Dunk Contest Prep', viewers: 3200, image: 'https://images.unsplash.com/photo-1504450758481-7338eba7524a?auto=format&fit=crop&w=1920&q=80' },
-  { id: 'l8', user: DEMO_USERS[7], title: 'Heavy Bag Workout', viewers: 980, image: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1920&q=80' },
-  { id: 'l9', user: DEMO_USERS[8], title: 'Futsal Highlights', viewers: 1500, image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1920&q=80' },
-  { id: 'l10', user: DEMO_USERS[9], title: '3-Point Shootout', viewers: 2400, image: 'https://images.unsplash.com/photo-1505666287802-931dc83948e9?auto=format&fit=crop&w=1920&q=80' },
-  { id: 'l11', user: DEMO_USERS[10], title: 'Free Kick Practice', viewers: 750, image: 'https://images.unsplash.com/photo-1556056504-5c7696c4c28d?auto=format&fit=crop&w=1920&q=80' },
-  { id: 'l12', user: DEMO_USERS[11], title: 'Crossover King', viewers: 1800, image: 'https://images.unsplash.com/photo-1544919982-b61976f0ba43?auto=format&fit=crop&w=1920&q=80' },
-  { id: 'l13', user: DEMO_USERS[12], title: 'Speed & Agility', viewers: 620, image: 'https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=1920&q=80' },
-  { id: 'l14', user: DEMO_USERS[13], title: 'Vertical Jump Training', viewers: 1300, image: 'https://images.unsplash.com/photo-1518611012118-2969c6370238?auto=format&fit=crop&w=1920&q=80' },
-  { id: 'l15', user: DEMO_USERS[14], title: 'Match Day Warmup', viewers: 2800, image: 'https://images.unsplash.com/photo-1518091043644-c1d4457512c6?auto=format&fit=crop&w=1920&q=80' },
-  { id: 'l16', user: DEMO_USERS[15], title: 'Defensive Drills', viewers: 450, image: 'https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=1920&q=80' },
-  { id: 'l17', user: DEMO_USERS[16], title: 'Tactical Analysis', viewers: 320, image: 'https://images.unsplash.com/photo-1526232761682-d26e03ac148e?auto=format&fit=crop&w=1920&q=80' },
-  { id: 'l18', user: DEMO_USERS[17], title: 'Shooting Form Fix', viewers: 1600, image: 'https://images.unsplash.com/photo-1504450758481-7338eba7524a?auto=format&fit=crop&w=1920&q=80' },
-  { id: 'l19', user: DEMO_USERS[18], title: 'Freestyle Football', viewers: 4500, image: 'https://images.unsplash.com/photo-1551958219-acbc608c6377?auto=format&fit=crop&w=1920&q=80' },
-  { id: 'l20', user: DEMO_USERS[19], title: 'Late Night Hoops', viewers: 900, image: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=1920&q=80' },
-];
 
 const MOCK_MESSAGES = [
   { id: 1, user: 'Alex', text: 'Incredible skills! 🔥' },
@@ -54,10 +30,27 @@ const MOCK_MESSAGES = [
 ];
 
 export const Live: React.FC = () => {
-  const { setActiveOverlay } = useAppContext();
+  const { users } = useAppContext();
+  
+  const liveUsers = React.useMemo(() => {
+    return users.filter(u => u.isLive);
+  }, [users]);
+
+  // If no one is live visually, we can mock current users being live for demo purposes
+  const liveData = React.useMemo(() => {
+    const list = liveUsers.length > 0 ? liveUsers : users.slice(0, 5);
+    return list.map((user, idx) => ({
+      id: `live-${user.id}-${idx}`,
+      user,
+      title: `${user.name}'s Training`,
+      viewers: 1000 + (idx * 250),
+      image: user.avatar
+    }));
+  }, [liveUsers, users]);
+
   return (
     <div className="h-full w-full overflow-y-scroll snap-y snap-mandatory no-scrollbar bg-bg-primary relative" data-swipe-ignore="true">
-      {LIVE_DATA.map((live) => (
+      {liveData.map((live) => (
         <LiveItem key={live.id} live={live} />
       ))}
     </div>

@@ -1,3 +1,4 @@
+// © Yusuf Tekmil - All Rights Reserved
 /**
  * PURPOSE:
  * Uygulama genelinde değişmeyen sabit verileri (constants) barındırır.
@@ -9,8 +10,6 @@
  * CONTEXT:
  * Formlar, filtreleme menüleri, tema ayarları gibi bileşenlerde import edilerek kullanılır.
  */
-(window as any)._VITA_Y = 'Y';
-(window as any)._VITA_F = 'F';
 
 /**
  * PURPOSE:
@@ -61,6 +60,8 @@ export const SPORTS_DATA = [
   { id: 'Hapkido', name: 'Hapkido', emoji: '🥋', image: 'https://picsum.photos/seed/hapkido/800/600' },
 ];
 
+import { PresenceStatus } from './types';
+
 /**
  * PURPOSE:
  * Kullanıcının seçebileceği tema vurgu renklerini (Accent Colors) tanımlar.
@@ -81,3 +82,15 @@ export const THEME_COLORS = [
   { name: 'Emerald', color: '#10b981' },
   { name: 'Indigo', color: '#6366f1' }
 ];
+
+export const PRESENCE_CONFIG: Record<PresenceStatus, { label: string; emoji: string; color: string; animationClass: string }> = {
+  'online': { label: 'Çevrimiçi', emoji: '', color: '#10b981', animationClass: 'presence-pulse' },
+  'offline': { label: 'Dinleniyor', emoji: '💤', color: '#6b7280', animationClass: '' },
+  'busy': { label: 'Meşgul', emoji: '', color: '#ef4444', animationClass: '' },
+  'dnd': { label: 'Rahatsız Etmeyin', emoji: '⛔', color: '#dc2626', animationClass: '' },
+  'in-match': { label: 'Maçta', emoji: '⚽', color: '#f59e0b', animationClass: 'presence-bounce' },
+  'watching-reels': { label: 'Reels İzliyor', emoji: '📱', color: '#8b5cf6', animationClass: 'presence-pulse' },
+  'training': { label: 'Antrenmanda', emoji: '🏋️', color: '#3b82f6', animationClass: 'presence-pulse' },
+  'traveling': { label: 'Seyahatte', emoji: '✈️', color: '#06b6d4', animationClass: '' },
+  'looking-for-match': { label: 'Maç Arıyor', emoji: '🔍', color: '#5ca815', animationClass: 'presence-pulse' }
+};

@@ -1,3 +1,4 @@
+// © Yusuf Tekmil - All Rights Reserved
 /**
  * PURPOSE:
  * Uygulamanın ana akış (Feed) ekranını oluşturur.
@@ -17,7 +18,7 @@
 import React, { useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Heart, MessageCircle, Share2, Bookmark, MoreHorizontal, PlusSquare, Gift, UserPlus, UserCheck, Eye, Activity, Brain, Flame, Zap, Target, Trophy, History, Repeat, Pin, PinOff, Sparkles, Bell, Send, Plus, MapPin, Clock, Play } from 'lucide-react';
-import { Post, DEMO_USERS, DEMO_POSTS, DEMO_COURTS } from '@/types';
+import { Post } from '@/types';
 import { SPORT_ROLES } from '@/constants/roles';
 import { Avatar, Button } from '../ui/UI';
 import { StoryViewer } from '../StoryViewer/StoryViewer';
@@ -26,6 +27,8 @@ import { MediaPlayer } from '../MediaPlayer/MediaPlayer';
 import { MediaRenderer } from './MediaRenderer';
 import { cn, isVideoUrl, formatNumber } from '@/lib/utils';
 import { useAppContext } from '@/context/AppContext';
+
+import { FeedDistributor } from '@/core/content/pipeline';
 
 /**
  * PURPOSE:
@@ -38,10 +41,32 @@ import { useAppContext } from '@/context/AppContext';
  */
 export const Feed: React.FC = () => {
   const context = useAppContext();
-  const { showToast, setActiveTab, setActiveOverlay, activePostId, currentUser, posts, repostPost, togglePinPost, refreshFeed, accentColor, setPendingStoryMedia, setStartReelId } = context;
+  const { showToast, setActiveTab, setActiveOverlay, activePostId, currentUser, posts, users, repostPost, togglePinPost, refreshFeed, accentColor, setPendingStoryMedia, setStartReelId } = context;
   const t = context.t;
   const [selectedStoryUser, setSelectedStoryUser] = React.useState<any | null>(null);
-  const stories = DEMO_USERS.filter(u => u.hasStory || u.isLive);
+  const stories = React.useMemo(() => {
+    let rawStories = (users || []).filter(u => u.hasStory || u.isLive);
+    
+    return rawStories.sort((a, b) => {
+      const aFollowed = (currentUser?.following || []).includes(a.id) || (currentUser?.followedClubs || []).includes(a.id);
+      const bFollowed = (currentUser?.following || []).includes(b.id) || (currentUser?.followedClubs || []).includes(b.id);
+      
+      // Live overrides normal stories
+      if (a.isLive && !b.isLive) return -1;
+      if (!a.isLive && b.isLive) return 1;
+
+      // Followed overrides non-followed
+      if (aFollowed && !bFollowed) return -1;
+      if (!aFollowed && bFollowed) return 1;
+
+      // Viewers
+      if (a.isLive && b.isLive) {
+        return (b.viewerCount || 0) - (a.viewerCount || 0);
+      }
+
+      return 0; // Default fallback
+    });
+  }, [currentUser]);
   const listRef = useRef<any>(null);
   const shouldReduceMotion = useReducedMotion();
 
@@ -65,31 +90,29 @@ export const Feed: React.FC = () => {
    */
   const sortedPosts = React.useMemo(() => {
     if (!posts) return [];
-    return [...posts].sort((a, b) => {
+    
+    // Pass user follows to the algorithm
+    const feed = FeedDistributor.getFeedForUser(
+      currentUser.id, 
+      posts, 
+      currentUser.following || [], 
+      currentUser.followedClubs || []
+    );
+
+    // Keep the pins functionally active
+    return feed.sort((a: Post, b: Post) => {
       // First priority: Pinned posts
       if (a.isPinned && !b.isPinned) return -1;
       if (!a.isPinned && b.isPinned) return 1;
 
-      const parseTime = (ts: string) => {
-        if (!ts || ts === 'Now' || ts === 'Şimdi') return 0;
-        const match = ts.match(/(\d+)\s*(h|d|w|m|y)/);
-        if (!match) return 999999;
-        const val = parseInt(match[1]);
-        const unit = match[2];
-        if (unit === 'h') return val;
-        if (unit === 'd') return val * 24;
-        if (unit === 'w') return val * 24 * 7;
-        if (unit === 'm') return val * 24 * 30;
-        if (unit === 'y') return val * 24 * 365;
-        return val;
-      };
-      return parseTime(b.timestamp) - parseTime(a.timestamp);
+      return 0; // The algorithm has already sorted the rest by score
     });
-  }, [posts]);
+  }, [posts, currentUser.following, currentUser.followedClubs, currentUser.id]);
 
-  // Reels injection system removed to keep main feed focused on Posts and Long Videos
+
+
   const { mainFeed, pureReels } = React.useMemo(() => {
-    const purePosts = sortedPosts.filter(p => p.type !== 'reel');
+    const purePosts = sortedPosts.filter(p => !p.type || p.type === 'post');
     const pureReelsList = sortedPosts.filter(p => p.type === 'reel');
     
     return { mainFeed: purePosts, pureReels: pureReelsList };
@@ -120,10 +143,10 @@ export const Feed: React.FC = () => {
           {/* Create Story Button */}
           <motion.div 
             className="flex flex-col items-center gap-2 shrink-0 ml-2"
-            initial={shouldReduceMotion ? { opacity: 1, scale: 1, filter: 'blur(0px)' } : { opacity: 0, scale: 0.5, filter: 'blur(4px)' }}
-            whileInView={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-            viewport={{ once: false, margin: "0px -20px 0px -20px" }}
-            transition={{ duration: shouldReduceMotion ? 0 : 0.4, type: "spring", bounce: 0.3 }}
+            initial={{ opacity: 0, scale: 0.9 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true, margin: "50px" }}
+            transition={{ duration: 0.2 }}
           >
             <div 
               onClick={() => {
@@ -147,10 +170,10 @@ export const Feed: React.FC = () => {
               <motion.div 
                 key={user.id} 
                 className="flex flex-col items-center gap-2 shrink-0"
-                initial={shouldReduceMotion ? { opacity: 1, scale: 1, filter: 'blur(0px)' } : { opacity: 0, scale: 0.5, filter: 'blur(4px)' }}
-                whileInView={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-                viewport={{ once: false, margin: "0px -20px 0px -20px" }}
-                transition={{ duration: shouldReduceMotion ? 0 : 0.4, type: "spring", bounce: 0.3 }}
+                initial={{ opacity: 0, scale: 0.9 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true, margin: "50px" }}
+                transition={{ duration: 0.2 }}
               >
                 <div 
                   className="w-16 h-16 cut-corner p-[2px] bg-gradient-to-tr from-red-600 to-orange-500 cursor-pointer hover:scale-105 transition-transform relative group live-pulse"
@@ -188,10 +211,10 @@ export const Feed: React.FC = () => {
               <motion.div 
                 key={user.id} 
                 className="flex flex-col items-center gap-2 shrink-0"
-                initial={shouldReduceMotion ? { opacity: 1, scale: 1, filter: 'blur(0px)' } : { opacity: 0, scale: 0.5, filter: 'blur(4px)' }}
-                whileInView={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-                viewport={{ once: false, margin: "0px -20px 0px -20px" }}
-                transition={{ duration: shouldReduceMotion ? 0 : 0.4, type: "spring", bounce: 0.3 }}
+                initial={{ opacity: 0, scale: 0.9 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true, margin: "50px" }}
+                transition={{ duration: 0.2 }}
               >
                 <div 
                   className="w-16 h-16 cut-corner p-[2px] cursor-pointer hover:scale-105 transition-transform relative group"
@@ -253,7 +276,7 @@ export const Feed: React.FC = () => {
                       preload="metadata"
                     />
                     <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/80 to-transparent">
-                       <p className="text-[10px] font-bold text-white truncate">{DEMO_USERS.find(u => u.id === post.userId)?.name}</p>
+                       <p className="text-[10px] font-bold text-white truncate">{users.find(u => u.id === post.authorId)?.name}</p>
                     </div>
                   </div>
                ))}
@@ -268,10 +291,10 @@ export const Feed: React.FC = () => {
                 key={post.id} 
                 className="break-inside-avoid mb-4"
                 style={{ contentVisibility: 'auto', containIntrinsicSize: '0 500px' }}
-                initial={shouldReduceMotion ? { opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' } : { opacity: 0, scale: 0.8, y: 50, filter: 'blur(10px)' }}
-                whileInView={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
-                viewport={{ once: false, margin: "-10% 0px -10% 0px" }}
-                transition={{ duration: shouldReduceMotion ? 0 : 0.5, type: "spring", bounce: 0.2 }}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "100px" }}
+                transition={{ duration: 0.3 }}
               >
                 <PostCard post={post} />
               </motion.div>
@@ -312,8 +335,8 @@ export const Feed: React.FC = () => {
  */
 const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
   if (!post) return null;
-  const { setActiveTab, setActiveSheet, showToast, currentUser, followUser, unfollowUser, savePost, setActiveProfileUserId, setIsMessageWindowOpen, setPendingStoryMedia, setActiveOverlay, accentColor, t, repostPost, likePost, setActivePostId, togglePinPost, setStartReelId } = useAppContext();
-  const user = DEMO_USERS.find(u => u.id === post.userId) || DEMO_USERS[0];
+  const { setActiveTab, setActiveSheet, showToast, currentUser, users, followUser, unfollowUser, savePost, setActiveProfileUserId, setIsMessageWindowOpen, setPendingStoryMedia, setActiveOverlay, accentColor, t, repostPost, likePost, setActivePostId, togglePinPost, setStartReelId } = useAppContext();
+  const user = users.find(u => u.id === post.authorId) || users[0];
   const roleInfo = SPORT_ROLES[user.branch]?.find(r => r.name === user.sportRole);
   const [isCommentsExpanded, setIsCommentsExpanded] = React.useState(false);
   const [isSharesExpanded, setIsSharesExpanded] = React.useState(false);
@@ -416,7 +439,7 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
         <div className="px-4 pt-3 pb-1 flex items-center gap-2 text-text-primary/40">
           <Repeat size={14} />
           <span className="text-[10px] font-bold">
-            {DEMO_USERS.find(u => u.id === post.originalAuthorId)?.name} tarafından paylaşılan gönderiyi yeniden paylaştı
+            {users.find(u => u.id === post.originalAuthorId)?.name} tarafından paylaşılan gönderiyi yeniden paylaştı
           </span>
         </div>
       )}
@@ -462,7 +485,7 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
           </div>
         </div>
         <div className="flex items-center gap-1">
-          {post.userId === currentUser.id && (
+          {post.authorId === currentUser.id && (
             <Button 
               variant="ghost" 
               size="icon" 
@@ -622,7 +645,7 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
                 <span className="text-[10px] font-black uppercase tracking-widest text-text-primary/60">Yeniden Paylaşanlar</span>
               </div>
               {post.repostedBy.map((userId, idx) => {
-                const repostUser = DEMO_USERS.find(u => u.id === userId);
+                const repostUser = users.find(u => u.id === userId);
                 if (!repostUser) return null;
                 return (
                   <motion.div 
@@ -640,7 +663,7 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
                         </div>
                       </div>
                       <div className="flex flex-col">
-                        <span className="text-[11px] font-bold text-white">@{repostUser.id}</span>
+                        <span className="text-[11px] font-bold text-white">@{repostUser.username || repostUser.id}</span>
                         <span className="text-[9px] text-white/40">{repostUser.name}</span>
                       </div>
                     </div>

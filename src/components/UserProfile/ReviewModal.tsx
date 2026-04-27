@@ -53,7 +53,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ targetUserId, targetUs
       <motion.div
         initial={{ scale: 0.9, opacity: 0, y: 20 }}
         animate={{ scale: 1, opacity: 1, y: 0 }}
-        className="w-full max-w-md bg-bg-secondary border border-white/10 rounded-3xl shadow-2xl overflow-hidden"
+        className="w-full max-w-md bg-transparent border border-white/10 rounded-3xl shadow-2xl overflow-hidden backdrop-blur-md"
       >
         <div className="p-6 border-b border-white/5 flex items-center justify-between bg-white/5">
           <div className="flex items-center gap-3">
