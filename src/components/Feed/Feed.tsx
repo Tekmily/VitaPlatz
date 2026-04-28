@@ -118,9 +118,9 @@ export const Feed: React.FC = () => {
     // Create special items
     const specialItems: Post[] = [
       {
-        id: 'special-video-ad',
+        id: 'long-video-1',
         authorId: 'system',
-        type: 'post',
+        type: 'longVideo',
         visibility: 'public',
         content: 'Uzun Video Başlığı',
         media: 'https://www.w3schools.com/html/mov_bbb.mp4',
@@ -134,10 +134,10 @@ export const Feed: React.FC = () => {
         views: 0,
         likedBy: [],
         repostedBy: [],
-        isAd: true
+        isAd: false
       },
       {
-        id: 'special-text-ad',
+        id: 'regular-text-post',
         authorId: 'system',
         type: 'post',
         visibility: 'public',
@@ -151,7 +151,7 @@ export const Feed: React.FC = () => {
         likedBy: [],
         repostedBy: [],
         timestamp: 'Şimdi',
-        isAd: true
+        isAd: false
       }
     ] as any; // Cast to any to skip extensive field requirements
 
@@ -379,25 +379,6 @@ export const Feed: React.FC = () => {
  * - Performans için `React.memo` ile sarmalanmıştır (sadece proplar değiştiğinde yeniden render edilir).
  */
 const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
-  if (post.isAd) {
-    return (
-       <div className="logo-style-card !p-4 bg-gradient-to-br from-indigo-900/50 to-purple-900/50 border-white/10 overflow-hidden">
-            <h3 className="text-sm font-black uppercase tracking-widest text-white/90 mb-2">{post.id === 'special-video-ad' ? 'Özel Video' : 'Özel İçerik'}</h3>
-            {post.mediaType === 'video' ? (
-              <MediaPlayer 
-                  url={post.media!}
-                  title={post.content}
-                  subtitle="Bu harika bir içerik."
-                  className="w-full rounded-xl mb-4"
-                  autoPlay={false}
-              />
-            ) : null}
-            <p className="text-text-primary/70 text-sm mt-2">
-              {post.content}
-            </p>
-       </div>
-    );
-  }
   if (!post) return null;
   const { setActiveTab, setActiveSheet, showToast, currentUser, users, followUser, unfollowUser, savePost, setActiveProfileUserId, setIsMessageWindowOpen, setPendingStoryMedia, setActiveOverlay, accentColor, t, repostPost, likePost, setActivePostId, togglePinPost, setStartReelId } = useAppContext();
   const user = users.find(u => u.id === post.authorId) || users[0];
@@ -425,6 +406,37 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
 
   const [fireCount, setFireCount] = React.useState(fireCountBase);
   const [isFired, setIsFired] = React.useState(false);
+
+  const [isMenuOpen, setIsMenuOpen] = React.useState(false);
+  const menuRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setIsMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const handleAction = (action: string) => {
+    setIsMenuOpen(false);
+    switch(action) {
+        case 'edit':
+            showToast('Düzenleme özellikleri aktif edildi.');
+            break;
+        case 'delete':
+            showToast('Gönderi silindi.');
+            break;
+        case 'save':
+            handleBookmark();
+            break;
+        case 'report':
+            showToast('Gönderi bildirildi.');
+            break;
+    }
+  };
 
   const isFollowing = currentUser?.following?.includes(user.id);
   const isSaved = currentUser?.savedPosts?.includes(post.id);
@@ -548,7 +560,7 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
             <span className="text-xs text-text-primary/40">@{user.username} • {post.timestamp}</span>
           </div>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 relative" ref={menuRef}>
           {post.authorId === currentUser.id && (
             <Button 
               variant="ghost" 
@@ -564,10 +576,19 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
             variant="ghost" 
             size="icon" 
             className="text-text-primary/40 hover:text-text-primary" 
-            onClick={() => showToast('Menü')}
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
           >
             <MoreHorizontal size={20} />
           </Button>
+          
+          {isMenuOpen && (
+            <div className="absolute right-0 top-10 z-50 w-32 bg-sidebar border border-text-sidebar/10 rounded-xl shadow-2xl p-1 backdrop-blur-md">
+                <button onClick={() => handleAction('edit')} className="w-full text-left text-xs font-bold text-text-primary hover:bg-text-sidebar/10 p-2 rounded-lg transition-colors">Düzenle</button>
+                <button onClick={() => handleAction('delete')} className="w-full text-left text-xs font-bold text-red-400 hover:bg-red-400/10 p-2 rounded-lg transition-colors">Sil</button>
+                <button onClick={() => handleAction('save')} className="w-full text-left text-xs font-bold text-text-primary hover:bg-text-sidebar/10 p-2 rounded-lg transition-colors">Kaydet</button>
+                <button onClick={() => handleAction('report')} className="w-full text-left text-xs font-bold text-text-primary hover:bg-text-sidebar/10 p-2 rounded-lg transition-colors">Bildir</button>
+            </div>
+          )}
         </div>
       </div>
 

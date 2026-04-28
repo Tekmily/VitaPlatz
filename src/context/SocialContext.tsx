@@ -91,8 +91,37 @@ export const SocialProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     if (currentUser?.id) {
        DataRepository.getNotifications(currentUser.id).then(setNotifications).catch(console.error);
        DataRepository.getChats(currentUser.id).then(setChatList).catch(console.error);
+    } else {
+        // Sanal veriler
+        const mockNotifs = Array.from({ length: 10 }, (_, i) => ({
+            id: i,
+            text: `Bildirim içeriği ${i + 1}`,
+            type: i % 2 === 0 ? 'like' : 'comment',
+            user: 'Kullanıcı ' + (i + 1),
+            read: false,
+            time: '1h'
+        }));
+        setNotifications(mockNotifs);
+
+        const mockChats = Array.from({ length: 10 }, (_, i) => ({
+            id: i,
+            name: 'Kullanıcı ' + (i + 1),
+            lastMessage: `Mesaj içeriği ${i + 1}`,
+            unread: 1,
+            time: 'Şimdi'
+        }));
+        setChatList(mockChats);
     }
   }, [currentUser?.id]);
+
+  // Sanal veri güncelleme (kontrol yapısı)
+  useEffect(() => {
+      const interval = setInterval(() => {
+          setNotifications(prev => prev.map((n, i) => i === 0 ? {...n, read: false} : n)); // basit kontrol
+          setChatList(prev => prev.map((c, i) => i === 0 ? {...c, unread: c.unread + 1} : c));
+      }, 5000);
+      return () => clearInterval(interval);
+  }, []);
 
   const addXp = useCallback((amount: number) => {
     setCurrentUser((prev: any) => ({ ...prev, xp: (prev.xp || 0) + amount }));

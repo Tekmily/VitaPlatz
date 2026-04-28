@@ -107,23 +107,29 @@ export const Sidebar: React.FC = () => {
         isSidebarCollapsed ? "w-20" : "w-64"
       )}>
         <div className="relative flex flex-col pt-6 px-4 shrink-0 overflow-hidden">
-          {/* Creative Toggle Button */}
+          {/* Creative Toggle Button - Top Left corner */}
           <button
             onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-            className="absolute right-2 top-[32px] z-50 w-[23px] h-[30px] cut-corner flex items-center justify-center backdrop-blur-xl bg-text-sidebar/10 border border-text-sidebar/20 text-text-sidebar shadow-xl hover:bg-text-sidebar/20 transition-all group"
-            style={{ clipPath: 'polygon(100% 0%, 0% 15%, 0% 85%, 100% 100%)' }}
+            className="absolute top-0 left-0 z-50 w-[30px] h-[30px] cut-corner flex items-center justify-center border shadow-xl hover:opacity-90 transition-all group shrink-0"
+            style={{ 
+              clipPath: 'polygon(0% 0%, 100% 0%, 0% 100%)',
+              backgroundColor: accentColor,
+              borderColor: accentColor,
+              color: 'white'
+            }}
           >
             <motion.div
               animate={{ rotate: isSidebarCollapsed ? 180 : 0 }}
-              className="group-hover:scale-110 transition-transform"
+              className="group-hover:scale-110 transition-transform -translate-x-[2px] -translate-y-[2px]"
             >
-              <ChevronLeft size={14} />
+              <ChevronLeft size={18} strokeWidth={3} />
             </motion.div>
           </button>
 
+          {/* Logo container - offset to not overlap with triangle button */}
           <div 
             className={cn(
-              "flex items-center gap-3 bg-transparent cursor-pointer transition-all duration-300 group",
+              "flex items-center gap-3 bg-transparent cursor-pointer transition-all duration-300 group ml-2",
               isSidebarCollapsed ? "justify-center mb-6" : "mb-8 px-2"
             )}
             onClick={() => {
@@ -132,7 +138,7 @@ export const Sidebar: React.FC = () => {
             }}
           >
             <div 
-              className="w-[55px] min-w-[55px] h-[45px] cut-corner flex items-center justify-center font-display text-3xl text-black shrink-0 transition-all group-hover:shadow-[0_0_20px_var(--accent-color)]" 
+              className="w-[45px] min-w-[45px] h-[36px] cut-corner flex items-center justify-center font-display text-xl text-black shrink-0 transition-all group-hover:shadow-[0_0_20px_var(--accent-color)]" 
               style={{ backgroundColor: accentColor, '--accent-color': accentColor } as any}
             >
               V
@@ -143,8 +149,8 @@ export const Sidebar: React.FC = () => {
                 animate={{ opacity: 1, x: 0 }}
                 className="flex items-center gap-1 overflow-hidden"
               >
-                <span className="font-display text-3xl tracking-wider" style={{ color: accentColor }}>VITA</span>
-                <span className="font-display text-3xl tracking-wider text-text-sidebar">PLATZ</span>
+                <span className="font-display text-xl tracking-wider" style={{ color: accentColor }}>VITA</span>
+                <span className="font-display text-xl tracking-wider text-text-sidebar">PLATZ</span>
               </motion.div>
             )}
           </div>
@@ -473,7 +479,7 @@ export const Topbar: React.FC = () => {
    * WHY:
    * Ensures the live ticker displays all relevant match data.
    */
-  const tickerMatches = matches; // Show all matches as requested
+  const tickerMatches = matches.filter(m => m.status === 'live'); // Show only live matches
   
   return (
     <header className={cn(
@@ -483,19 +489,19 @@ export const Topbar: React.FC = () => {
       <div className="h-16 flex items-center justify-between px-4 md:px-6">
         {/* Mobile Logo */}
         <div 
-          className="md:hidden flex items-center cursor-pointer ml-[3%]"
+          className="md:hidden flex items-center cursor-pointer ml-2"
           onClick={() => {
             setActiveTab(0);
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
         >
           <div className="flex items-center gap-1.5">
-            <div className="w-[45px] h-[35px] cut-corner flex items-center justify-center font-display text-lg text-black shadow-lg" style={{ backgroundColor: accentColor, boxShadow: `0 0 15px ${accentColor}4d` }}>
+            <div className="w-[36px] h-[27px] cut-corner flex items-center justify-center font-display text-sm text-black shadow-lg" style={{ backgroundColor: accentColor, boxShadow: `0 0 15px ${accentColor}4d` }}>
               V
             </div>
             <div className="flex items-baseline gap-0.5">
-              <span className="font-display text-lg tracking-tighter" style={{ color: accentColor }}>VITA</span>
-              <span className="font-display text-lg tracking-tighter text-text-sidebar opacity-80">PLATZ</span>
+              <span className="font-display text-sm tracking-tighter" style={{ color: accentColor }}>VITA</span>
+              <span className="font-display text-sm tracking-tighter text-text-sidebar opacity-80">PLATZ</span>
             </div>
           </div>
         </div>
@@ -507,7 +513,7 @@ export const Topbar: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 ml-auto justify-end shrink-0">
+        <div className="flex items-center gap-4 ml-auto justify-end shrink-0">
           <Button 
             variant="ghost" 
             size="icon" 
@@ -531,7 +537,7 @@ export const Topbar: React.FC = () => {
           >
             <MessageSquare size={18} />
             {chatList.reduce((sum, chat) => sum + chat.unread, 0) > 0 && (
-              <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full text-[10px] flex items-center justify-center text-black font-bold border-2 border-bg-primary">
+              <span className="absolute -top-1 -right-1 w-4 h-4 bg-yellow-500 rounded-full text-[10px] flex items-center justify-center text-black font-bold border-2 border-bg-primary">
                 {chatList.reduce((sum, chat) => sum + chat.unread, 0)}
               </span>
             )}
@@ -553,56 +559,35 @@ export const Topbar: React.FC = () => {
         </div>
         <div className="absolute left-0 top-0 bottom-0 w-24 z-10 pointer-events-none" style={{ background: `linear-gradient(to right, ${accentColor}, transparent)` }} />
         <motion.div 
-          className="flex gap-8 whitespace-nowrap pl-24"
-          animate={{ x: [0, -4000] }}
+          className="flex gap-8 whitespace-nowrap"
+          animate={{ x: ["100%", "-100%"] }}
           transition={{ duration: 120, repeat: Infinity, ease: "linear" }}
           data-swipe-ignore="true"
         >
-          {tickerMatches.map(m => (
-            <div 
-              key={m.id} 
-              className="flex items-center gap-3 text-[10px] font-bold cursor-pointer transition-colors group"
-              onClick={() => {
-                setActiveTab(5);
-                setActiveMatchId(m.id);
-              }}
-              style={{ '--hover-color': accentColor } as any}
-            >
-              <span className="uppercase tracking-widest opacity-80" style={{ color: accentColor }}>[{m.sport}]</span>
-              <span>{m.teamA.logo} {m.teamA.name}</span>
-              <span className={cn("transition-transform", m.status === 'live' ? "group-hover:scale-110" : "text-text-sidebar/60")} style={m.status === 'live' ? { color: accentColor } : {}}>
-                {m.status === 'upcoming' ? 'VS' : `${m.teamA.score} - ${m.teamB.score}`}
-              </span>
-              <span>{m.teamB.name} {m.teamB.logo}</span>
-              <span className={cn(m.status === 'live' ? "text-red-500 animate-pulse" : "text-text-sidebar/40")}>
-                {m.status === 'live' ? `${m.minute}'` : m.timestamp}
-              </span>
-              <div className="w-1 h-1 rounded-full bg-text-sidebar/20 mx-2" />
-            </div>
-          ))}
-          {/* Duplicate for loop */}
-          {tickerMatches.map(m => (
-            <div 
-              key={`${m.id}-dup`} 
-              className="flex items-center gap-3 text-[10px] font-bold cursor-pointer transition-colors group"
-              onClick={() => {
-                setActiveTab(5);
-                setActiveMatchId(m.id);
-              }}
-              style={{ '--hover-color': accentColor } as any}
-            >
-              <span className="uppercase tracking-widest opacity-80" style={{ color: accentColor }}>[{m.sport}]</span>
-              <span>{m.teamA.logo} {m.teamA.name}</span>
-              <span className={cn("transition-transform", m.status === 'live' ? "group-hover:scale-110" : "text-text-sidebar/60")} style={m.status === 'live' ? { color: accentColor } : {}}>
-                {m.status === 'upcoming' ? 'VS' : `${m.teamA.score} - ${m.teamB.score}`}
-              </span>
-              <span>{m.teamB.name} {m.teamB.logo}</span>
-              <span className={cn(m.status === 'live' ? "text-red-500 animate-pulse" : "text-text-sidebar/40")}>
-                {m.status === 'live' ? `${m.minute}'` : m.timestamp}
-              </span>
-              <div className="w-1 h-1 rounded-full bg-text-sidebar/20 mx-2" />
-            </div>
-          ))}
+          <div className="flex gap-8">
+            {tickerMatches.map(m => (
+              <div 
+                key={m.id} 
+                className="flex items-center gap-3 text-[10px] font-bold cursor-pointer transition-colors group"
+                onClick={() => {
+                  setActiveTab(5);
+                  setActiveMatchId(m.id);
+                }}
+                style={{ '--hover-color': accentColor } as any}
+              >
+                <span className="uppercase tracking-widest opacity-80" style={{ color: accentColor }}>[{m.sport}]</span>
+                <span>{m.teamA.logo} {m.teamA.name}</span>
+                <span className={cn("transition-transform", m.status === 'live' ? "group-hover:scale-110" : "text-text-sidebar/60")} style={m.status === 'live' ? { color: accentColor } : {}}>
+                  {m.status === 'upcoming' ? 'VS' : `${m.teamA.score} - ${m.teamB.score}`}
+                </span>
+                <span>{m.teamB.name} {m.teamB.logo}</span>
+                <span className={cn(m.status === 'live' ? "text-red-500 animate-pulse" : "text-text-sidebar/40")}>
+                  {m.status === 'live' ? `${m.minute}'` : m.timestamp}
+                </span>
+                <div className="w-1 h-1 rounded-full bg-text-sidebar/20 mx-2" />
+              </div>
+            ))}
+          </div>
         </motion.div>
       </div>
     </header>

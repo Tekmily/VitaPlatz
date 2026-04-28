@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { Flame, Clock, MapPin } from 'lucide-react';
+import { Flame, Clock, MapPin, Users } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 
 export const LastMinuteDealsMarquee: React.FC = () => {
@@ -9,6 +9,7 @@ export const LastMinuteDealsMarquee: React.FC = () => {
   // Generate some fake deals from courts
   const deals = courts.slice(0, 8).map((court, index) => ({
     id: `deal-${index}`,
+    type: 'deal',
     courtId: court.id,
     courtName: court.name,
     location: court.location,
@@ -17,41 +18,67 @@ export const LastMinuteDealsMarquee: React.FC = () => {
     price: court.price,
   }));
 
-  const handleDealClick = (courtId: string) => {
-    setActiveTab(5); // Courts tab
+  const missingSquads = courts.slice(8, 12).map((court, index) => ({
+    id: `squad-${index}`,
+    type: 'squad',
+    courtId: court.id,
+    courtName: court.name,
+    location: court.location,
+    needed: [1, 2, 3, 1][index % 4],
+  }));
+
+  const allItems = [...deals, ...missingSquads];
+
+  const handleItemClick = (courtId: string, type: string) => {
+    setActiveTab(6); // Courts tab is usually 6 based on Sidebar
     setActiveCourtId(courtId);
-    setCourtModalMode('booking');
+    setCourtModalMode(type === 'deal' ? 'booking' : 'details');
   };
 
   return (
-    <div className="w-full bg-orange-950/20 py-1.5 overflow-hidden relative rounded-full" style={{ 
+    <div className="w-full bg-orange-950/20 py-1.5 relative rounded-full" style={{ 
       maskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)',
       WebkitMaskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)'
     }}>
       <motion.div 
         className="flex gap-4 whitespace-nowrap"
         animate={{ x: ["100%", "-100%"] }}
-        transition={{ repeat: Infinity, duration: 35, ease: "linear" }}
+        transition={{ repeat: Infinity, duration: 45, ease: "linear" }}
       >
-        {deals.map((deal) => (
+        {allItems.map((item) => (
           <div 
-            key={deal.id} 
-            onClick={() => handleDealClick(deal.courtId)}
-            className="flex items-center gap-2 bg-orange-800 border border-orange-600/50 px-3 py-1.5 rounded-md shrink-0 cursor-pointer hover:bg-orange-700 transition-all shadow-lg hover:scale-105 active:scale-95"
+            key={item.id} 
+            className="flex items-center gap-1 group/item"
           >
-            <Flame size={14} className="text-orange-300 animate-pulse" />
-            <span className="text-xs font-bold text-white">{deal.courtName}</span>
-            <div className="flex items-center gap-1 text-white/70 border-l border-white/20 pl-2 ml-1">
-              <MapPin size={10} />
-              <span className="text-[10px]">{deal.location}</span>
+            <div 
+              onClick={() => handleItemClick(item.courtId, (item as any).type)}
+              className="flex items-center gap-1 cursor-pointer hover:text-orange-300 transition-colors"
+            >
+              {(item as any).type === 'deal' ? (
+                <>
+                  <Flame size={12} className="text-orange-400" />
+                  <span className="text-xs font-bold text-white">
+                    {item.courtName} - {item.location} | {(item as any).time} | %{(item as any).discount} İndirim
+                  </span>
+                </>
+              ) : (
+                <>
+                  <Users size={12} className="text-blue-400" />
+                  <span className="text-xs font-bold text-white">
+                     {item.courtName} | {(item as any).needed} Oyuncu Eksik
+                  </span>
+                </>
+              )}
             </div>
-            <div className="flex items-center gap-1 text-white/70 border-l border-white/20 pl-2 ml-1">
-              <Clock size={10} />
-              <span className="text-[10px]">{deal.time}</span>
+            
+            {/* Menu dropdown */}
+            <div className="relative">
+              <button className="text-white/50 hover:text-white px-2">...</button>
+              <div className="absolute hidden group-hover/item:flex flex-col bg-bg-sidebar border border-text-sidebar/10 rounded-md p-1 shadow-xl z-50">
+                 <button onClick={() => { setCourtModalMode('details'); setActiveCourtId(item.courtId); setActiveTab(6); }} className="text-[10px] text-left hover:text-orange-400 px-2 py-1">Düzenle</button>
+                 <button onClick={() => console.log('Sil')} className="text-[10px] text-left hover:text-red-400 px-2 py-1">Sil</button>
+              </div>
             </div>
-            <span className="text-[10px] text-white font-black bg-white/20 px-2 py-0.5 rounded ml-1">
-              %{deal.discount} İndirim
-            </span>
           </div>
         ))}
       </motion.div>
