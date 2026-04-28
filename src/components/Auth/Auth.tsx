@@ -238,32 +238,48 @@ export const Auth: React.FC = () => {
   };
 
   const TestCredentials = () => (
-    <div className="mt-8 p-4 bg-white/5 rounded-2xl border border-white/5">
-      <h3 className="text-[10px] font-black text-white/20 uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
-        <ShieldCheck size={14} /> Test Hesapları
+    <div className="mt-8 p-6 bg-white/5 rounded-3xl border border-white/5 backdrop-blur-md">
+      <h3 className="text-[10px] font-black text-white/20 uppercase tracking-[0.2em] mb-6 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+           <ShieldCheck size={14} className="text-lime-primary" /> Test Erişim Anahtarları
+        </div>
+        <span className="text-[8px] opacity-40 font-bold italic">PRO Sürüm v2.0</span>
       </h3>
-      <div className="space-y-3 max-h-[300px] overflow-y-auto pr-2 no-scrollbar">
+      <div className="space-y-2 max-h-[350px] overflow-y-auto pr-3 custom-scrollbar">
         {VIRTUAL_DB.users.map(cred => (
-          <div key={cred.email} className="flex flex-col gap-1 p-2 hover:bg-white/5 rounded-xl border border-transparent hover:border-white/5 transition-all group">
+          <div 
+            key={cred.email} 
+            className="group relative flex flex-col gap-1.5 p-3.5 bg-black/20 hover:bg-white/5 rounded-2xl border border-white/5 hover:border-white/10 transition-all duration-300 cursor-pointer"
+            onClick={() => {
+              setEmail(cred.email);
+              setPassword(cred.password);
+              showToast(`${cred.name} bilgileri yüklendi.`);
+            }}
+          >
             <div className="flex justify-between items-center">
-               <span className="text-[10px] font-bold text-white/60">{cred.name || cred.role}</span>
-               <button 
-                 onClick={() => {
-                   setEmail(cred.email);
-                   setPassword(cred.password);
-                   showToast('Bilgiler kopyalandı.');
-                 }}
-                 className="text-[9px] px-2 py-1 bg-white/5 hover:bg-white/10 rounded font-black text-white/40 group-hover:text-white transition-colors"
-               >
-                 DOLDUR
-               </button>
+               <div className="flex flex-col">
+                  <span className="text-[10px] font-bold text-white/80 group-hover:text-white transition-colors">
+                    {cred.name}
+                  </span>
+                  <span className="text-[8px] font-black uppercase tracking-wider text-lime-primary/60">
+                    {cred.appRole || cred.role}
+                  </span>
+               </div>
+               <div className="flex items-center gap-2">
+                 <div className="text-[8px] font-black px-2 py-0.5 rounded-full bg-white/5 border border-white/5 group-hover:bg-lime-primary group-hover:text-black transition-all">
+                    DOLDUR
+                 </div>
+               </div>
             </div>
-            <div className="flex justify-between text-[9px]">
-              <span className="text-white/30 truncate mr-2">{cred.email}</span>
-              <span className="font-bold shrink-0" style={{ color: accentColor }}>{cred.password}</span>
+            <div className="flex justify-between text-[9px] mt-1">
+              <span className="text-white/20 group-hover:text-white/40 transition-colors truncate">{cred.email}</span>
+              <span className="font-mono text-white/40 tracking-tighter shrink-0">{cred.password}</span>
             </div>
           </div>
         ))}
+      </div>
+      <div className="mt-4 pt-4 border-t border-white/5 text-center">
+        <p className="text-[8px] font-bold text-white/20 uppercase tracking-widest">Geliştirici Modu: Tüm yetkiler sanal ortamda tanımlanmıştır.</p>
       </div>
     </div>
   );
@@ -843,9 +859,9 @@ export const Auth: React.FC = () => {
                           <p className="text-[10px] text-white/60">{group.description}</p>
                         </div>
                         <div className="grid grid-cols-2 gap-3">
-                          {filteredRoles.map((r) => (
+                          {filteredRoles.map((r, i) => (
                             <div 
-                              key={r.name}
+                              key={`${key}-${r.name}-${i}`}
                               onClick={() => setAccountRole(r.name)}
                               className={cn(
                                 'relative aspect-video rounded-xl overflow-hidden cursor-pointer transition-all duration-300 group',

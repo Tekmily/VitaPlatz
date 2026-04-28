@@ -3,7 +3,7 @@ import { useUI, useAuth, useSettings, useSocial, useData } from '@/context/AppCo
 import { 
   Trophy, Calendar, Users, Activity, DollarSign, User, LogOut, 
   MapPin, Zap, Shield, Target, Plus, Search, Filter, LayoutGrid,
-  BarChart3, PieChart, MessageSquare, Clock, Globe
+  BarChart3, PieChart, MessageSquare, Clock, Globe, TrendingUp
 } from 'lucide-react';
 import { UserProfile } from '../../UserProfile/UserProfile';
 import { Avatar, Button, Badge } from '../../ui/UI';

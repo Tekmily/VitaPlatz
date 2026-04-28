@@ -153,8 +153,8 @@ export const ExpertPanel: React.FC = () => {
               {matches.slice(0, 3).map(m => (
                 <div key={m.id} className="flex items-center justify-between p-4 bg-black/40 rounded-2xl border border-white/5 group hover:border-yellow-500/40 transition-all">
                    <div>
-                      <div className="text-xs font-bold uppercase tracking-tight">{m.homeTeam} vs {m.awayTeam}</div>
-                      <div className="text-[9px] font-black text-white/20 uppercase mt-0.5">{m.competition} • TOMORROW 20:00</div>
+                      <div className="text-xs font-bold uppercase tracking-tight">{m.teamA.name} vs {m.teamB.name}</div>
+                      <div className="text-[9px] font-black text-white/20 uppercase mt-0.5">{m.sport} • TOMORROW 20:00</div>
                    </div>
                    <Button size="sm" className="bg-yellow-500 text-black font-black uppercase italic text-[10px]">
                       Accept Call

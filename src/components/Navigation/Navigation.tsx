@@ -23,7 +23,7 @@ import {
   MapPin, Users, BarChart3, CreditCard, Handshake,
   MessageSquare, Bell, PlusSquare, Menu, Brain, Settings as SettingsIcon, MoreHorizontal,
   RefreshCcw, ArrowRightLeft, Calculator, Megaphone, PieChart, Smile, ShieldCheck, LogOut, User,
-  Zap, ChevronLeft
+  Zap, ChevronLeft, Briefcase
 } from 'lucide-react';
 import { useAppContext, OverlayType, useUI, useAuth, useData, useSocial, useSettings } from '@/context/AppContext';
 import { LANGUAGES } from '@/types';
@@ -59,6 +59,14 @@ export const Sidebar: React.FC = () => {
   
   const adminRoles = ['admin', 'owner', 'superadmin', 'facility_manager', 'event_manager', 'sponsor'];
   const isAdmin = currentUser && adminRoles.includes(currentUser.role);
+  
+  // Professional roles that get the Pro Hub
+  const professionalRoles = [
+    'Coach', 'Scout', 'Referee', 
+    'Physiotherapist', 'Doctor', 'Nutritionist', 'Psychologist',
+    'Commentator', 'Journalist', 'Photographer'
+  ];
+  const isProfessional = currentUser && professionalRoles.includes(currentUser.appRole || '');
 
   /**
    * PURPOSE:
@@ -72,6 +80,7 @@ export const Sidebar: React.FC = () => {
     { icon: Search, label: t('explore'), id: 1 },
     { icon: PlaySquare, label: t('reels'), id: 2, preload: loadReels },
     { icon: Radio, label: t('live'), id: 3, preload: loadLive },
+    { icon: Briefcase, label: 'Pro Hub', id: 12, isProOnly: true },
     { icon: Trophy, label: 'Spor Merkezi', id: 4 },
     { icon: Trophy, label: t('matches'), id: 5, preload: loadMatches },
     { icon: MapPin, label: t('courts'), id: 6, preload: loadCourts },
@@ -90,10 +99,11 @@ export const Sidebar: React.FC = () => {
    * Ensures admins have access to specific management tools while regular users
    * see the standard navigation.
    */
-  // Adminler Live(3), Matches(5), Fan Hubları(8), Leaderboard(9) gibi şeyleri görmesin isteyebilir
-  const filteredMenuItems = isAdmin 
-    ? menuItems.filter(item => typeof item.id === 'number' && ![3, 5, 8, 9].includes(item.id)) 
-    : menuItems;
+  const filteredMenuItems = menuItems.filter(item => {
+    if (item.isProOnly && !isProfessional) return false;
+    if (isAdmin && typeof item.id === 'number' && [3, 5, 8, 9].includes(item.id)) return false;
+    return true;
+  });
 
   /**
    * PURPOSE:
@@ -342,6 +352,13 @@ export const BottomNav: React.FC = () => {
   
   const [showMore, setShowMore] = React.useState(false);
 
+  const professionalRoles = [
+    'Baş Antrenör', 'Yardımcı Antrenör', 'Gözlemci (Scout)', 'Hakem', 
+    'Fizyoterapist', 'Spor Hekimi', 'Beslenme Uzmanı', 'Spor Psikoloğu',
+    'Spiker (Spor Spikeri)', 'Spor Yayıncısı', 'Fotoğrafçı/Kameraman'
+  ];
+  const isProfessional = currentUser && professionalRoles.includes(currentUser.appRole || '');
+
   /**
    * PURPOSE:
    * Defines all navigation items for the bottom bar.
@@ -352,7 +369,7 @@ export const BottomNav: React.FC = () => {
   const navItems = [
     { icon: Home, id: 0, label: t('feed') },
     { icon: Search, id: 1, label: t('explore') },
-    { icon: PlaySquare, id: 2, label: t('reels'), preload: loadReels },
+    { icon: (isProfessional ? Briefcase : PlaySquare), id: (isProfessional ? 12 : 2), label: (isProfessional ? 'Pro Hub' : t('reels')) },
     { icon: Radio, id: 3, label: t('live'), preload: loadLive },
     { icon: Trophy, id: 4, label: 'Spor Merkezi' },
     { icon: Trophy, id: 5, label: t('matches'), preload: loadMatches },

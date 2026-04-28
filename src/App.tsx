@@ -86,6 +86,8 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from './lib/utils';
 import { Toast } from './components/Toast/Toast';
 import { PermissionPrompt } from './components/Permissions/PermissionPrompt';
+import { LiveBroadcastNotification } from './components/Notifications/LiveBroadcastNotification';
+import { ProHub } from './components/ProHub/ProHub';
 
 /**
  * Generic loading fallback for Suspense boundaries.
@@ -149,8 +151,16 @@ const AppContent: React.FC = () => {
   // Determine if the user has admin privileges
   const adminRoles = ['admin', 'owner', 'superadmin', 'facility_manager', 'event_manager', 'sponsor'];
   const isAdmin = currentUser && adminRoles.includes(currentUser.role);
-  // Total tabs available depends on admin status (12 regular tabs + 5 admin tabs)
-  const totalTabs = isAdmin ? 17 : 12; 
+  // Professional roles that get the Pro Hub
+  const professionalRoles = [
+    'Baş Antrenör', 'Yardımcı Antrenör', 'Gözlemci (Scout)', 'Hakem', 
+    'Fizyoterapist', 'Spor Hekimi', 'Beslenme Uzmanı', 'Spor Psikoloğu',
+    'Spiker (Spor Spikeri)', 'Spor Yayıncısı', 'Fotoğrafçı/Kameraman'
+  ];
+  const isProfessional = currentUser && professionalRoles.includes(currentUser.appRole || '');
+  
+  // Total tabs available depends on professional status and admin status
+  const totalTabs = isAdmin ? (isProfessional ? 17 : 17) : (isProfessional ? 13 : 12); 
 
   /**
    * Resolve the user profile to display in the UserProfile.
@@ -387,6 +397,15 @@ const AppContent: React.FC = () => {
                   </Suspense>
                 </div>
               </div>
+
+              {/* Tab 12: Pro Hub (Dynamic Role Dashboard) */}
+              <div className="min-w-full h-full overflow-y-auto no-scrollbar">
+                <div className="w-full h-full">
+                  <Suspense fallback={<LoadingFallback />}>
+                    <ProHub />
+                  </Suspense>
+                </div>
+              </div>
               
               {/* Admin Tabs (Only rendered if user is admin) */}
               {isAdmin && (
@@ -485,6 +504,7 @@ const AppContent: React.FC = () => {
 
         {/* Global Utility Components */}
         <Toast />
+        <LiveBroadcastNotification />
         <Suspense fallback={null}><MessageWindow /></Suspense>
         <Suspense fallback={null}><InsufficientBalanceModal /></Suspense>
         <PermissionPrompt />

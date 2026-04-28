@@ -338,7 +338,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
 
   const handleStartBooking = () => {
     if (!canBook) {
-      showToast(`${currentUser.appRole} rolündeyken saha kiralama işlemi yapamazsınız.`, 'error' as any);
+      showToast(`${currentUser.appRole} rolündeyken saha kiralama işlemi yapamazsınız.`);
       return;
     }
     setMode('booking');

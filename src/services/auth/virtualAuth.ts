@@ -8,14 +8,17 @@
 
 export const VIRTUAL_DB = {
   users: [
-    { email: 'user@vitaplatz.com', password: 'user123', role: 'user', name: 'Standart Kullanıcı' },
-    { email: 'admin@vitaplatz.com', password: 'admin123', role: 'admin', name: 'Yönetici' },
-    { email: 'owner@vitaplatz.com', password: 'owner123', role: 'owner', name: 'Kulüp Yöneticisi' },
-    { email: 'facility@vitaplatz.com', password: 'facility123', role: 'facility_manager', name: 'Tesis Yöneticisi' },
-    { email: 'event@vitaplatz.com', password: 'event123', role: 'event_manager', name: 'Etkinlik Yöneticisi' },
-    { email: 'sponsor@vitaplatz.com', password: 'sponsor123', role: 'sponsor', name: 'Sponsor' },
-    { email: 'yusuftekmil@vitaplatz.com', password: 'vita123', role: 'superadmin', name: 'Yusuf Tekmil' },
-    { email: 'superadmin@test.com', password: '123456', role: 'superadmin', name: 'Test Super' }
+    { email: 'superadmin@vita.com', password: 'vita123', role: 'superadmin', name: 'Yusuf Tekmil', appRole: 'SuperAdmin' },
+    { email: 'scout@vita.com', password: 'vita123', role: 'user', name: 'Scout Pro', appRole: 'Scout' },
+    { email: 'coach@vita.com', password: 'vita123', role: 'user', name: 'Coach Alex', appRole: 'Coach' },
+    { email: 'referee@vita.com', password: 'vita123', role: 'user', name: 'Test Referee', appRole: 'Referee' },
+    { email: 'doctor@vita.com', password: 'vita123', role: 'user', name: 'Dr. Health', appRole: 'Doctor' },
+    { email: 'club@vita.com', password: 'vita123', role: 'owner', name: 'Club Owner', appRole: 'ClubManager' },
+    { email: 'facility@vita.com', password: 'vita123', role: 'owner', name: 'Facility Manager', appRole: 'FacilityManager' },
+    { email: 'event@vita.com', password: 'vita123', role: 'owner', name: 'Event Planner', appRole: 'EventManager' },
+    { email: 'sponsor@vita.com', password: 'vita123', role: 'sponsor', name: 'Global Sponsor', appRole: 'Sponsor' },
+    { email: 'media@vita.com', password: 'vita123', role: 'user', name: 'Media Pro', appRole: 'Commentator' },
+    { email: 'user@vita.com', password: 'vita123', role: 'user', name: 'Standard Athlete', appRole: 'Athlete' }
   ]
 };
 
@@ -27,7 +30,7 @@ export const virtualAuthService = {
     const user = VIRTUAL_DB.users.find(u => u.email === email && u.password === password);
     if (user) {
       return {
-        id: user.role === 'superadmin' ? '1' : user.role === 'admin' ? '2' : user.role === 'owner' ? '3' : user.role === 'facility_manager' ? '4' : user.role === 'event_manager' ? '5' : user.role === 'sponsor' ? '6' : '7',
+        id: user.appRole || 'user',
         email: user.email,
         name: user.name,
         role: user.role

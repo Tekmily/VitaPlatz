@@ -1,0 +1,90 @@
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { Radio, X, ExternalLink, Users } from 'lucide-react';
+import { useAppContext } from '@/context/AppContext';
+import { Avatar, Button } from '../ui/UI';
+import { cn } from '@/lib/utils';
+
+export const LiveBroadcastNotification: React.FC = () => {
+  const { setActiveTab, users, accentColor } = useAppContext();
+  const [liveStream, setLiveStream] = useState<any>(null);
+  const [visible, setVisible] = useState(false);
+
+  // Simulate a live stream notification starting after 10 seconds
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const streamer = users[Math.floor(Math.random() * users.length)];
+      setLiveStream({
+        id: streamer.id,
+        user: streamer,
+        title: 'Masterclass: Perfect Free Kicks ⚽',
+        viewers: '2.4K'
+      });
+      setVisible(true);
+    }, 15000);
+
+    return () => clearTimeout(timer);
+  }, [users]);
+
+  if (!liveStream) return null;
+
+  return (
+    <AnimatePresence>
+      {visible && (
+        <motion.div
+          initial={{ y: 100, opacity: 0, scale: 0.8 }}
+          animate={{ y: 0, opacity: 1, scale: 1 }}
+          exit={{ y: 100, opacity: 0, scale: 0.8 }}
+          className="fixed bottom-24 right-4 md:right-8 z-[100] w-[calc(100%-2rem)] md:w-80"
+        >
+          <div className="card-base p-4 bg-black/60 backdrop-blur-3xl border-lime-primary/20 shadow-[0_20px_50px_rgba(0,0,0,0.5)] overflow-hidden relative group">
+            {/* Animated Glow */}
+            <div 
+              className="absolute inset-0 opacity-10 blur-3xl rounded-full" 
+              style={{ background: `radial-gradient(circle at center, ${accentColor}, transparent)` }} 
+            />
+            
+            <div className="flex items-start justify-between relative z-10">
+              <div className="flex items-center gap-2">
+                <div className="relative">
+                  <div className="w-2 h-2 rounded-full bg-red-500 absolute -top-0.5 -right-0.5 animate-pulse z-10" />
+                  <Avatar src={liveStream.user.avatar} size="sm" isLive />
+                </div>
+                <div>
+                   <h4 className="text-[10px] font-black uppercase tracking-widest text-lime-primary mb-1">CANLI YAYIN BAŞLADI</h4>
+                   <p className="text-xs font-bold leading-tight">{liveStream.user.name}</p>
+                </div>
+              </div>
+              <button 
+                onClick={() => setVisible(false)}
+                className="w-6 h-6 flex items-center justify-center text-white/20 hover:text-white transition-colors"
+              >
+                <X size={14} />
+              </button>
+            </div>
+
+            <div className="mt-4 p-3 bg-white/5 rounded-xl border border-white/5 relative z-10">
+              <p className="text-[11px] font-medium italic opacity-80 mb-2 line-clamp-1">"{liveStream.title}"</p>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5 opacity-40">
+                  <Users size={10} />
+                  <span className="text-[10px] font-black uppercase tracking-widest">{liveStream.viewers} İZLEYİCİ</span>
+                </div>
+                <Button 
+                  size="xs" 
+                  className="bg-lime-primary text-black font-black italic text-[9px] uppercase tracking-tighter"
+                  onClick={() => {
+                    setActiveTab(1); // Go to Live tab
+                    setVisible(false);
+                  }}
+                >
+                  KATIL <ExternalLink size={10} className="ml-1" />
+                </Button>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+};

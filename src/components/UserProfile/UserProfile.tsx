@@ -40,6 +40,7 @@ import { ProfileMates } from './ProfileMates';
 import { ProfileFollowing } from './ProfileFollowing';
 import { ProfileHistory } from './ProfileHistory';
 import { ProfileNotifications } from './ProfileNotifications';
+import { AthleteScoutAnalysis } from './AthleteScoutAnalysis';
 import { ScoutCard } from '../ScoutCard/ScoutCard';
 import { PlayerCard } from '../PlayerCard/PlayerCard';
 import { THEME_COLORS, SPORTS_DATA } from '@/constants';
@@ -59,7 +60,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
   const { showToast, currentUser, followUser, unfollowUser, t, logout, settings, updateSetting, language, setLanguage, accentColor, setAccentColor, setActiveOverlay, setActiveTab: setGlobalTab, updateCurrentUser, isSidebarCollapsed, setActiveProfileTab, bookings, cancelBooking, setActivePostId, createMateGroup, notifications, clearAllNotifications, markNotificationAsRead, posts, users, setActiveClubId, addUserReview, deleteUserReview } = useAppContext();
   const [user, setUser] = React.useState(initialUser);
   // ... inside UserProfile component
-  const [activeTab, setActiveTab] = React.useState<'posts' | 'saved' | 'admin' | 'settings' | 'history' | 'ai-scout' | 'bookings' | 'mates' | 'notifications' | 'card' | 'health' | 'player-card' | 'followed-clubs' | 'reviews' | 'facilities' | 'team' | 'comments' | 'matchmaker'>(initialTab as any);
+  const [activeTab, setActiveTab] = React.useState<'posts' | 'saved' | 'admin' | 'settings' | 'history' | 'ai-scout' | 'bookings' | 'mates' | 'notifications' | 'card' | 'health' | 'player-card' | 'followed-clubs' | 'reviews' | 'facilities' | 'team' | 'comments' | 'matchmaker' | 'scout-analysis'>(initialTab as any);
 
   // Example of dynamic tab logic (simplified for implementation)
   const getTabs = () => {
@@ -105,6 +106,10 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
   const isOwnProfile = currentUser.id === user?.id;
   const displayUser = isOwnProfile ? currentUser : user;
   const isManagementVisible = isOwnProfile && (displayUser.role === 'admin' || displayUser.role === 'owner');
+  
+  // Viewer Role Checks
+  const isViewerScout = currentUser.appRole === 'Scout';
+  const isTargetAthlete = displayUser.appRole === 'Athlete';
 
   useEffect(() => {
     if (initialTab) {
@@ -784,6 +789,15 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
               >
                 Yorumlar
               </button>
+              {isViewerScout && isTargetAthlete && !isOwnProfile && (
+                <button 
+                  className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'scout-analysis' ? "border-current" : "border-transparent text-text-primary/40")}
+                  style={activeTab === 'scout-analysis' ? { color: accentColor, borderColor: accentColor } : {}}
+                  onClick={() => { setActiveTab('scout-analysis' as any); }}
+                >
+                  Yetenek Analizi
+                </button>
+              )}
               {isOwnProfile && (
                 <>
                   {isManagementVisible && (
@@ -817,6 +831,10 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
             {activeTab === 'card' ? (
               <div className="pb-20">
                 <PlayerCard user={displayUser} />
+              </div>
+            ) : activeTab === 'scout-analysis' ? (
+              <div className="pb-20">
+                <AthleteScoutAnalysis athlete={displayUser} />
               </div>
             ) : activeTab === 'notifications' ? (
                 <ProfileNotifications />

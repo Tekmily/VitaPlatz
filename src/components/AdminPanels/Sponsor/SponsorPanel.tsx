@@ -122,7 +122,7 @@ export const SponsorPanel: React.FC = () => {
                         <div key={i} className="card-base p-6 bg-black/40 border-white/5 hover:border-amber-500/30 transition-all cursor-pointer group">
                            <div className="flex items-center justify-between mb-4">
                               <stat.icon size={20} className={stat.color} />
-                              <Badge variant="glass" className="text-[8px] font-black uppercase tracking-widest opacity-40">24h</Badge>
+                              <Badge variant="outline" className="text-[8px] font-black uppercase tracking-widest opacity-40">24h</Badge>
                            </div>
                            <div className={cn("text-3xl font-black italic tracking-tighter", stat.color)}>{stat.value}</div>
                            <div className="text-[10px] font-bold uppercase tracking-widest mt-1 text-white/40">{stat.label}</div>

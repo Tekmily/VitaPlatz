@@ -573,7 +573,7 @@ export const FacilitySettings: React.FC = () => {
                <div className="space-y-4">
                  <div>
                     <label className="text-[10px] font-black uppercase tracking-widest text-text-primary/40 block mb-2 px-1">Tesis Adı</label>
-                    <Input value={data.name} className="h-12 bg-text-primary/5 border-white/5 rounded-xl font-bold italic uppercase tracking-tight text-sm px-4 focus:border-lime-primary/50" />
+                    <Input value={data.name} readOnly className="h-12 bg-text-primary/5 border-white/5 rounded-xl font-bold italic uppercase tracking-tight text-sm px-4 focus:border-lime-primary/50" />
                  </div>
                  <div>
                     <label className="text-[10px] font-black uppercase tracking-widest text-text-primary/40 block mb-2 px-1">Adres/Lokasyon</label>
@@ -584,11 +584,11 @@ export const FacilitySettings: React.FC = () => {
                  <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label className="text-[10px] font-black uppercase tracking-widest text-text-primary/40 block mb-2 px-1">Açılış</label>
-                      <Input value={data.openingTime} className="h-12 bg-text-primary/5 border-white/5 rounded-xl font-bold uppercase text-center" />
+                      <Input value={data.openingTime} readOnly className="h-12 bg-text-primary/5 border-white/5 rounded-xl font-bold uppercase text-center" />
                     </div>
                     <div>
                       <label className="text-[10px] font-black uppercase tracking-widest text-text-primary/40 block mb-2 px-1">Kapanış</label>
-                      <Input value={data.closingTime} className="h-12 bg-text-primary/5 border-white/5 rounded-xl font-bold uppercase text-center" />
+                      <Input value={data.closingTime} readOnly className="h-12 bg-text-primary/5 border-white/5 rounded-xl font-bold uppercase text-center" />
                     </div>
                  </div>
                  <div>

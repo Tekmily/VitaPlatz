@@ -14,8 +14,13 @@ export const MediaPanel: React.FC = () => {
   const { currentUser, logout, accentColor, matches, users, posts } = useAppContext();
   const [activeMenu, setActiveMenu] = useState('dashboard');
   const [isLiveBoothActive, setIsLiveBoothActive] = useState(false);
+  const [reactions, setReactions] = useState<{ id: number; emoji: string; x: number }[]>([]);
+  const [activeViewers, setActiveViewers] = useState(users.slice(0, 5));
+  const [upcomingBroadcasts] = useState([
+    { id: 'b1', title: 'Champions Final', time: 'Starting in 5m', matchId: '1' }
+  ]);
 
-  // Dynamic Menus based on Role
+  // Role Checks
   const isCommentator = currentUser.appRole === 'Commentator';
   const isJournalist = currentUser.appRole === 'Journalist';
   const isPhotographer = currentUser.appRole === 'Photographer';
@@ -50,7 +55,7 @@ export const MediaPanel: React.FC = () => {
 
   const menus = getMenus();
 
-  // Mode-Specific Dashboard Components
+  // DASHBOARDS
   const CommentatorDashboard = () => (
     <div className="space-y-8">
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
@@ -60,7 +65,7 @@ export const MediaPanel: React.FC = () => {
           { label: 'Voice Rating', value: '4.9', desc: 'Fan Feedback', icon: <Sparkles /> },
           { label: 'Catchphrases', value: '18', desc: 'Soundboard', icon: <Mic /> },
         ].map((stat, i) => (
-          <div key={i} className="logo-style-card !p-6 border-white/5 bg-white/5 hover:border-blue-500/30 transition-all group">
+          <div key={i} className="card-base !p-6 border-white/5 bg-white/5 hover:border-blue-500/30 transition-all group">
             <div className="flex items-center justify-between mb-4">
               <div className="w-10 h-10 bg-blue-500/10 rounded-xl flex items-center justify-center text-blue-400 group-hover:scale-110 transition-transform">
                 {stat.icon}
@@ -83,12 +88,12 @@ export const MediaPanel: React.FC = () => {
                <div key={match.id} className="flex items-center justify-between p-4 bg-black/40 rounded-2xl border border-white/5 hover:border-blue-500/40 transition-all cursor-pointer group">
                   <div className="flex items-center gap-4">
                     <div className="text-center">
-                       <div className="text-xs font-black">{match.score}</div>
+                       <div className="text-xs font-black">{match.teamA.score} - {match.teamB.score}</div>
                        <div className="text-[8px] font-bold opacity-40 uppercase">LIVE {match.minute}'</div>
                     </div>
                     <div>
-                      <div className="text-xs font-bold">{match.homeTeam} vs {match.awayTeam}</div>
-                      <div className="text-[9px] text-text-primary/40 uppercase font-black">{match.competition}</div>
+                      <div className="text-xs font-bold">{match.teamA.name} vs {match.teamB.name}</div>
+                      <div className="text-[9px] text-text-primary/40 uppercase font-black">{match.sport}</div>
                     </div>
                   </div>
                   <Button size="sm" className="bg-blue-500 text-white text-[10px] h-8 px-4 font-black italic uppercase" onClick={() => setIsLiveBoothActive(true)}>
@@ -155,7 +160,7 @@ export const MediaPanel: React.FC = () => {
             <div className="space-y-4">
                {posts.slice(0, 3).map(post => (
                  <div key={post.id} className="flex gap-4 p-4 bg-black/20 rounded-2xl border border-white/5 hover:border-amber-500/20 transition-all">
-                    <img src={post.media?.[0]?.url || 'https://images.unsplash.com/photo-1504462385-74841e06fb0b?auto=format&fit=crop&w=300&q=80'} className="w-24 h-16 object-cover rounded-xl" />
+                    <img src={post.media?.[0] || 'https://images.unsplash.com/photo-1504462385-74841e06fb0b?auto=format&fit=crop&w=300&q=80'} className="w-24 h-16 object-cover rounded-xl" />
                     <div className="flex-1">
                        <div className="text-[10px] font-black text-amber-500 uppercase mb-1">Match Report</div>
                        <div className="text-xs font-bold leading-tight line-clamp-2">{post.content}</div>
@@ -200,6 +205,18 @@ export const MediaPanel: React.FC = () => {
     </div>
   );
 
+  const sendReaction = (emoji: string) => {
+    const newReaction = {
+      id: Date.now(),
+      emoji,
+      x: Math.random() * 80 + 10, // Random percentage for animation
+    };
+    setReactions(prev => [...prev, newReaction]);
+    setTimeout(() => {
+      setReactions(prev => prev.filter(r => r.id !== newReaction.id));
+    }, 3000);
+  };
+
   // Live Booth Component (Fullscreen Overlay)
   const LiveBooth = () => (
     <motion.div 
@@ -215,8 +232,19 @@ export const MediaPanel: React.FC = () => {
             </div>
             <div className="font-black italic uppercase tracking-tighter text-xl">LIVE BOOTH <span className="text-red-500 ml-2">●</span></div>
          </div>
-         <div className="flex items-center gap-3">
-            <div className="text-right">
+         <div className="flex items-center gap-6">
+            <div className="flex -space-x-2 isolate">
+              {activeViewers.map((u, i) => (
+                <div key={u.id} className="relative group cursor-pointer" style={{ zIndex: activeViewers.length - i }}>
+                  <Avatar src={u.avatar} size="xs" className="border-2 border-black" />
+                  <div className="absolute bottom-full left-1/2 -translate-x-1/2 bg-white text-black text-[8px] font-black uppercase px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity mb-2 whitespace-nowrap shadow-xl">
+                    {u.name}
+                  </div>
+                </div>
+              ))}
+              <div className="w-8 h-8 rounded-full bg-white/10 border-2 border-black flex items-center justify-center text-[10px] font-black">+14K</div>
+            </div>
+            <div className="text-right hidden sm:block">
                <div className="text-[10px] font-black uppercase opacity-40">Viewers</div>
                <div className="text-sm font-black italic">14,204</div>
             </div>
@@ -243,6 +271,18 @@ export const MediaPanel: React.FC = () => {
               </div>
            </div>
 
+           <div className="card-base bg-blue-500/10 border-blue-500/20 p-4">
+              <h4 className="text-[8px] font-black uppercase tracking-[0.3em] text-blue-400 mb-3">Upcoming Broadcasts</h4>
+              <div className="space-y-2">
+                 {upcomingBroadcasts.map(b => (
+                   <div key={b.id} className="flex flex-col p-3 bg-white/5 rounded-xl border border-white/5">
+                      <div className="text-[10px] font-bold">{b.title}</div>
+                      <div className="text-[8px] opacity-40 uppercase tracking-widest mt-1">{b.time}</div>
+                   </div>
+                 ))}
+              </div>
+           </div>
+
            <div className="space-y-4">
               <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40">Catchphrase Soundboard</h4>
               <div className="space-y-2">
@@ -256,10 +296,28 @@ export const MediaPanel: React.FC = () => {
         </div>
 
         {/* Center: Main Monitor */}
-        <div className="flex-1 p-8 bg-black/80 flex flex-col gap-6 relative">
+        <div className="flex-1 p-8 bg-black/80 flex flex-col gap-6 relative overflow-hidden">
+           {/* Reaction Layer */}
+           <div className="absolute inset-x-8 top-8 bottom-32 pointer-events-none z-50">
+              <AnimatePresence>
+                {reactions.map(r => (
+                  <motion.div
+                    key={r.id}
+                    initial={{ y: '100%', opacity: 1, x: `${r.x}%`, scale: 1 }}
+                    animate={{ y: '-100%', opacity: 0, scale: 2 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 2, ease: "easeOut" }}
+                    className="absolute bottom-0 text-4xl"
+                  >
+                    {r.emoji}
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+           </div>
+
            <div className="aspect-video bg-zinc-900 rounded-3xl overflow-hidden border border-white/5 shadow-2xl relative">
               <img src="https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=1200&q=80" className="w-full h-full object-cover opacity-60" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
               <div className="absolute top-4 right-4 flex items-center gap-2 px-3 py-1 bg-red-500 rounded-full text-[10px] font-black uppercase tracking-widest">
                 CAM 1 - MAIN
               </div>
@@ -291,12 +349,25 @@ export const MediaPanel: React.FC = () => {
                     ))}
                  </div>
               </div>
-              <div className="card-base p-6 bg-white/5">
-                 <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40 mb-4">AI Prediction</h4>
-                 <div className="flex items-center justify-center h-[120px]">
+              <div className="card-base p-6 bg-white/5 flex flex-col justify-between">
+                 <div>
+                    <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40 mb-4">Emoji Reactions</h4>
+                    <div className="flex gap-2">
+                       {['🔥', '⚽', '👏', '😱', '😍', '🙌'].map(emoji => (
+                         <button 
+                          key={emoji} 
+                          onClick={() => sendReaction(emoji)}
+                          className="w-10 h-10 rounded-xl bg-white/5 border border-white/5 flex items-center justify-center text-xl hover:bg-white/10 hover:scale-110 transition-all active:scale-95"
+                         >
+                           {emoji}
+                         </button>
+                       ))}
+                    </div>
+                 </div>
+                 <div className="flex items-center justify-center">
                     <div className="text-center">
-                       <div className="text-5xl font-black italic text-lime-primary">94%</div>
-                       <div className="text-[10px] font-black uppercase tracking-widest opacity-40 mt-2">Probability of Winning</div>
+                       <div className="text-4xl font-black italic text-lime-primary">94%</div>
+                       <div className="text-[8px] font-black uppercase tracking-widest opacity-40 mt-1">Win Prob</div>
                     </div>
                  </div>
               </div>
@@ -304,20 +375,47 @@ export const MediaPanel: React.FC = () => {
         </div>
 
         {/* Right: Social/Interaction */}
-        <div className="w-80 border-l border-white/10 p-6 flex flex-col">
-           <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40 mb-6">Live Fan Sentiment</h4>
-           <div className="flex-1 space-y-4 overflow-y-auto no-scrollbar">
-              {[1,2,3,4,5,6].map(i => (
-                <div key={i} className="flex gap-3 group">
-                   <Avatar src={`https://i.pravatar.cc/150?u=${i}`} size="xs" />
+        <div className="w-80 border-l border-white/10 p-6 flex flex-col relative z-[60]">
+           <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40 mb-6 font-display">Live Fan Chat</h4>
+           <div className="flex-1 space-y-4 overflow-y-auto no-scrollbar pb-20">
+              {[1,2,3,4].map(i => (
+                <motion.div 
+                  initial={{ x: 20, opacity: 0 }}
+                  animate={{ x: 0, opacity: 1 }}
+                  key={i} 
+                  className="flex gap-3 group"
+                >
+                   <Avatar src={users[i % users.length].avatar} size="xs" />
                    <div className="flex-1 p-3 bg-white/5 rounded-2xl rounded-tl-none border border-white/5 group-hover:border-blue-500/20 transition-all">
-                      <div className="text-[9px] font-bold text-white/40 mb-1">@fan_user_{i}</div>
-                      <div className="text-[10px] font-medium leading-relaxed">This match is insane! Commentary is fire tonight 🔥</div>
+                      <div className="text-[9px] font-bold text-white/40 mb-1">@{users[i % users.length].username}</div>
+                      <div className="text-[10px] font-medium leading-relaxed">This match is insane! Commentary is fire tonight {i % 2 === 0 ? '🔥' : '⚽'}</div>
                    </div>
-                </div>
+                </motion.div>
               ))}
            </div>
-           <div className="mt-6 pt-6 border-t border-white/10">
+           
+           {/* Reaction Alert Notification */}
+           <AnimatePresence>
+             {upcomingBroadcasts.length > 0 && (
+               <motion.div 
+                initial={{ y: 50, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                className="absolute bottom-32 left-4 right-4 p-4 bg-lime-primary/10 border border-lime-primary/20 rounded-2xl backdrop-blur-xl"
+               >
+                 <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-full bg-lime-primary flex items-center justify-center text-black">
+                       <Radio size={14} />
+                    </div>
+                    <div>
+                       <div className="text-[10px] font-black uppercase text-lime-primary">Go Live Soon</div>
+                       <div className="text-[8px] font-bold opacity-60">Champions Final starting soon</div>
+                    </div>
+                 </div>
+               </motion.div>
+             )}
+           </AnimatePresence>
+
+           <div className="mt-auto pt-6 border-t border-white/10">
               <Button className="w-full bg-blue-500 text-white font-black italic uppercase italic h-12 shadow-[0_0_20px_rgba(59,130,246,0.3)]">
                 Broadcast Shoutout
               </Button>
