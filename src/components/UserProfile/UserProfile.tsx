@@ -307,7 +307,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
           </Button>
 
           {/* Avatar Overlay */}
-          <div className="absolute -bottom-4 left-8 z-[100]">
+          <div className="absolute -bottom-6 left-8 z-[200]">
             <div className="relative group">
               <input 
                 type="file" 
