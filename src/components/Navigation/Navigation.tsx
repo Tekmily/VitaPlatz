@@ -110,7 +110,7 @@ export const Sidebar: React.FC = () => {
           {/* Creative Toggle Button */}
           <button
             onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-            className="absolute -right-1 top-[26px] z-50 w-[23px] h-[30px] cut-corner flex items-center justify-center backdrop-blur-xl bg-text-sidebar/10 border border-text-sidebar/20 text-text-sidebar shadow-xl hover:bg-text-sidebar/20 transition-all group"
+            className="absolute right-2 top-[32px] z-50 w-[23px] h-[30px] cut-corner flex items-center justify-center backdrop-blur-xl bg-text-sidebar/10 border border-text-sidebar/20 text-text-sidebar shadow-xl hover:bg-text-sidebar/20 transition-all group"
             style={{ clipPath: 'polygon(100% 0%, 0% 15%, 0% 85%, 100% 100%)' }}
           >
             <motion.div
@@ -123,7 +123,7 @@ export const Sidebar: React.FC = () => {
 
           <div 
             className={cn(
-              "flex items-center gap-3 bg-transparent cursor-pointer transition-all duration-300",
+              "flex items-center gap-3 bg-transparent cursor-pointer transition-all duration-300 group",
               isSidebarCollapsed ? "justify-center mb-6" : "mb-8 px-2"
             )}
             onClick={() => {
@@ -131,7 +131,10 @@ export const Sidebar: React.FC = () => {
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
           >
-            <div className="w-[45px] min-w-[45px] h-[35px] cut-corner flex items-center justify-center font-display text-2xl text-black shrink-0" style={{ backgroundColor: accentColor }}>
+            <div 
+              className="w-[55px] min-w-[55px] h-[45px] cut-corner flex items-center justify-center font-display text-3xl text-black shrink-0 transition-all group-hover:shadow-[0_0_20px_var(--accent-color)]" 
+              style={{ backgroundColor: accentColor, '--accent-color': accentColor } as any}
+            >
               V
             </div>
             {!isSidebarCollapsed && (
@@ -140,8 +143,8 @@ export const Sidebar: React.FC = () => {
                 animate={{ opacity: 1, x: 0 }}
                 className="flex items-center gap-1 overflow-hidden"
               >
-                <span className="font-display text-2xl tracking-wider" style={{ color: accentColor }}>VITA</span>
-                <span className="font-display text-2xl tracking-wider text-text-sidebar">PLATZ</span>
+                <span className="font-display text-3xl tracking-wider" style={{ color: accentColor }}>VITA</span>
+                <span className="font-display text-3xl tracking-wider text-text-sidebar">PLATZ</span>
               </motion.div>
             )}
           </div>
@@ -480,18 +483,20 @@ export const Topbar: React.FC = () => {
       <div className="h-16 flex items-center justify-between px-4 md:px-6">
         {/* Mobile Logo */}
         <div 
-          className="md:hidden flex items-center gap-1.5 cursor-pointer"
+          className="md:hidden flex items-center cursor-pointer ml-[3%]"
           onClick={() => {
             setActiveTab(0);
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
         >
-          <div className="w-[45px] h-[35px] cut-corner flex items-center justify-center font-display text-xl text-black shadow-lg" style={{ backgroundColor: accentColor, boxShadow: `0 0 15px ${accentColor}4d` }}>
-            V
-          </div>
-          <div className="flex items-baseline gap-0.5">
-            <span className="font-display text-xl tracking-tighter" style={{ color: accentColor }}>VITA</span>
-            <span className="font-display text-xl tracking-tighter text-text-sidebar opacity-80">PLATZ</span>
+          <div className="flex items-center gap-1.5">
+            <div className="w-[45px] h-[35px] cut-corner flex items-center justify-center font-display text-lg text-black shadow-lg" style={{ backgroundColor: accentColor, boxShadow: `0 0 15px ${accentColor}4d` }}>
+              V
+            </div>
+            <div className="flex items-baseline gap-0.5">
+              <span className="font-display text-lg tracking-tighter" style={{ color: accentColor }}>VITA</span>
+              <span className="font-display text-lg tracking-tighter text-text-sidebar opacity-80">PLATZ</span>
+            </div>
           </div>
         </div>
 
@@ -549,8 +554,8 @@ export const Topbar: React.FC = () => {
         <div className="absolute left-0 top-0 bottom-0 w-24 z-10 pointer-events-none" style={{ background: `linear-gradient(to right, ${accentColor}, transparent)` }} />
         <motion.div 
           className="flex gap-8 whitespace-nowrap pl-24"
-          animate={{ x: [0, -2000] }}
-          transition={{ duration: 60, repeat: Infinity, ease: "linear" }}
+          animate={{ x: [0, -4000] }}
+          transition={{ duration: 120, repeat: Infinity, ease: "linear" }}
           data-swipe-ignore="true"
         >
           {tickerMatches.map(m => (

@@ -69,8 +69,7 @@ export const CommentsSheet: React.FC = () => {
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
         transition={{ type: "spring", damping: 25, stiffness: 200 }}
-        className="modal-content max-w-md h-[70vh] sm:h-[80vh]"
-        style={{ backgroundColor: 'transparent' }}
+        className="modal-content max-w-md h-[70vh] sm:h-[80vh] bg-bg-sidebar"
       >
         {/* Handle for mobile */}
         <div className="w-full flex justify-center pt-3 pb-1 sm:hidden">

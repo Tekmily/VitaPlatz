@@ -580,8 +580,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
         transition={{ type: "spring", damping: 25, stiffness: 200 }}
-        className="modal-content max-w-lg"
-        style={{ backgroundColor: 'transparent' }}
+        className="modal-content max-w-lg bg-bg-sidebar"
       >
         <div className="p-5 sm:p-6 border-b border-white/5 flex items-center justify-between">
           <h2 className="text-base font-black tracking-tight uppercase italic">

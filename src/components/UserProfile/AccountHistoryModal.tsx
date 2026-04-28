@@ -27,7 +27,7 @@ export const AccountHistoryModal: React.FC<AccountHistoryModalProps> = ({ isOpen
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.9, opacity: 0 }}
-            className="bg-transparent border border-white/10 rounded-3xl p-6 w-full max-w-md shadow-2xl backdrop-blur-md"
+            className="bg-bg-sidebar border border-white/10 rounded-3xl p-6 w-full max-w-md shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-6">

@@ -190,8 +190,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.98 }}
         transition={{ type: "spring", damping: 25, stiffness: 200 }}
-        className="fixed inset-0 z-50 w-full h-full flex flex-col overflow-y-auto no-scrollbar"
-        style={{ backgroundColor: `color-mix(in srgb, ${accentColor} 20%, var(--bg-card))` }}
+        className="fixed inset-0 z-50 w-full h-full flex flex-col overflow-y-auto no-scrollbar bg-bg-sidebar"
       >
       {/* Header Cover */}
         <div className={cn(
@@ -302,13 +301,13 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
             variant="glass"
             size="icon"
             onClick={onClose}
-            className="absolute top-4 left-4 w-8 h-8 z-10"
+            className="absolute top-4 right-4 w-8 h-8 z-[110]"
           >
             <X size={16} />
           </Button>
 
           {/* Avatar Overlay */}
-          <div className="absolute -bottom-4 left-8 z-[60]">
+          <div className="absolute -bottom-4 left-8 z-[100]">
             <div className="relative group">
               <input 
                 type="file" 
@@ -317,28 +316,42 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                 accept="image/*" 
                 onChange={(e) => handleFileChange(e, 'avatar')} 
               />
-              <Avatar 
-                src={editData.avatar} 
-                size="xl" 
-                cut={true}
-                className="w-32 h-32 border-none shadow-2xl" 
-                roleEmoji={user.role === 'admin' ? '🛡️' : SPORT_ROLES[user.branch as keyof typeof SPORT_ROLES]?.find(r => r.name === user.sportRole)?.emoji}
-                roleName={user.role === 'admin' ? 'Admin' : user.sportRole}
-              />
-              {isEditing && (
-                <button 
-                  className="absolute inset-0 cut-corner bg-black/60 backdrop-blur-sm flex flex-col items-center justify-center text-[10px] font-black text-white uppercase tracking-tighter transition-all hover:bg-black/80 z-30"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    avatarInputRef.current?.click();
-                  }}
-                >
-                  <div className="w-8 h-8 cut-corner-sm bg-white/20 flex items-center justify-center mb-1">
-                    <Camera size={14} />
-                  </div>
-                  Fotoğrafı<br/>Değiştir
-                </button>
-              )}
+              {/* Avatar Wrap with Glow & Story Ring */}
+              <div 
+                className={cn(
+                  "relative p-1 rounded-full transition-all duration-300 group-hover:shadow-[0_0_30px_var(--accent-color)]",
+                  user.hasStory ? "animate-[spin_3s_linear_infinite]" : "hover:scale-105"
+                )}
+                style={user.hasStory ? { 
+                  background: 'conic-gradient(from 0deg, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #8b00ff, #ff0000)',
+                  '--accent-color': accentColor 
+                } as any : { '--accent-color': accentColor } as any}
+              >
+                <div className={cn("p-1 bg-bg-card rounded-full", user.hasStory && "bg-transparent")}>
+                  <Avatar 
+                    src={editData.avatar} 
+                    size="xl" 
+                    cut={true}
+                    className="w-32 h-32 border-none shadow-2xl" 
+                    roleEmoji={user.role === 'admin' ? '🛡️' : SPORT_ROLES[user.branch as keyof typeof SPORT_ROLES]?.find(r => r.name === user.sportRole)?.emoji}
+                    roleName={user.role === 'admin' ? 'Admin' : user.sportRole}
+                  />
+                  {isEditing && (
+                    <button 
+                      className="absolute inset-0 cut-corner bg-black/60 backdrop-blur-sm flex flex-col items-center justify-center text-[10px] font-black text-white uppercase tracking-tighter transition-all hover:bg-black/80 z-30"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        avatarInputRef.current?.click();
+                      }}
+                    >
+                      <div className="w-8 h-8 cut-corner-sm bg-white/20 flex items-center justify-center mb-1">
+                        <Camera size={14} />
+                      </div>
+                      Fotoğrafı<br/>Değiştir
+                    </button>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
 
@@ -535,7 +548,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                             variant="glass" 
                             size="icon" 
                             className="w-[30px] h-[30px] cut-corner flex items-center justify-center p-0 text-black shadow-lg" 
-                            style={{ backgroundColor: accentColor }}
+                            style={{ backgroundColor: '#eab308' }}
                             onClick={() => setIsEditing(true)}
                           >
                             <Edit2 size={16} />

@@ -112,11 +112,56 @@ export const Feed: React.FC = () => {
 
 
   const { mainFeed, pureReels } = React.useMemo(() => {
-    const purePosts = sortedPosts.filter(p => !p.type || p.type === 'post');
+    const purePosts: Post[] = sortedPosts.filter(p => !p.type || p.type === 'post');
     const pureReelsList = sortedPosts.filter(p => p.type === 'reel');
     
-    return { mainFeed: purePosts, pureReels: pureReelsList };
-  }, [sortedPosts]);
+    // Create special items
+    const specialItems: Post[] = [
+      {
+        id: 'special-video-ad',
+        authorId: 'system',
+        type: 'post',
+        visibility: 'public',
+        content: 'Uzun Video Başlığı',
+        media: 'https://www.w3schools.com/html/mov_bbb.mp4',
+        mediaType: 'video',
+        timestamp: 'Şimdi',
+        hashtags: [],
+        likes: 0,
+        comments: 0,
+        shares: 0,
+        reposts: 0,
+        views: 0,
+        likedBy: [],
+        repostedBy: [],
+        isAd: true
+      },
+      {
+        id: 'special-text-ad',
+        authorId: 'system',
+        type: 'post',
+        visibility: 'public',
+        content: 'Bu bir uzun metin içeriği. Harika bilgiler...',
+        hashtags: [],
+        likes: 0,
+        comments: 0,
+        shares: 0,
+        reposts: 0,
+        views: 0,
+        likedBy: [],
+        repostedBy: [],
+        timestamp: 'Şimdi',
+        isAd: true
+      }
+    ] as any; // Cast to any to skip extensive field requirements
+
+    // Insert at positions 2 and 4
+    const augmentedFeed = [...purePosts];
+    if (augmentedFeed.length > 2) augmentedFeed.splice(2, 0, specialItems[0]);
+    if (augmentedFeed.length > 5) augmentedFeed.splice(5, 0, specialItems[1]);
+
+    return { mainFeed: augmentedFeed, pureReels: pureReelsList };
+  }, [sortedPosts, users]);
 
 
   return (
@@ -334,6 +379,25 @@ export const Feed: React.FC = () => {
  * - Performans için `React.memo` ile sarmalanmıştır (sadece proplar değiştiğinde yeniden render edilir).
  */
 const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
+  if (post.isAd) {
+    return (
+       <div className="logo-style-card !p-4 bg-gradient-to-br from-indigo-900/50 to-purple-900/50 border-white/10 overflow-hidden">
+            <h3 className="text-sm font-black uppercase tracking-widest text-white/90 mb-2">{post.id === 'special-video-ad' ? 'Özel Video' : 'Özel İçerik'}</h3>
+            {post.mediaType === 'video' ? (
+              <MediaPlayer 
+                  url={post.media!}
+                  title={post.content}
+                  subtitle="Bu harika bir içerik."
+                  className="w-full rounded-xl mb-4"
+                  autoPlay={false}
+              />
+            ) : null}
+            <p className="text-text-primary/70 text-sm mt-2">
+              {post.content}
+            </p>
+       </div>
+    );
+  }
   if (!post) return null;
   const { setActiveTab, setActiveSheet, showToast, currentUser, users, followUser, unfollowUser, savePost, setActiveProfileUserId, setIsMessageWindowOpen, setPendingStoryMedia, setActiveOverlay, accentColor, t, repostPost, likePost, setActivePostId, togglePinPost, setStartReelId } = useAppContext();
   const user = users.find(u => u.id === post.authorId) || users[0];
