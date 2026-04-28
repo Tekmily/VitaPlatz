@@ -26,7 +26,7 @@ import { cn } from '@/lib/utils';
  * Canlı yayın başlatma ve yönetim modalı.
  */
 export const LiveStreamOverlay: React.FC = () => {
-  const { setActiveOverlay, showToast, currentUser, accentColor, permissions, setActivePermissionRequest } = useAppContext();
+  const { setActiveOverlay, showToast, currentUser, accentColor, permissions, setActivePermissionRequest, matches, setActiveTab, setActiveMatchId } = useAppContext();
   const [isStarting, setIsStarting] = useState(false);
   const [isLive, setIsLive] = useState(false);
   const [title, setTitle] = useState('');
@@ -38,6 +38,8 @@ export const LiveStreamOverlay: React.FC = () => {
   const [viewers, setViewers] = useState(0);
   const [messages, setMessages] = useState<{ id: string; user: string; text: string }[]>([]);
   const videoRef = useRef<HTMLVideoElement>(null);
+
+  const tickerMatches = matches ? matches.filter(m => m.status === 'live') : [];
 
   const startLive = async () => {
     if (!title.trim()) {
@@ -123,6 +125,50 @@ export const LiveStreamOverlay: React.FC = () => {
           <X size={20} />
         </button>
       </div>
+
+      {/* Live Match Ticker */}
+      {isLive && tickerMatches.length > 0 && (
+        <div 
+          className="relative z-10 w-full h-8 overflow-hidden flex items-center bg-black/40 border-y border-white/10"
+        >
+          <div 
+            className="absolute left-0 top-0 bottom-0 px-4 text-black font-black text-[10px] flex items-center z-20 animate-fade backdrop-blur-sm shadow-xl"
+            style={{ backgroundColor: accentColor, boxShadow: `10px 0 20px rgba(0,0,0,0.5)` }}
+          >
+            MAÇLAR
+          </div>
+          <div className="absolute left-0 top-0 bottom-0 w-24 z-10 pointer-events-none" style={{ background: `linear-gradient(to right, ${accentColor}, transparent)` }} />
+          <motion.div 
+            className="flex gap-8 whitespace-nowrap pl-24"
+            animate={{ x: ["50vw", "-100%"] }}
+            transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
+          >
+            <div className="flex gap-8 items-center h-full">
+              {tickerMatches.map(m => (
+                <div 
+                  key={m.id} 
+                  className="flex items-center gap-3 text-[10px] font-bold text-white transition-colors group cursor-pointer"
+                  onClick={() => {
+                    setActiveTab(5);
+                    setActiveMatchId(m.id);
+                    setActiveOverlay('none');
+                  }}
+                >
+                  <span className="uppercase tracking-widest opacity-80" style={{ color: accentColor }}>[{m.sport}]</span>
+                  <span>{m.teamA.logo} {m.teamA.name}</span>
+                  <span className="text-red-500 font-black px-1" style={{ color: accentColor }}>
+                    {m.teamA.score} - {m.teamB.score}
+                  </span>
+                  <span>{m.teamB.name} {m.teamB.logo}</span>
+                  <span className="text-white animate-pulse bg-red-500/80 px-1.5 py-0.5 rounded cut-corner-sm flex items-center gap-1">
+                    <div className="w-1.5 h-1.5 rounded-full bg-white"/> {m.minute}'
+                  </span>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        </div>
+      )}
 
       {/* Main Content */}
       <div className="relative z-10 flex-1 flex flex-col items-center justify-center p-6">

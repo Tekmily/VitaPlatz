@@ -28,18 +28,24 @@
 }
 
 @layer base {
-  :root {
-    --bg-primary: #F5F5F7; /* Apple light gray */
-    --text-primary: #1D1D1F; /* Apple dark text */
+    :root {
+    --bg-primary: #FFFFFF; /* White */
+    --text-primary: #000000; /* Black */
     
-    --bg-sidebar: #FFFFFF;
-    --text-sidebar: #1D1D1F;
+    --bg-sidebar: #E5E7EB; /* Slightly darker gray to improve sidebar contrast */
+    --text-sidebar: #000000;
     
-    --bg-card: rgba(255, 255, 255, 0.8);
-    --border-card: rgba(0, 0, 0, 0.05);
+    --bg-card: #F9FAFB; /* More solid background */
+    --border-card: #D1D5DB; /* Higher contrast border */
 
-    --glass-bg: rgba(255, 255, 255, 0.6);
-    --glass-border: rgba(255, 255, 255, 0.4);
+    --glass-bg: rgba(255, 255, 255, 0.9);
+    --glass-border: rgba(0, 0, 0, 0.3);
+
+    --color-red: #B91C1C;
+    --color-green: #15803D;
+    --color-yellow: #A16207;
+    --color-blue: #1D4ED8;
+    --color-gray: #374151;
 
     --cut-size: 8px;
     --cut-size-sm: 8px;
@@ -49,35 +55,41 @@
     --btn-primary-text: #FFFFFF;
     --btn-primary-hover: var(--color-primary-dark);
     
-    --btn-secondary-bg: rgba(0, 0, 0, 0.05);
+    --btn-secondary-bg: #E5E7EB;
     --btn-secondary-text: var(--text-primary);
-    --btn-secondary-hover: rgba(0, 0, 0, 0.1);
+    --btn-secondary-hover: #D1D5DB;
     
     --btn-outline-border: var(--color-primary);
     --btn-outline-text: var(--color-primary);
     --btn-outline-hover-bg: var(--color-primary);
     --btn-outline-hover-text: #FFFFFF;
 
-    --btn-warning-bg: #FF3B30; /* Apple Red */
+    --btn-warning-bg: var(--color-yellow);
     --btn-warning-text: #FFFFFF;
-    --btn-warning-hover: #D70015;
+    --btn-warning-hover: #854D0E;
   }
 
   .dark {
     --bg-primary: #000000; 
-    --text-primary: #F5F5F7;
+    --text-primary: #FFFFFF;
     
-    --bg-sidebar: #1C1C1E;
-    --text-sidebar: #F5F5F7;
+    --bg-sidebar: #1F1F1F; /* Slightly lighter than pitch-black */
+    --text-sidebar: #FFFFFF;
     
-    --bg-card: rgba(28, 28, 30, 0.5);
-    --border-card: rgba(255, 255, 255, 0.05);
+    --bg-card: #18181B; /* Solid background */
+    --border-card: #3F3F46; /* Higher contrast border */
 
-    --glass-bg: rgba(28, 28, 30, 0.6);
-    --glass-border: rgba(255, 255, 255, 0.1);
+    --glass-bg: rgba(24, 24, 27, 0.9);
+    --glass-border: rgba(255, 255, 255, 0.3);
 
-    --btn-secondary-bg: rgba(255, 255, 255, 0.1);
-    --btn-secondary-hover: rgba(255, 255, 255, 0.15);
+    --color-red: #FCA5A5;
+    --color-green: #6EE7B7;
+    --color-yellow: #FDE047;
+    --color-blue: #93C5FD;
+    --color-gray: #D1D5DB;
+
+    --btn-secondary-bg: #3F3F46;
+    --btn-secondary-hover: #52525B;
   }
 
   body {

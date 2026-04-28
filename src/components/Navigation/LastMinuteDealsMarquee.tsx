@@ -57,14 +57,14 @@ export const LastMinuteDealsMarquee: React.FC = () => {
               {(item as any).type === 'deal' ? (
                 <>
                   <Flame size={12} className="text-orange-400" />
-                  <span className="text-xs font-bold text-white">
+                  <span className="text-xs font-bold text-text-primary">
                     {item.courtName} - {item.location} | {(item as any).time} | %{(item as any).discount} İndirim
                   </span>
                 </>
               ) : (
                 <>
-                  <Users size={12} className="text-blue-400" />
-                  <span className="text-xs font-bold text-white">
+                  <Users size={12} className="text-blue-500" />
+                  <span className="text-xs font-bold text-text-primary">
                      {item.courtName} | {(item as any).needed} Oyuncu Eksik
                   </span>
                 </>
@@ -73,8 +73,8 @@ export const LastMinuteDealsMarquee: React.FC = () => {
             
             {/* Menu dropdown */}
             <div className="relative">
-              <button className="text-white/50 hover:text-white px-2">...</button>
-              <div className="absolute hidden group-hover/item:flex flex-col bg-bg-sidebar border border-text-sidebar/10 rounded-md p-1 shadow-xl z-50">
+              <button className="text-text-primary/50 hover:text-text-primary px-2">...</button>
+              <div className="absolute hidden group-hover/item:flex flex-col bg-bg-sidebar border border-border-card rounded-md p-1 shadow-xl z-50">
                  <button onClick={() => { setCourtModalMode('details'); setActiveCourtId(item.courtId); setActiveTab(6); }} className="text-[10px] text-left hover:text-orange-400 px-2 py-1">Düzenle</button>
                  <button onClick={() => console.log('Sil')} className="text-[10px] text-left hover:text-red-400 px-2 py-1">Sil</button>
               </div>

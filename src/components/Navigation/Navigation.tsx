@@ -507,13 +507,13 @@ export const Topbar: React.FC = () => {
         </div>
 
         {/* Last Minute Deals Section */}
-        <div className="flex-1 px-2 md:px-4 flex justify-end items-center mr-2 md:mr-4 overflow-hidden">
-          <div className="w-full max-w-[200px] md:max-w-[450px]">
+        <div className="flex-1 px-4 flex items-center justify-end overflow-hidden h-full mr-4">
+          <div className="w-full max-w-[300px] md:max-w-[500px]">
             <LastMinuteDealsMarquee />
           </div>
         </div>
 
-        <div className="flex items-center gap-4 ml-auto justify-end shrink-0">
+        <div className="flex items-center gap-4 justify-end shrink-0 h-full pl-2 border-l border-border-card/20">
           <Button 
             variant="ghost" 
             size="icon" 
