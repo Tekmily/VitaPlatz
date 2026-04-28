@@ -24,19 +24,24 @@ const VIDEO_URLS = [
   'https://player.vimeo.com/external/371433846.sd.mp4?s=2315143a5796a7d7671d60613ba58c67c519c5c9&profile_id=164&oauth2_token_id=57447761',
   'https://player.vimeo.com/external/370331493.sd.mp4?s=7b23a58aa4ed99866236304533036fe2660a9f5d&profile_id=139&oauth2_token_id=57447761',
   'https://player.vimeo.com/external/368841445.sd.mp4?s=1ef99cbfa75c6d3dbbc087f98fb76e4ed728956e&profile_id=164&oauth2_token_id=57447761',
+  'https://player.vimeo.com/external/405333429.sd.mp4?s=4855aebceda6064132cd42a8b92b6a94f6e3cdae&profile_id=165&oauth2_token_id=57447761',
+  'https://player.vimeo.com/external/403613619.sd.mp4?s=910ea0a2bb7cfd82136e053f3e1b3bfd8234ea72&profile_id=165&oauth2_token_id=57447761',
+  'https://player.vimeo.com/external/397750849.sd.mp4?s=330c8ba4043fce01a6813fbde265d3eaab1ab399&profile_id=165&oauth2_token_id=57447761',
+  'https://player.vimeo.com/external/434045526.sd.mp4?s=c27ee98b856e792e3a1f94c483a9fcab01c0cf05&profile_id=165&oauth2_token_id=57447761',
+  'https://player.vimeo.com/external/467886981.sd.mp4?s=7240c0628dc12410a8d4d1253ded0404fa368aa4&profile_id=165&oauth2_token_id=57447761'
 ];
 
 export const generateVirtualData = async () => {
   const users: User[] = [
     // Include predefined test users from VIRTUAL_DB
-    { id: '1', name: 'Yusuf Tekmil', username: 'yusuftekmil', email: 'yusuftekmil@vitaplatz.com', role: 'superadmin', isVerified: true, avatar: 'https://i.pravatar.cc/150?u=yusuf', branch: 'Football', rank: 'MASTER', xp: 50000, level: 'Elite', location: 'Istanbul', followers: [], following: [], bio: '', VtCoinBalance: 9999, followedClubs: [], clubMemberships: [], transactions: [], hasStory: true, savedPosts: [] },
-    { id: '2', name: 'Admin User', username: 'admin', email: 'admin@vitaplatz.com', role: 'admin', isVerified: true, avatar: 'https://i.pravatar.cc/150?u=admin', branch: 'Basketball', rank: 'DIAMOND', xp: 20000, level: 'Professional', location: 'London', followers: [], following: [], bio: '', VtCoinBalance: 5000, followedClubs: [], clubMemberships: [], transactions: [], savedPosts: [] },
-    { id: '3', name: 'Club Manager', username: 'club_owner', email: 'owner@vitaplatz.com', role: 'owner', isVerified: true, avatar: 'https://i.pravatar.cc/150?u=owner', branch: 'Tennis', rank: 'PLATINUM I', xp: 10000, level: 'Advanced', location: 'Berlin', followers: [], following: [], bio: '', VtCoinBalance: 10000, followedClubs: [], clubMemberships: [], transactions: [], savedPosts: [] },
-    { id: '4', name: 'Facility Manager', username: 'facility_mgr', email: 'facility@vitaplatz.com', role: 'owner', isVerified: true, avatar: 'https://i.pravatar.cc/150?u=facility', branch: 'Golf', rank: 'PLATINUM I', xp: 10000, level: 'Advanced', location: 'New York', followers: [], following: [], bio: '', VtCoinBalance: 20000, followedClubs: [], clubMemberships: [], transactions: [], savedPosts: [] },
-    { id: '5', name: 'Event Coordinator', username: 'event_mgr', email: 'event@vitaplatz.com', role: 'owner', isVerified: true, avatar: 'https://i.pravatar.cc/150?u=event', branch: 'Athletics', rank: 'GOLD I', xp: 5000, level: 'Intermediate', location: 'Paris', followers: [], following: [], bio: '', VtCoinBalance: 15000, followedClubs: [], clubMemberships: [], transactions: [], savedPosts: [] },
-    { id: '6', name: 'Sponsor Entity', username: 'sponsor_org', email: 'sponsor@vitaplatz.com', role: 'owner', isVerified: true, avatar: 'https://i.pravatar.cc/150?u=sponsor', branch: 'MMA', rank: 'MASTER', xp: 90000, level: 'Elite', location: 'Dubai', followers: [], following: [], bio: '', VtCoinBalance: 999999, followedClubs: [], clubMemberships: [], transactions: [], savedPosts: [] },
-    { id: '7', name: 'Standart Kullanıcı', username: 'standard_user', email: 'user@vitaplatz.com', role: 'user', avatar: 'https://i.pravatar.cc/150?u=standard', branch: 'Running', rank: 'SILVER', xp: 1500, level: 'Beginner', location: 'Rome', followers: [], following: [], bio: '', VtCoinBalance: 150, followedClubs: [], clubMemberships: [], transactions: [], savedPosts: [] },
-    { id: '8', name: 'Test Super', username: 'test_super', email: 'superadmin@test.com', role: 'superadmin', avatar: 'https://i.pravatar.cc/150?u=super_test', branch: 'Boxing', rank: 'MASTER', xp: 150000, level: 'Elite', location: 'Rome', followers: [], following: [], bio: '', VtCoinBalance: 150000, followedClubs: [], clubMemberships: [], transactions: [], savedPosts: [] },
+    { id: '1', name: 'Yusuf Tekmil', username: 'yusuftekmil', email: 'yusuftekmil@vitaplatz.com', role: 'superadmin', panelType: 'SuperAdminPanel', appRole: 'SuperAdmin', isVerified: true, avatar: 'https://i.pravatar.cc/150?u=yusuf', branch: 'Football', rank: 'MASTER', xp: 50000, level: 'Elite', location: 'Istanbul', followers: [], following: [], bio: '', VtCoinBalance: 9999, followedClubs: [], clubMemberships: [], transactions: [], hasStory: true, savedPosts: [] },
+    { id: '2', name: 'Scout Master', username: 'scout_pro', email: 'scout@vitaplatz.com', role: 'user', panelType: 'ExpertPanel', appRole: 'Scout', isVerified: true, avatar: 'https://i.pravatar.cc/150?u=scout', branch: 'Football', rank: 'DIAMOND', xp: 20000, level: 'Professional', location: 'London', followers: [], following: [], bio: '', VtCoinBalance: 5000, followedClubs: [], clubMemberships: [], transactions: [], savedPosts: [] },
+    { id: '3', name: 'Club Manager', username: 'club_owner', email: 'owner@vitaplatz.com', role: 'owner', panelType: 'BusinessAdminPanel', appRole: 'ClubManager', isVerified: true, avatar: 'https://i.pravatar.cc/150?u=owner', branch: 'Tennis', rank: 'PLATINUM I', xp: 10000, level: 'Advanced', location: 'Berlin', followers: [], following: [], bio: '', VtCoinBalance: 10000, followedClubs: [], clubMemberships: [], transactions: [], savedPosts: [] },
+    { id: '4', name: 'Facility Manager', username: 'facility_mgr', email: 'facility@vitaplatz.com', role: 'owner', panelType: 'BusinessAdminPanel', appRole: 'FacilityManager', isVerified: true, avatar: 'https://i.pravatar.cc/150?u=facility', branch: 'Padel', rank: 'PLATINUM I', xp: 10000, level: 'Advanced', location: 'New York', followers: [], following: [], bio: '', VtCoinBalance: 20000, followedClubs: [], clubMemberships: [], transactions: [], savedPosts: [] },
+    { id: '5', name: 'Referee Test', username: 'referee', email: 'referee@test.com', role: 'user', panelType: 'ExpertPanel', appRole: 'Referee', isVerified: true, avatar: 'https://i.pravatar.cc/150?u=ref', branch: 'Football', rank: 'GOLD I', xp: 5000, level: 'Intermediate', location: 'Paris', followers: [], following: [], bio: '', VtCoinBalance: 15000, followedClubs: [], clubMemberships: [], transactions: [], savedPosts: [] },
+    { id: '6', name: 'Commentator Pro', username: 'spiker', email: 'spiker@vitaplatz.com', role: 'user', panelType: 'MediaPanel', appRole: 'Commentator', isVerified: true, avatar: 'https://i.pravatar.cc/150?u=spiker', branch: 'Football', rank: 'MASTER', xp: 90000, level: 'Elite', location: 'Istanbul', followers: [], following: [], bio: '', VtCoinBalance: 500, followedClubs: [], clubMemberships: [], transactions: [], savedPosts: [] },
+    { id: '7', name: 'Standard User', username: 'standard_user', email: 'user@vitaplatz.com', role: 'user', panelType: 'UserPanel', appRole: 'Athlete', avatar: 'https://i.pravatar.cc/150?u=standard', branch: 'Running', rank: 'SILVER', xp: 1500, level: 'Beginner', location: 'Rome', followers: [], following: [], bio: '', VtCoinBalance: 150, followedClubs: [], clubMemberships: [], transactions: [], savedPosts: [] },
+    { id: '8', name: 'Club Doctor', username: 'doctor', email: 'doctor@test.com', role: 'user', panelType: 'ExpertPanel', appRole: 'Doctor', avatar: 'https://i.pravatar.cc/150?u=doctor', branch: 'Fitness', rank: 'MASTER', xp: 150000, level: 'Elite', location: 'Milan', followers: [], following: [], bio: '', VtCoinBalance: 150000, followedClubs: [], clubMemberships: [], transactions: [], savedPosts: [] },
   ];
 
   // Generate additional random users until we have 50 LIVE users and plenty of regular users
@@ -67,14 +72,34 @@ export const generateVirtualData = async () => {
     });
   }
 
-  // Generate 50 Posts
-  const posts: Post[] = [];
+  // Generate 50 Clubs
+  const clubs: Club[] = [];
   for (let i = 0; i < 50; i++) {
+    clubs.push({
+      id: generateId('club', i),
+      name: `${getRandom(CITIES)} ${getRandom(SPORTS)} Club`,
+      logo: '🛡️',
+      members: getRandomInt(10, 500),
+      wins: getRandomInt(0, 100),
+      points: getRandomInt(0, 1000),
+      xp: getRandomInt(0, 10000),
+      branch: getRandom(SPORTS) as any,
+      bio: 'Official sports club focused on making champions.',
+      isVerified: Math.random() > 0.8,
+      chemistryScore: getRandomInt(50, 99)
+    });
+  }
+
+  // Generate 100 Posts (Feed screen)
+  const posts: Post[] = [];
+  for (let i = 0; i < 100; i++) {
     const isVideo = i % 2 === 0;
+    const isLongVideo = i % 5 === 0;
     posts.push({
       id: generateId('post', i),
       authorId: getRandom(users).id,
-      type: isVideo ? 'reel' : 'post',
+      clubId: Math.random() > 0.5 ? getRandom(clubs).id : undefined,
+      type: isLongVideo ? 'longVideo' : (isVideo ? 'reel' : 'post'),
       visibility: 'public',
       content: `Training session today! Feeling great! #${getRandom(SPORTS).toLowerCase()} #sports #training`,
       media: isVideo ? getRandom(VIDEO_URLS) : getRandom(IMAGE_URLS),
@@ -92,9 +117,9 @@ export const generateVirtualData = async () => {
     });
   }
 
-  // Generate 50 Reels specifically
+  // Generate 100 Reels specifically for Reels section
   const reels: any[] = [];
-  for (let i = 0; i < 50; i++) {
+  for (let i = 0; i < 100; i++) {
     reels.push({
       id: generateId('reel', i),
       title: `${getRandom(SPORTS)} goals and skills compilation`,
@@ -104,24 +129,6 @@ export const generateVirtualData = async () => {
       author: 'Vita Sports Network',
       views: `${getRandomInt(10, 999)}K`,
       likes: `${getRandomInt(1, 99)}K`
-    });
-  }
-
-  // Generate 50 Clubs
-  const clubs: Club[] = [];
-  for (let i = 0; i < 50; i++) {
-    clubs.push({
-      id: generateId('club', i),
-      name: `${getRandom(CITIES)} ${getRandom(SPORTS)} Club`,
-      logo: '🛡️',
-      members: getRandomInt(10, 500),
-      wins: getRandomInt(0, 100),
-      points: getRandomInt(0, 1000),
-      xp: getRandomInt(0, 10000),
-      branch: getRandom(SPORTS) as any,
-      bio: 'Official sports club focused on making champions.',
-      isVerified: Math.random() > 0.8,
-      chemistryScore: getRandomInt(50, 99)
     });
   }
 

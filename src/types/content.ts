@@ -20,6 +20,7 @@ export interface Message {
 export interface ContentItem {
   id: string;
   authorId: string;
+  clubId?: string;
   type: ContentType;
   visibility: ContentVisibility;
   content: string;

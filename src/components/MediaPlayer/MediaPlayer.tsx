@@ -83,6 +83,7 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
   const [subtitles, setSubtitles] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isIntersecting, setIsIntersecting] = useState(false);
   
   const lastToggleTime = useRef(0);
   const playingRef = useRef(playing);
@@ -93,6 +94,17 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
   useEffect(() => {
     playingRef.current = playing;
   }, [playing]);
+
+  // Handle Play/Pause when intersecting and ready
+  useEffect(() => {
+    if (autoPlay) {
+      if (isIntersecting && ready && !playing) {
+        setPlaying(true);
+      } else if (!isIntersecting && playing) {
+        setPlaying(false);
+      }
+    }
+  }, [isIntersecting, ready, autoPlay]);
 
   // Akıllı Medya Yönetimi (Viewport Tabanlı Render) ve Debounce Mantığı
   useEffect(() => {
@@ -111,24 +123,7 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
         
         observerTimeout = setTimeout(() => {
           if (!isMounted) return;
-          const now = Date.now();
-          if (now - lastToggleTime.current < 500) return; // Debounce süresini artırdık
-
-          if (entry.isIntersecting) {
-            // Ekrana girdiğinde autoplay aktifse ve henüz oynamıyorsa başlat
-            if (autoPlay && ready && !playingRef.current) {
-              lastToggleTime.current = now;
-              setPlaying(true);
-            }
-          } else {
-            // Ekrandan çıktığında durdur
-            // Interrupt error'ı önlemek için pause çağrısının
-            // kararlı bir şekilde yapıldığından emin olmalıyız.
-            if (playingRef.current) {
-              lastToggleTime.current = now;
-              setPlaying(false);
-            }
-          }
+          setIsIntersecting(entry.isIntersecting);
         }, 300); // 300ms debounce
       },
       { threshold: [0.1, 0.5] } // Hem giriş hem çıkış anlarını daha net izlemek için multiple thresholds
@@ -141,7 +136,7 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
       if (observerTimeout) clearTimeout(observerTimeout);
       observer.disconnect();
     };
-  }, [autoPlay, ready]);
+  }, []);
 
   useEffect(() => {
     const handleFullscreenChange = () => {

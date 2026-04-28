@@ -30,6 +30,7 @@ export const ReelsPlayer: React.FC<ReelsPlayerProps> = ({
   const [showUI, setShowUI] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isIntersecting, setIsIntersecting] = useState(false);
   
   const lastToggleTime = useRef(0);
   const playerRef = useRef<any>(null);
@@ -43,6 +44,17 @@ export const ReelsPlayer: React.FC<ReelsPlayerProps> = ({
   useEffect(() => {
     playingRef.current = playing;
   }, [playing]);
+
+  // Handle Play/Pause when intersecting and ready
+  useEffect(() => {
+    if (autoPlay) {
+      if (isIntersecting && ready && !playing) {
+        setPlaying(true);
+      } else if (!isIntersecting && playing) {
+        setPlaying(false);
+      }
+    }
+  }, [isIntersecting, ready, autoPlay]);
 
   // Akıllı Medya Yönetimi ve Debounce Mantığı
   useEffect(() => {
@@ -60,15 +72,7 @@ export const ReelsPlayer: React.FC<ReelsPlayerProps> = ({
 
       observerTimeout = setTimeout(() => {
          if (!isMounted) return;
-         if (entry.isIntersecting) {
-           if (autoPlay && !playingRef.current) {
-             setPlaying(true);
-           }
-         } else {
-           if (playingRef.current) {
-             setPlaying(false);
-           }
-         }
+         setIsIntersecting(entry.isIntersecting);
       }, 250); // 250ms debounce
     }, { threshold: [0.2, 0.6] });
 
@@ -79,7 +83,7 @@ export const ReelsPlayer: React.FC<ReelsPlayerProps> = ({
       if (observerTimeout) clearTimeout(observerTimeout);
       observer.disconnect();
     };
-  }, [autoPlay]);
+  }, []);
 
   useEffect(() => {
     const handleFullscreenChange = () => {

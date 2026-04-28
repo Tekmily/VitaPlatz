@@ -18,7 +18,7 @@
 import React, { useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Heart, MessageCircle, Share2, Bookmark, MoreHorizontal, PlusSquare, Gift, UserPlus, UserCheck, Eye, Activity, Brain, Flame, Zap, Target, Trophy, History, Repeat, Pin, PinOff, Sparkles, Bell, Send, Plus, MapPin, Clock, Play } from 'lucide-react';
-import { Post } from '@/types';
+import { Post, User } from '@/types';
 import { SPORT_ROLES } from '@/constants/roles';
 import { Avatar, Button } from '../ui/UI';
 import { StoryViewer } from '../StoryViewer/StoryViewer';
@@ -26,7 +26,7 @@ import { StoryShareOverlay } from '../StoryShareOverlay/StoryShareOverlay';
 import { MediaPlayer } from '../MediaPlayer/MediaPlayer';
 import { MediaRenderer } from './MediaRenderer';
 import { cn, isVideoUrl, formatNumber } from '@/lib/utils';
-import { useAppContext } from '@/context/AppContext';
+import { useAppContext, useUI, useAuth, useData, useSocial, useSettings } from '@/context/AppContext';
 
 import { FeedDistributor } from '@/core/content/pipeline';
 
@@ -40,9 +40,15 @@ import { FeedDistributor } from '@/core/content/pipeline';
  * - Gönderiler için `PostCard` bileşenini kullanarak dikey bir liste oluşturur.
  */
 export const Feed: React.FC = () => {
-  const context = useAppContext();
-  const { showToast, setActiveTab, setActiveOverlay, activePostId, currentUser, posts, users, repostPost, togglePinPost, refreshFeed, accentColor, setPendingStoryMedia, setStartReelId } = context;
-  const t = context.t;
+  const { posts, users, userMap, refreshFeed } = useData();
+  const { 
+    setActiveTab, setActiveOverlay, setPendingStoryMedia, 
+    setStartReelId, activePostId, activeTab 
+  } = useUI();
+  const { showToast, repostPost, togglePinPost } = useSocial();
+  const { currentUser } = useAuth();
+  const { t, accentColor } = useSettings();
+  
   const [selectedStoryUser, setSelectedStoryUser] = React.useState<any | null>(null);
   const stories = React.useMemo(() => {
     let rawStories = (users || []).filter(u => u.hasStory || u.isLive);
@@ -69,6 +75,8 @@ export const Feed: React.FC = () => {
   }, [currentUser]);
   const listRef = useRef<any>(null);
   const shouldReduceMotion = useReducedMotion();
+  const [feedPage, setFeedPage] = React.useState(1);
+  const itemsPerPage = 10;
 
   useEffect(() => {
     if (activePostId) {
@@ -112,57 +120,35 @@ export const Feed: React.FC = () => {
 
 
   const { mainFeed, pureReels } = React.useMemo(() => {
-    const purePosts: Post[] = sortedPosts.filter(p => !p.type || p.type === 'post');
+    const purePosts: Post[] = sortedPosts.filter(p => !p.type || p.type === 'post' || p.type === 'longVideo');
     const pureReelsList = sortedPosts.filter(p => p.type === 'reel');
     
-    // Create special items
-    const specialItems: Post[] = [
-      {
-        id: 'long-video-1',
-        authorId: 'system',
-        type: 'longVideo',
-        visibility: 'public',
-        content: 'Uzun Video Başlığı',
-        media: 'https://www.w3schools.com/html/mov_bbb.mp4',
-        mediaType: 'video',
-        timestamp: 'Şimdi',
-        hashtags: [],
-        likes: 0,
-        comments: 0,
-        shares: 0,
-        reposts: 0,
-        views: 0,
-        likedBy: [],
-        repostedBy: [],
-        isAd: false
-      },
-      {
-        id: 'regular-text-post',
-        authorId: 'system',
-        type: 'post',
-        visibility: 'public',
-        content: 'Bu bir uzun metin içeriği. Harika bilgiler...',
-        hashtags: [],
-        likes: 0,
-        comments: 0,
-        shares: 0,
-        reposts: 0,
-        views: 0,
-        likedBy: [],
-        repostedBy: [],
-        timestamp: 'Şimdi',
-        isAd: false
-      }
-    ] as any; // Cast to any to skip extensive field requirements
-
-    // Insert at positions 2 and 4
-    const augmentedFeed = [...purePosts];
-    if (augmentedFeed.length > 2) augmentedFeed.splice(2, 0, specialItems[0]);
-    if (augmentedFeed.length > 5) augmentedFeed.splice(5, 0, specialItems[1]);
+    // Inject Reels horizontal sections (10 reels at a time) into the main feed!
+    const augmentedFeed: any[] = [];
+    const chunkSize = 10;
+    
+    let reelsIndex = 0;
+    for (let i = 0; i < purePosts.length; i++) {
+        augmentedFeed.push(purePosts[i]);
+        
+        // Every 10 posts, insert a chunk of 10 reels
+        if ((i + 1) % 10 === 0 && reelsIndex < pureReelsList.length) {
+            const reelsChunk = pureReelsList.slice(reelsIndex, reelsIndex + 10);
+            if (reelsChunk.length > 0) {
+                augmentedFeed.push({
+                    type: 'reels-carousel',
+                    id: `carousel-${reelsIndex}`,
+                    reels: reelsChunk
+                });
+            }
+            reelsIndex += 10;
+        }
+    }
 
     return { mainFeed: augmentedFeed, pureReels: pureReelsList };
   }, [sortedPosts, users]);
 
+  const feedToShow = React.useMemo(() => mainFeed.slice(0, feedPage * itemsPerPage), [mainFeed, feedPage]);
 
   return (
     <div className="w-full h-full flex flex-col bg-background overflow-hidden relative">
@@ -297,41 +283,9 @@ export const Feed: React.FC = () => {
           WebkitMaskImage: 'linear-gradient(to bottom, transparent, black 20px, black calc(100% - 20px), transparent)'
         }}
       >
-        {/* Reels Horizontal Section */}
-        {pureReels.length > 0 && (
-          <div className="w-full py-4 border-b border-white/5 bg-background/20">
-            <div className="px-4 mb-2 flex items-center justify-between">
-              <h3 className="text-xs font-black uppercase tracking-widest text-white/60">Reels Akışı</h3>
-            </div>
-            <div className="flex overflow-x-auto no-scrollbar px-2 gap-3">
-               {pureReels.map(post => (
-                  <div 
-                    key={post.id} 
-                    className="w-32 h-56 shrink-0 rounded-2xl overflow-hidden cursor-pointer relative border border-white/5"
-                    onClick={() => {
-                      setStartReelId(post.id);
-                      setActiveTab(2);
-                    }}
-                  >
-                    <video 
-                      src={`${post.media}#t=0.1`} 
-                      className="w-full h-full object-cover" 
-                      muted 
-                      playsInline
-                      preload="metadata"
-                    />
-                    <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/80 to-transparent">
-                       <p className="text-[10px] font-bold text-white truncate">{users.find(u => u.id === post.authorId)?.name}</p>
-                    </div>
-                  </div>
-               ))}
-            </div>
-          </div>
-        )}
-
-        {mainFeed.length > 0 ? (
+        {feedToShow.length > 0 ? (
           <div className="columns-1 md:columns-2 gap-4 w-full px-2 py-4 space-y-4">
-            {mainFeed.filter(Boolean).map((post) => (
+            {feedToShow.filter(Boolean).map((post) => (
               <motion.div 
                 key={post.id} 
                 className="break-inside-avoid mb-4"
@@ -341,9 +295,59 @@ export const Feed: React.FC = () => {
                 viewport={{ once: true, margin: "100px" }}
                 transition={{ duration: 0.3 }}
               >
-                <PostCard post={post} />
+                {post.type === 'reels-carousel' ? (
+                  <div className="w-full py-4 border border-white/5 bg-background/20 rounded-2xl mb-4">
+                    <div className="px-4 mb-2 flex items-center justify-between">
+                      <h3 className="text-xs font-black uppercase tracking-widest text-white/60">Reels Akışı</h3>
+                    </div>
+                    <div className="flex overflow-x-auto no-scrollbar px-2 gap-3">
+                       {post.reels.map((reel: any) => (
+                          <div 
+                            key={reel.id} 
+                            className="w-32 h-56 shrink-0 rounded-2xl overflow-hidden cursor-pointer relative border border-white/5"
+                            onClick={() => {
+                              setStartReelId(reel.id);
+                              setActiveTab(2);
+                            }}
+                          >
+                            <video 
+                              src={`${reel.media}#t=0.1`} 
+                              className="w-full h-full object-cover" 
+                              muted 
+                              playsInline
+                              preload="metadata"
+                            />
+                            <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/80 to-transparent">
+                               <p className="text-[10px] font-bold text-white truncate">{userMap[reel.authorId]?.name || 'User'}</p>
+                            </div>
+                          </div>
+                       ))}
+                    </div>
+                  </div>
+                ) : (
+                  <PostCard post={post} />
+                )}
               </motion.div>
             ))}
+
+            {/* Infinite Scroll Trigger */}
+            {feedToShow.length < mainFeed.length && (
+              <div 
+                 className="w-full py-10 flex items-center justify-center break-inside-avoid col-span-full"
+                 ref={node => {
+                   if (!node) return;
+                   const observer = new IntersectionObserver(entries => {
+                     if (entries[0].isIntersecting) {
+                       setFeedPage(p => p + 1);
+                       observer.disconnect();
+                     }
+                   });
+                   observer.observe(node);
+                 }}
+              >
+                 <Activity className="animate-spin opacity-50" size={24} />
+              </div>
+            )}
           </div>
         ) : (
           <div className="h-full w-full flex flex-col items-center justify-center text-text-primary/40 gap-4 py-20">
@@ -380,9 +384,23 @@ export const Feed: React.FC = () => {
  */
 const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
   if (!post) return null;
-  const { setActiveTab, setActiveSheet, showToast, currentUser, users, followUser, unfollowUser, savePost, setActiveProfileUserId, setIsMessageWindowOpen, setPendingStoryMedia, setActiveOverlay, accentColor, t, repostPost, likePost, setActivePostId, togglePinPost, setStartReelId } = useAppContext();
-  const user = users.find(u => u.id === post.authorId) || users[0];
-  const roleInfo = SPORT_ROLES[user.branch]?.find(r => r.name === user.sportRole);
+  const { 
+    setActiveTab, setActiveSheet, showToast, currentUser, 
+    userMap, followUser, unfollowUser, savePost, 
+    setActiveProfileUserId, setIsMessageWindowOpen, setPendingStoryMedia, 
+    setActiveOverlay, accentColor, t, repostPost, likePost, 
+    setActivePostId, togglePinPost, setStartReelId 
+  } = useAppContext();
+
+  const user = React.useMemo(() => 
+    userMap[post.authorId] || { id: post.authorId, name: 'Unknown User', avatar: '', username: 'unknown', branch: 'Football', sportRole: 'Player' }, 
+    [userMap, post.authorId]
+  ) as User;
+  
+  const roleInfo = React.useMemo(() => 
+    user.branch ? SPORT_ROLES[user.branch as any]?.find((r: any) => r.name === user.sportRole) : null,
+    [user.branch, user.sportRole]
+  );
   const [isCommentsExpanded, setIsCommentsExpanded] = React.useState(false);
   const [isSharesExpanded, setIsSharesExpanded] = React.useState(false);
   const [isStorySharesExpanded, setIsStorySharesExpanded] = React.useState(false);
@@ -515,7 +533,7 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
         <div className="px-4 pt-3 pb-1 flex items-center gap-2 text-text-primary/40">
           <Repeat size={14} />
           <span className="text-[10px] font-bold">
-            {users.find(u => u.id === post.originalAuthorId)?.name} tarafından paylaşılan gönderiyi yeniden paylaştı
+            {userMap[post.originalAuthorId]?.name || 'Unknown User'} tarafından paylaşılan gönderiyi yeniden paylaştı
           </span>
         </div>
       )}
@@ -730,7 +748,7 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
                 <span className="text-[10px] font-black uppercase tracking-widest text-text-primary/60">Yeniden Paylaşanlar</span>
               </div>
               {post.repostedBy.map((userId, idx) => {
-                const repostUser = users.find(u => u.id === userId);
+                const repostUser = userMap[userId];
                 if (!repostUser) return null;
                 return (
                   <motion.div 

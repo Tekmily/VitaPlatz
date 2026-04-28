@@ -45,7 +45,7 @@ export type SuperAdminRole = 'SuperAdmin';
 
 export type AppRole = BusinessRole | UserRole | MediaRole | SuperAdminRole;
 
-export type PanelType = 'SuperAdminPanel' | 'BusinessAdminPanel' | 'UserPanel' | 'MediaPanel';
+export type PanelType = 'SuperAdminPanel' | 'BusinessAdminPanel' | 'UserPanel' | 'MediaPanel' | 'ExpertPanel';
 
 export type UserType = 'user' | 'creator' | 'club' | 'facility' | 'verified';
 

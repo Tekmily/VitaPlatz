@@ -36,12 +36,12 @@ export const LastMinuteDealsMarquee: React.FC = () => {
   };
 
   return (
-    <div className="w-full bg-orange-950/20 py-1.5 relative rounded-full" style={{ 
+    <div className="w-full bg-orange-950/20 h-full flex items-center relative rounded-full overflow-hidden" style={{ 
       maskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)',
       WebkitMaskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)'
     }}>
       <motion.div 
-        className="flex gap-4 whitespace-nowrap"
+        className="flex gap-6 whitespace-nowrap px-4"
         animate={{ x: ["100%", "-100%"] }}
         transition={{ repeat: Infinity, duration: 45, ease: "linear" }}
       >

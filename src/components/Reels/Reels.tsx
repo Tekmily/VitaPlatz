@@ -37,6 +37,7 @@ import { ReelsPlayer } from '../MediaPlayer/ReelsPlayer';
 import { Avatar, Button } from '../ui/UI';
 import { useAppContext } from '@/context/AppContext';
 import { cn, formatNumber } from '@/lib/utils';
+import { User } from '@/types';
 
 /**
  * PURPOSE:
@@ -46,6 +47,7 @@ import { cn, formatNumber } from '@/lib/utils';
 export const Reels: React.FC = () => {
   const { showToast, currentUser, posts, likePost, setActiveSheet, setActivePostId, setActiveTab, startReelId, setStartReelId, setActiveOverlay, updatePresence, users } = useAppContext();
   const [activeIndex, setActiveIndex] = useState(0);
+  const [page, setPage] = useState(1);
   const listRef = useRef<any>(null);
   
   // Yüksek performanslı animasyon hesaplamaları için MotionValue
@@ -90,6 +92,8 @@ export const Reels: React.FC = () => {
     return filteredAndSorted;
   }, [posts, startReelId]);
 
+  const reelsToShow = React.useMemo(() => reels.slice(0, page * 10), [reels, page]);
+
   React.useEffect(() => {
     return () => {
       setStartReelId(null);
@@ -98,10 +102,10 @@ export const Reels: React.FC = () => {
 
   // Virtual Row Renderer
   const Row = ({ index, style }: any) => {
-    const reel = reels[index];
+    const reel = reelsToShow[index];
     if (!reel) return null;
 
-    const user = users.find(u => u.id === reel.authorId) || users[0];
+    const user = (users.find(u => u.id === reel.authorId) || users[0] || { id: reel.authorId || '', name: 'Unknown User', avatar: '', username: 'unknown', isVerified: false }) as User;
     const isLiked = reel.likedBy?.includes(currentUser.id);
 
     // Height style nesnesinden string / number gelebilir ve 0 olabilir
@@ -231,22 +235,30 @@ export const Reels: React.FC = () => {
 
       {/* @ts-ignore */}
       <AutoSizer>
-        {({ height, width }: any) => (
-          <List
-            className="snap-y snap-mandatory no-scrollbar scroll-smooth"
-            height={height || 800}
-            width={width || 400}
-            itemCount={reels.length}
-            itemSize={height || 800}
-            onItemsRendered={({ visibleStartIndex }: any) => setActiveIndex(visibleStartIndex)}
-            onScroll={({ scrollOffset }: any) => {
-              // Sadece MotionValue güncellenir, React state güncellenmez (Çok Yüksek Performans)
-              scrollY.set(scrollOffset);
-            }}
-          >
-            {Row as any}
-          </List>
-        )}
+        {({ height, width }: any) => {
+          const VirtualList = List as any;
+          return (
+            <VirtualList
+              className="snap-y snap-mandatory no-scrollbar scroll-smooth"
+              height={height || 800}
+              width={width || 400}
+              itemCount={reelsToShow.length}
+              itemSize={height || 800}
+              onItemsRendered={({ visibleStartIndex, visibleStopIndex }: any) => {
+                setActiveIndex(visibleStartIndex);
+                if (visibleStopIndex >= reelsToShow.length - 2 && reelsToShow.length < reels.length) {
+                  setPage(p => p + 1);
+                }
+              }}
+              onScroll={({ scrollOffset }: any) => {
+                // Sadece MotionValue güncellenir, React state güncellenmez (Çok Yüksek Performans)
+                scrollY.set(scrollOffset);
+              }}
+            >
+              {Row as any}
+            </VirtualList>
+          );
+        }}
       </AutoSizer>
     </div>
   );

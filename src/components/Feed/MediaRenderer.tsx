@@ -32,13 +32,20 @@ export const MediaRenderer: React.FC<MediaRendererProps> = ({ post, accentColor 
   if (post.type === 'reel') {
     if (inView) {
       return (
-        <div ref={containerRef} className="relative aspect-[9/16] md:aspect-[4/5] overflow-hidden rounded-[2.5rem] shadow-xl border border-white/5">
+        <div 
+          ref={containerRef} 
+          className="relative aspect-[9/16] md:aspect-[4/5] overflow-hidden rounded-[2.5rem] shadow-xl border border-white/5 cursor-pointer"
+          onClick={() => {
+            setStartReelId(post.id);
+            setActiveTab(2);
+          }}
+        >
           <MediaPlayer 
             url={post.media} 
             autoPlay={true} 
             muted={true} 
             loop={true} 
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover pointer-events-none"
           />
           <div className="absolute top-4 right-4 bg-black/60 backdrop-blur-md border border-white/10 px-3 py-1.5 rounded-full z-20 shadow-lg">
              <span className="text-[10px] font-black text-white leading-none mt-0.5">{formatNumber(post.views || 0)} izlenme</span>
@@ -75,7 +82,7 @@ export const MediaRenderer: React.FC<MediaRendererProps> = ({ post, accentColor 
   if (post.type === 'longVideo' || isVideoUrl(post.media)) {
     if (inView) {
       return (
-        <div ref={containerRef} className={cn("relative overflow-hidden rounded-2xl bg-black/40 cursor-pointer group shadow-xl border border-white/5", post.type === 'longVideo' ? "aspect-video" : "aspect-video")}>
+        <div ref={containerRef} className={cn("relative overflow-hidden rounded-2xl bg-black/40 cursor-[auto] group shadow-xl border border-white/5", post.type === 'longVideo' ? "aspect-video" : "aspect-video")}>
           <MediaPlayer url={post.media} autoPlay={true} muted={true} loop={true} />
         </div>
       );

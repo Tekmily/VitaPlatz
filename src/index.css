@@ -95,11 +95,28 @@
   body {
     @apply bg-bg-primary text-text-primary font-sans antialiased overflow-hidden transition-all duration-500 ease-in-out;
     background-color: var(--user-bg-color, var(--bg-primary));
+    /* Dynamic theme background glow */
+    background-image: 
+      radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--accent-color) 3%, transparent), transparent 40%),
+      radial-gradient(circle at 100% 100%, color-mix(in srgb, var(--accent-color) 3%, transparent), transparent 40%);
+    background-attachment: fixed;
   }
   
+  /* Modern Scrollbar */
+  ::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-text-primary/10 rounded-full hover:bg-text-primary/20 transition-colors;
+  }
+
   /* Subtle hover animation for all interactive elements */
   button, a {
-    @apply transition-all duration-300 ease-in-out hover:scale-[1.02] active:scale-[0.98];
+    @apply transition-all duration-300 ease-in-out hover:scale-[1.02] active:scale-[0.98] outline-none;
   }
 
   span {
@@ -122,7 +139,8 @@
     @apply backdrop-blur-xl bg-bg-card border border-border-card shadow-sm;
   }
   .card-base {
-    @apply backdrop-blur-xl bg-bg-card border border-border-card shadow-sm transition-all duration-500 relative overflow-hidden cut-corner-sm;
+    @apply backdrop-blur-xl bg-bg-card border border-border-card shadow-sm transition-all duration-300 relative overflow-hidden cut-corner-sm;
+    will-change: transform, opacity; /* GPU Hint */
   }
   .card-base::before {
     content: '';
@@ -222,6 +240,19 @@
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
+  }
+  .contain-layout {
+    contain: layout;
+  }
+  .contain-style {
+    contain: style;
+  }
+  .contain-paint {
+    contain: paint;
+  }
+  .virtual-item {
+    content-visibility: auto;
+    contain-intrinsic-size: 1px 300px;
   }
   .mask-fade-top {
     mask-image: linear-gradient(to bottom, transparent, black 15%);
@@ -361,6 +392,7 @@
   }
   .nav-button {
     @apply w-full flex items-center gap-4 px-4 py-3 transition-all cut-corner cursor-pointer;
+    will-change: background-color, transform;
   }
   .nav-button-active {
     @apply bg-primary text-white shadow-md;

@@ -30,23 +30,21 @@ const CourtsMap = React.lazy(() => import('./CourtsMap'));
 
 // -------------------------------------
 
-const CourtCard: React.FC<{ court: Court; onBook: () => void; onDetail: () => void; hasMissingPlayers?: boolean }> = ({ court, onBook, onDetail }) => {
-  const { accentColor } = useAppContext();
-  
+const CourtCard = React.memo<{ 
+  court: Court; 
+  onBook: () => void; 
+  onDetail: () => void; 
+  hasMissingPlayers?: boolean;
+  accentColor: string;
+}>(({ court, onBook, onDetail, accentColor }) => {
   const positions = Object.values(court.positions || {}) as any[];
   const availablePositions = positions.filter(p => p.available);
   const takenPositions = positions.filter(p => !p.available);
   
   const getStatusInfo = () => {
-    if (court.isFullyBookedToday) {
-      return { label: 'TAMAMI DOLU', color: 'text-red-500', dotColor: 'bg-red-500', bgColor: 'bg-red-500/10' };
-    }
-    if (takenPositions.length === 0) {
-      return { label: 'TÜM KADRO BOŞ', color: 'text-blue-500', dotColor: 'bg-blue-500', bgColor: 'bg-blue-500/10' };
-    }
-    if (availablePositions.length === 0) {
-      return { label: 'BU SAAT DOLU', color: 'text-orange-500', dotColor: 'bg-orange-500', bgColor: 'bg-orange-500/10' };
-    }
+    if (court.isFullyBookedToday) return { label: 'TAMAMI DOLU', color: 'text-red-500', dotColor: 'bg-red-500', bgColor: 'bg-red-500/10' };
+    if (takenPositions.length === 0) return { label: 'TÜM KADRO BOŞ', color: 'text-blue-500', dotColor: 'bg-blue-500', bgColor: 'bg-blue-500/10' };
+    if (availablePositions.length === 0) return { label: 'BU SAAT DOLU', color: 'text-orange-500', dotColor: 'bg-orange-500', bgColor: 'bg-orange-500/10' };
     return { label: `${availablePositions.length} BOŞ POZİSYON`, color: 'text-yellow-500', dotColor: 'bg-yellow-500', bgColor: 'bg-yellow-500/10' };
   };
 
@@ -61,67 +59,69 @@ const CourtCard: React.FC<{ court: Court; onBook: () => void; onDetail: () => vo
   const missingRolesStr = Object.entries(missingRolesObj).map(([role, count]) => `${count} ${role}`).join(', ');
 
   return (
-  <div className="central-card p-4 flex flex-col gap-3 group cursor-pointer relative" onClick={onDetail}>
-    <div className="relative aspect-video rounded-xl overflow-hidden">
-      <img src={court.image} alt={court.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" referrerPolicy="no-referrer" />
-      <div className="absolute top-2 left-2 bg-black/50 backdrop-blur-md px-2 py-1 rounded-lg text-white text-[10px] font-black flex items-center gap-1.5 border border-white/10">
-        <span>{court.sport === 'Football' ? '⚽' : court.sport === 'Basketball' ? '🏀' : court.sport === 'Tennis' ? '🎾' : court.sport === 'Volleyball' ? '🏐' : court.sport === 'Padel' ? '🎾' : '🏆'}</span>
-        <span className="uppercase tracking-widest">{court.sport}</span>
-      </div>
-      <div className="absolute top-2 right-2 bg-black/50 backdrop-blur-md px-2 py-1 rounded-lg text-white text-xs font-bold flex items-center gap-1">
-        <Star size={12} className="text-yellow-400 fill-yellow-400" /> {court.rating}
-      </div>
-    </div>
-    <div className="flex-1">
-      <h3 className="font-bold text-lg">{court.name}</h3>
-      <div className="flex items-center flex-wrap gap-x-3 gap-y-2 mt-1">
-        <div className="flex items-center gap-1 text-text-primary/60 text-xs">
-          <MapPin size={12} /> {court.location}
+    <div className="central-card p-4 flex flex-col gap-3 group cursor-pointer relative" onClick={onDetail}>
+      <div className="relative aspect-video rounded-xl overflow-hidden">
+        <img 
+          src={court.image} 
+          alt={court.name} 
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" 
+          referrerPolicy="no-referrer" 
+          loading="lazy"
+        />
+        <div className="absolute top-2 left-2 bg-black/50 backdrop-blur-md px-2 py-1 rounded-lg text-white text-[10px] font-black flex items-center gap-1.5 border border-white/10">
+          <span>{court.sport === 'Football' ? '⚽' : court.sport === 'Basketball' ? '🏀' : court.sport === 'Tennis' ? '🎾' : court.sport === 'Volleyball' ? '🏐' : court.sport === 'Padel' ? '🎾' : '🏆'}</span>
+          <span className="uppercase tracking-widest">{court.sport}</span>
         </div>
-        
-        <div className="w-full flex-col gap-1 mt-2">
-          <div className="flex items-center justify-between">
-            <div className={cn(
-              "flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded-lg border",
-              status.color,
-              status.bgColor
-            )} style={{ borderColor: 'currentColor' }}>
-              <motion.div 
-                animate={{ opacity: [0.4, 1, 0.4] }}
-                transition={{ repeat: Infinity, duration: 1.5 }}
-                className={cn("w-1.5 h-1.5 rounded-full shadow-lg", status.dotColor)} 
-              />
-              {status.label}
-            </div>
-            <div className="text-[10px] font-bold text-text-primary/60">
-              {takenPositions.length} / {positions.length} Dolu
-            </div>
+        <div className="absolute top-2 right-2 bg-black/50 backdrop-blur-md px-2 py-1 rounded-lg text-white text-xs font-bold flex items-center gap-1">
+          <Star size={12} className="text-yellow-400 fill-yellow-400" /> {court.rating}
+        </div>
+      </div>
+      <div className="flex-1">
+        <h3 className="font-bold text-lg">{court.name}</h3>
+        <div className="flex items-center flex-wrap gap-x-3 gap-y-2 mt-1">
+          <div className="flex items-center gap-1 text-text-primary/60 text-xs">
+            <MapPin size={12} /> {court.location}
           </div>
           
-          {availablePositions.length > 0 && availablePositions.length < positions.length && missingRolesStr && (
-            <div className="text-[9px] font-medium text-text-primary/70 bg-black/5 dark:bg-white/5 p-2 rounded-lg mt-1 line-clamp-1 border border-text-primary/5 italic" title={missingRolesStr}>
-              Eksik: {missingRolesStr}
+          <div className="w-full flex-col gap-1 mt-2">
+            <div className="flex items-center justify-between">
+              <div className={cn(
+                "flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded-lg border",
+                status.color,
+                status.bgColor
+              )} style={{ borderColor: 'currentColor' }}>
+                <motion.div 
+                  animate={{ opacity: [0.4, 1, 0.4] }}
+                  transition={{ repeat: Infinity, duration: 1.5 }}
+                  className={cn("w-1.5 h-1.5 rounded-full shadow-lg", status.dotColor)} 
+                />
+                {status.label}
+              </div>
+              <div className="text-[10px] font-bold text-text-primary/60">
+                {takenPositions.length} / {positions.length} Dolu
+              </div>
             </div>
-          )}
-
-          {takenPositions.length === 0 && (
-            <div className="text-[9px] font-medium text-blue-500/70 bg-blue-500/5 p-2 rounded-lg mt-1 border border-blue-500/10 italic">
-              İlk kadroyu sen kur! {positions.length} pozisyonun tamamı kiralanabilir.
-            </div>
-          )}
+            
+            {availablePositions.length > 0 && availablePositions.length < positions.length && missingRolesStr && (
+              <div className="text-[9px] font-medium text-text-primary/70 bg-black/5 dark:bg-white/5 p-2 rounded-lg mt-1 line-clamp-1 border border-text-primary/5 italic" title={missingRolesStr}>
+                Eksik: {missingRolesStr}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+      <div className="flex items-center justify-between pt-2 border-t border-text-primary/10">
+        <div className="font-bold" style={{ color: accentColor }}>{formatCurrency(court.price)}</div>
+        <div className="flex gap-2">
+          <Button size="xs" variant="secondary" onClick={(e) => { e.stopPropagation(); onDetail(); }}>Detay</Button>
+          <Button size="xs" variant="primary" onClick={(e) => { e.stopPropagation(); onBook(); }}>Kirala</Button>
         </div>
       </div>
     </div>
-    <div className="flex items-center justify-between pt-2 border-t border-text-primary/10">
-      <div className="font-bold" style={{ color: accentColor }}>{formatCurrency(court.price)}</div>
-      <div className="flex gap-2">
-        <Button size="xs" variant="secondary" onClick={(e) => { e.stopPropagation(); onDetail(); }}>Detay</Button>
-        <Button size="xs" variant="primary" onClick={(e) => { e.stopPropagation(); onBook(); }}>Kirala</Button>
-      </div>
-    </div>
-  </div>
-);
-};
+  );
+});
+
+CourtCard.displayName = 'CourtCard';
 
 const PermissionWarning: React.FC<{ type: 'location' | 'camera' | 'notifications'; message: string }> = ({ type, message }) => {
   const { requestPermission } = useAppContext();
@@ -447,6 +447,7 @@ export const Courts: React.FC = () => {
                     >
                       <CourtCard 
                         court={court} 
+                        accentColor={accentColor}
                         hasMissingPlayers={hasMissingPlayers}
                         onBook={() => {
                           setActiveCourtId(court.id);

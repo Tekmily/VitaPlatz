@@ -19,7 +19,7 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { motion, useMotionValue, useTransform, useSpring } from 'motion/react';
 import { AnimatePresence } from 'motion/react';
-import { X, MapPin, Calendar, Trophy, Star, Shield, Activity, Settings as SettingsIcon, LogOut, Moon, Sun, Bell, Lock, PlayCircle, Brain, History, CreditCard, UserPlus, UserCheck, Copy, Trash2, PauseCircle, Handshake, Send, Edit2, Check, Heart, MessageCircle, Share2, Palette, Download, RefreshCcw, Flame, Zap, Clock, Camera, MessageSquare } from 'lucide-react';
+import { X, MapPin, Calendar, Trophy, Star, Shield, Activity, Settings as SettingsIcon, LogOut, Moon, Sun, Bell, Lock, PlayCircle, Brain, History, CreditCard, UserPlus, UserCheck, Copy, Trash2, PauseCircle, Handshake, Send, Edit2, Check, Heart, MessageCircle, Share2, Palette, Download, RefreshCcw, Flame, Zap, Clock, Camera, MessageSquare, Target } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Avatar, Button, Input, Textarea, Select, Toggle } from '../ui/UI';
 import { ClubLogo } from '../ui/ClubLogo';
@@ -59,7 +59,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
   const { showToast, currentUser, followUser, unfollowUser, t, logout, settings, updateSetting, language, setLanguage, accentColor, setAccentColor, setActiveOverlay, setActiveTab: setGlobalTab, updateCurrentUser, isSidebarCollapsed, setActiveProfileTab, bookings, cancelBooking, setActivePostId, createMateGroup, notifications, clearAllNotifications, markNotificationAsRead, posts, users, setActiveClubId, addUserReview, deleteUserReview } = useAppContext();
   const [user, setUser] = React.useState(initialUser);
   // ... inside UserProfile component
-  const [activeTab, setActiveTab] = React.useState<'posts' | 'saved' | 'admin' | 'settings' | 'history' | 'ai-scout' | 'bookings' | 'mates' | 'notifications' | 'card' | 'health' | 'player-card' | 'followed-clubs' | 'reviews' | 'facilities' | 'team' | 'comments'>(initialTab as any);
+  const [activeTab, setActiveTab] = React.useState<'posts' | 'saved' | 'admin' | 'settings' | 'history' | 'ai-scout' | 'bookings' | 'mates' | 'notifications' | 'card' | 'health' | 'player-card' | 'followed-clubs' | 'reviews' | 'facilities' | 'team' | 'comments' | 'matchmaker'>(initialTab as any);
 
   // Example of dynamic tab logic (simplified for implementation)
   const getTabs = () => {
@@ -796,6 +796,13 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                     </button>
                   )}
                   <button 
+                    className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'matchmaker' ? "border-current" : "border-transparent text-text-primary/40")}
+                    style={activeTab === 'matchmaker' ? { color: accentColor, borderColor: accentColor } : {}}
+                    onClick={() => { setActiveTab('matchmaker' as any); }}
+                  >
+                    AI Matchmaker
+                  </button>
+                  <button 
                     className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'settings' ? "border-current" : "border-transparent text-text-primary/40")}
                     style={activeTab === 'settings' ? { color: accentColor, borderColor: accentColor } : {}}
                     onClick={() => { setActiveTab('settings'); setActiveProfileTab('settings'); }}
@@ -815,6 +822,93 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                 <ProfileNotifications />
               ) : activeTab === 'followed-clubs' ? (
                 <ProfileFollowing user={displayUser} accentColor={accentColor} />
+            ) : activeTab === 'matchmaker' ? (
+              <div className="pb-20 space-y-6">
+                <div className="card-base p-6 border-lime-primary/20 bg-lime-primary/5 relative overflow-hidden">
+                  <div className="absolute top-0 right-0 p-4 opacity-10">
+                    <Zap size={100} className="text-lime-primary" />
+                  </div>
+                  <div className="flex items-center gap-4 mb-6 relative z-10">
+                    <div className="w-12 h-12 rounded-full bg-lime-primary/20 flex items-center justify-center text-lime-primary shadow-[0_0_15px_rgba(163,230,53,0.3)]">
+                      <Brain size={24} />
+                    </div>
+                    <div>
+                      <h3 className="font-black uppercase tracking-widest italic text-lg leading-none">Quantum Matchmaking</h3>
+                      <p className="text-[9px] text-lime-primary/60 font-black uppercase tracking-[0.2em] mt-1">AI-Powered Neural Network Coupling</p>
+                    </div>
+                  </div>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 relative z-10">
+                    <div className="bg-black/40 border border-white/5 rounded-2xl p-4 space-y-4">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                           <Target size={16} className="text-lime-primary" />
+                           <span className="text-[10px] font-black uppercase tracking-widest">Precision Filtering</span>
+                        </div>
+                        <Toggle 
+                          checked={true} 
+                          onChange={() => showToast('Matchmaker hassasiyeti güncellendi.')}
+                        />
+                      </div>
+                      <p className="text-[10px] text-white/40 leading-relaxed uppercase font-bold">
+                        Sadece senin yetenek seviyenle %95+ uyumlu oyuncuları listele.
+                      </p>
+                    </div>
+
+                    <div className="bg-black/40 border border-white/5 rounded-2xl p-4 space-y-4">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                           <Flame size={16} className="text-orange-500" />
+                           <span className="text-[10px] font-black uppercase tracking-widest">Heat Map Discovery</span>
+                        </div>
+                        <Toggle 
+                          checked={false} 
+                          onChange={() => showToast('Isı haritası aktif edildi.')}
+                        />
+                      </div>
+                      <p className="text-[10px] text-white/40 leading-relaxed uppercase font-bold">
+                        Şu an sahada olan en yoğun "Saha Arkadaşı" aranan bölgeleri göster.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-6 pt-6 border-t border-white/5 relative z-10">
+                    <div className="flex items-center justify-between mb-4">
+                       <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40">Suggested Combatants</h4>
+                       <span className="text-[8px] font-mono text-lime-primary">SYNETH-ACTIVE</span>
+                    </div>
+                    <div className="flex gap-4 overflow-x-auto no-scrollbar pb-2">
+                      {users.slice(0, 5).map(u => (
+                        <div key={u.id} className="shrink-0 flex flex-col items-center gap-2 group cursor-pointer" onClick={() => showToast(`${u.name} ile eşleşme isteği gönderildi.`)}>
+                          <div className="relative">
+                            <div className="absolute -inset-1 bg-lime-primary/20 rounded-full blur opacity-0 group-hover:opacity-100 transition-opacity" />
+                            <img src={u.avatar} className="w-12 h-12 rounded-full border-2 border-white/10 relative z-10" />
+                            <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-lime-primary rounded-full flex items-center justify-center text-[8px] font-black text-black z-20">
+                              {Math.floor(Math.random() * 20) + 80}%
+                            </div>
+                          </div>
+                          <span className="text-[9px] font-black uppercase tracking-tight truncate w-16 text-center">{u.name.split(' ')[0]}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="card-base p-6 flex items-center justify-between group cursor-pointer hover:border-lime-primary/40 transition-all bg-gradient-to-r from-bg-sidebar to-lime-primary/5">
+                   <div className="flex items-center gap-4">
+                     <div className="w-10 h-10 rounded-xl bg-lime-primary/10 flex items-center justify-center text-lime-primary group-hover:scale-110 transition-transform">
+                        <Zap size={20} />
+                     </div>
+                     <div>
+                       <div className="text-xs font-black uppercase tracking-widest italic">Fast-Track Matching</div>
+                       <div className="text-[9px] font-bold text-white/30 uppercase tracking-[0.2em] mt-0.5">Skip the queue, find a match in <span className="text-lime-primary">30s</span></div>
+                     </div>
+                   </div>
+                   <div className="h-8 px-4 rounded-full bg-lime-primary text-black font-black text-[9px] uppercase tracking-widest flex items-center justify-center">
+                     Boost Me
+                   </div>
+                </div>
+              </div>
             ) : activeTab === 'settings' ? (
               <SettingsPanel />
             ) : activeTab === 'bookings' ? (

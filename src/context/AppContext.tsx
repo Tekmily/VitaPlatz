@@ -57,6 +57,5 @@ export const useAppContext = () => {
 };
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  console.log("AppProvider rendering");
   return <AppProviders>{children}</AppProviders>;
 };

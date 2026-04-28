@@ -28,7 +28,12 @@ interface DataContextType {
   isAppLoading: boolean;
   refreshFeed: () => Promise<void>;
   
-  // Media Services (mapped to repository)
+  // Optimized Maps
+  userMap: Record<string, User>;
+  courtMap: Record<string, Court>;
+  clubMap: Record<string, Club>;
+  
+  // Media Services
   getVideo: (query: string) => Promise<string | null>;
   getShortVideo: (query: string) => Promise<string | null>;
   getImage: (query: string) => Promise<string | null>;
@@ -52,6 +57,28 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [matches, setMatches] = useState<Match[]>([]);
   const [sportsData, setSportsData] = useState<any[]>(INITIAL_SPORTS_DATA);
   const [isAppLoading, setIsAppLoading] = useState(true);
+
+  // Optimized lookup maps for O(1) performance
+  const userMap = React.useMemo(() => {
+    return users.reduce((acc, user) => {
+      acc[user.id] = user;
+      return acc;
+    }, {} as Record<string, User>);
+  }, [users]);
+
+  const courtMap = React.useMemo(() => {
+    return courts.reduce((acc, court) => {
+      acc[court.id] = court;
+      return acc;
+    }, {} as Record<string, Court>);
+  }, [courts]);
+
+  const clubMap = React.useMemo(() => {
+    return clubs.reduce((acc, club) => {
+      acc[club.id] = club;
+      return acc;
+    }, {} as Record<string, Club>);
+  }, [clubs]);
 
   const getVideo = async (query: string) => {
     const res = await mediaRepository.getVideos(query);
@@ -188,6 +215,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       sportsData, setSportsData,
       isAppLoading,
       refreshFeed,
+      userMap, courtMap, clubMap,
       getVideo, getShortVideo, getImage, getTeamLogo
     }}>
       {children}

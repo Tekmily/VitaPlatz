@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Search, TrendingUp, Grid, Play, Image as ImageIcon, FileText, Send, Heart, MessageCircle, X } from 'lucide-react';
 import { Avatar, Button } from '../ui/UI';
 import { cn, formatNumber } from '@/lib/utils';
-import { useAppContext } from '@/context/AppContext';
+import { useUI, useAuth, useData, useSettings, useSocial } from '@/context/AppContext';
 import { ContentItem } from '@/types';
 
 const getTrendingHashtags = (posts: ContentItem[]): string[] => {
@@ -22,7 +22,11 @@ const getTrendingHashtags = (posts: ContentItem[]): string[] => {
 }
 
 export const Explore: React.FC = () => {
-  const { showToast, t, posts, likePost, accentColor, currentUser, users } = useAppContext();
+  const { posts, users, userMap } = useData();
+  const { showToast, likePost } = useSocial();
+  const { currentUser } = useAuth();
+  const { accentColor, t } = useSettings();
+  
   const [selectedContent, setSelectedContent] = useState<ContentItem | null>(null);
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [contentType, setContentType] = useState<'all' | 'video' | 'photo' | 'text'>('all');
@@ -32,20 +36,15 @@ export const Explore: React.FC = () => {
 
   // Explore Algorithm: Recency, Engagement, Hashtag Relevance
   const exploreFeed = useMemo(() => {
-    // 1. Regular posts
     const postScores = posts
       .filter(p => p.visibility === 'public')
       .map(post => {
-        const now = new Date().getTime();
-        const postTime = new Date(post.timestamp).getTime();
-        const ageHours = (now - postTime) / (1000 * 60 * 60);
+        // Pre-calculate score once
+        const ageHours = (Date.now() - new Date(post.timestamp).getTime()) / 3600000;
         const recencyScore = Math.max(0, 24 - ageHours) * 2;
-        
-        const engagementScore = (post.likes * 1) + (post.comments * 2) + (post.shares * 3) + (post.reposts * 1.5);
+        const engagementScore = (post.likes * 1) + (post.comments * 2) + (post.shares * 3);
         const hashtagBonus = selectedTag && post.hashtags.includes(selectedTag.replace('#', '')) ? 5000 : 0;
-        
-        const userTrustModifier = parseInt(post.authorId || '0') * 10;
-        let score = recencyScore + engagementScore + hashtagBonus + userTrustModifier;
+        let score = recencyScore + engagementScore + hashtagBonus;
         if (post.isMVP) score *= 1.5;
 
         return { item: post, score, isLiveCard: false };
@@ -228,7 +227,7 @@ export const Explore: React.FC = () => {
           }
 
           const post = item as ContentItem;
-          const user = users.find(u => u.id === post.authorId) || users[0];
+          const user = userMap[post.authorId] || users[0] || { id: post.authorId, name: 'Unknown User', avatar: '' };
           return (
             <motion.div
               key={post.id}
@@ -347,9 +346,9 @@ export const Explore: React.FC = () => {
                 <div className="p-4 md:p-6 border-b border-text-primary/10">
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-3">
-                      <Avatar src={users.find(u => u.id === selectedContent.authorId)?.avatar || ''} size="md" />
+                      <Avatar src={userMap[selectedContent.authorId]?.avatar || ''} size="md" />
                       <div>
-                        <div className="font-bold text-sm text-text-primary uppercase tracking-wider">{users.find(u => u.id === selectedContent.authorId)?.name}</div>
+                        <div className="font-bold text-sm text-text-primary uppercase tracking-wider">{userMap[selectedContent.authorId]?.name}</div>
                         <div className="text-[10px] text-text-primary/60">{new Date(selectedContent.timestamp).toLocaleString()}</div>
                       </div>
                     </div>

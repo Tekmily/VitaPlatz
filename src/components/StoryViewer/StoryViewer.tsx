@@ -44,9 +44,10 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({ initialUser, allStorie
 
   useEffect(() => {
     const fetchStories = async () => {
+      // Rastgele hikayeler için hem resim hem de video seçimi yap
       const urls = await Promise.all([
         getImage(`${user.branch} action`),
-        getImage(`${user.branch} stadium`),
+        Math.random() > 0.5 ? 'https://www.w3schools.com/html/mov_bbb.mp4' : getImage(`${user.branch} stadium`),
         getImage(`${user.branch} training`)
       ]);
       setStoryUrls(urls.filter((url): url is string => url !== null));
@@ -55,10 +56,10 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({ initialUser, allStorie
   }, [user.id, user.branch, getImage]);
 
   const stories = storyUrls.length > 0 
-    ? storyUrls.map((url, i) => ({ id: i, type: 'image', url }))
+    ? storyUrls.map((url, i) => ({ id: i, type: (url as string).includes('.mp4') ? 'video' : 'image', url }))
     : [
         { id: 1, type: 'image', url: `https://picsum.photos/seed/${user.username}1/1080/1920` },
-        { id: 2, type: 'image', url: `https://picsum.photos/seed/${user.username}2/1080/1920` },
+        { id: 2, type: 'video', url: `https://www.w3schools.com/html/mov_bbb.mp4` },
         { id: 3, type: 'image', url: `https://picsum.photos/seed/${user.username}3/1080/1920` },
       ];
 
@@ -185,13 +186,23 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({ initialUser, allStorie
 
         {/* Content */}
         <div className="w-full h-full relative flex items-center justify-center overflow-hidden">
-          {/* Main Image */}
-          <img 
-            src={stories[currentStoryIndex].url} 
-            alt="Story" 
-            className="w-full h-full object-cover relative z-10"
-            referrerPolicy="no-referrer"
-          />
+          {/* Main Media */}
+          {stories[currentStoryIndex].type === 'video' ? (
+            <video 
+              src={stories[currentStoryIndex].url as string}
+              autoPlay 
+              muted 
+              loop
+              className="w-full h-full object-cover relative z-10" 
+            />
+          ) : (
+            <img 
+              src={stories[currentStoryIndex].url as string} 
+              alt="Story" 
+              className="w-full h-full object-cover relative z-10"
+              referrerPolicy="no-referrer"
+            />
+          )}
           
           {/* AI Scout Data Overlay */}
           <div className="absolute top-24 left-4 z-30 bg-black/40 backdrop-blur-md p-3 cut-corner-sm border border-white/10 text-white">

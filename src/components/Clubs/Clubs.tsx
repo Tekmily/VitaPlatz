@@ -29,7 +29,7 @@ import { cn, formatNumber } from '@/lib/utils';
  * Kulüpleri listeleme ve filtreleme bileşeni.
  */
 export const Clubs: React.FC = () => {
-  const { showToast, setActiveProfileUserId, clubs } = useAppContext();
+  const { showToast, setActiveClubId, clubs } = useAppContext();
   const [selectedSport, setSelectedSport] = useState<SportBranch | 'All'>('All');
   const shouldReduceMotion = useReducedMotion();
 
@@ -90,7 +90,7 @@ export const Clubs: React.FC = () => {
             viewport={{ once: false, margin: "-10% 0px -10% 0px" }}
             transition={{ duration: shouldReduceMotion ? 0 : 0.5, type: "spring", bounce: 0.2 }}
           >
-            <ClubCard team={team} onClick={() => setActiveProfileUserId(team.id)} />
+            <ClubCard team={team} onClick={() => setActiveClubId(team.id)} />
           </motion.div>
         ))}
       </div>

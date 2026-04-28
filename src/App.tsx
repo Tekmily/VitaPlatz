@@ -10,8 +10,13 @@ import { LoadingScreen } from './components/LoadingScreen/LoadingScreen';
 import { FeedSkeleton } from './components/Feed/FeedSkeleton';
 import { MatchesSkeleton } from './components/Matches/MatchesSkeleton';
 import { GridSkeleton, ContentLoader } from './components/ui/UI';
-import { Feedback } from './components/Feedback/Feedback';
-import { HelpCenter } from './components/HelpCenter/HelpCenter';
+const ClubDetailsOverlay = lazy(() => import('./components/ClubDetailsOverlay/ClubDetailsOverlay').then(m => ({ default: m.ClubDetailsOverlay })));
+const SuperAdminPanel = lazy(() => import('./components/AdminPanels/SuperAdmin/SuperAdminPanel').then(m => ({ default: m.SuperAdminPanel })));
+const BusinessAdminPanel = lazy(() => import('./components/AdminPanels/BusinessAdminPanel').then(m => ({ default: m.BusinessAdminPanel })));
+const MediaPanel = lazy(() => import('./components/AdminPanels/MediaPanel').then(m => ({ default: m.MediaPanel })));
+const ExpertPanel = lazy(() => import('./components/AdminPanels/ExpertPanel').then(m => ({ default: m.ExpertPanel })));
+const Feedback = lazy(() => import('./components/Feedback/Feedback').then(m => ({ default: m.Feedback })));
+const HelpCenter = lazy(() => import('./components/HelpCenter/HelpCenter').then(m => ({ default: m.HelpCenter })));
 
 /**
  * LAZY LOADING STRATEGY
@@ -79,9 +84,6 @@ import { useSwipe } from './hooks/useSwipe';
 import { motion, AnimatePresence, MotionConfig } from 'motion/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from './lib/utils';
-import { SuperAdminPanel } from './components/AdminPanels/SuperAdmin/SuperAdminPanel';
-import { BusinessAdminPanel } from './components/AdminPanels/BusinessAdminPanel';
-import { MediaPanel } from './components/AdminPanels/MediaPanel';
 import { Toast } from './components/Toast/Toast';
 import { PermissionPrompt } from './components/Permissions/PermissionPrompt';
 
@@ -248,15 +250,19 @@ const AppContent: React.FC = () => {
 
   // 3. Handle dedicated Admin Panels (Full screen takeovers)
   if (currentUser.panelType === 'SuperAdminPanel') {
-    return <SuperAdminPanel />;
+    return <Suspense fallback={<LoadingScreen />}><SuperAdminPanel /></Suspense>;
   }
 
   if (currentUser.panelType === 'BusinessAdminPanel') {
-    return <BusinessAdminPanel />;
+    return <Suspense fallback={<LoadingScreen />}><BusinessAdminPanel /></Suspense>;
   }
 
   if (currentUser.panelType === 'MediaPanel') {
-    return <MediaPanel />;
+    return <Suspense fallback={<LoadingScreen />}><MediaPanel /></Suspense>;
+  }
+
+  if (currentUser.panelType === 'ExpertPanel') {
+    return <Suspense fallback={<LoadingScreen />}><ExpertPanel /></Suspense>;
   }
 
   // 4. Main Application UI
@@ -430,6 +436,7 @@ const AppContent: React.FC = () => {
           {activeOverlay === 'help-center' && <Suspense fallback={null}><HelpCenter /></Suspense>}
           
           {/* Dynamic Overlays that depend on selected IDs */}
+          <ClubDetailsOverlay />
           {profileUser && (
             <Suspense fallback={null}>
               <UserProfile 

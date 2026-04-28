@@ -103,24 +103,22 @@ export const SocialProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         }));
         setNotifications(mockNotifs);
 
-        const mockChats = Array.from({ length: 10 }, (_, i) => ({
-            id: i,
+        const mockChats: Chat[] = Array.from({ length: 10 }, (_, i) => ({
+            id: i.toString(),
             name: 'Kullanıcı ' + (i + 1),
-            lastMessage: `Mesaj içeriği ${i + 1}`,
+            lastMsg: `Mesaj içeriği ${i + 1}`,
             unread: 1,
-            time: 'Şimdi'
+            time: 'Şimdi',
+            type: 'direct',
+            avatar: `https://i.pravatar.cc/150?u=${i}`
         }));
         setChatList(mockChats);
     }
   }, [currentUser?.id]);
 
-  // Sanal veri güncelleme (kontrol yapısı)
+  // Sanal veri güncelleme kaldırıldı (Performans optimizasyonu)
   useEffect(() => {
-      const interval = setInterval(() => {
-          setNotifications(prev => prev.map((n, i) => i === 0 ? {...n, read: false} : n)); // basit kontrol
-          setChatList(prev => prev.map((c, i) => i === 0 ? {...c, unread: c.unread + 1} : c));
-      }, 5000);
-      return () => clearInterval(interval);
+    // Bu alan artık sadece gerçek veri senkronizasyonu için kullanılacak
   }, []);
 
   const addXp = useCallback((amount: number) => {

@@ -34,7 +34,7 @@ export interface Booking {
   date: string;
   time: string;
   position: string;
-  status: 'confirmed' | 'cancelled' | 'suspended';
+  status: 'confirmed' | 'cancelled' | 'suspended' | 'pending';
   price: number;
   bookingCode: string;
   createdAt: string;

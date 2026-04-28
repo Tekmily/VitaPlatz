@@ -17,7 +17,7 @@
  * `App.tsx` içinde uygulamanın ana iskeletini oluşturmak için kullanılır.
  */
 import React from 'react';
-import { motion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
 import { 
   Home, Search, PlaySquare, Radio, Trophy, 
   MapPin, Users, BarChart3, CreditCard, Handshake,
@@ -25,7 +25,7 @@ import {
   RefreshCcw, ArrowRightLeft, Calculator, Megaphone, PieChart, Smile, ShieldCheck, LogOut, User,
   Zap, ChevronLeft
 } from 'lucide-react';
-import { useAppContext, OverlayType } from '@/context/AppContext';
+import { useAppContext, OverlayType, useUI, useAuth, useData, useSocial, useSettings } from '@/context/AppContext';
 import { LANGUAGES } from '@/types';
 import { cn } from '@/lib/utils';
 import { Avatar, Button, Input } from '../ui/UI';
@@ -46,9 +46,19 @@ import { loadReels, loadLive, loadMatches, loadCourts, loadClubs, loadLeaderboar
  * - Tıklanan menü öğesine göre `setActiveTab` fonksiyonunu çağırarak ana içeriği değiştirir.
  */
 export const Sidebar: React.FC = () => {
-  const { activeTab, setActiveTab, language, currentUser, setActiveOverlay, activeOverlay, setActiveProfileUserId, showToast, isSidebarCollapsed, setIsSidebarCollapsed, logout, accentColor, t } = useAppContext();
+  const { logout, currentUser, isAuthenticated } = useAuth();
+  const { accentColor, language, settings, t } = useSettings();
+  const { 
+    activeTab, setActiveTab, 
+    activeOverlay, setActiveOverlay, 
+    activeProfileUserId, setActiveProfileUserId,
+    isSidebarCollapsed, setIsSidebarCollapsed 
+  } = useUI();
+  
+  const showToast = (msg: string) => {}; // Local helper if needed, or get from useSocial
+  
   const adminRoles = ['admin', 'owner', 'superadmin', 'facility_manager', 'event_manager', 'sponsor'];
-  const isAdmin = adminRoles.includes(currentUser.role);
+  const isAdmin = currentUser && adminRoles.includes(currentUser.role);
 
   /**
    * PURPOSE:
@@ -206,7 +216,7 @@ export const Sidebar: React.FC = () => {
             )}
             {adminMenuItems.map((item: any) => (
               <button
-                key={item.label}
+                key={item.id}
                 onClick={() => setActiveTab(item.id)}
                 title={isSidebarCollapsed ? item.label : undefined}
                 className={cn(
@@ -322,7 +332,13 @@ export const Sidebar: React.FC = () => {
  * - Reels (2) ve Live (3) sekmelerinde tam ekran deneyimi için kendini gizler (`translate-y-full`).
  */
 export const BottomNav: React.FC = () => {
-  const { activeTab, setActiveTab, setActiveOverlay, activeOverlay, currentUser, setActiveProfileUserId, activeProfileUserId, language, t, accentColor } = useAppContext();
+  const { currentUser } = useAuth();
+  const { accentColor, language, t } = useSettings();
+  const { 
+    activeTab, setActiveTab, 
+    activeOverlay, setActiveOverlay, 
+    activeProfileUserId, setActiveProfileUserId 
+  } = useUI();
   
   const [showMore, setShowMore] = React.useState(false);
 
@@ -355,8 +371,8 @@ export const BottomNav: React.FC = () => {
    * WHY:
    * Prevents overcrowding the bottom bar on smaller screens.
    */
-  const visibleItems = navItems.slice(0, 4);
-  const hiddenItems = navItems.slice(4);
+  const visibleItems = navItems.slice(0, 5);
+  const hiddenItems = navItems.slice(5);
 
   return (
     <nav className={cn(
@@ -364,24 +380,38 @@ export const BottomNav: React.FC = () => {
       (activeTab === 2 || activeTab === 3) ? "translate-y-full" : "translate-y-0"
     )}>
       <div className="flex items-center justify-around h-full w-full p-0 m-0 relative">
+        {/* Active Tab Background Glow */}
+        <AnimatePresence>
+          <motion.div
+            key="nav-glow"
+            layoutId="nav-bg-glow"
+            className="absolute h-10 w-10 blur-xl opacity-20 pointer-events-none rounded-full"
+            style={{ 
+              backgroundColor: accentColor,
+              left: `${(visibleItems.findIndex(i => i.id === activeTab) / (visibleItems.length + 1)) * 100 + 8}%`
+            }}
+            transition={{ type: "spring", stiffness: 300, damping: 30 }}
+          />
+        </AnimatePresence>
+
         {/* Visible Navigation Items */}
         {visibleItems.map((item: any) => (
           <button
-            key={item.label}
+            key={item.id}
             onClick={() => item.isOverlay ? setActiveOverlay(item.id) : setActiveTab(item.id)}
             onMouseEnter={() => item.preload && item.preload()}
             onTouchStart={() => item.preload && item.preload()}
             className={cn(
-              'flex flex-col items-center justify-center transition-all shrink-0 relative group w-9 h-9 cut-corner bg-transparent cursor-pointer',
+              'flex flex-col items-center justify-center transition-all shrink-0 relative group w-10 h-10 cut-corner bg-transparent cursor-pointer',
               (activeTab === item.id || activeOverlay === item.id)
-                ? 'text-black scale-110 shadow-md' 
+                ? 'text-black scale-110 shadow-lg' 
                 : 'text-text-sidebar/50 hover:text-text-sidebar hover:bg-text-sidebar/10'
             )}
             style={(activeTab === item.id || activeOverlay === item.id) ? { backgroundColor: accentColor } : {}}
           >
             <item.icon size={20} className="transition-transform" />
             {(activeTab === item.id || activeOverlay === item.id) && (
-              <motion.div layoutId="bottom-nav-dot" className="absolute -bottom-1 w-1 h-1 bg-black rounded-full shadow-[0_0_8px_rgba(0,0,0,0.5)]" />
+              <motion.div layoutId="bottom-nav-dot" className="absolute -bottom-1 w-1 h-1 bg-black rounded-full" />
             )}
           </button>
         ))}
@@ -395,10 +425,14 @@ export const BottomNav: React.FC = () => {
             <MoreHorizontal size={20} />
           </button>
           {showMore && (
-            <div className="absolute bottom-20 right-0 z-50 w-40 p-2 bg-bg-sidebar border border-text-sidebar/10 shadow-xl rounded-xl">
+            <motion.div 
+              initial={{ opacity: 0, y: 10, scale: 0.9 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              className="absolute bottom-20 right-0 z-50 w-44 p-2 bg-bg-sidebar/95 backdrop-blur-xl border border-text-sidebar/10 shadow-2xl rounded-2xl"
+            >
               {hiddenItems.map((item: any) => (
                 <button
-                  key={item.label}
+                  key={item.id}
                   onClick={() => { 
                     if (item.isOverlay) {
                       setActiveOverlay(item.id);
@@ -410,20 +444,20 @@ export const BottomNav: React.FC = () => {
                   onMouseEnter={() => item.preload && item.preload()}
                   onTouchStart={() => item.preload && item.preload()}
                   className={cn(
-                    "flex items-center gap-3 w-full p-2 text-sm transition-all rounded-lg",
+                    "flex items-center gap-3 w-full p-2.5 text-xs font-bold transition-all rounded-xl mb-1 last:mb-0",
                     (activeTab === item.id || activeOverlay === item.id)
-                      ? "font-bold"
+                      ? "shadow-sm border border-black/5"
                       : "text-text-sidebar/80 hover:bg-text-sidebar/10"
                   )}
                   style={(activeTab === item.id || activeOverlay === item.id) 
-                    ? { color: accentColor, backgroundColor: `${accentColor}1a` } 
-                    : { '--hover-color': accentColor } as any}
+                    ? { color: 'black', backgroundColor: accentColor } 
+                    : {} }
                 >
                   <item.icon size={16} />
                   {item.label}
                 </button>
               ))}
-            </div>
+            </motion.div>
           )}
         </div>
 
@@ -470,7 +504,17 @@ export const BottomNav: React.FC = () => {
  * - `tickerMatches` verisini kullanarak ekranın alt kısmında kayan bir canlı skor bandı oluşturur.
  */
 export const Topbar: React.FC = () => {
-  const { currentUser, setActiveOverlay, showToast, setActiveTab, setIsMessageWindowOpen, isSidebarCollapsed, setIsSidebarCollapsed, setActiveMatchId, accentColor, chatList, notifications, activeOverlay, activeTab, logout, matches } = useAppContext();
+  const { currentUser, logout } = useAuth();
+  const { accentColor } = useSettings();
+  const { 
+    activeTab, setActiveTab, 
+    activeOverlay, setActiveOverlay, 
+    setIsMessageWindowOpen,
+    isSidebarCollapsed, setIsSidebarCollapsed,
+    setActiveMatchId 
+  } = useUI();
+  const { chatList, notifications } = useSocial();
+  const { matches } = useData();
   
   /**
    * PURPOSE:
@@ -506,42 +550,41 @@ export const Topbar: React.FC = () => {
           </div>
         </div>
 
-        {/* Last Minute Deals Section */}
-        <div className="flex-1 px-4 flex items-center justify-end overflow-hidden h-full mr-4">
-          <div className="w-full max-w-[300px] md:max-w-[500px]">
+        {/* Last Minute Deals Section & Notifications Area */}
+        <div className="flex items-center justify-end w-[65%] shrink-0 h-full ml-auto pr-2 gap-4 translate-y-[10%]">
+          <div className="hidden lg:block w-full max-w-[600px] overflow-hidden mr-2 h-[34px] flex items-center">
             <LastMinuteDealsMarquee />
           </div>
-        </div>
-
-        <div className="flex items-center gap-4 justify-end shrink-0 h-full pl-2 border-l border-border-card/20">
-          <Button 
-            variant="ghost" 
-            size="icon" 
-            className="relative w-9 h-9 cut-corner flex items-center justify-center p-0 text-black" 
-            style={{ backgroundColor: accentColor }}
-            onClick={() => setActiveOverlay('notifs')}
-          >
-            <Bell size={18} />
-            {notifications.filter(n => !n.read).length > 0 && (
-              <span className="absolute -top-1 -right-1 w-4 h-4 bg-yellow-500 rounded-full text-[10px] flex items-center justify-center text-black font-bold border-2 border-bg-primary">
-                {notifications.filter(n => !n.read).length}
-              </span>
-            )}
-          </Button>
-          <Button 
-            variant="ghost" 
-            size="icon" 
-            className="relative w-9 h-9 cut-corner flex items-center justify-center p-0 text-black" 
-            style={{ backgroundColor: accentColor }}
-            onClick={() => setIsMessageWindowOpen(true)}
-          >
-            <MessageSquare size={18} />
-            {chatList.reduce((sum, chat) => sum + chat.unread, 0) > 0 && (
-              <span className="absolute -top-1 -right-1 w-4 h-4 bg-yellow-500 rounded-full text-[10px] flex items-center justify-center text-black font-bold border-2 border-bg-primary">
-                {chatList.reduce((sum, chat) => sum + chat.unread, 0)}
-              </span>
-            )}
-          </Button>
+          <div className="flex items-center gap-3 shrink-0">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="relative w-[34px] h-[34px] cut-corner flex items-center justify-center p-0 text-black hover:scale-105 transition-transform" 
+              style={{ backgroundColor: accentColor }}
+              onClick={() => setActiveOverlay('notifs')}
+            >
+              <Bell size={16} />
+              {notifications.filter(n => !n.read).length > 0 && (
+                <span className="absolute -top-1 -right-1 w-4 h-4 bg-yellow-400 rounded-full text-[10px] flex items-center justify-center text-black font-black border-2 border-bg-primary shadow-sm">
+                  {notifications.filter(n => !n.read).length}
+                </span>
+              )}
+            </Button>
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="relative w-[34px] h-[34px] cut-corner flex items-center justify-center p-0 text-black hover:scale-105 transition-transform" 
+              style={{ backgroundColor: accentColor }}
+              onClick={() => setIsMessageWindowOpen(true)}
+            >
+              <MessageSquare size={16} />
+              {chatList.reduce((sum, chat) => sum + chat.unread, 0) > 0 && (
+                <span className="absolute -top-1 -right-1 w-4 h-4 bg-yellow-400 rounded-full text-[10px] flex items-center justify-center text-black font-black border-2 border-bg-primary shadow-sm">
+                  {chatList.reduce((sum, chat) => sum + chat.unread, 0)}
+                </span>
+              )}
+            </Button>
+          </div>
         </div>
       </div>
 

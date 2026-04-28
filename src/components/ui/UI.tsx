@@ -58,15 +58,18 @@ export const Button: React.FC<ButtonProps> = ({
   };
 
   return (
-    <button
+    <motion.button
+      whileTap={{ scale: 0.96 }}
+      whileHover={{ scale: 1.02, y: -1 }}
+      transition={{ type: "spring", stiffness: 400, damping: 10 }}
       className={cn(
-        'btn-base',
+        'btn-base shadow-sm hover:shadow-md',
         cut ? 'cut-corner-sm' : 'rounded-default',
         variants[variant],
         sizes[size],
         className
       )}
-      {...props}
+      {...(props as any)}
     />
   );
 };
@@ -83,6 +86,7 @@ export const Card: React.FC<React.HTMLAttributes<HTMLDivElement> & { cut?: boole
 }) => (
   <div className={cn(
     'card-base overflow-hidden',
+    'contain-layout contain-style', // Optimization for browser paint/layout isolation
     cut ? 'cut-corner-sm' : 'rounded-default',
     className
   )} {...props}>
@@ -101,8 +105,8 @@ export const Card: React.FC<React.HTMLAttributes<HTMLDivElement> & { cut?: boole
 import { PresenceStatus } from '@/types';
 import { PRESENCE_CONFIG } from '@/constants';
 
-export const Avatar: React.FC<{ src: string; size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'; isLive?: boolean; hasStory?: boolean; className?: string; cut?: boolean; roleEmoji?: string; roleName?: string; style?: React.CSSProperties; presence?: PresenceStatus }> = ({
-  src, size = 'md', isLive, hasStory, className, cut = true, roleEmoji, roleName, style, presence
+export const Avatar: React.FC<{ src: string; size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'; isLive?: boolean; hasStory?: boolean; className?: string; cut?: boolean; roleEmoji?: string; roleName?: string; style?: React.CSSProperties; presence?: PresenceStatus; loading?: "lazy" | "eager" }> = ({
+  src, size = 'md', isLive, hasStory, className, cut = true, roleEmoji, roleName, style, presence, loading = "lazy"
 }) => {
   const sizes = {
     xs: 'w-9 h-9',
@@ -124,6 +128,7 @@ export const Avatar: React.FC<{ src: string; size?: 'xs' | 'sm' | 'md' | 'lg' | 
       <img 
         src={src} 
         alt="avatar" 
+        loading={loading}
         className={cn(
           'avatar-base bg-transparent border-none',
           cut ? 'cut-corner-sm' : 'rounded-full'

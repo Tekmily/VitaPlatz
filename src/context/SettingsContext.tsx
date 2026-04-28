@@ -9,6 +9,7 @@ interface SettingsContextType {
   setLanguage: (lang: LanguageCode) => void;
   accentColor: string;
   setAccentColor: (color: string) => void;
+  t: (key: string) => string;
 }
 
 const DEFAULT_SETTINGS: SettingsState = {
@@ -47,6 +48,11 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   useEffect(() => {
+    document.documentElement.style.setProperty('--accent-color', accentColor);
+    document.documentElement.style.setProperty('--primary', accentColor);
+  }, [accentColor]);
+
+  useEffect(() => {
     const applyTheme = () => {
       let isDark = false;
       if (settings.theme === 'system') {
@@ -59,8 +65,10 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       
       if (isDark) {
         document.documentElement.classList.add('dark');
+        document.documentElement.setAttribute('data-theme', 'dark');
       } else {
         document.documentElement.classList.remove('dark');
+        document.documentElement.setAttribute('data-theme', 'light');
       }
     };
 
@@ -82,8 +90,19 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   }, [settings.animations]);
 
+  const t = (key: string) => {
+    // Simple translation mock
+    const translations: any = {
+        'booking_success': 'Rezervasyon başarıyla oluşturuldu!',
+        'booking_error_conflict': 'pozisyonu zaten dolu.',
+        'court': 'Saha',
+        'courts': 'Sahalar',
+    };
+    return translations[key] || key;
+  };
+
   return (
-    <SettingsContext.Provider value={{ settings, updateSetting, language, setLanguage, accentColor, setAccentColor }}>
+    <SettingsContext.Provider value={{ settings, updateSetting, language, setLanguage, accentColor, setAccentColor, t }}>
       {children}
     </SettingsContext.Provider>
   );

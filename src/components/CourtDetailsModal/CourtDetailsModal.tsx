@@ -69,7 +69,8 @@ const PositionButton: React.FC<{
   status: 'available' | 'rented' | 'pending' | 'selected'; 
   onSelect: (pos: string) => void;
   selectedUser?: { name: string; avatar: string };
-}> = ({ pos, status, onSelect, selectedUser }) => {
+  isRecommended?: boolean;
+}> = ({ pos, status, onSelect, selectedUser, isRecommended }) => {
   const { accentColor } = useAppContext();
   const isDisabled = status === 'rented' || status === 'pending';
   
@@ -79,15 +80,23 @@ const PositionButton: React.FC<{
         disabled={isDisabled}
         onClick={() => onSelect(pos)}
         className={cn(
-          "w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-[9px] sm:text-[10px] font-black transition-all border-2 shadow-xl transform active:scale-95",
+          "w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-[9px] sm:text-[10px] font-black transition-all border-2 shadow-xl transform active:scale-95 relative",
           status === 'rented' && "bg-red-500/20 border-red-500/50 text-red-500 cursor-not-allowed",
           status === 'pending' && "bg-yellow-500/20 border-yellow-500/50 text-yellow-500 cursor-not-allowed animate-pulse",
           status === 'selected' && "border-white text-black scale-110 z-10",
-          status === 'available' && "bg-emerald-500/20 border-emerald-500/50 text-emerald-400 hover:bg-emerald-500/30 hover:scale-105"
+          status === 'available' && "bg-emerald-500/20 border-emerald-500/50 text-emerald-400 hover:bg-emerald-500/30 hover:scale-105",
+          isRecommended && status === 'available' && "ring-2 ring-lime-primary ring-offset-2 ring-offset-black"
         )}
         style={status === 'selected' ? { backgroundColor: accentColor, boxShadow: `0 0 20px ${accentColor}66` } : {}}
         title={pos}
       >
+        {isRecommended && status === 'available' && (
+           <motion.div 
+             animate={{ scale: [1, 1.2, 1], opacity: [0.5, 1, 0.5] }}
+             transition={{ repeat: Infinity, duration: 2 }}
+             className="absolute inset-0 rounded-full bg-lime-primary/20 pointer-events-none"
+           />
+        )}
         {selectedUser ? (
           <img src={selectedUser.avatar} alt={selectedUser.name} className="w-full h-full rounded-full object-cover" />
         ) : (
@@ -146,27 +155,27 @@ const PositionPopover: React.FC<{
         initial={{ opacity: 0, scale: 0.8, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.8, y: 10 }}
-        className="w-full max-w-[280px] bg-bg-primary/95 backdrop-blur-2xl border border-white/20 shadow-2xl overflow-hidden rounded-3xl !p-0"
+        className="w-full max-w-[280px] bg-bg-primary backdrop-blur-2xl border border-text-primary/10 shadow-2xl overflow-hidden rounded-3xl !p-0"
       >
-        <div className="p-3 border-b border-white/10 flex items-center justify-between bg-white/5">
+        <div className="p-3 border-b border-text-primary/10 flex items-center justify-between bg-text-primary/5">
           <div className="flex flex-col">
             <span className="text-[9px] font-black uppercase tracking-widest" style={{ color: accentColor }}>{pos} {currentSelection ? 'DÜZENLE' : 'SEÇİMİ'}</span>
-            <span className="text-[7px] text-white/40 font-bold uppercase">Oyuncu belirle</span>
+            <span className="text-[7px] text-text-primary/50 font-bold uppercase">Oyuncu belirle</span>
           </div>
-          <button onClick={onClose} className="w-6 h-6 rounded-full bg-white/5 flex items-center justify-center text-white/40 hover:text-white transition-colors"><X size={14} /></button>
+          <button onClick={onClose} className="w-6 h-6 rounded-full bg-text-primary/10 flex items-center justify-center text-text-primary/60 hover:text-text-primary transition-colors hover:bg-text-primary/20"><X size={14} /></button>
         </div>
         
-        <div className="flex border-b border-white/10 bg-white/5">
-          <button onClick={() => setTab('me')} className={cn("flex-1 py-2 text-[8px] font-black uppercase tracking-widest transition-all", tab === 'me' ? "" : "text-white/40 hover:bg-white/5")} style={tab === 'me' ? { color: accentColor, backgroundColor: `${accentColor}1a` } : {}}>Kendim</button>
-          <button onClick={() => setTab('groups')} className={cn("flex-1 py-2 text-[8px] font-black uppercase tracking-widest transition-all", tab === 'groups' ? "" : "text-white/40 hover:bg-white/5")} style={tab === 'groups' ? { color: accentColor, backgroundColor: `${accentColor}1a` } : {}}>Gruplar</button>
-          <button onClick={() => setTab('friends')} className={cn("flex-1 py-2 text-[8px] font-black uppercase tracking-widest transition-all", tab === 'friends' ? "" : "text-white/40 hover:bg-white/5")} style={tab === 'friends' ? { color: accentColor, backgroundColor: `${accentColor}1a` } : {}}>Arkadaşlar</button>
+        <div className="flex border-b border-text-primary/10 bg-text-primary/5">
+          <button onClick={() => setTab('me')} className={cn("flex-1 py-3 text-[9px] font-black uppercase tracking-widest transition-all", tab === 'me' ? "" : "text-text-primary/50 hover:bg-text-primary/10")} style={tab === 'me' ? { color: accentColor, backgroundColor: `${accentColor}1a` } : {}}>Kendim</button>
+          <button onClick={() => setTab('groups')} className={cn("flex-1 py-3 text-[9px] font-black uppercase tracking-widest transition-all", tab === 'groups' ? "" : "text-text-primary/50 hover:bg-text-primary/10")} style={tab === 'groups' ? { color: accentColor, backgroundColor: `${accentColor}1a` } : {}}>Gruplar</button>
+          <button onClick={() => setTab('friends')} className={cn("flex-1 py-3 text-[9px] font-black uppercase tracking-widest transition-all", tab === 'friends' ? "" : "text-text-primary/50 hover:bg-text-primary/10")} style={tab === 'friends' ? { color: accentColor, backgroundColor: `${accentColor}1a` } : {}}>Arkadaşlar</button>
         </div>
 
         <div className="p-3 space-y-3">
           {currentSelection && (
             <Button 
               variant="secondary" 
-              className="w-full py-1.5 bg-red-500/20 text-red-500 border-red-500/30 hover:bg-red-500/30 text-[9px] h-8 font-black uppercase tracking-widest"
+              className="w-full py-1.5 bg-red-500/10 text-red-500 border-red-500/20 hover:bg-red-500/20 text-[9px] h-8 font-black uppercase tracking-widest shadow-none"
               onClick={() => onSelect(null)}
             >
               SEÇİMİ İPTAL ET
@@ -178,49 +187,49 @@ const PositionPopover: React.FC<{
               disabled={selectedUserIds.includes(currentUser.id) && currentSelection !== currentUser.id}
               onClick={() => onSelect(currentUser.id)}
               className={cn(
-                "w-full flex items-center gap-2 p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 transition-all text-left group",
+                "w-full flex items-center gap-2 p-2 rounded-xl bg-text-primary/5 hover:bg-text-primary/10 border border-text-primary/10 transition-all text-left group shadow-sm",
                 selectedUserIds.includes(currentUser.id) && currentSelection !== currentUser.id && "opacity-50 grayscale cursor-not-allowed"
               )}
             >
               <img src={currentUser.avatar} className="w-8 h-8 rounded-full border-2 transition-all" style={{ borderColor: `${accentColor}33` }} />
               <div>
-                <div className="text-[10px] font-black text-white uppercase tracking-tight">Kendim İçin Seç</div>
-                <div className="text-[7px] text-white/40 uppercase font-black tracking-tighter">Pozisyonu sen dolduracaksın</div>
+                <div className="text-[10px] font-black text-text-primary uppercase tracking-tight">Kendim İçin Seç</div>
+                <div className="text-[7px] text-text-primary/50 uppercase font-black tracking-tighter">Pozisyonu sen dolduracaksın</div>
               </div>
             </button>
           )}
 
           {(tab === 'groups' || tab === 'friends') && (
             <div className="relative">
-              <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-white/20" />
+              <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-text-primary/40" />
               <input 
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Ara..."
-                className="w-full bg-white/5 border border-white/10 rounded-lg py-2 pl-8 pr-2 text-[10px] text-white outline-none transition-all placeholder:text-white/10 font-bold"
+                className="w-full bg-text-primary/5 border border-text-primary/10 rounded-lg py-2 pl-8 pr-2 text-[10px] text-text-primary outline-none transition-all placeholder:text-text-primary/40 font-bold focus:bg-text-primary/10"
                 style={{ '--focus-border': accentColor } as any}
               />
             </div>
           )}
 
-          <div className="max-h-40 overflow-y-auto no-scrollbar space-y-1 pr-1">
+          <div className="max-h-56 overflow-y-auto no-scrollbar space-y-1 pr-1 pb-1">
             {tab === 'friends' && sortedFriends.map(friend => {
               const isRecommended = getPositionSuitability(friend, pos) === 1;
               return (
                 <button 
                   key={friend.id}
                   onClick={() => onSelect(friend.id)}
-                  className="w-full flex items-center justify-between p-2 rounded-lg hover:bg-white/10 transition-all text-left border border-transparent hover:border-white/5 group"
+                  className="w-full flex items-center justify-between p-2 rounded-lg hover:bg-text-primary/5 transition-all text-left border border-transparent hover:border-text-primary/10 group"
                 >
                   <div className="flex items-center gap-2">
-                    <img src={friend.avatar} className="w-7 h-7 rounded-full border border-white/10 group-hover:border-accent transition-all" style={{ '--accent-color': accentColor } as any} />
+                    <img src={friend.avatar} className="w-7 h-7 rounded-full border border-text-primary/10 group-hover:border-accent transition-all" style={{ '--accent-color': accentColor } as any} />
                     <div>
-                      <div className="text-[10px] font-black text-white uppercase tracking-tight">{friend.name}</div>
-                      <div className="text-[7px] text-white/40 font-black uppercase tracking-tighter">@{friend.username}</div>
+                      <div className="text-[10px] font-black text-text-primary uppercase tracking-tight">{friend.name}</div>
+                      <div className="text-[7px] text-text-primary/50 font-black uppercase tracking-tighter">@{friend.username}</div>
                     </div>
                   </div>
                   {isRecommended && (
-                    <div className="text-[8px] font-black px-1.5 py-0.5 rounded uppercase" style={{ backgroundColor: `${accentColor}33`, color: accentColor }}>Önerilen</div>
+                    <div className="text-[8px] font-black px-1.5 py-0.5 rounded uppercase" style={{ backgroundColor: `${accentColor}26`, color: accentColor }}>Önerilen</div>
                   )}
                 </button>
               );
@@ -229,10 +238,10 @@ const PositionPopover: React.FC<{
             {tab === 'groups' && mateGroups.map(group => (
               <div key={group.id} className="space-y-1 pt-2 first:pt-0">
                 <div className="flex items-center justify-between px-1.5 mb-1">
-                  <div className="text-[8px] font-black uppercase tracking-widest" style={{ color: `${accentColor}66` }}>{group.name}</div>
+                  <div className="text-[8px] font-black uppercase tracking-widest text-text-primary/60">{group.name}</div>
                   <button 
                     onClick={() => onSelect(`group-${group.id}`)}
-                    className="text-[7px] font-black uppercase bg-white/5 px-2 py-0.5 rounded hover:bg-white/10 transition-colors"
+                    className="text-[7px] font-black uppercase bg-text-primary/5 px-2 py-1 rounded hover:bg-text-primary/10 transition-colors shadow-sm text-text-primary hover:text-text-primary"
                     style={{ color: accentColor }}
                   >
                     Grubu Doldur
@@ -246,12 +255,12 @@ const PositionPopover: React.FC<{
                       disabled={isAlreadySelected}
                       onClick={() => onSelect(member.id)}
                       className={cn(
-                        "w-full flex items-center gap-2 p-2 rounded-lg hover:bg-white/10 transition-all text-left border border-transparent hover:border-white/5 group",
+                        "w-full flex items-center gap-2 p-2 rounded-lg hover:bg-text-primary/5 transition-all text-left border border-transparent hover:border-text-primary/10 group",
                         isAlreadySelected && "opacity-50 grayscale cursor-not-allowed"
                       )}
                     >
-                      <img src={member.avatar} className="w-6 h-6 rounded-full border border-white/10 group-hover:border-accent transition-all" style={{ '--accent-color': accentColor } as any} />
-                      <div className="text-[10px] font-black text-white/80 uppercase tracking-tight">{member.name}</div>
+                      <img src={member.avatar} className="w-6 h-6 rounded-full border border-text-primary/10 group-hover:border-accent transition-all" style={{ '--accent-color': accentColor } as any} />
+                      <div className="text-[10px] font-black text-text-primary uppercase tracking-tight">{member.name}</div>
                     </button>
                   );
                 })}
@@ -286,32 +295,97 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
     updateBooking,
     deductVtCoin,
     accentColor,
+    setAccentColor,
     followCourt,
     unfollowCourt,
     users
   } = useAppContext();
 
+  // Dynamic Theme Integration
+  useEffect(() => {
+    const originalColor = accentColor;
+    
+    const getSportColor = (sport: string) => {
+      switch (sport.toLowerCase()) {
+        case 'football':
+        case 'futsal':
+          return '#5ca815'; // Green
+        case 'basketball':
+          return '#f97316'; // Orange
+        case 'tennis':
+          return '#eab308'; // Yellow
+        case 'padell':
+        case 'volleyball':
+          return '#06b6d4'; // Cyan/Blue
+        default:
+          return '#5ca815';
+      }
+    };
+
+    const newColor = getSportColor(court.sport);
+    setAccentColor(newColor);
+
+    return () => {
+      // Revert back when modal closes
+      setAccentColor(originalColor);
+    };
+  }, [court.sport, setAccentColor]);
+
   const [mode, setMode] = useState<'details' | 'booking' | 'invite'>(initialMode);
+  
+  const restrictedRoles = ['Commentator', 'Journalist', 'Photographer', 'Referee', 'Scout', 'Doctor', 'Physiotherapist', 'Nutritionist'];
+  const canBook = !restrictedRoles.includes(currentUser.appRole as string);
+
+  const handleStartBooking = () => {
+    if (!canBook) {
+      showToast(`${currentUser.appRole} rolündeyken saha kiralama işlemi yapamazsınız.`, 'error' as any);
+      return;
+    }
+    setMode('booking');
+  };
   const [activeTab, setActiveTab] = useState<'overview' | 'reviews' | 'gallery'>('overview');
   const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [selectedDate, setSelectedDate] = useState<string>('Today');
+  
+  // Real dates generation
+  const getDates = () => {
+    const dates = [];
+    const today = new Date();
+    for (let i = 0; i < 14; i++) {
+      const d = new Date(today);
+      d.setDate(today.getDate() + i);
+      dates.push(d);
+    }
+    return dates;
+  };
+  const [availableDates] = useState(getDates());
+  const [selectedDate, setSelectedDate] = useState<Date>(availableDates[0]);
   const [selectedTime, setSelectedTime] = useState<string>('10:00-11:00');
   const [selectedPositions, setSelectedPositions] = useState<{ pos: string; userId: string; price: number }[]>([]);
   const [popoverPos, setPopoverPos] = useState<string | null>(null);
+  
+  const formatDate = (date: Date) => {
+    return date.toLocaleDateString('tr-TR', { weekday: 'short', day: 'numeric', month: 'short' });
+  };
+
+  const isDaySelected = (date: Date) => {
+    return selectedDate.toDateString() === date.toDateString();
+  };
   
   // Handle Change Position mode
   useEffect(() => {
     if (activeBookingId) {
       const booking = bookings.find(b => b.id === activeBookingId);
       if (booking) {
-        setSelectedDate(booking.date);
+        // Try to find matching date object
+        const matchingDate = availableDates.find(d => formatDate(d) === booking.date) || availableDates[0];
+        setSelectedDate(matchingDate);
         setSelectedTime(booking.time);
         setSelectedPositions([{ pos: booking.position, userId: booking.userId, price: booking.price }]);
         setMode('booking');
-        setStep(2);
+        setStep(1); // Start at step 1 but with pre-filled values
       }
     }
-  }, [activeBookingId, bookings]);
+  }, [activeBookingId, bookings, availableDates]);
   const [isFavorite, setIsFavorite] = useState(false);
   const [reviews, setReviews] = useState<Review[]>(MOCK_REVIEWS);
   const [newComment, setNewComment] = useState('');
@@ -381,18 +455,45 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
   });
 
   // Mock logic for rented slots
-  const isSlotRented = (date: string, time: string) => {
-    const seed = date.length + parseInt(time.split(':')[0]) + (court.id.length * 3);
-    return seed % 5 === 0 || (parseInt(time.split(':')[0]) > 21 && seed % 3 === 0);
+  const isSlotRented = (date: Date, time: string) => {
+    // Check real bookings first
+    const dateStr = formatDate(date);
+    const hasConflict = bookings.some(b => 
+      b.courtId === court.id && 
+      b.date === dateStr && 
+      b.time === time &&
+      (b.status === 'confirmed' || b.status === 'pending')
+    );
+    if (hasConflict) return true;
+
+    // Fallback to mock for variety
+    const seed = date.getDate() + parseInt(time.split(':')[0]) + (court.id.length * 3);
+    return seed % 7 === 0;
   };
 
-  const isDateFullyRented = (date: string) => {
-    return date === 'Sun, 16' || times.every(t => isSlotRented(date, t));
+  const isDateFullyRented = (date: Date) => {
+    return times.every(t => isSlotRented(date, t));
   };
 
   const handleConfirm = () => {
     if (!selectedDate || !selectedTime || selectedPositions.length === 0) return;
     
+    const dateStr = formatDate(selectedDate);
+
+    // CRITICAL: Double Booking Validation
+    const isDoubleBooked = bookings.some(b => 
+      b.courtId === court.id && 
+      b.date === dateStr && 
+      b.time === selectedTime &&
+      selectedPositions.some(p => p.pos === b.position) &&
+      (b.status === 'confirmed' || b.status === 'pending')
+    );
+
+    if (isDoubleBooked) {
+      showToast('Maalesef seçtiğiniz pozisyonlardan biri az önce rezerve edildi.');
+      return;
+    }
+
     if (activeBookingId) {
       // Change Position Mode
       const oldBooking = bookings.find(b => b.id === activeBookingId);
@@ -411,7 +512,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
           position: newPos.pos,
           price: newPos.price,
           time: selectedTime,
-          date: selectedDate
+          date: dateStr
         });
         setActiveBookingId(null);
       }
@@ -421,7 +522,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
         courtId: court.id,
         userId: p.userId,
         bookedByUserId: currentUser.id,
-        date: selectedDate,
+        date: dateStr,
         time: selectedTime,
         position: p.pos,
         status: 'confirmed',
@@ -556,6 +657,15 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
     const selected = selectedPositions.find(p => p.pos === pos);
     const selectedUser = selected ? (users.find(u => u.id === selected.userId) || currentUser) : undefined;
 
+    // Position Recommendation Logic
+    const isRecommended = status === 'available' && 
+      currentUser.sportRole && 
+      (pos.toUpperCase().includes(currentUser.sportRole.toUpperCase().substring(0, 2)) || 
+       (currentUser.sportRole === 'Forward' && pos === 'ST-A') ||
+       (currentUser.sportRole === 'Midfielder' && pos === 'CM-A') ||
+       (currentUser.sportRole === 'Defender' && pos === 'CB-A') ||
+       (currentUser.sportRole === 'Goalkeeper' && pos === 'GK-A'));
+
     return (
       <div className="relative">
         <PositionButton 
@@ -563,7 +673,13 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
           status={status} 
           onSelect={(p) => setPopoverPos(p)} 
           selectedUser={selectedUser}
+          isRecommended={isRecommended}
         />
+        {isRecommended && (
+           <div className="absolute -top-2 -right-2 z-10 ring-2 ring-black bg-lime-primary text-black font-black text-[6px] px-1 py-0.5 rounded shadow-lg pointer-events-none uppercase tracking-tighter">
+             ÖNERİ
+           </div>
+        )}
       </div>
     );
   };
@@ -660,6 +776,37 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
               </div>
             </div>
           </div>
+
+          {mode === 'booking' && (
+            <div className="flex items-center justify-center gap-2 mb-8 px-4">
+              {[
+                { id: 1, label: 'Tarih & Saat' },
+                { id: 2, label: 'Kadro & Ödeme' },
+                { id: 3, label: 'Onay' }
+              ].map((s, i) => (
+                <React.Fragment key={s.id}>
+                  <div className="flex items-center gap-2">
+                    <div 
+                      className={cn(
+                        "w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black transition-all",
+                        step >= s.id ? "bg-white text-black" : "bg-white/10 text-white/40"
+                      )}
+                      style={step >= s.id ? { backgroundColor: accentColor, color: 'black' } : {}}
+                    >
+                      {step > s.id ? <CheckCircle2 size={12} /> : s.id}
+                    </div>
+                    <span className={cn(
+                      "text-[9px] font-black uppercase tracking-widest hidden sm:block",
+                      step >= s.id ? "text-white" : "text-white/20"
+                    )}>
+                      {s.label}
+                    </span>
+                  </div>
+                  {i < 2 && <div className={cn("h-px w-8 transition-all", step > s.id ? "" : "bg-white/10")} style={step > s.id ? { backgroundColor: accentColor } : {}} />}
+                </React.Fragment>
+              ))}
+            </div>
+          )}
 
           {mode === 'details' ? (
             <div className="space-y-6">
@@ -832,7 +979,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                           <div className="text-[10px] text-text-primary/40 uppercase font-black">Saatlik Ücret</div>
                           <div className="text-2xl font-display" style={{ color: accentColor }}>{court.price} {court.currency}</div>
                         </div>
-                        <Button className="px-8 py-4" onClick={() => setMode('booking')}>
+                        <Button className="px-8 py-4" onClick={() => handleStartBooking()}>
                           HEMEN KİRALA
                         </Button>
                       </div>
@@ -1006,97 +1153,137 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
             <div className="space-y-6">
               {/* Steps */}
               {step === 1 && (
-                <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="space-y-6">
-                  <div>
-                    <h4 className="font-bold mb-3 flex items-center gap-2"><Calendar size={16} /> {t('select_date')}</h4>
-                    <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2">
-                      {dates.map(d => {
+                <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="space-y-8">
+                  {/* Calendar Improvement */}
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between px-1">
+                      <h4 className="font-black text-xs uppercase tracking-[0.2em] text-text-primary/40 flex items-center gap-2">
+                        <Calendar size={14} style={{ color: accentColor }} /> Tarih Seçimi
+                      </h4>
+                      <span className="text-[10px] font-bold text-text-primary/60">{formatDate(selectedDate)}</span>
+                    </div>
+                    <div className="flex gap-2 overflow-x-auto no-scrollbar pb-4 -mx-6 px-6">
+                      {availableDates.map(d => {
                         const isFull = isDateFullyRented(d);
+                        const isSelected = isDaySelected(d);
+                        const isToday = d.toDateString() === new Date().toDateString();
+                        
                         return (
                           <button
-                            key={d}
+                            key={d.toISOString()}
                             disabled={isFull}
                             onClick={() => setSelectedDate(d)}
                             className={cn(
-                              "px-4 py-2 rounded-xl whitespace-nowrap transition-colors border shrink-0",
-                              isFull ? "bg-red-500/10 border-red-500/30 text-red-500 cursor-not-allowed" :
-                              selectedDate === d ? "bg-lime-primary/20 border-lime-primary text-lime-primary" : "bg-text-primary/5 border-text-primary/10 text-text-primary/80 hover:bg-text-primary/10"
+                              "flex flex-col items-center min-w-[70px] p-3 rounded-2xl transition-all border-2 relative group",
+                              isFull ? "bg-red-500/5 border-red-500/20 text-red-500/40 cursor-not-allowed grayscale" :
+                              isSelected ? "bg-white border-white text-black shadow-xl scale-105 z-10" : 
+                              "bg-white/5 border-white/5 text-white/60 hover:bg-white/10 hover:border-white/10"
                             )}
+                            style={isSelected ? { backgroundColor: accentColor, borderColor: accentColor } : {}}
                           >
-                            {d} {isFull && `(${t('full')})`}
+                            <span className="text-[9px] font-black uppercase tracking-widest opacity-60">
+                              {d.toLocaleDateString('tr-TR', { weekday: 'short' })}
+                            </span>
+                            <span className="text-xl font-black mt-1">
+                              {d.getDate()}
+                            </span>
+                            <span className="text-[8px] font-bold uppercase mt-1 opacity-60">
+                              {d.toLocaleDateString('tr-TR', { month: 'short' })}
+                            </span>
+                            
+                            {isToday && !isSelected && (
+                              <div className="absolute -top-1 -right-1 w-2 h-2 rounded-full" style={{ backgroundColor: accentColor }} />
+                            )}
                           </button>
                         );
                       })}
                     </div>
                   </div>
 
-                  <div>
-                    <h4 className="font-bold mb-4 flex items-center gap-2 text-sm uppercase tracking-widest text-text-primary/60">
-                      <Clock size={16} className="text-lime-primary" /> {t('select_time')}
-                    </h4>
-                    <div className="relative">
-                      {/* Timeline Track */}
-                      <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-0.5 bg-white/5 pointer-events-none" />
-                      
-                      <div className="flex gap-4 overflow-x-auto no-scrollbar pb-6 pt-2 px-2 relative">
-                        {times.map((t, idx) => {
-                          const isRented = selectedDate ? isSlotRented(selectedDate, t) : false;
-                          const isSelected = selectedTime === t;
-                          const hour = t.split('-')[0];
-                          
-                          return (
-                            <div key={t} className="flex flex-col items-center gap-4 shrink-0">
-                              <button
-                                disabled={isRented}
-                                onClick={() => setSelectedTime(t)}
-                                className={cn(
-                                  "relative w-14 h-14 rounded-2xl flex flex-col items-center justify-center transition-all border-2 group",
-                                  isRented ? "bg-red-500/5 border-red-500/20 text-red-500/40 cursor-not-allowed" :
-                                  isSelected ? "bg-lime-primary border-lime-primary text-black shadow-lg shadow-lime-primary/20 scale-110 z-10" : 
-                                  "bg-white/5 border-white/10 text-white/60 hover:border-lime-primary/50 hover:bg-white/10"
-                                )}
+                  {/* Time Slot Improvement */}
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between px-1">
+                      <h4 className="font-black text-xs uppercase tracking-[0.2em] text-text-primary/40 flex items-center gap-2">
+                        <Clock size={14} style={{ color: accentColor }} /> Saat Dilimi
+                      </h4>
+                      <span className="text-[10px] font-bold text-text-primary/60">{selectedTime}</span>
+                    </div>
+                    
+                    <div className="grid grid-cols-3 sm:grid-cols-4 gap-3 bg-white/5 p-4 rounded-[32px] border border-white/5">
+                      {times.map((t, idx) => {
+                        const isRented = isSlotRented(selectedDate, t);
+                        const isSelected = selectedTime === t;
+                        const [start] = t.split('-');
+                        
+                        return (
+                          <button
+                            key={t}
+                            disabled={isRented}
+                            onClick={() => setSelectedTime(t)}
+                            className={cn(
+                              "relative py-3 rounded-2xl flex flex-col items-center justify-center transition-all border shadow-sm group",
+                              isRented ? "bg-red-500/10 border-red-500/20 text-red-500/40 cursor-not-allowed" :
+                              isSelected ? "text-black shadow-lg scale-105" : 
+                              "bg-white/5 border-white/5 text-white/80 hover:bg-white/10"
+                            )}
+                            style={isSelected ? { backgroundColor: accentColor, borderColor: accentColor } : {}}
+                          >
+                            <span className="text-xs font-black italic">{start}</span>
+                            <div className={cn(
+                              "text-[8px] font-bold uppercase mt-0.5",
+                              isSelected ? "text-black/60" : "text-white/30"
+                            )}>
+                              {isRented ? 'DOLU' : 'SEÇ'}
+                            </div>
+                            
+                            {isSelected && (
+                              <motion.div 
+                                layoutId="time-check"
+                                className="absolute -top-1 -right-1 bg-black text-white w-4 h-4 rounded-full flex items-center justify-center border-2"
+                                style={{ borderColor: accentColor }}
                               >
-                                <span className="text-[10px] font-black leading-none">{hour}</span>
-                                <div className={cn(
-                                  "w-1 h-1 rounded-full mt-1",
-                                  isRented ? "bg-red-500" : isSelected ? "bg-black" : "bg-white/20"
-                                )} />
-                                
-                                {/* Creative indicator */}
-                                {isSelected && (
-                                  <motion.div 
-                                    layoutId="time-glow"
-                                    className="absolute -inset-2 bg-lime-primary/20 blur-xl rounded-full -z-10"
-                                  />
-                                )}
-                              </button>
-                              
-                              <div className={cn(
-                                "text-[8px] font-black uppercase tracking-tighter transition-colors",
-                                isSelected ? "text-lime-primary" : "text-white/20"
-                              )}>
-                                {isRented ? 'DOLU' : isSelected ? 'SEÇİLİ' : 'UYGUN'}
-                              </div>
+                                <CheckCircle2 size={10} />
+                              </motion.div>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Player Selection CTA */}
+                  <div className="central-card p-4 bg-white/5 border-dashed space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <Users size={16} style={{ color: accentColor }} />
+                        <span className="text-[10px] font-black uppercase tracking-widest">Seçilen Oyuncular</span>
+                      </div>
+                      <span className="text-xs font-black" style={{ color: accentColor }}>{selectedPositions.length} / {court.maxPlayers}</span>
+                    </div>
+                    
+                    <div className="flex flex-wrap gap-2">
+                      {selectedPositions.length > 0 ? (
+                        selectedPositions.map(p => {
+                          const user = users.find(u => u.id === p.userId) || currentUser;
+                          return (
+                            <div key={p.pos} className="bg-white/10 px-2 py-1 rounded-lg flex items-center gap-1.5 border border-white/10">
+                              <img src={user.avatar} className="w-4 h-4 rounded-full" />
+                              <span className="text-[9px] font-bold uppercase">{p.pos}</span>
                             </div>
                           );
-                        })}
-                      </div>
+                        })
+                      ) : (
+                        <div className="text-[10px] text-text-primary/40 italic">Henüz pozisyon seçilmedi</div>
+                      )}
                     </div>
                   </div>
 
                   {court.positions && (
                     <div className="space-y-4">
                       <div className="flex items-center justify-between">
-                        <h4 className="text-xs font-black text-text-primary/40 uppercase tracking-widest">Oyuncu Yerleşimi</h4>
-                        <div className="flex items-center gap-4">
-                          <div className="flex items-center gap-1.5">
-                            <div className="w-2 h-2 rounded-full" style={{ backgroundColor: accentColor }} />
-                            <span className="text-[8px] font-bold text-text-primary/40 uppercase">Seçili</span>
-                          </div>
-                          <div className="flex items-center gap-1.5">
-                            <div className="w-2 h-2 rounded-full bg-red-500/40" />
-                            <span className="text-[8px] font-bold text-text-primary/40 uppercase">Dolu</span>
-                          </div>
+                        <h4 className="text-xs font-black text-text-primary/40 uppercase tracking-widest">Saha Yerleşimi</h4>
+                        <div className="flex items-center gap-2">
+                           <div className="px-2 py-0.5 rounded text-[8px] font-black bg-white/10 text-white/60">ETKİLEŞİMLİ</div>
                         </div>
                       </div>
 
@@ -1445,14 +1632,15 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                     </p>
                   </div>
 
-                  <div className="flex gap-3">
-                    <Button variant="outline" className="w-1/3 py-4" onClick={() => setMode('details')}>{t('back')}</Button>
+                  <div className="flex gap-3 pt-6">
+                    <Button variant="outline" className="w-1/3 py-4 font-black uppercase tracking-widest text-[10px]" onClick={() => setMode('details')}>{t('back')}</Button>
                     <Button 
-                      className="w-2/3 py-4" 
+                      className="w-2/3 py-4 font-black uppercase tracking-widest text-[10px]" 
                       disabled={!selectedDate || !selectedTime || (court.positions && selectedPositions.length === 0)}
                       onClick={() => setStep(2)}
+                      style={{ backgroundColor: accentColor, color: 'black' }}
                     >
-                      {t('proceed_to_payment')}
+                      KADROYA DEVAM ET <Clock size={14} className="ml-2 inline" />
                     </Button>
                   </div>
                 </motion.div>
@@ -1464,7 +1652,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                     <h4 className="font-bold mb-4">{t('summary')}</h4>
                     <div className="space-y-2 text-sm">
                       <div className="flex justify-between"><span className="text-text-primary/60">{t('court')}</span><span>{court.name}</span></div>
-                      <div className="flex justify-between"><span className="text-text-primary/60">{t('date')}</span><span>{selectedDate}</span></div>
+                      <div className="flex justify-between"><span className="text-text-primary/60">{t('date')}</span><span>{formatDate(selectedDate)}</span></div>
                       <div className="flex justify-between"><span className="text-text-primary/60">{t('time')}</span><span>{selectedTime}</span></div>
                       <div className="space-y-1 mt-2">
                         <span className="text-text-primary/60 text-xs uppercase font-black tracking-widest">Seçili Pozisyonlar</span>
@@ -1513,7 +1701,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                     <CheckCircle2 size={40} />
                   </div>
                   <h3 className="text-2xl font-bold">{t('booking_confirmed')}</h3>
-                  <p className="text-text-primary/60">{court.name} {t('booking_success_msg')} {selectedDate} {t('at')} {selectedTime}.</p>
+                  <p className="text-text-primary/60">{court.name} {t('booking_success_msg')} {formatDate(selectedDate)} {t('at')} {selectedTime}.</p>
                   
                   <div className="w-full space-y-2 mt-4">
                     <div className="text-xs text-text-primary/40 mb-1 text-left w-full px-1">Rezervasyon Kodları</div>

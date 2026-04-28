@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { RefreshCcw, CheckCircle2, XCircle, AlertCircle, Search, Filter, X, CreditCard, Calendar, Calculator, PieChart, Plus, Star, MessageSquare, User, DollarSign } from 'lucide-react';
-import { Button, Badge, Avatar } from '../../ui/UI';
+import { Button, Badge, Avatar, Input } from '../../ui/UI';
 import { useAppContext } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
 
@@ -237,48 +237,48 @@ export const InlineReviews: React.FC = () => {
 // --- Facility Dashboard ---
 export const FacilityDashboard: React.FC = () => {
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
       {/* Stats Overview */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="logo-style-card !p-6 bg-lime-primary text-black">
+        <div className="logo-style-card !p-6 bg-lime-primary text-black shadow-xl shadow-lime-primary/20 hover:scale-[1.02] transition-transform">
           <div className="flex items-center justify-between mb-4">
             <div className="w-10 h-10 bg-black/10 rounded-xl flex items-center justify-center">
               <DollarSign size={20} />
             </div>
             <Badge variant="secondary" className="bg-black/10 border-none text-black">Bugün</Badge>
           </div>
-          <div className="text-3xl font-black">4,250 VtC</div>
+          <div className="text-3xl font-black italic tracking-tighter">4,250 VtC</div>
           <div className="text-[10px] font-bold uppercase tracking-widest mt-1 opacity-60">Günlük Ciro</div>
         </div>
-        <div className="logo-style-card !p-6">
+        <div className="logo-style-card !p-6 hover:border-lime-primary/30 transition-colors">
           <div className="flex items-center justify-between mb-4">
             <div className="w-10 h-10 bg-text-primary/5 rounded-xl flex items-center justify-center">
               <Calendar size={20} />
             </div>
             <Badge variant="secondary" className="bg-text-primary/5 border-none">Haftalık</Badge>
           </div>
-          <div className="text-3xl font-black">28</div>
+          <div className="text-3xl font-black italic tracking-tighter">28</div>
           <div className="text-[10px] font-bold uppercase tracking-widest mt-1 opacity-40">Yeni Rezervasyon</div>
         </div>
-        <div className="logo-style-card !p-6">
+        <div className="logo-style-card !p-6 hover:border-lime-primary/30 transition-colors">
           <div className="flex items-center justify-between mb-4">
             <div className="w-10 h-10 bg-text-primary/5 rounded-xl flex items-center justify-center">
               <User size={20} />
             </div>
             <Badge variant="secondary" className="bg-text-primary/5 border-none">Toplam</Badge>
           </div>
-          <div className="text-3xl font-black">842</div>
+          <div className="text-3xl font-black italic tracking-tighter">842</div>
           <div className="text-[10px] font-bold uppercase tracking-widest mt-1 opacity-40">Aktif Müşteri</div>
         </div>
-        <div className="logo-style-card !p-6">
+        <div className="logo-style-card !p-6 hover:border-lime-primary/30 transition-colors bg-gradient-to-br from-cyan-400/10 to-transparent">
           <div className="flex items-center justify-between mb-4">
-            <div className="w-10 h-10 bg-text-primary/5 rounded-xl flex items-center justify-center">
-              <Star size={20} />
+            <div className="w-10 h-10 bg-cyan-400/20 rounded-xl flex items-center justify-center text-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.2)]">
+              <Zap size={20} />
             </div>
-            <Badge variant="secondary" className="bg-text-primary/5 border-none">Skor</Badge>
+            <Badge variant="secondary" className="bg-cyan-400/10 border-none text-cyan-400 animate-pulse">AI Predicted</Badge>
           </div>
-          <div className="text-3xl font-black">4.9</div>
-          <div className="text-[10px] font-bold uppercase tracking-widest mt-1 opacity-40">Ortalama Puan</div>
+          <div className="text-3xl font-black italic tracking-tighter text-cyan-400">+%42</div>
+          <div className="text-[10px] font-bold uppercase tracking-widest mt-1 opacity-60">Haftalık Talep Artışı</div>
         </div>
       </div>
 
@@ -286,7 +286,7 @@ export const FacilityDashboard: React.FC = () => {
         {/* Recent Refunds Summary */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-bold flex items-center gap-2">
+            <h3 className="text-lg font-black italic uppercase tracking-tighter flex items-center gap-2">
               <RefreshCcw size={20} className="text-lime-primary" />
               Son İade Talepleri
             </h3>
@@ -294,11 +294,11 @@ export const FacilityDashboard: React.FC = () => {
           </div>
           <div className="space-y-3">
             {[1, 2].map(i => (
-              <div key={i} className="logo-style-card !p-4 flex items-center justify-between bg-text-primary/5 border-transparent">
+              <div key={i} className="logo-style-card !p-4 flex items-center justify-between bg-text-primary/5 border-transparent hover:border-text-primary/10 hover:bg-text-primary/10 transition-all">
                 <div className="flex items-center gap-3">
                   <Avatar src={`https://i.pravatar.cc/150?u=refund${i}`} size="sm" />
                   <div>
-                    <div className="text-sm font-bold">Kullanıcı {i}</div>
+                    <div className="text-sm font-bold uppercase tracking-wider">Kullanıcı {i}</div>
                     <div className="text-[10px] text-text-primary/40">Saha Sorunu • 2s önce</div>
                   </div>
                 </div>
@@ -314,7 +314,7 @@ export const FacilityDashboard: React.FC = () => {
         {/* Recent Reviews Summary */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-bold flex items-center gap-2">
+            <h3 className="text-lg font-black italic uppercase tracking-tighter flex items-center gap-2">
               <MessageSquare size={20} className="text-lime-primary" />
               Son Memnuniyet Raporları
             </h3>
@@ -322,48 +322,331 @@ export const FacilityDashboard: React.FC = () => {
           </div>
           <div className="space-y-3">
             {[1, 2].map(i => (
-              <div key={i} className="logo-style-card !p-4 bg-text-primary/5 border-transparent">
+              <div key={i} className="logo-style-card !p-4 bg-text-primary/5 border-transparent hover:border-text-primary/10 transition-all cursor-pointer">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
                     <Avatar src={`https://i.pravatar.cc/150?u=review${i}`} size="xs" />
-                    <span className="text-xs font-bold">Müşteri {i}</span>
+                    <span className="text-[10px] font-black uppercase tracking-widest">Müşteri {i}</span>
                   </div>
                   <div className="flex gap-0.5">
                     {[...Array(5)].map((_, j) => <Star key={`${i}-${j}`} size={8} className="fill-lime-primary text-lime-primary" />)}
                   </div>
                 </div>
-                <p className="text-[10px] text-text-primary/60 italic">"Harika bir deneyimdi, her şey çok düzenliydi."</p>
+                <p className="text-[10px] text-text-primary/60 italic leading-relaxed">"Harika bir deneyimdi, her şey çok düzenliydi ve zemin beklediğimden çok daha iyi durumdaydı."</p>
               </div>
             ))}
           </div>
         </div>
       </div>
 
-      {/* Expenses Summary */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h3 className="text-lg font-bold flex items-center gap-2">
-            <Calculator size={20} className="text-lime-primary" />
-            Gider Özeti
-          </h3>
-          <Button variant="ghost" size="sm">Gider Yönetimi</Button>
-        </div>
-        <div className="logo-style-card !p-6 bg-text-primary/5 border-transparent">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <div className="text-xs font-bold text-text-primary/40 uppercase tracking-widest mb-1">Bu Ayki Toplam Gider</div>
-              <div className="text-4xl font-black text-red-500">12,800 VtC</div>
-            </div>
-            <div className="text-right">
-              <div className="text-xs font-bold text-text-primary/40 uppercase tracking-widest mb-1">Gider/Gelir Oranı</div>
-              <div className="text-2xl font-black text-yellow-500">%32</div>
-            </div>
+      {/* Quick Access to Venue Control */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="logo-style-card !p-6 border-dashed border-lime-primary/30 flex flex-col items-center text-center justify-center space-y-3 bg-lime-primary/5 group cursor-pointer hover:bg-lime-primary/10 transition-all">
+          <div className="w-12 h-12 rounded-full bg-lime-primary/20 flex items-center justify-center text-lime-primary group-hover:scale-110 transition-transform">
+             <Plus size={24} />
           </div>
-          <div className="h-2 bg-text-primary/10 rounded-full overflow-hidden">
-            <div className="h-full bg-red-500 rounded-full" style={{ width: '32%' }} />
+          <div>
+            <h4 className="font-black italic uppercase text-sm tracking-widest">Yeni Saha Ekle</h4>
+            <p className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest mt-1">Sahanızı sisteme entegre edin</p>
+          </div>
+        </div>
+        
+        <div className="logo-style-card !p-6 bg-text-primary/5 flex flex-col items-center text-center justify-center space-y-3 border-transparent hover:border-lime-primary/20 group cursor-pointer transition-all">
+          <div className="w-12 h-12 rounded-full bg-text-primary/10 flex items-center justify-center text-text-primary/40 group-hover:text-lime-primary group-hover:scale-110 transition-transform">
+             <Calculator size={24} />
+          </div>
+          <div>
+            <h4 className="font-black italic uppercase text-sm tracking-widest">Gider Analizi</h4>
+            <p className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest mt-1">Aylık harcama projeksiyonu</p>
+          </div>
+        </div>
+
+        <div className="logo-style-card !p-6 bg-text-primary/5 flex flex-col items-center text-center justify-center space-y-3 border-transparent hover:border-lime-primary/20 group cursor-pointer transition-all">
+          <div className="w-12 h-12 rounded-full bg-text-primary/10 flex items-center justify-center text-text-primary/40 group-hover:text-lime-primary group-hover:scale-110 transition-transform">
+             <MessageSquare size={24} />
+          </div>
+          <div>
+            <h4 className="font-black italic uppercase text-sm tracking-widest">Geri Bildirimler</h4>
+            <p className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest mt-1">Müşteri taleplerini incele</p>
           </div>
         </div>
       </div>
     </div>
   );
 };
+
+import { Clock, Users as UsersIcon, MapPin, Shield, Zap, Info, Waves, Terminal, LayoutGrid, Target, Settings as SettingsIcon } from 'lucide-react';
+
+// --- Facility Court Manager ---
+export const FacilityCourtManager: React.FC = () => {
+  const { showToast } = useAppContext();
+  const courts = [
+    { id: 'ct1', name: 'Ana Halı Saha (A Koridoru)', type: 'Football', capacity: '14', price: 150, status: 'active', features: ['Night Lighting', 'HD Recording', 'Scoreboard'], image: 'https://images.unsplash.com/photo-1556056504-5c7696c4c28d?auto=format&fit=crop&w=800&q=80' },
+    { id: 'ct2', name: 'Basketbol Arena 1', type: 'Basketball', capacity: '10', price: 120, status: 'active', features: ['Professional Floor', 'Water Dispenser'], image: 'https://images.unsplash.com/photo-1504450758481-7338eba7524a?auto=format&fit=crop&w=800&q=80' },
+    { id: 'ct3', name: 'Padel Kortu - Gold', type: 'Padel', capacity: '4', price: 200, status: 'maintenance', features: ['Glass Perimeter', 'Premium Rackets'], image: 'https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=800&q=80' },
+  ];
+
+  return (
+    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+      <div className="flex items-center justify-between mb-2">
+        <div>
+          <h2 className="text-2xl font-black italic uppercase tracking-tighter">Saha Yönetim Merkezi</h2>
+          <p className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest">Tesisinizdeki tüm oyun alanlarını buradan optimize edin</p>
+        </div>
+        <Button variant="primary" className="bg-lime-primary text-black font-black uppercase tracking-widest text-xs h-10 px-6 gap-2">
+          <Plus size={16} /> Yeni Saha Tanımla
+        </Button>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {courts.map((court, i) => (
+          <div key={court.id} className="logo-style-card p-0 flex flex-col group hover:border-lime-primary/40 transition-all">
+            <div className="relative h-40 overflow-hidden">
+               <img src={court.image} className="w-full h-full object-cover grayscale-[0.5] group-hover:grayscale-0 transition-all duration-700 group-hover:scale-110" alt={court.name} />
+               <div className="absolute inset-0 bg-gradient-to-t from-black to-transparent" />
+               <div className="absolute top-3 right-3">
+                  <Badge variant={court.status === 'active' ? 'primary' : 'secondary'} className={cn("uppercase tracking-widest text-[8px]", court.status === 'maintenance' && "bg-orange-500/20 text-orange-500 border-orange-500/30")}>
+                    {court.status === 'active' ? 'Aktif' : 'Bakımda'}
+                  </Badge>
+               </div>
+               <div className="absolute bottom-3 left-3">
+                 <div className="text-[10px] font-black uppercase text-lime-primary tracking-[0.2em]">{court.type}</div>
+                 <h4 className="text-sm font-black italic uppercase text-white truncate">{court.name}</h4>
+               </div>
+            </div>
+            
+            <div className="p-5 space-y-4 flex-1 flex flex-col">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="p-3 rounded-xl bg-text-primary/5 border border-text-primary/5">
+                   <div className="flex items-center gap-1.5 text-[8px] font-black text-text-primary/40 uppercase tracking-widest mb-1">
+                     <UsersIcon size={10} /> Kapasite
+                   </div>
+                   <div className="text-sm font-black whitespace-nowrap">{court.capacity} Kişi Max</div>
+                </div>
+                <div className="p-3 rounded-xl bg-text-primary/5 border border-text-primary/5">
+                   <div className="flex items-center gap-1.5 text-[8px] font-black text-text-primary/40 uppercase tracking-widest mb-1">
+                     <DollarSign size={10} /> Kişi Başı
+                   </div>
+                   <div className="text-sm font-black text-lime-primary">{court.price} VtC</div>
+                </div>
+              </div>
+
+              <div className="p-3 rounded-xl bg-text-primary/5 border border-text-primary/5">
+                 <div className="flex items-center gap-1.5 text-[8px] font-black text-text-primary/40 uppercase tracking-widest mb-1">
+                   <Clock size={10} /> Hizmet Saatleri
+                 </div>
+                 <div className="text-[10px] font-bold text-white flex justify-between">
+                    <span>08:00 - 02:00</span>
+                    <span className="text-lime-primary opacity-60">Aktif</span>
+                 </div>
+              </div>
+
+              <div className="space-y-2">
+                <div className="text-[8px] font-black text-text-primary/40 uppercase tracking-widest">Özellikler & Donanım</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {court.features.map(feat => (
+                    <span key={feat} className="text-[9px] font-bold px-2 py-0.5 bg-text-primary/5 rounded border border-text-primary/10 text-text-primary/60">{feat}</span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-auto pt-4 flex gap-2">
+                <Button variant="outline" className="flex-1 h-10 text-[10px] font-black uppercase tracking-widest border-text-primary/10">Düzenle</Button>
+                <Button variant="ghost" className="h-10 w-10 p-0 text-text-primary/40 hover:text-white"><SettingsIcon size={16} /></Button>
+              </div>
+            </div>
+          </div>
+        ))}
+
+        {/* Empty Slot */}
+        <div className="logo-style-card border-dashed border-text-primary/20 flex flex-col items-center justify-center p-8 text-center space-y-4 bg-text-primary/5 hover:bg-text-primary/10 transition-all group cursor-pointer">
+           <div className="w-16 h-16 rounded-full bg-text-primary/5 flex items-center justify-center text-text-primary/20 group-hover:scale-110 transition-transform">
+             <LayoutGrid size={32} />
+           </div>
+           <div>
+              <h4 className="text-sm font-black uppercase tracking-widest text-text-primary/40 italic">Slot Boş</h4>
+              <p className="text-[9px] font-bold text-text-primary/20 uppercase tracking-widest mt-1">Genişlemek için yeni bir saha tanımlayın</p>
+           </div>
+        </div>
+      </div>
+
+      {/* Creative Manager Tools */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-12">
+        <div className="logo-style-card p-6 bg-gradient-to-br from-lime-primary/10 to-transparent border-lime-primary/20">
+           <div className="flex items-center justify-between mb-8">
+             <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-lime-primary/20 flex items-center justify-center text-lime-primary shadow-lg shadow-lime-primary/10">
+                  <Zap size={20} />
+                </div>
+                <div>
+                  <h3 className="text-lg font-black italic uppercase tracking-tighter">Akıllı Enerji & Aydınlatma</h3>
+                  <p className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest">Saha doluluğuna göre otomatik senkronizasyon</p>
+                </div>
+             </div>
+             <div className="flex items-center gap-2">
+                <div className="h-2 w-12 bg-lime-primary rounded-full animate-pulse" />
+                <span className="text-[10px] font-black text-lime-primary uppercase">Active</span>
+             </div>
+           </div>
+
+           <div className="space-y-6">
+              <div className="p-4 rounded-xl bg-black/40 border border-white/5 space-y-4">
+                 <div className="flex items-center justify-between">
+                    <span className="text-xs font-black uppercase text-white/60 tracking-wider">Gün Batımı Senkronu</span>
+                    <Badge variant="primary" className="text-[8px]">OTO [20:14]</Badge>
+                 </div>
+                 <div className="h-1 bg-white/5 rounded-full overflow-hidden">
+                    <div className="h-full bg-lime-primary w-3/4" />
+                 </div>
+                 <p className="text-[10px] text-text-primary/40 italic">"Işıklar güneş battıktan 5 dakika önce %20 kapasiteyle ön-ısıtmaya başlar."</p>
+              </div>
+              <Button size="sm" variant="glass" className="w-full h-11 font-black uppercase tracking-widest text-[10px]">Aydınlatma Senaryolarını Yönet</Button>
+           </div>
+        </div>
+
+        <div className="logo-style-card p-6 border-cyan-400/20 bg-cyan-400/5">
+           <div className="flex items-center justify-between mb-8">
+             <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-cyan-400/20 flex items-center justify-center text-cyan-400 shadow-lg shadow-cyan-400/10">
+                  <Waves size={20} />
+                </div>
+                <div>
+                  <h3 className="text-lg font-black italic uppercase tracking-tighter">Hava Durumu Dinamiği</h3>
+                  <p className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest">Koşullara göre fiyatlandırma ve teşvik</p>
+                </div>
+             </div>
+             <div className="text-right">
+                <div className="text-sm font-black text-cyan-400">18°C</div>
+                <div className="text-[8px] font-bold text-text-primary/40 uppercase">Açık Hava</div>
+             </div>
+           </div>
+
+           <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                 <div className="p-3 bg-cyan-400/10 rounded-xl border border-cyan-400/20 text-center">
+                    <div className="text-[8px] font-black text-cyan-400 uppercase tracking-widest mb-1">Yağmur İndirimi</div>
+                    <div className="text-lg font-black">%25</div>
+                 </div>
+                 <div className="p-3 bg-cyan-400/10 rounded-xl border border-cyan-400/20 text-center">
+                    <div className="text-[8px] font-black text-cyan-400 uppercase tracking-widest mb-1">İç Saha Geçişi</div>
+                    <div className="text-lg font-black">Aktif</div>
+                 </div>
+              </div>
+              <p className="text-[10px] text-text-primary/40 italic leading-relaxed text-center">"Sistem yağmur başladığında otomatik olarak dış sahadaki takımları boş iç sahalara yönlendirir veya VtC iadesi tanımlar."</p>
+              <Button size="sm" variant="glass" className="w-full h-11 font-black uppercase tracking-widest text-[10px] text-cyan-400 border-cyan-400/20">Teşvik Kurallarını Düzenle</Button>
+           </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// --- Facility Profile / Settings ---
+export const FacilitySettings: React.FC = () => {
+  const { showToast } = useAppContext();
+  const [data, setData] = React.useState({
+    name: 'Arena Sports Center - Kadıköy',
+    address: 'Osmanağa, Söğütlü Çeşme Cd. No:45, 34714 Kadıköy/İstanbul',
+    phone: '0216 123 45 67',
+    openingTime: '08:00',
+    closingTime: '01:00',
+    days: ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'],
+    socials: { ig: '@arenasports', fb: 'arena_sports_center' }
+  });
+
+  return (
+    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-2 space-y-6">
+          <div className="logo-style-card p-8 bg-text-primary/5 border-transparent">
+             <div className="flex items-center gap-3 mb-8">
+               <div className="w-12 h-12 bg-lime-primary/20 rounded-2xl flex items-center justify-center text-lime-primary">
+                  <MapPin size={24} />
+               </div>
+               <div>
+                  <h3 className="text-xl font-black italic uppercase tracking-tighter">Temel Tesis Bilgileri</h3>
+                  <p className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest">Platform sayfanızda görüntülenecek veriler</p>
+               </div>
+             </div>
+
+             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+               <div className="space-y-4">
+                 <div>
+                    <label className="text-[10px] font-black uppercase tracking-widest text-text-primary/40 block mb-2 px-1">Tesis Adı</label>
+                    <Input value={data.name} className="h-12 bg-text-primary/5 border-white/5 rounded-xl font-bold italic uppercase tracking-tight text-sm px-4 focus:border-lime-primary/50" />
+                 </div>
+                 <div>
+                    <label className="text-[10px] font-black uppercase tracking-widest text-text-primary/40 block mb-2 px-1">Adres/Lokasyon</label>
+                    <textarea value={data.address} className="w-full min-h-[100px] p-4 bg-text-primary/5 border border-white/5 rounded-xl text-sm font-bold text-text-primary/60 focus:outline-none focus:border-lime-primary/50 transition-all"></textarea>
+                 </div>
+               </div>
+               <div className="space-y-4">
+                 <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="text-[10px] font-black uppercase tracking-widest text-text-primary/40 block mb-2 px-1">Açılış</label>
+                      <Input value={data.openingTime} className="h-12 bg-text-primary/5 border-white/5 rounded-xl font-bold uppercase text-center" />
+                    </div>
+                    <div>
+                      <label className="text-[10px] font-black uppercase tracking-widest text-text-primary/40 block mb-2 px-1">Kapanış</label>
+                      <Input value={data.closingTime} className="h-12 bg-text-primary/5 border-white/5 rounded-xl font-bold uppercase text-center" />
+                    </div>
+                 </div>
+                 <div>
+                    <label className="text-[10px] font-black uppercase tracking-widest text-text-primary/40 block mb-2 px-1">Çalışma Günleri</label>
+                    <div className="flex flex-wrap gap-2">
+                       {data.days.map(day => (
+                          <span key={day} className="px-3 py-1 bg-lime-primary/10 border border-lime-primary/20 rounded-full text-[10px] font-black text-lime-primary uppercase tracking-widest">{day}</span>
+                       ))}
+                       <button className="w-8 h-8 rounded-full border border-dashed border-text-primary/20 flex items-center justify-center text-text-primary/40 hover:border-lime-primary hover:text-lime-primary transition-all"><Plus size={14} /></button>
+                    </div>
+                 </div>
+               </div>
+             </div>
+
+             <div className="mt-10 pt-8 border-t border-white/5 flex justify-end gap-3">
+               <Button variant="ghost" className="font-black uppercase tracking-widest text-[10px]">Değişiklikleri Geri Al</Button>
+               <Button variant="primary" className="bg-lime-primary text-black font-black uppercase tracking-widest text-[10px] px-8 h-12 shadow-xl shadow-lime-primary/10" onClick={() => showToast('Tesis bilgileri güncellendi!')}>Kaydet ve Yayınla</Button>
+             </div>
+          </div>
+        </div>
+
+        <div className="space-y-6">
+           <div className="logo-style-card p-6 bg-text-primary/5 border-transparent">
+              <div className="flex items-center gap-3 mb-6">
+                 <Shield size={18} className="text-red-500" />
+                 <h4 className="text-sm font-black italic uppercase tracking-widest">Güvenlik & Erişim</h4>
+              </div>
+              <div className="space-y-4">
+                 <div className="flex items-center justify-between p-3 rounded-xl bg-black/40 border border-white/5">
+                    <span className="text-[10px] font-black uppercase tracking-widest text-white/60">Sirkülasyon Kontrolü</span>
+                    <div className="w-10 h-5 bg-lime-primary/20 rounded-full relative p-1 cursor-pointer">
+                       <div className="w-3 h-3 bg-lime-primary rounded-full" />
+                    </div>
+                 </div>
+                 <div className="flex items-center justify-between p-3 rounded-xl bg-black/40 border border-white/5">
+                    <span className="text-[10px] font-black uppercase tracking-widest text-white/60">Giriş QR Kodu Zorunlu</span>
+                    <div className="w-10 h-5 bg-text-primary/10 rounded-full relative p-1 cursor-pointer">
+                       <div className="w-3 h-3 bg-white/40 rounded-full absolute right-1" />
+                    </div>
+                 </div>
+              </div>
+           </div>
+
+           <div className="logo-style-card p-6 bg-lime-primary/5 border-lime-primary/20 group hover:bg-lime-primary/10 transition-all cursor-pointer">
+              <div className="flex flex-col items-center text-center space-y-3">
+                 <div className="w-12 h-12 rounded-2xl bg-lime-primary/20 flex items-center justify-center text-lime-primary group-hover:rotate-12 transition-transform">
+                    <Target size={24} />
+                 </div>
+                 <div>
+                    <h5 className="font-black italic uppercase text-sm tracking-widest">Tesis Görünürlüğü</h5>
+                    <p className="text-[10px] font-bold text-text-primary/40 uppercase tracking-widest mt-1">SEO ve Platform Algoritması</p>
+                 </div>
+                 <div className="w-full p-2 bg-black/40 rounded-lg text-lg font-black italic tracking-tighter text-lime-primary">%88</div>
+              </div>
+           </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
