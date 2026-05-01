@@ -10,24 +10,30 @@ interface AuthContextType {
   setCurrentUser: React.Dispatch<React.SetStateAction<User>>;
   updateCurrentUser: (data: Partial<User>) => void;
   updatePresence: (status: PresenceStatus) => void;
-  login: (email: string) => Promise<void>;
+  login: (identifier: string, password?: string) => Promise<void>;
+  register: (data: { email?: string, phone?: string, password?: string, name: string, membershipTier?: string, appRole?: string }) => Promise<void>;
+  resetPassword: (identifier: string) => Promise<void>;
   logout: () => void;
   authTrigger: number;
+  isAppLoading: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [authTrigger, setAuthTrigger] = useState(0);
-  const [isAuthenticated, setIsAuthenticated] = useState(() => !!localStorage.getItem('vita_token'));
   const [currentUser, setCurrentUser] = useState<User>(() => {
     const saved = localStorage.getItem('vita_user');
-    return saved ? JSON.parse(saved) : { id: '0', name: 'Guest', username: 'guest', avatar: '', location: '', bio: '', followers: [], following: [] };
+    if (saved) return JSON.parse(saved);
+    return { id: '0', name: 'Guest', username: 'guest', avatar: '', location: '', bio: '', followers: [], following: [] } as any;
   });
 
-  const login = useCallback(async (email: string) => {
+  const [isAuthenticated, setIsAuthenticated] = useState(() => !!localStorage.getItem('vita_token'));
+  const [isAppLoading, setIsAppLoading] = useState(false);
+
+  const login = useCallback(async (identifier: string, password?: string) => {
     try {
-      const { token, user } = await DataRepository.auth.login(email);
+      const { token, user } = await DataRepository.auth.login(identifier, password);
       localStorage.setItem('vita_token', token);
       localStorage.setItem('vita_user', JSON.stringify(user));
       setCurrentUser(user);
@@ -35,6 +41,29 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setAuthTrigger(prev => prev + 1);
     } catch (e) {
       console.error("Login failed:", e);
+      throw e;
+    }
+  }, []);
+
+  const register = useCallback(async (data: { email?: string, phone?: string, password?: string, name: string, membershipTier?: string, appRole?: string }) => {
+    try {
+      const { token, user } = await DataRepository.auth.register(data);
+      localStorage.setItem('vita_token', token);
+      localStorage.setItem('vita_user', JSON.stringify(user));
+      setCurrentUser(user);
+      setIsAuthenticated(true);
+      setAuthTrigger(prev => prev + 1);
+    } catch (e) {
+      console.error("Registration failed:", e);
+      throw e;
+    }
+  }, []);
+
+  const resetPassword = useCallback(async (identifier: string) => {
+    try {
+      await DataRepository.auth.resetPassword(identifier);
+    } catch (e) {
+      console.error("Reset password failed:", e);
       throw e;
     }
   }, []);
@@ -65,11 +94,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     <AuthContext.Provider value={{ 
       isAuthenticated, 
       setIsAuthenticated, 
+      isAppLoading,
       currentUser, 
       setCurrentUser, 
       updateCurrentUser,
       updatePresence,
       login,
+      register,
+      resetPassword,
       logout,
       authTrigger
     }}>

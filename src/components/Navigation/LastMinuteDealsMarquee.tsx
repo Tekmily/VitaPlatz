@@ -43,7 +43,7 @@ export const LastMinuteDealsMarquee: React.FC = () => {
       <motion.div 
         className="flex gap-6 whitespace-nowrap px-4"
         animate={{ x: ["100%", "-100%"] }}
-        transition={{ repeat: Infinity, duration: 45, ease: "linear" }}
+        transition={{ repeat: Infinity, duration: 90, ease: "linear" }}
       >
         {allItems.map((item) => (
           <div 

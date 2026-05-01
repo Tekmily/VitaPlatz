@@ -44,7 +44,7 @@ export const AccountHistoryModal: React.FC<AccountHistoryModalProps> = ({ isOpen
               {transactions.length === 0 ? (
                 <div className="text-center text-text-primary/40 py-8">Henüz işlem geçmişi bulunmuyor.</div>
               ) : (
-                transactions.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()).map((tx) => (
+                [...transactions].sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()).map((tx) => (
                   <div key={tx.id} className="flex items-center gap-4 p-3 bg-text-primary/5 rounded-xl">
                     <div className={cn("w-10 h-10 rounded-full flex items-center justify-center", 
                       tx.type === 'deposit' ? "bg-green-500/20 text-green-500" : 

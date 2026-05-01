@@ -17,12 +17,34 @@
  */
 import React from 'react';
 import { motion } from 'motion/react';
-import { X, Brain, Activity, Target, Zap, Shield, Download, Mic, MicOff, Volume2, VolumeX, Play, Pause, TrendingUp, TrendingDown, ArrowUpRight, ArrowDownRight, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { X, Brain, Activity, Target, Zap, Shield, Download, Mic, MicOff, Volume2, VolumeX, Play, Pause, TrendingUp, TrendingDown, ArrowUpRight, ArrowDownRight, AlertCircle, CheckCircle2, Crown, Lock as LucideLock, Settings2 } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, AreaChart, Area, LineChart, Line, ComposedChart } from 'recharts';
 import { Button, Input, Badge, Avatar } from '../ui/UI';
 import { cn } from '@/lib/utils';
 import { AnimatePresence } from 'motion/react';
+import { hasMembershipFeature, isPro, isElite } from '@/constants/membership';
+
+const MembershipLock: React.FC<{ tierRequired: string; message?: string }> = ({ tierRequired, message }) => {
+  const { setActiveOverlay } = useAppContext();
+  return (
+    <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-6 text-center bg-bg-primary/90 backdrop-blur-md rounded-3xl border border-white/10 group-hover:border-white/20 transition-all overflow-hidden">
+      <div className="p-4 bg-lime-primary/20 rounded-full mb-4 animate-bounce">
+        <Crown size={32} className="text-lime-primary" />
+      </div>
+      <h4 className="text-lg font-black uppercase tracking-widest mb-2 italic">{tierRequired} Gerekli</h4>
+      <p className="text-sm text-text-primary/60 mb-6 max-w-xs">{message || `Bu özelliği açmak için ${tierRequired} üyeliğine yükselmelisiniz.`}</p>
+      <Button 
+        variant="primary" 
+        onClick={() => setActiveOverlay('membership')}
+        className="bg-lime-primary text-black font-black uppercase tracking-widest px-8"
+      >
+        Yükselt
+      </Button>
+    </div>
+  );
+};
+
 
 const COACH_TIPS = [
   "Başını dik tut, sahayı gör!",
@@ -90,10 +112,13 @@ const PermissionWarning: React.FC<{ type: 'location' | 'camera' | 'notifications
  * - İndirme, karşılaştırma ve video yükleme gibi işlemler için modal'ları yönetir.
  */
 export const AIScoutContent: React.FC = () => {
-  const { accentColor, showToast, permissions } = useAppContext();
+  const { accentColor, showToast, permissions, currentUser, setActiveOverlay } = useAppContext();
   const [selectedSport, setSelectedSport] = React.useState<string>('Football');
   const [selectedLevel, setSelectedLevel] = React.useState<string>('Elite');
   
+  const isPro = currentUser?.membershipTier === 'Profesyonel' || currentUser?.membershipTier === 'Elit';
+  const isElite = currentUser?.membershipTier === 'Elit';
+
   // Virtual Coach State
   const [isCoachActive, setIsCoachActive] = React.useState(false);
   const [isCoachMuted, setIsCoachMuted] = React.useState(false);
@@ -270,16 +295,24 @@ export const AIScoutContent: React.FC = () => {
           </Button>
           <Button 
             variant={isCompareMode ? 'primary' : 'outline'} 
-            onClick={() => setIsCompareMode(!isCompareMode)}
-            className="flex-1 md:flex-none"
+            onClick={() => {
+              if (isPro) setIsCompareMode(!isCompareMode);
+              else setActiveOverlay('membership');
+            }}
+            className={cn("flex-1 md:flex-none gap-2", !isPro && "opacity-50")}
           >
+            {!isPro && <LucideLock size={12} />}
             {isCompareMode ? 'Karşılaştırmayı Kapat' : 'Karşılaştır'}
           </Button>
           <Button 
             variant="secondary" 
-            onClick={() => setShowUploadModal(true)}
-            className="flex-1 md:flex-none"
+            onClick={() => {
+              if (isPro) setShowUploadModal(true);
+              else setActiveOverlay('membership');
+            }}
+            className={cn("flex-1 md:flex-none gap-2", !isPro && "opacity-50")}
           >
+             {!isPro && <LucideLock size={12} />}
             Veri Yükle
           </Button>
         </div>
@@ -562,9 +595,20 @@ export const AIScoutContent: React.FC = () => {
               <Brain size={18} className="text-lime-primary" />
               AI Analysis Report
             </h3>
-            <Button variant="ghost" size="sm" onClick={() => setShowReportModal(true)} className="text-xs">Özelleştir</Button>
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              onClick={() => {
+                if (isElite) setShowReportModal(true);
+                else setActiveOverlay('membership');
+              }} 
+              className={cn("text-xs gap-1", !isElite && "opacity-50")}
+            >
+              {!isElite && <LucideLock size={10} />}
+              Özelleştir
+            </Button>
           </div>
-          <div className="central-card !p-5 space-y-4 text-sm leading-relaxed text-text-primary/80">
+          <div className="central-card !p-5 space-y-4 text-sm leading-relaxed text-text-primary/80 relative overflow-hidden group">
             <div className="flex items-center gap-2 mb-2">
               <Badge variant="outline" className="text-[10px] uppercase">{selectedSport}</Badge>
               <Badge variant="outline" className="text-[10px] uppercase">{selectedLevel}</Badge>
@@ -575,14 +619,28 @@ export const AIScoutContent: React.FC = () => {
               </p>
             )}
             {selectedMetrics.includes('Zayıf Yönler') && (
-              <p>
-                <strong className="text-text-primary">Zayıf Yönler:</strong> Savunma pozisyonu geliştirilmeli. Yüksek yoğunluklu maçların son 15 dakikasında dayanıklılık hızla düşme eğiliminde.
-              </p>
+              <div className="relative">
+                {!isPro && (
+                   <div className="absolute inset-0 bg-bg-card/95 backdrop-blur-sm flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-widest text-white cursor-pointer" onClick={() => setActiveOverlay('membership')}>
+                      <LucideLock size={12} className="text-blue-400" /> Profesyonel Zayıf Yön Analizi
+                   </div>
+                )}
+                <p className={cn(!isPro && "blur-sm select-none")}>
+                  <strong className="text-text-primary">Zayıf Yönler:</strong> Savunma pozisyonu geliştirilmeli. Yüksek yoğunluklu maçların son 15 dakikasında dayanıklılık hızla düşme eğiliminde.
+                </p>
+              </div>
             )}
             {selectedMetrics.includes('Öneri') && (
-              <p>
-                <strong className="text-text-primary">Öneri:</strong> Dayanıklılık antrenmanlarına ve taktiksel savunma çalışmalarına odaklanın. Düzenli antrenmanla 3 ay içinde bir üst kademeye ulaşma potansiyeli var.
-              </p>
+              <div className="relative">
+                {!isElite && (
+                   <div className="absolute inset-0 bg-bg-card/95 backdrop-blur-sm flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-widest text-white cursor-pointer" onClick={() => setActiveOverlay('membership')}>
+                      <LucideLock size={12} className="text-amber-400" /> Elit Gelişim Önerileri
+                   </div>
+                )}
+                <p className={cn(!isElite && "blur-sm select-none")}>
+                  <strong className="text-text-primary">Öneri:</strong> Dayanıklılık antrenmanlarına ve taktiksel savunma çalışmalarına odaklanın. Düzenli antrenmanla 3 ay içinde bir üst kademeye ulaşma potansiyeli var.
+                </p>
+              </div>
             )}
           </div>
         </div>
@@ -773,8 +831,17 @@ export const AIScout: React.FC = () => {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={() => showToast('Rapor indiriliyor...')} className="hidden sm:flex items-center gap-2">
-              <Download size={16} /> Export Report
+            <Button 
+              variant="outline" 
+              size="sm" 
+              onClick={() => {
+                if (isPro) showToast('Rapor indiriliyor...');
+                else setActiveOverlay('membership');
+              }} 
+              className={cn("hidden sm:flex items-center gap-2", !isPro && "opacity-50")}
+            >
+              {!isPro ? <LucideLock size={16} /> : <Download size={16} />} 
+              Export Report
             </Button>
             <button 
               onClick={() => setActiveOverlay('none')}
@@ -790,7 +857,16 @@ export const AIScout: React.FC = () => {
         </div>
         
         <div className="p-4 border-t border-text-primary/10 sm:hidden">
-            <Button className="w-full" onClick={() => showToast('Rapor indiriliyor...')}>Export Report</Button>
+            <Button 
+              className={cn("w-full gap-2", !isPro && "opacity-50")} 
+              onClick={() => {
+                if (isPro) showToast('Rapor indiriliyor...');
+                else setActiveOverlay('membership');
+              }}
+            >
+              {!isPro && <LucideLock size={16} />}
+              Export Report
+            </Button>
         </div>
       </motion.div>
     </motion.div>

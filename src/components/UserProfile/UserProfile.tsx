@@ -19,12 +19,15 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { motion, useMotionValue, useTransform, useSpring } from 'motion/react';
 import { AnimatePresence } from 'motion/react';
-import { X, MapPin, Calendar, Trophy, Star, Shield, Activity, Settings as SettingsIcon, LogOut, Moon, Sun, Bell, Lock, PlayCircle, Brain, History, CreditCard, UserPlus, UserCheck, Copy, Trash2, PauseCircle, Handshake, Send, Edit2, Check, Heart, MessageCircle, Share2, Palette, Download, RefreshCcw, Flame, Zap, Clock, Camera, MessageSquare, Target } from 'lucide-react';
+import { X, MapPin, Calendar, Trophy, Star, Shield, Activity, Settings as SettingsIcon, LogOut, Moon, Sun, Bell, Lock, PlayCircle, Brain, History, CreditCard, UserPlus, UserCheck, Copy, Trash2, PauseCircle, Handshake, Send, Edit2, Check, Heart, MessageCircle, Share2, Palette, Download, RefreshCcw, Flame, Zap, Clock, Camera, MessageSquare, Target, Crown } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Avatar, Button, Input, Textarea, Select, Toggle } from '../ui/UI';
 import { ClubLogo } from '../ui/ClubLogo';
 import { cn, isVideoUrl, formatNumber } from '@/lib/utils';
-import { LanguageCode, LANGUAGES, Transaction } from '@/types';
+import { censorText } from '@/lib/moderation';
+import { useModerationStore } from '@/features/moderation/store/useModerationStore';
+import { LanguageCode, LANGUAGES, Transaction, MembershipTier } from '@/types';
+import { MEMBERSHIP_TIERS } from '@/constants/membership';
 import { AIScoutContent } from '../AIScout/AIScout';
 import { PlatzAdmin } from '../PlatzAdmin/PlatzAdmin';
 import { TrophyCabinet } from './TrophyCabinet';
@@ -58,6 +61,7 @@ interface UserProfileProps {
  */
 export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onClose, initialTab = 'posts' }) => {
   const { showToast, currentUser, followUser, unfollowUser, t, logout, settings, updateSetting, language, setLanguage, accentColor, setAccentColor, setActiveOverlay, setActiveTab: setGlobalTab, updateCurrentUser, isSidebarCollapsed, setActiveProfileTab, bookings, cancelBooking, setActivePostId, createMateGroup, notifications, clearAllNotifications, markNotificationAsRead, posts, users, setActiveClubId, addUserReview, deleteUserReview } = useAppContext();
+  const { blockedWords, isFilteringEnabled } = useModerationStore();
   const [user, setUser] = React.useState(initialUser);
   // ... inside UserProfile component
   const [activeTab, setActiveTab] = React.useState<'posts' | 'saved' | 'admin' | 'settings' | 'history' | 'ai-scout' | 'bookings' | 'mates' | 'notifications' | 'card' | 'health' | 'player-card' | 'followed-clubs' | 'reviews' | 'facilities' | 'team' | 'comments' | 'matchmaker' | 'scout-analysis'>(initialTab as any);
@@ -391,7 +395,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
               ) : (
                 <div className="bg-black/60 backdrop-blur-md border border-white/10 flex items-center justify-center shadow-2xl p-2 cut-corner-sm">
                   <p className="text-[10px] text-white font-bold italic leading-tight">
-                    "{editData.motto}"
+                    "{isFilteringEnabled ? censorText(editData.motto || '', blockedWords) : editData.motto}"
                   </p>
                 </div>
               )}
@@ -472,6 +476,18 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                             <h2 className="text-3xl font-black tracking-tighter italic uppercase leading-none">
                               {editData.name}
                             </h2>
+                            {user.membershipTier && user.membershipTier !== 'Standart' && (
+                              <motion.div 
+                                whileHover={{ scale: 1.1 }}
+                                className={cn(
+                                  "px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-widest flex items-center gap-1 shadow-lg",
+                                  user.membershipTier === 'Elit' ? "bg-amber-400 text-black shadow-amber-400/20" : "bg-blue-400 text-white shadow-blue-400/20"
+                                )}
+                              >
+                                {user.membershipTier === 'Elit' ? <Crown size={10} /> : <Zap size={10} />}
+                                {user.membershipTier}
+                              </motion.div>
+                            )}
                             {user.isVerified && (
                               <div className="w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center text-[10px] text-white shadow-lg shadow-blue-500/20">
                                 ✓
@@ -648,7 +664,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                   <div className="relative mt-6">
                     <div className="absolute -left-4 top-0 bottom-0 w-1 rounded-full" style={{ backgroundColor: `${accentColor}33` }} />
                     <p className="text-sm text-text-primary/60 leading-relaxed max-w-2xl italic pl-2">
-                      {editData.bio}
+                      {isFilteringEnabled ? censorText(editData.bio || '', blockedWords) : editData.bio}
                     </p>
                     {/* Role Specific Details */}
                     {user.sportRole && (

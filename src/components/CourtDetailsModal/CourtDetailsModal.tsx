@@ -61,7 +61,7 @@ const MOCK_REVIEWS: Review[] = [
 interface CourtDetailsModalProps {
   court: Court;
   onClose: () => void;
-  initialMode?: 'details' | 'booking';
+  initialMode?: 'details' | 'booking' | 'view';
 }
 
 const PositionButton: React.FC<{ 
@@ -331,7 +331,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
     };
   }, [court.sport, setAccentColor]);
 
-  const [mode, setMode] = useState<'details' | 'booking' | 'invite'>(initialMode);
+  const [mode, setMode] = useState<'details' | 'booking' | 'invite' | 'view'>(initialMode === 'view' ? 'details' : initialMode);
   
   const restrictedRoles = ['Commentator', 'Journalist', 'Photographer', 'Referee', 'Scout', 'Doctor', 'Physiotherapist', 'Nutritionist'];
   const canBook = !restrictedRoles.includes(currentUser.appRole as string);

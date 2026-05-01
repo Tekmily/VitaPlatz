@@ -25,18 +25,29 @@ import { Button } from '../ui/UI';
 import { cn } from '@/lib/utils';
 import { MatchDetails } from '../MatchDetails/MatchDetails';
 
-import { useAppContext } from '@/context/AppContext';
+import { useMatchStore } from '@/features/matches/store/useMatchStore';
+import { useAuth, useData, useSocial, useSettings } from '@/context/AppContext';
+import { useUIStore } from '@/store/useUIStore';
 
 /**
  * PURPOSE:
  * Maçları listeleme ve filtreleme bileşeni.
  */
 export const Matches: React.FC = () => {
-  const { activeMatchId, setActiveMatchId, matches, sportsData, accentColor } = useAppContext();
+  const { matches, loading, fetchMatches } = useMatchStore();
+  const { accentColor } = useSettings();
+  const { sportsData } = useData();
+  const { activeMatchId, setActiveMatchId } = useUIStore();
   const [filter, setFilter] = useState<'all' | 'live' | 'upcoming' | 'finished'>('all');
   const [selectedSport, setSelectedSport] = useState<SportBranch | 'All'>('All');
   const shouldReduceMotion = useReducedMotion();
   
+  React.useEffect(() => {
+    if (matches.length === 0 && !loading) {
+      fetchMatches();
+    }
+  }, [fetchMatches, matches.length, loading]);
+
   const selectedMatch = activeMatchId ? matches.find(m => m.id === activeMatchId) : null;
 
   const filteredMatches = matches.filter(m => {
@@ -44,6 +55,29 @@ export const Matches: React.FC = () => {
     const sportMatch = selectedSport === 'All' || m.sport === selectedSport;
     return statusMatch && sportMatch;
   });
+
+  if (loading && matches.length === 0) {
+    return (
+      <div className="w-full py-4 px-4 space-y-8 animate-fade">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {[...Array(4)].map((_, i) => (
+            <div key={i} className="h-24 bg-white/5 rounded-2xl animate-pulse" />
+          ))}
+        </div>
+        <div className="h-20 bg-white/5 rounded-3xl animate-pulse" />
+        <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2">
+          {[...Array(6)].map((_, i) => (
+            <div key={i} className="h-8 w-24 bg-white/5 rounded-full shrink-0 animate-pulse" />
+          ))}
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+          {[...Array(10)].map((_, i) => (
+            <div key={i} className="h-48 bg-white/5 rounded-2xl animate-pulse" />
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full py-4 px-4 space-y-8 relative">

@@ -103,11 +103,7 @@ export const Reels: React.FC = () => {
   // Virtual Row Renderer
   const Row = ({ index, style }: any) => {
     const reel = reelsToShow[index];
-    if (!reel) return null;
-
-    const user = (users.find(u => u.id === reel.authorId) || users[0] || { id: reel.authorId || '', name: 'Unknown User', avatar: '', username: 'unknown', isVerified: false }) as User;
-    const isLiked = reel.likedBy?.includes(currentUser.id);
-
+    
     // Height style nesnesinden string / number gelebilir ve 0 olabilir
     const height = typeof style.height === 'number' && style.height > 0 ? style.height : 800; // guard 
     const itemPosition = index * height;
@@ -139,6 +135,11 @@ export const Reels: React.FC = () => {
       [12, 0, 12]
     );
     const filter = useMotionTemplate`blur(${blurTransform}px)`;
+
+    if (!reel) return null;
+
+    const user = (users.find(u => u.id === reel.authorId) || users[0] || { id: reel.authorId || '', name: 'Unknown User', avatar: '', username: 'unknown', isVerified: false }) as User;
+    const isLiked = reel.likedBy?.includes(currentUser.id);
 
     return (
       <motion.div 

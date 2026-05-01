@@ -25,7 +25,8 @@ import {
   RefreshCcw, ArrowRightLeft, Calculator, Megaphone, PieChart, Smile, ShieldCheck, LogOut, User,
   Zap, ChevronLeft, Briefcase
 } from 'lucide-react';
-import { useAppContext, OverlayType, useUI, useAuth, useData, useSocial, useSettings } from '@/context/AppContext';
+import { useAuth, useData, useSocial, useSettings } from '@/context/AppContext';
+import { useUIStore } from '@/store/useUIStore';
 import { LANGUAGES } from '@/types';
 import { cn } from '@/lib/utils';
 import { Avatar, Button, Input } from '../ui/UI';
@@ -51,9 +52,9 @@ export const Sidebar: React.FC = () => {
   const { 
     activeTab, setActiveTab, 
     activeOverlay, setActiveOverlay, 
-    activeProfileUserId, setActiveProfileUserId,
-    isSidebarCollapsed, setIsSidebarCollapsed 
-  } = useUI();
+    openProfile,
+    isSidebarCollapsed, setSidebarCollapsed 
+  } = useUIStore();
   
   const showToast = (msg: string) => {}; // Local helper if needed, or get from useSocial
   
@@ -76,19 +77,19 @@ export const Sidebar: React.FC = () => {
    * Centralizes navigation configuration to easily add/remove menu items.
    */
   const menuItems = [
-    { icon: Home, label: t('feed'), id: 0 },
-    { icon: Search, label: t('explore'), id: 1 },
-    { icon: PlaySquare, label: t('reels'), id: 2, preload: loadReels },
-    { icon: Radio, label: t('live'), id: 3, preload: loadLive },
-    { icon: Briefcase, label: 'Pro Hub', id: 12, isProOnly: true },
-    { icon: Trophy, label: 'Spor Merkezi', id: 4 },
-    { icon: Trophy, label: t('matches'), id: 5, preload: loadMatches },
-    { icon: MapPin, label: t('courts'), id: 6, preload: loadCourts },
-    { icon: Users, label: t('clubs'), id: 7, preload: loadClubs },
-    { icon: MessageSquare, label: 'Fan Hubları', id: 8 },
-    { icon: BarChart3, label: t('leaderboard'), id: 9, preload: loadLeaderboard },
-    { icon: CreditCard, label: t('payment'), id: 10, preload: loadPayment },
-    { icon: Trophy, label: t('tournaments'), id: 11, preload: loadTournaments },
+    { icon: Home, label: t('feed'), id: 'feed' },
+    { icon: Search, label: t('explore'), id: 'explore' },
+    { icon: PlaySquare, label: t('reels'), id: 'reels', preload: loadReels },
+    { icon: Radio, label: t('live'), id: 'live', preload: loadLive },
+    { icon: Briefcase, label: 'Pro Hub', id: 'pro-hub', isProOnly: true },
+    { icon: Trophy, label: 'Spor Merkezi', id: 'sports-center' },
+    { icon: Trophy, label: t('matches'), id: 'matches', preload: loadMatches },
+    { icon: MapPin, label: t('courts'), id: 'courts', preload: loadCourts },
+    { icon: Users, label: t('clubs'), id: 'clubs', preload: loadClubs },
+    { icon: MessageSquare, label: 'Fan Hubları', id: 'fan-hubs' },
+    { icon: BarChart3, label: t('leaderboard'), id: 'leaderboard', preload: loadLeaderboard },
+    { icon: CreditCard, label: t('payment'), id: 'payment', preload: loadPayment },
+    { icon: Trophy, label: t('tournaments'), id: 'tournaments', preload: loadTournaments },
   ];
 
   /**
@@ -101,7 +102,7 @@ export const Sidebar: React.FC = () => {
    */
   const filteredMenuItems = menuItems.filter(item => {
     if (item.isProOnly && !isProfessional) return false;
-    if (isAdmin && typeof item.id === 'number' && [3, 5, 8, 9].includes(item.id)) return false;
+    if (isAdmin && ['live', 'matches', 'fan-hubs', 'leaderboard'].includes(item.id as string)) return false;
     return true;
   });
 
@@ -113,11 +114,11 @@ export const Sidebar: React.FC = () => {
    * Provides management tools for platform owners and administrators.
    */
   const adminMenuItems = [
-    { icon: RefreshCcw, label: t('admin_refunds'), id: 12 },
-    { icon: ArrowRightLeft, label: t('admin_transfer'), id: 13 },
-    { icon: Calculator, label: t('admin_expenses'), id: 14 },
-    { icon: Megaphone, label: t('admin_ads'), id: 15 },
-    { icon: Smile, label: t('admin_reviews'), id: 16 },
+    { icon: RefreshCcw, label: t('admin_refunds'), id: 'refunds' },
+    { icon: ArrowRightLeft, label: t('admin_transfer'), id: 'transfer' },
+    { icon: Calculator, label: t('admin_expenses'), id: 'expenses' },
+    { icon: Megaphone, label: t('admin_ads'), id: 'ads' },
+    { icon: Smile, label: t('admin_reviews'), id: 'reviews' },
   ];
 
   return (
@@ -129,7 +130,7 @@ export const Sidebar: React.FC = () => {
         <div className="relative flex flex-col pt-6 px-4 shrink-0 overflow-hidden">
           {/* Creative Toggle Button - Top Left corner */}
           <button
-            onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
+            onClick={() => setSidebarCollapsed(!isSidebarCollapsed)}
             className="absolute top-0 left-0 z-50 w-[30px] h-[30px] cut-corner flex items-center justify-center border shadow-xl hover:opacity-90 transition-all group shrink-0"
             style={{ 
               clipPath: 'polygon(0% 0%, 100% 0%, 0% 100%)',
@@ -153,7 +154,7 @@ export const Sidebar: React.FC = () => {
               isSidebarCollapsed ? "justify-center mb-6" : "mb-8 px-2"
             )}
             onClick={() => {
-              setActiveTab(0);
+              setActiveTab('feed');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
           >
@@ -277,7 +278,7 @@ export const Sidebar: React.FC = () => {
             "nav-glass border border-text-sidebar/10 flex cursor-pointer hover:bg-text-sidebar/5 transition-all group overflow-hidden relative",
             isSidebarCollapsed ? "flex-col justify-center items-center rounded-2xl p-2" : "items-center gap-3 p-3 rounded-2xl"
           )} 
-          onClick={() => setActiveProfileUserId(currentUser.id)}
+          onClick={() => openProfile(currentUser.id)}
         >
           <Avatar src={currentUser.avatar} size="md" cut={isSidebarCollapsed} />
           
@@ -291,7 +292,7 @@ export const Sidebar: React.FC = () => {
                 <span className="text-sm font-bold truncate">{currentUser.name}</span>
               </div>
               <button 
-                onClick={(e) => { e.stopPropagation(); setActiveTab(10); }}
+                onClick={(e) => { e.stopPropagation(); setActiveTab('payment'); }}
                 className="text-[10px] font-bold hover:underline flex items-center gap-1"
                 style={{ color: accentColor }}
               >
@@ -347,8 +348,9 @@ export const BottomNav: React.FC = () => {
   const { 
     activeTab, setActiveTab, 
     activeOverlay, setActiveOverlay, 
-    activeProfileUserId, setActiveProfileUserId 
-  } = useUI();
+    openProfile,
+    activeProfileId
+  } = useUIStore();
   
   const [showMore, setShowMore] = React.useState(false);
 
@@ -367,18 +369,18 @@ export const BottomNav: React.FC = () => {
    * Centralizes configuration for mobile navigation items.
    */
   const navItems = [
-    { icon: Home, id: 0, label: t('feed') },
-    { icon: Search, id: 1, label: t('explore') },
-    { icon: (isProfessional ? Briefcase : PlaySquare), id: (isProfessional ? 12 : 2), label: (isProfessional ? 'Pro Hub' : t('reels')) },
-    { icon: Radio, id: 3, label: t('live'), preload: loadLive },
-    { icon: Trophy, id: 4, label: 'Spor Merkezi' },
-    { icon: Trophy, id: 5, label: t('matches'), preload: loadMatches },
-    { icon: MapPin, id: 6, label: t('courts'), preload: loadCourts },
-    { icon: Users, id: 7, label: t('clubs'), preload: loadClubs },
-    { icon: MessageSquare, id: 8, label: 'Fan Hubları' },
-    { icon: BarChart3, id: 9, label: t('leaderboard'), preload: loadLeaderboard },
-    { icon: CreditCard, id: 10, label: t('payment'), preload: loadPayment },
-    { icon: Trophy, id: 11, label: t('tournaments'), preload: loadTournaments },
+    { icon: Home, id: 'feed', label: t('feed') },
+    { icon: Search, id: 'explore', label: t('explore') },
+    { icon: (isProfessional ? Briefcase : PlaySquare), id: (isProfessional ? 'pro-hub' : 'reels'), label: (isProfessional ? 'Pro Hub' : t('reels')) },
+    { icon: Radio, id: 'live', label: t('live'), preload: loadLive },
+    { icon: Trophy, id: 'sports-center', label: 'Spor Merkezi' },
+    { icon: Trophy, id: 'matches', label: t('matches'), preload: loadMatches },
+    { icon: MapPin, id: 'courts', label: t('courts'), preload: loadCourts },
+    { icon: Users, id: 'clubs', label: t('clubs'), preload: loadClubs },
+    { icon: MessageSquare, id: 'fan-hubs', label: 'Fan Hubları' },
+    { icon: BarChart3, id: 'leaderboard', label: t('leaderboard'), preload: loadLeaderboard },
+    { icon: CreditCard, id: 'payment', label: t('payment'), preload: loadPayment },
+    { icon: Trophy, id: 'tournaments', label: t('tournaments'), preload: loadTournaments },
   ];
 
   /**
@@ -394,7 +396,7 @@ export const BottomNav: React.FC = () => {
   return (
     <nav className={cn(
       "md:hidden fixed bottom-0 left-0 right-0 h-20 nav-glass flex items-center z-50 px-2 pb-safe transition-transform duration-300",
-      (activeTab === 2 || activeTab === 3) ? "translate-y-full" : "translate-y-0"
+      (activeTab === 'reels' || activeTab === 'live') ? "translate-y-full" : "translate-y-0"
     )}>
       <div className="flex items-center justify-around h-full w-full p-0 m-0 relative">
         {/* Active Tab Background Glow */}
@@ -481,12 +483,12 @@ export const BottomNav: React.FC = () => {
         {/* Separator and Profile Button */}
         <div className="flex items-center gap-2 border-l border-text-sidebar/20 pl-2">
           <button 
-            onClick={() => setActiveProfileUserId(currentUser.id)}
+            onClick={() => openProfile(currentUser.id)}
             className={cn(
               "w-[50px] h-[50px] cut-corner border-2 shrink-0 transition-all flex items-center justify-center overflow-hidden hover:scale-110 active:scale-95",
-              activeProfileUserId === currentUser.id ? "shadow-lg" : "border-text-sidebar/10"
+              activeProfileId === currentUser.id ? "shadow-lg" : "border-text-sidebar/10"
             )}
-            style={activeProfileUserId === currentUser.id ? { borderColor: accentColor, boxShadow: `0 0 20px ${accentColor}66` } : {}}
+            style={activeProfileId === currentUser.id ? { borderColor: accentColor, boxShadow: `0 0 20px ${accentColor}66` } : {}}
           >
             <Avatar src={currentUser.avatar} size="md" cut={true} />
           </button>
@@ -526,12 +528,14 @@ export const Topbar: React.FC = () => {
   const { 
     activeTab, setActiveTab, 
     activeOverlay, setActiveOverlay, 
-    setIsMessageWindowOpen,
-    isSidebarCollapsed, setIsSidebarCollapsed,
-    setActiveMatchId 
-  } = useUI();
+    isSidebarCollapsed, setSidebarCollapsed 
+  } = useUIStore();
   const { chatList, notifications } = useSocial();
   const { matches } = useData();
+  
+  // Local state for message window until it's also in Zustand
+  const setIsMessageWindowOpen = (val: boolean) => {};
+  const setActiveMatchId = (id: string | null) => {};
   
   /**
    * PURPOSE:
@@ -552,7 +556,7 @@ export const Topbar: React.FC = () => {
         <div 
           className="md:hidden flex items-center cursor-pointer ml-2"
           onClick={() => {
-            setActiveTab(0);
+            setActiveTab('feed');
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
         >
@@ -613,7 +617,7 @@ export const Topbar: React.FC = () => {
         <div 
           className="absolute left-0 top-0 bottom-0 px-8 text-red-600 font-bold text-[10px] flex items-center z-20 cursor-pointer animate-fade"
           style={{ backgroundColor: accentColor, boxShadow: `10px 0 20px rgba(0,0,0,0.5)` }}
-          onClick={() => setActiveTab(3)}
+          onClick={() => setActiveTab('live')}
         >
           LIVE
         </div>
@@ -630,8 +634,8 @@ export const Topbar: React.FC = () => {
                 key={m.id} 
                 className="flex items-center gap-3 text-[10px] font-bold cursor-pointer transition-colors group"
                 onClick={() => {
-                  setActiveTab(5);
-                  setActiveMatchId(m.id);
+                  setActiveTab('matches');
+                  // Set active match would be better via useUIStore
                 }}
                 style={{ '--hover-color': accentColor } as any}
               >

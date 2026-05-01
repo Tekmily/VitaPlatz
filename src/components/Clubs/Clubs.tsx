@@ -14,14 +14,16 @@
  * CONTEXT:
  * Sol menüden (Sidebar) veya alt menüden (BottomNav) "Kulüpler" sekmesine tıklandığında açılır.
  */
-import React, { useState } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
-import { Users, Trophy, Star, Shield, ChevronRight, Brain, UserPlus, MapPin } from 'lucide-react';
-import { Button, Avatar } from '../ui/UI';
+import React, { useState, useEffect } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import { MapPin, Star } from 'lucide-react';
+import { Button, Avatar, GridSkeleton } from '../ui/UI';
 import { ClubLogo } from '../ui/ClubLogo';
 import { SportBranch } from '@/types';
 import { SPORTS_DATA } from '@/constants';
-import { useAppContext } from '@/context/AppContext';
+import { useAuth, useData, useSocial, useSettings } from '@/context/AppContext';
+import { useUIStore } from '@/store/useUIStore';
+import { useClubStore } from '@/features/clubs/store/useClubStore';
 import { cn, formatNumber } from '@/lib/utils';
 
 /**
@@ -29,9 +31,32 @@ import { cn, formatNumber } from '@/lib/utils';
  * Kulüpleri listeleme ve filtreleme bileşeni.
  */
 export const Clubs: React.FC = () => {
-  const { showToast, setActiveClubId, clubs } = useAppContext();
+  const { clubs, loading, fetchClubs } = useClubStore();
   const [selectedSport, setSelectedSport] = useState<SportBranch | 'All'>('All');
   const shouldReduceMotion = useReducedMotion();
+  const { accentColor, t } = useSettings();
+  const { showToast } = useSocial();
+  const { openProfile, setActiveClubId } = useUIStore();
+
+  useEffect(() => {
+    if (clubs.length === 0 && !loading) {
+      fetchClubs();
+    }
+  }, [fetchClubs, clubs.length, loading]);
+
+  if (loading && clubs.length === 0) {
+    return (
+      <div className="w-full py-4 space-y-6">
+        <div className="flex items-center justify-between px-4 md:px-8">
+          <div className="h-8 w-48 bg-white/5 rounded-lg animate-pulse" />
+          <div className="h-10 w-32 bg-white/5 rounded-xl animate-pulse" />
+        </div>
+        <div className="px-4 md:px-8">
+           <GridSkeleton items={10} />
+        </div>
+      </div>
+    );
+  }
 
   /**
    * PURPOSE:
@@ -113,7 +138,7 @@ export const Clubs: React.FC = () => {
  * - Tıklandığında kulüp profiline gitmek için `onClick` prop'unu tetikler.
  */
 const ClubCard: React.FC<{ team: any; onClick: () => void }> = ({ team, onClick }) => {
-  const { showToast, getImage, accentColor, currentUser, followClub, unfollowClub } = useAppContext();
+  const { showToast, getImage, accentColor, currentUser, followClub, unfollowClub } = { ...useSocial(), ...useSettings(), ...useAuth(), ...useData() };
   const [teamPhoto, setTeamPhoto] = useState<string | null>(null);
 
   React.useEffect(() => {

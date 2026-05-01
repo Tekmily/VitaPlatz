@@ -152,7 +152,11 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({ initialUser, allStorie
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 cut-corner p-[1px] bg-white/20">
               <div className="w-full h-full cut-corner overflow-hidden">
-                <img src={user.avatar} alt={user.name} className="w-full h-full object-cover" />
+                {user.avatar ? (
+                  <img src={user.avatar} alt={user.name} className="w-full h-full object-cover" />
+                ) : (
+                  <div className="w-full h-full bg-white/10 flex items-center justify-center text-xs text-white/40">👤</div>
+                )}
               </div>
             </div>
             <div>
@@ -187,21 +191,27 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({ initialUser, allStorie
         {/* Content */}
         <div className="w-full h-full relative flex items-center justify-center overflow-hidden">
           {/* Main Media */}
-          {stories[currentStoryIndex].type === 'video' ? (
-            <video 
-              src={stories[currentStoryIndex].url as string}
-              autoPlay 
-              muted 
-              loop
-              className="w-full h-full object-cover relative z-10" 
-            />
+          {stories[currentStoryIndex].url ? (
+            stories[currentStoryIndex].type === 'video' ? (
+              <video 
+                src={stories[currentStoryIndex].url as string}
+                autoPlay 
+                muted 
+                loop
+                className="w-full h-full object-cover relative z-10" 
+              />
+            ) : (
+              <img 
+                src={stories[currentStoryIndex].url as string} 
+                alt="Story" 
+                className="w-full h-full object-cover relative z-10"
+                referrerPolicy="no-referrer"
+              />
+            )
           ) : (
-            <img 
-              src={stories[currentStoryIndex].url as string} 
-              alt="Story" 
-              className="w-full h-full object-cover relative z-10"
-              referrerPolicy="no-referrer"
-            />
+            <div className="w-full h-full bg-black/80 flex items-center justify-center text-white/20">
+              <Zap size={48} className="animate-pulse" />
+            </div>
           )}
           
           {/* AI Scout Data Overlay */}

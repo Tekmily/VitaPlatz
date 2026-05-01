@@ -228,9 +228,11 @@ export const Auth: React.FC = () => {
 
     try {
       const { virtualAuthService } = await import('@/services/auth/virtualAuth');
+      // Pass the identifier (either email or username) to the login service
       const user = await virtualAuthService.login(email, password);
       
-      await login(user.email);
+      // Complete global login state
+      await login(email); // AuthContext.login also supports either now
       showToast(`${user.name} olarak giriş yapıldı.`);
     } catch (err: any) {
       setErrors({ login: err.message });
@@ -251,7 +253,8 @@ export const Auth: React.FC = () => {
             key={cred.email} 
             className="group relative flex flex-col gap-1.5 p-3.5 bg-black/20 hover:bg-white/5 rounded-2xl border border-white/5 hover:border-white/10 transition-all duration-300 cursor-pointer"
             onClick={() => {
-              setEmail(cred.email);
+              // Decide whether to use email or username to fill. Let's use username to demonstrate it works.
+              setEmail(cred.username);
               setPassword(cred.password);
               showToast(`${cred.name} bilgileri yüklendi.`);
             }}
@@ -261,9 +264,14 @@ export const Auth: React.FC = () => {
                   <span className="text-[10px] font-bold text-white/80 group-hover:text-white transition-colors">
                     {cred.name}
                   </span>
-                  <span className="text-[8px] font-black uppercase tracking-wider text-lime-primary/60">
-                    {cred.appRole || cred.role}
-                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[8px] font-black uppercase tracking-wider text-lime-primary/60">
+                      {cred.appRole || cred.role}
+                    </span>
+                    <span className="text-[8px] font-medium text-white/20 tracking-widest uppercase">
+                      @{cred.username}
+                    </span>
+                  </div>
                </div>
                <div className="flex items-center gap-2">
                  <div className="text-[8px] font-black px-2 py-0.5 rounded-full bg-white/5 border border-white/5 group-hover:bg-lime-primary group-hover:text-black transition-all">

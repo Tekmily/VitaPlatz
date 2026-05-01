@@ -410,7 +410,7 @@ const ChatDetail: React.FC<{ chat: any; onBack: () => void }> = ({ chat, onBack 
                     </div>
                   )}
 
-                  {m.action?.type === 'tactical-board' && (
+                  {m.action?.type === 'tactical-board' && (m.action as any).imageData && (
                     <div className="mt-2 rounded-xl overflow-hidden border border-black/10 bg-black/5">
                       <img 
                         src={(m.action as any).imageData} 

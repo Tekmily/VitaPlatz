@@ -10,16 +10,19 @@ import {
 import { useAppContext } from '@/context/AppContext';
 import { Avatar, Button, Badge, Input } from '../ui/UI';
 import { cn } from '@/lib/utils';
+import { Crown, Lock } from 'lucide-react';
 
 /**
  * PURPOSE:
  * Professional roles hub that unifies the dashboard experience.
- * It provides role-specific tools within a social-first layout.
  */
 export const ProHub: React.FC = () => {
-  const { currentUser, users, posts, matches, accentColor, setActiveProfileUserId, showToast } = useAppContext();
+  const { currentUser, users, posts, matches, accentColor, setActiveProfileUserId, showToast, setActiveOverlay } = useAppContext();
   const [activeSubTab, setActiveSubTab] = useState('overview');
 
+  const isPro = currentUser?.membershipTier === 'Profesyonel' || currentUser?.membershipTier === 'Elit';
+  const isElite = currentUser?.membershipTier === 'Elit';
+  
   const role: any = currentUser.appRole || currentUser.role;
 
   // Unified Header for all Pros
@@ -30,9 +33,20 @@ export const ProHub: React.FC = () => {
         style={{ background: `radial-gradient(circle, ${accentColor}, transparent)` }}
       />
       <div className="relative z-10">
-        <Badge className="bg-white/10 text-white border-white/10 mb-4 px-4 py-1.5 uppercase font-black tracking-widest text-[10px]">
-          {String(role)} Workspace
-        </Badge>
+        <div className="flex items-center gap-3 mb-4">
+          <Badge className="bg-white/10 text-white border-white/10 px-4 py-1.5 uppercase font-black tracking-widest text-[10px]">
+            {String(role)} Workspace
+          </Badge>
+          {currentUser.membershipTier && currentUser.membershipTier !== 'Standart' && (
+             <div className={cn(
+               "px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest flex items-center gap-1 shadow-lg",
+               currentUser.membershipTier === 'Elit' ? "bg-amber-400 text-black shadow-amber-400/20" : "bg-blue-400 text-white shadow-blue-400/20"
+             )}>
+               {currentUser.membershipTier === 'Elit' ? <Crown size={12} /> : <Zap size={12} />}
+               {currentUser.membershipTier}
+             </div>
+          )}
+        </div>
         <h1 className="text-4xl font-black italic tracking-tighter text-white mb-2 uppercase">
           Welcome back, {currentUser.name.split(' ')[0]}
         </h1>
@@ -95,11 +109,27 @@ export const ProHub: React.FC = () => {
       </div>
       
       {/* Scout Discovery Feed */}
-      <div className="card-base p-6">
-         <h3 className="text-xs font-black uppercase tracking-widest mb-6 flex items-center gap-2">
+      <div className="card-base p-6 relative overflow-hidden group">
+         {!isPro && (
+           <div className="absolute inset-0 z-20 bg-black/80 backdrop-blur-xl flex flex-col items-center justify-center p-6 text-center">
+             <div className="p-4 bg-white/5 rounded-full mb-4">
+               <Lock className="text-blue-400" size={32} />
+             </div>
+             <h4 className="text-lg font-black uppercase italic tracking-tighter">Pro Discovery Active</h4>
+             <p className="text-white/40 text-[10px] mt-2 uppercase font-bold tracking-[0.2em] max-w-[200px]">Performans verilerine dayalı gerçek zamanlı yetenek akışını açın.</p>
+             <Button 
+               variant="primary" 
+               className="mt-6 bg-blue-400 text-white px-8 h-10 rounded-xl"
+               onClick={() => setActiveOverlay('membership')}
+             >
+               YÜKSELT
+             </Button>
+           </div>
+         )}
+         <h3 className={cn("text-xs font-black uppercase tracking-widest mb-6 flex items-center gap-2", !isPro && "blur-sm")}>
            <Zap size={16} className="text-yellow-400" /> Talent Stream
          </h3>
-         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+         <div className={cn("grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6", !isPro && "blur-md select-none opacity-20 transition-all")}>
             {posts.slice(0, 6).map(post => (
               <div key={post.id} className="relative aspect-square rounded-2xl overflow-hidden group cursor-pointer" onClick={() => setActiveProfileUserId(post.authorId)}>
                 <img src={post.media?.[0] || 'https://images.unsplash.com/photo-1504462385-74841e06fb0b'} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
@@ -155,8 +185,25 @@ export const ProHub: React.FC = () => {
   );
 
   const MedicalModule = () => (
-    <div className="space-y-8">
-       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div className="space-y-8 relative overflow-hidden">
+       {!isPro && (
+         <div className="absolute inset-0 z-50 bg-black/40 backdrop-blur-md rounded-3xl flex flex-col items-center justify-center p-8 text-center">
+            <div className="p-5 bg-white/5 rounded-2xl mb-6">
+              <Stethoscope size={40} className="text-blue-400" />
+            </div>
+            <h3 className="text-2xl font-black uppercase italic tracking-tighter mb-2">Medical Analytics Pro</h3>
+            <p className="text-white/40 text-xs font-bold uppercase tracking-[0.2em] max-w-sm mb-8 leading-relaxed">
+               Gelişmiş sağlık takibi, sakatlık analizleri ve sporcu rehabilitasyon modüllerine erişmek için Profesyonel plana geçin.
+            </p>
+            <Button 
+               className="bg-blue-400 text-white font-black uppercase px-12 h-14 rounded-2xl italic tracking-widest hover:scale-105 active:scale-95 transition-all shadow-xl shadow-blue-400/20"
+               onClick={() => setActiveOverlay('membership')}
+            >
+               HEMEN YÜKSELT
+            </Button>
+         </div>
+       )}
+       <div className={cn("grid grid-cols-1 md:grid-cols-3 gap-6 transition-all", !isPro && "blur-xl opacity-20 pointer-events-none")}>
           {[
             { label: 'Active Consultations', value: '12', icon: <MessageSquare /> },
             { label: 'Recovery Tracking', value: '5 Athletes', icon: <Activity /> },

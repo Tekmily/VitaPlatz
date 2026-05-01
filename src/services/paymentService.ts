@@ -33,33 +33,17 @@ export const processSecurePayment = async (request: PaymentRequest): Promise<Pay
     // 2. Encrypt data on client side
     const encryptedData = await encryptData(sensitiveData);
 
-    // 3. Send to backend
-    const response = await fetch('/api/process-payment', {
-      method: 'POST',
-      headers: { 
-        'Content-Type': 'application/json',
-        'X-Payment-Type': request.type
-      },
-      body: JSON.stringify({ 
-        encryptedData, 
-        type: request.type, 
-        amount: request.amount 
-      })
-    });
-
-    if (!response.ok) {
-      const errorData = await response.json();
-      return { 
-        success: false, 
-        error: errorData.error || `Server error: ${response.status}` 
-      };
+    // 3. Mock processing locally
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    
+    // Simulate some logic
+    if (request.type === 'withdrawal' && (!request.amount || request.amount <= 0)) {
+      return { success: false, error: 'Geçersiz gönderim miktarı' };
     }
-
-    const result = await response.json();
+    
     return {
-      success: result.success,
-      message: result.message,
-      error: result.error
+      success: true,
+      message: 'İşlem Başarılı'
     };
   } catch (error) {
     console.error("Payment Service Error:", error);

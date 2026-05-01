@@ -1,11 +1,13 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { Menu } from 'lucide-react';
-import { useAppContext } from '@/context/AppContext';
+import { useUIStore } from '@/store/useUIStore';
+import { useSettings } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
 
 export const SidebarToggleButton: React.FC = () => {
-  const { isSidebarCollapsed, setIsSidebarCollapsed, accentColor } = useAppContext();
+  const { isSidebarCollapsed, setSidebarCollapsed } = useUIStore();
+  const { accentColor } = useSettings();
 
   if (!isSidebarCollapsed) return null;
 
@@ -15,7 +17,7 @@ export const SidebarToggleButton: React.FC = () => {
       animate={{ x: 0, opacity: 1 }}
       whileHover={{ x: 4, scale: 1.05 }}
       whileTap={{ scale: 0.95 }}
-      onClick={() => setIsSidebarCollapsed(false)}
+      onClick={() => setSidebarCollapsed(false)}
       className="fixed left-0 top-1/2 -translate-y-1/2 z-[100] flex items-center gap-2 pl-3 pr-4 py-5 bg-white/10 backdrop-blur-xl border border-white/20 text-white hover:text-white transition-all duration-500 group shadow-2xl"
       style={{
         borderRadius: '0 1rem 1rem 0',

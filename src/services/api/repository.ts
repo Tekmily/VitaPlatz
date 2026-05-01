@@ -106,13 +106,13 @@ export const DataRepository = {
   },
 
   auth: {
-    login: async (email: string) => {
+    login: async (identifier: string, password?: string) => {
       let response;
       if (USE_REAL_BACKEND) {
-        // response = await fetch('/api/v1/auth/login', { method: 'POST', body: JSON.stringify({ email }) }).then(r => r.json());
+        // response = await fetch('/api/v1/auth/login', { method: 'POST', body: JSON.stringify({ identifier }) }).then(r => r.json());
         response = { data: null };
       } else {
-        response = await virtualBackend.login(email);
+        response = await virtualBackend.login(identifier, password);
       }
       
       if (response.status === 200) {
@@ -121,7 +121,38 @@ export const DataRepository = {
           user: ApiAdapter.adaptUser(response.data.user)
         };
       }
-      throw new Error(response.error || 'Authenication failed');
+      throw new Error(response.error || 'Authentication failed');
+    },
+
+    register: async (data: { email?: string, phone?: string, password?: string, name: string, membershipTier?: string, appRole?: string }) => {
+      let response;
+      if (USE_REAL_BACKEND) {
+        response = { data: null };
+      } else {
+        response = await virtualBackend.register(data);
+      }
+      
+      if (response.status === 200) {
+        return {
+          token: response.data.token,
+          user: ApiAdapter.adaptUser(response.data.user)
+        };
+      }
+      throw new Error(response.error || 'Registration failed');
+    },
+
+    resetPassword: async (identifier: string) => {
+      let response;
+      if (USE_REAL_BACKEND) {
+        response = { success: true };
+      } else {
+        response = await virtualBackend.resetPassword(identifier);
+      }
+      
+      if (response.status === 200) {
+        return true;
+      }
+      throw new Error(response.error || 'Password reset failed');
     }
   }
 };

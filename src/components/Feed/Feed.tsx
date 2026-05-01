@@ -26,7 +26,12 @@ import { StoryShareOverlay } from '../StoryShareOverlay/StoryShareOverlay';
 import { MediaPlayer } from '../MediaPlayer/MediaPlayer';
 import { MediaRenderer } from './MediaRenderer';
 import { cn, isVideoUrl, formatNumber } from '@/lib/utils';
-import { useAppContext, useUI, useAuth, useData, useSocial, useSettings } from '@/context/AppContext';
+import { FeedSkeleton } from './FeedSkeleton';
+import { censorText } from '@/lib/moderation';
+import { useModerationStore } from '@/features/moderation/store/useModerationStore';
+import { useAuth, useData, useSocial, useSettings } from '@/context/AppContext';
+import { useUIStore } from '@/store/useUIStore';
+import { useFeedStore } from '@/features/feed/store/useFeedStore';
 
 import { FeedDistributor } from '@/core/content/pipeline';
 
@@ -40,15 +45,16 @@ import { FeedDistributor } from '@/core/content/pipeline';
  * - Gönderiler için `PostCard` bileşenini kullanarak dikey bir liste oluşturur.
  */
 export const Feed: React.FC = () => {
-  const { posts, users, userMap, refreshFeed } = useData();
+  const { users, userMap } = useData();
+  const { posts, loading, fetchFeed } = useFeedStore();
   const { 
     setActiveTab, setActiveOverlay, setPendingStoryMedia, 
-    setStartReelId, activePostId, activeTab 
-  } = useUI();
+    setStartReelId, activePostId 
+  } = useUIStore();
   const { showToast, repostPost, togglePinPost } = useSocial();
   const { currentUser } = useAuth();
   const { t, accentColor } = useSettings();
-  
+
   const [selectedStoryUser, setSelectedStoryUser] = React.useState<any | null>(null);
   const stories = React.useMemo(() => {
     let rawStories = (users || []).filter(u => u.hasStory || u.isLive);
@@ -72,32 +78,15 @@ export const Feed: React.FC = () => {
 
       return 0; // Default fallback
     });
-  }, [currentUser]);
+  }, [currentUser, users]);
+
   const listRef = useRef<any>(null);
   const shouldReduceMotion = useReducedMotion();
   const [feedPage, setFeedPage] = React.useState(1);
   const itemsPerPage = 10;
 
-  useEffect(() => {
-    if (activePostId) {
-      // In a virtualized list, we'd need to find the index of the post
-      // and use listRef.current.scrollToItem(index)
-    }
-  }, [activePostId]);
-
-  /**
-   * PURPOSE:
-   * Sorts posts for the feed.
-   * 
-   * WHY:
-   * Ensures pinned posts appear at the top, followed by the most recent posts.
-   * 
-   * HOW:
-   * - Pinned posts (isPinned: true) get priority.
-   * - Remaining posts are sorted by parsing the timestamp string (h, d, w, m, y).
-   */
   const sortedPosts = React.useMemo(() => {
-    if (!posts) return [];
+    if (!posts || !currentUser) return [];
     
     // Pass user follows to the algorithm
     const feed = FeedDistributor.getFeedForUser(
@@ -115,11 +104,10 @@ export const Feed: React.FC = () => {
 
       return 0; // The algorithm has already sorted the rest by score
     });
-  }, [posts, currentUser.following, currentUser.followedClubs, currentUser.id]);
-
-
+  }, [posts, currentUser, currentUser?.following, currentUser?.followedClubs]);
 
   const { mainFeed, pureReels } = React.useMemo(() => {
+    if (!sortedPosts) return { mainFeed: [], pureReels: [] };
     const purePosts: Post[] = sortedPosts.filter(p => !p.type || p.type === 'post' || p.type === 'longVideo');
     const pureReelsList = sortedPosts.filter(p => p.type === 'reel');
     
@@ -146,9 +134,26 @@ export const Feed: React.FC = () => {
     }
 
     return { mainFeed: augmentedFeed, pureReels: pureReelsList };
-  }, [sortedPosts, users]);
+  }, [sortedPosts]);
 
-  const feedToShow = React.useMemo(() => mainFeed.slice(0, feedPage * itemsPerPage), [mainFeed, feedPage]);
+  const feedToShow = React.useMemo(() => mainFeed.slice(0, feedPage * itemsPerPage), [mainFeed, feedPage, itemsPerPage]);
+
+  useEffect(() => {
+    if (posts.length === 0 && !loading) {
+      fetchFeed();
+    }
+  }, [fetchFeed, posts.length, loading]);
+
+  useEffect(() => {
+    if (activePostId) {
+      // In a virtualized list, we'd need to find the index of the post
+      // and use listRef.current.scrollToItem(index)
+    }
+  }, [activePostId]);
+
+  if (loading && posts.length === 0) {
+    return <FeedSkeleton />;
+  }
 
   return (
     <div className="w-full h-full flex flex-col bg-background overflow-hidden relative">
@@ -211,13 +216,17 @@ export const Feed: React.FC = () => {
                   onClick={() => setSelectedStoryUser(user)}
                 >
                   <div className="w-full h-full cut-corner overflow-hidden border-2 border-background">
-                    <img 
-                      src={user.avatar} 
-                      alt={user.name}
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                      referrerPolicy="no-referrer"
-                      loading="lazy"
-                    />
+                    {user.avatar ? (
+                      <img 
+                        src={user.avatar} 
+                        alt={user.name}
+                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                        referrerPolicy="no-referrer"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-text-primary/10 flex items-center justify-center text-xs text-white/40">👤</div>
+                    )}
                   </div>
                   {/* Branch Badge */}
                   <div className="absolute -top-1 -right-1 bg-background rounded-full p-0.5 border border-white/10 z-20 text-[10px]">
@@ -253,13 +262,17 @@ export const Feed: React.FC = () => {
                   onClick={() => setSelectedStoryUser(user)}
                 >
                   <div className="w-full h-full cut-corner overflow-hidden border-2 border-background">
-                    <img 
-                      src={user.avatar} 
-                      alt={user.name}
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                      referrerPolicy="no-referrer"
-                      loading="lazy"
-                    />
+                    {user.avatar ? (
+                      <img 
+                        src={user.avatar} 
+                        alt={user.name}
+                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                        referrerPolicy="no-referrer"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-text-primary/10 flex items-center justify-center text-xs text-white/40">👤</div>
+                    )}
                   </div>
                   {/* Branch Badge */}
                   <div className="absolute -bottom-1 -right-1 bg-background rounded-full p-0.5 border border-white/10 z-20 text-[10px]">
@@ -307,7 +320,7 @@ export const Feed: React.FC = () => {
                             className="w-32 h-56 shrink-0 rounded-2xl overflow-hidden cursor-pointer relative border border-white/5"
                             onClick={() => {
                               setStartReelId(reel.id);
-                              setActiveTab(2);
+                              setActiveTab('reels');
                             }}
                           >
                             <video 
@@ -357,7 +370,7 @@ export const Feed: React.FC = () => {
               <p className="text-xs opacity-60 mt-1">Akış şu an boş görünüyor.</p>
               <p className="text-[10px] opacity-40 mt-4">Debug: {posts?.length || 0} posts found in context</p>
             </div>
-            <Button variant="outline" size="sm" onClick={refreshFeed} className="mt-4">
+            <Button variant="outline" size="sm" onClick={() => fetchFeed()} className="mt-4">
               Akışı Yenile
             </Button>
           </div>
@@ -384,13 +397,23 @@ export const Feed: React.FC = () => {
  */
 const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
   if (!post) return null;
+  const { blockedWords, isFilteringEnabled } = useModerationStore();
   const { 
-    setActiveTab, setActiveSheet, showToast, currentUser, 
-    userMap, followUser, unfollowUser, savePost, 
-    setActiveProfileUserId, setIsMessageWindowOpen, setPendingStoryMedia, 
-    setActiveOverlay, accentColor, t, repostPost, likePost, 
-    setActivePostId, togglePinPost, setStartReelId 
-  } = useAppContext();
+    showToast,
+    followUser, unfollowUser, savePost, 
+    repostPost, likePost, togglePinPost
+  } = useSocial();
+
+  const { currentUser } = useAuth();
+  const { userMap } = useData();
+  
+  const { 
+    setActiveTab, setActiveOverlay, setPendingStoryMedia, 
+    setStartReelId, activePostId, openProfile, setActivePostId
+  } = useUIStore();
+
+  const { t, accentColor } = useSettings();
+  const { setActiveSheet } = useUIStore(); // Added to get it specifically from store
 
   const user = React.useMemo(() => 
     userMap[post.authorId] || { id: post.authorId, name: 'Unknown User', avatar: '', username: 'unknown', branch: 'Football', sportRole: 'Player' }, 
@@ -495,7 +518,7 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
    * Navigates to the author's profile.
    */
   const handleUserClick = () => {
-    setActiveProfileUserId(user.id);
+    openProfile(user.id);
   };
 
   /**
@@ -611,7 +634,9 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
       </div>
 
       <div className="px-4 pb-3">
-        <p className="text-sm text-text-primary/80 leading-relaxed">{post.content}</p>
+        <p className="text-sm text-text-primary/80 leading-relaxed">
+          {isFilteringEnabled ? censorText(post.content || '', blockedWords) : post.content}
+        </p>
       </div>
 
       {post.media && (
@@ -724,7 +749,7 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
                     <Avatar src={u.avatar} size="xs" />
                     <span className="text-[10px] font-bold">{u.name}</span>
                   </div>
-                  <Button variant="ghost" size="xs" className="opacity-0 group-hover:opacity-100 h-6 text-[8px] font-bold uppercase tracking-widest" onClick={(e) => { e.stopPropagation(); setActiveProfileUserId(u.id); }}>Profile Git</Button>
+                  <Button variant="ghost" size="xs" className="opacity-0 group-hover:opacity-100 h-6 text-[8px] font-bold uppercase tracking-widest" onClick={(e) => { e.stopPropagation(); openProfile(u.id); }}>Profile Git</Button>
                 </div>
               ))}
             </div>
@@ -775,7 +800,7 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
                       size="xs" 
                       className="opacity-0 group-hover:opacity-100 h-7 px-3 text-[9px] font-bold uppercase tracking-widest border border-white/10 transition-all hover:text-black" 
                       style={{ '--hover-bg': accentColor } as any}
-                      onClick={(e) => { e.stopPropagation(); setActiveProfileUserId(repostUser.id); }}
+                      onClick={(e) => { e.stopPropagation(); openProfile(repostUser.id); }}
                     >
                       Profile Git
                     </Button>
@@ -823,7 +848,7 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
         <Button 
           variant="ghost" 
           size="sm"
-          onClick={() => setActiveSheet('gift')}
+          onClick={() => setActiveSheet('gifts')}
           className="card-action-btn flex-1 sm:flex-none px-0 sm:px-3 h-8 sm:h-9 text-yellow-500 hover:bg-yellow-500/10"
         >
           <Gift size={18} className="sm:w-5 sm:h-5" />

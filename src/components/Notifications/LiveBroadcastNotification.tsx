@@ -3,28 +3,46 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Radio, X, ExternalLink, Users } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Avatar, Button } from '../ui/UI';
-import { cn } from '@/lib/utils';
 
 export const LiveBroadcastNotification: React.FC = () => {
-  const { setActiveTab, users, accentColor } = useAppContext();
+  const { setActiveTab, users, accentColor, currentUser } = useAppContext();
   const [liveStream, setLiveStream] = useState<any>(null);
   const [visible, setVisible] = useState(false);
 
-  // Simulate a live stream notification starting after 10 seconds
   useEffect(() => {
-    const timer = setTimeout(() => {
-      const streamer = users[Math.floor(Math.random() * users.length)];
-      setLiveStream({
-        id: streamer.id,
-        user: streamer,
-        title: 'Masterclass: Perfect Free Kicks ⚽',
-        viewers: '2.4K'
-      });
-      setVisible(true);
-    }, 15000);
+    let hideTimer: NodeJS.Timeout;
+    
+    const showTimer = setTimeout(() => {
+      // Find streamers that the current user is following
+      const followedUserIds = currentUser?.following || [];
+      const streamers = users.filter((u: any) => followedUserIds.includes(u.id));
+      
+      // Fallback for demonstration if no followed users exist just explicitly to show the feature behavior 
+      // based on typical app logic, but the prompt says "takip ettikleri sayet canli yayin baslatmisa".
+      const availableStreamers = streamers.length > 0 ? streamers : [];
+      
+      if (availableStreamers.length > 0) {
+        const streamer = availableStreamers[Math.floor(Math.random() * availableStreamers.length)];
+        setLiveStream({
+          id: streamer.id,
+          user: streamer,
+          title: 'Masterclass: Perfect Free Kicks ⚽',
+          viewers: '2.4K'
+        });
+        setVisible(true);
+        
+        // Auto hide after 10 seconds
+        hideTimer = setTimeout(() => {
+          setVisible(false);
+        }, 10000);
+      }
+    }, 15000); // Check 15 seconds after app load
 
-    return () => clearTimeout(timer);
-  }, [users]);
+    return () => {
+      clearTimeout(showTimer);
+      if (hideTimer) clearTimeout(hideTimer);
+    };
+  }, [users, currentUser]);
 
   if (!liveStream) return null;
 

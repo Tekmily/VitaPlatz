@@ -296,7 +296,7 @@ export const NewPostOverlay: React.FC = () => {
                       exit={{ scale: 0.9, opacity: 0 }}
                       className="mt-6 relative rounded-3xl overflow-hidden border border-white/10 bg-black/40 group aspect-video lg:aspect-auto h-48 lg:h-64"
                     >
-                      {contentType === 'video' ? (
+                      { (contentType === 'video' && selectedMedia) ? (
                         <video 
                           src={selectedMedia} 
                           className="w-full h-full object-cover" 
@@ -305,9 +305,9 @@ export const NewPostOverlay: React.FC = () => {
                           loop 
                           muted 
                         />
-                      ) : (
+                      ) : selectedMedia ? (
                         <img src={selectedMedia} className="w-full h-full object-cover" alt="Preview" />
-                      )}
+                      ) : null}
                       <button 
                         onClick={() => setSelectedMedia(null)}
                         className="absolute top-4 right-4 w-10 h-10 bg-red-500 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-lg"

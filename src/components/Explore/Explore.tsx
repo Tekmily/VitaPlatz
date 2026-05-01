@@ -200,7 +200,7 @@ export const Explore: React.FC = () => {
                 <div className="w-full h-full relative p-[2px] bg-gradient-to-tr from-red-600 to-orange-500">
                   <div className="w-full h-full cut-corner overflow-hidden border border-background bg-black">
                     <img 
-                      src={user.avatar} 
+                      src={user.avatar || undefined} 
                       alt={user.name} 
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-80" 
                     />
@@ -239,7 +239,7 @@ export const Explore: React.FC = () => {
             >
               {post.mediaType === 'video' ? (
                 <div className="w-full h-full relative">
-                  {post.thumbnailUrl || post.media ? (
+                  { (post.thumbnailUrl || post.media) ? (
                     <img src={post.thumbnailUrl || post.media} alt={post.content} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
                   ) : (
                     <div className="w-full h-full bg-black/10 flex items-center justify-center">
@@ -250,7 +250,7 @@ export const Explore: React.FC = () => {
                     <Play size={14} className="fill-current" />
                   </div>
                 </div>
-              ) : post.mediaType === 'image' ? (
+              ) : (post.mediaType === 'image' && post.media) ? (
                 <img 
                   src={post.media} 
                   alt={post.content}
@@ -325,7 +325,7 @@ export const Explore: React.FC = () => {
               className="w-full max-w-5xl h-[100dvh] md:h-[85vh] bg-bg-card md:rounded-3xl overflow-hidden flex flex-col md:flex-row shadow-2xl relative"
             >
               <div className="w-full md:w-3/5 bg-black h-[50vh] md:h-full relative flex items-center justify-center shrink-0">
-                {selectedContent.mediaType === 'video' ? (
+                {(selectedContent.mediaType === 'video' && selectedContent.media) ? (
                   <video 
                      src={selectedContent.media} 
                      className="w-full h-full object-contain"
@@ -333,7 +333,7 @@ export const Explore: React.FC = () => {
                      autoPlay
                      loop
                   />
-                ) : selectedContent.mediaType === 'image' ? (
+                ) : (selectedContent.mediaType === 'image' && selectedContent.media) ? (
                   <img src={selectedContent.media} alt={selectedContent.content} className="w-full h-full object-contain" />
                 ) : (
                   <div className="w-full h-full bg-gradient-to-br from-bg-primary to-bg-card text-text-primary p-8 flex flex-col items-center justify-center text-center">
@@ -346,7 +346,7 @@ export const Explore: React.FC = () => {
                 <div className="p-4 md:p-6 border-b border-text-primary/10">
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-3">
-                      <Avatar src={userMap[selectedContent.authorId]?.avatar || ''} size="md" />
+                      <Avatar src={userMap[selectedContent.authorId]?.avatar || undefined} size="md" />
                       <div>
                         <div className="font-bold text-sm text-text-primary uppercase tracking-wider">{userMap[selectedContent.authorId]?.name}</div>
                         <div className="text-[10px] text-text-primary/60">{new Date(selectedContent.timestamp).toLocaleString()}</div>

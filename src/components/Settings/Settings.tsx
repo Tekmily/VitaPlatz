@@ -15,13 +15,16 @@
  */
 import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
-import { X, Moon, Sun, Bell, Lock, PlayCircle, Accessibility, ChevronRight, Activity, ShieldCheck, Heart } from 'lucide-react';
+import { X, Moon, Sun, Bell, Lock, PlayCircle, Accessibility, ChevronRight, Activity, ShieldCheck, Heart, Shield, Plus, Trash2, Zap, Crown } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
+import { useModerationStore } from '@/features/moderation/store/useModerationStore';
+import { useMembershipStore } from '@/features/membership/store/useMembershipStore';
 import { DataRepository } from '@/services/api/repository';
 import { SettingsState, LanguageCode, PresenceStatus } from '@/types';
 import { Button, Select, Toggle } from '../ui/UI';
 import { cn } from '@/lib/utils';
 import { THEME_COLORS, PRESENCE_CONFIG } from '@/constants';
+import { MEMBERSHIP_TIERS } from '@/constants/membership';
 
 /**
  * PURPOSE:
@@ -29,7 +32,21 @@ import { THEME_COLORS, PRESENCE_CONFIG } from '@/constants';
  */
 export const Settings: React.FC = () => {
   const { settings, updateSetting, language, setLanguage, accentColor, setAccentColor, setActiveOverlay, showToast, setActiveProfileTab, setActiveProfileUserId, currentUser, t, updatePresence } = useAppContext();
+  const { blockedWords, isFilteringEnabled, addBlockedWord, removeBlockedWord, toggleFiltering } = useModerationStore();
+  const { currentTier } = useMembershipStore();
   const [license, setLicense] = useState<any>(null);
+  const [newWord, setNewWord] = useState('');
+
+  const tierInfo = MEMBERSHIP_TIERS.find(t => t.tier === (currentUser.membershipTier || 'Standart'));
+
+
+  const handleAddWord = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (newWord.trim()) {
+      addBlockedWord(newWord.trim());
+      setNewWord('');
+    }
+  };
 
   useEffect(() => {
     DataRepository.getLicense().then(setLicense).catch(console.error);
@@ -134,6 +151,45 @@ export const Settings: React.FC = () => {
             </div>
           </Section>
 
+          <Section title="Üyelik & Abonelik" icon={ShieldCheck}>
+            <div className="p-4 bg-white/5 rounded-3xl border border-white/5 flex items-center justify-between group hover:bg-white/10 transition-all">
+              <div className="flex items-center gap-4">
+                <div className={cn("p-3 rounded-2xl bg-white/5", tierInfo?.color)}>
+                  {currentUser.membershipTier === 'Standart' && <Zap size={24} />}
+                  {currentUser.membershipTier === 'Profesyonel' && <ShieldCheck size={24} />}
+                  {currentUser.membershipTier === 'Elit' && <Crown size={24} />}
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-black text-lg">{currentUser.membershipTier || 'Standart'}</span>
+                    <span className="bg-lime-primary text-black text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-widest">AKTİF</span>
+                  </div>
+                  <p className="text-xs text-text-primary/40 mt-0.5">{tierInfo?.description}</p>
+                </div>
+              </div>
+              <button 
+                onClick={() => setActiveOverlay('membership')}
+                className="w-10 h-10 bg-lime-primary rounded-xl flex items-center justify-center text-black hover:scale-105 active:scale-95 transition-all"
+              >
+                <Plus size={20} />
+              </button>
+            </div>
+            {currentUser.membershipTier !== 'Standart' && (
+              <div className="flex items-center justify-between text-[11px] px-2">
+                <span className="text-text-primary/40 font-bold uppercase tracking-widest">Sonraki Ödeme</span>
+                <span className="font-mono text-lime-primary">01.06.2026</span>
+              </div>
+            )}
+            <div className="grid grid-cols-2 gap-2 pt-2">
+               <button onClick={() => setActiveOverlay('membership')} className="p-3 bg-white/5 hover:bg-white/10 rounded-2xl border border-white/5 text-[10px] font-black uppercase tracking-widest transition-all">
+                  Avantajları Gör
+               </button>
+               <button onClick={() => setActiveOverlay('membership')} className="p-3 bg-white/5 hover:bg-white/10 rounded-2xl border border-white/5 text-[10px] font-black uppercase tracking-widest transition-all">
+                  {currentUser.membershipTier === 'Elit' ? 'Aboneliği Yönet' : 'Planı Yükselt'}
+               </button>
+            </div>
+          </Section>
+
           <Section title="Aktivite Durumu" icon={Activity}>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {(Object.entries(PRESENCE_CONFIG) as [PresenceStatus, typeof PRESENCE_CONFIG[PresenceStatus]][]).map(([key, config]) => (
@@ -165,6 +221,49 @@ export const Settings: React.FC = () => {
             <ToggleRow label={t('private_account')} description={t('private_account_desc')} checked={settings.privateAccount} onChange={() => updateSetting('privateAccount', !settings.privateAccount)} />
             <ToggleRow label={t('online_status')} checked={settings.onlineStatus} onChange={() => updateSetting('onlineStatus', !settings.onlineStatus)} />
             <ToggleRow label={t('visible_in_search')} checked={settings.searchVisible} onChange={() => updateSetting('searchVisible', !settings.searchVisible)} />
+          </Section>
+
+          <Section title="İçerik Filtreleme" icon={Shield}>
+            <ToggleRow 
+              label="Sansürlemeyi Etkinleştir" 
+              description="Belirlediğiniz kelimeler ve genel argo kelimeler yorumlarda gizlenir." 
+              checked={isFilteringEnabled} 
+              onChange={() => toggleFiltering(!isFilteringEnabled)} 
+            />
+            
+            <div className="pt-4 mt-4 border-t border-text-primary/10">
+              <div className="font-medium mb-3">Engellenen Kelimeler</div>
+              <form onSubmit={handleAddWord} className="flex gap-2 mb-4">
+                <input 
+                  type="text"
+                  value={newWord}
+                  onChange={e => setNewWord(e.target.value)}
+                  placeholder="Yeni kelime ekle..."
+                  className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-sm outline-none focus:border-lime-primary transition-all"
+                />
+                <button type="submit" className="w-10 h-10 bg-lime-primary rounded-xl flex items-center justify-center text-black hover:scale-105 active:scale-95 transition-all">
+                  <Plus size={20} />
+                </button>
+              </form>
+              
+              <div className="flex flex-wrap gap-2">
+                {blockedWords.length > 0 ? (
+                  blockedWords.map(word => (
+                    <div key={word} className="flex items-center gap-2 bg-text-primary/5 px-3 py-1.5 rounded-full border border-text-primary/10 group">
+                      <span className="text-xs font-bold">{word}</span>
+                      <button 
+                        onClick={() => removeBlockedWord(word)}
+                        className="text-text-primary/20 hover:text-red-500 transition-colors"
+                      >
+                        <X size={12} />
+                      </button>
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-xs text-text-primary/30 italic">Henüz özel bir kelime engellemediniz.</p>
+                )}
+              </div>
+            </div>
           </Section>
 
           <Section title={t('account')} icon={Accessibility}>

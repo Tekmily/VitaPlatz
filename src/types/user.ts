@@ -1,4 +1,4 @@
-import { SportBranch, SkillLevel, Rank, AppRole, PanelType, UserType, PresenceStatus } from './enums';
+import { SportBranch, SkillLevel, Rank, AppRole, PanelType, UserType, PresenceStatus, MembershipTier } from './enums';
 
 export interface MateGroup {
   id: string;
@@ -98,4 +98,5 @@ export interface User extends BaseUser {
   transactions?: Transaction[];
   reviews?: any[];
   trustScore?: number | TrustScore;
+  membershipTier?: MembershipTier;
 }
