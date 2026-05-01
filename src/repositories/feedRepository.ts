@@ -1,8 +1,8 @@
 // src/repositories/feedRepository.ts
-import { dataProvider } from '@/api/dataProvider';
-
 export const feedRepository = {
   getFeed: async () => {
-    return await dataProvider.get('/feed');
+    const response = await fetch('/api/v1/feed');
+    const json = await response.json();
+    return json.data;
   }
 };

@@ -27,10 +27,19 @@ app.get('/api/v1/matches', (req, res) => res.json({ data: DEMO_MATCHS }));
 app.get('/api/v1/tournaments', (req, res) => res.json({ data: DEMO_TOURNAMENTS }));
 app.get('/api/v1/clubs', (req, res) => res.json({ data: DEMO_CLUBS }));
 app.get('/api/v1/feed', (req, res) => res.json({ data: DEMO_POSTS }));
+app.get('/api/v1/reels', (req, res) => res.json({ data: [] }));
+app.get('/api/v1/map/config', (req, res) => res.json({ data: {} }));
+app.get('/api/v1/map/fields', (req, res) => res.json({ data: [] }));
 app.get('/api/v1/users', (req, res) => res.json({ data: DEMO_USERS }));
 app.post('/api/v1/social/action', (req, res) => res.json({ success: true }));
 app.get('/api/v1/notifications', (req, res) => res.json({ data: [] }));
 app.get('/api/v1/chats', (req, res) => res.json({ data: [] }));
+app.post('/api/v1/auth/register', (req, res) => {
+    res.json({ data: { token: 'mock-token', user: req.body } });
+});
+app.post('/api/v1/auth/reset-password', (req, res) => {
+    res.json({ success: true });
+});
 app.post('/api/v1/auth/login', (req, res) => {
     const { identifier } = req.body;
     const user = DEMO_USERS.find(u => u.username === identifier || u.email === identifier);

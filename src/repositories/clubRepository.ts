@@ -1,8 +1,8 @@
 // src/repositories/clubRepository.ts
-import { dataProvider } from '@/api/dataProvider';
-
 export const clubRepository = {
   getClubs: async () => {
-    return await dataProvider.get('/clubs');
+    const response = await fetch('/api/v1/clubs');
+    const json = await response.json();
+    return json.data;
   }
 };

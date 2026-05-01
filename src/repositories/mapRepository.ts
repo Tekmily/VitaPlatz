@@ -1,7 +1,13 @@
 // src/repositories/mapRepository.ts
-import { dataProvider } from '@/api/dataProvider';
-
 export const mapRepository = {
-  getConfig: async () => await dataProvider.get('/map/config'),
-  getFields: async () => await dataProvider.get('/map/fields'),
+  getConfig: async () => {
+    const response = await fetch('/api/v1/map/config');
+    const json = await response.json();
+    return json.data;
+  },
+  getFields: async () => {
+    const response = await fetch('/api/v1/map/fields');
+    const json = await response.json();
+    return json.data;
+  },
 };

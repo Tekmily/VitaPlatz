@@ -1,8 +1,8 @@
 // src/repositories/reelsRepository.ts
-import { dataProvider } from '@/api/dataProvider';
-
 export const reelsRepository = {
   getReels: async () => {
-    return await dataProvider.get('/reels');
+    const response = await fetch('/api/v1/reels');
+    const json = await response.json();
+    return json.data;
   }
 };
