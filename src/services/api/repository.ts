@@ -1,5 +1,4 @@
 // © Yusuf Tekmil - All Rights Reserved
-import { virtualLicenseBackend } from '../../backend/virtualLicenseBackend';
 import { ApiAdapter } from './adapter';
 
 /**
@@ -99,9 +98,10 @@ export const DataRepository = {
   },
 
   getLicense: async () => {
-    // License check always goes thru secure virtual handshake
-    const response = await virtualLicenseBackend.getLicenseInfo();
-    return ApiAdapter.adaptLicense(response);
+    // License check
+    const response = await fetch('/api/v1/license');
+    const json = await response.json();
+    return ApiAdapter.adaptLicense(json.data);
   },
 
   auth: {

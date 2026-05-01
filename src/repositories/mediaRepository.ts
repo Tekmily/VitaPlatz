@@ -1,7 +1,14 @@
 // src/repositories/mediaRepository.ts
-import { mediaExternalApi } from '@/backend/externalApis/mediaExternalApi';
 
 export const mediaRepository = {
-  getVideos: async (query: string) => await mediaExternalApi.getVideos(query),
-  getImages: async (query: string, count: number = 3) => await mediaExternalApi.getImages(query, count)
+  getVideos: async (query: string) => {
+    const response = await fetch(`/api/v1/media/videos?query=${encodeURIComponent(query)}`);
+    const json = await response.json();
+    return json.data;
+  },
+  getImages: async (query: string, count: number = 3) => {
+    const response = await fetch(`/api/v1/media/images?query=${encodeURIComponent(query)}&count=${count}`);
+    const json = await response.json();
+    return json.data;
+  }
 };

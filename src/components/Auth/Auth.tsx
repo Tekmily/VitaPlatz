@@ -25,7 +25,6 @@ import { cn } from '@/lib/utils';
 import { User, SportBranch } from '@/types';
 import { processSecurePayment } from '@/services/paymentService';
 import { getImage, fetchImages } from '@/services/videoService';
-import { VIRTUAL_DB } from '@/services/auth/virtualAuth';
 
 const INITIAL_BACKGROUND_IMAGES = [
   'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1920&q=80', // Football
@@ -227,70 +226,20 @@ export const Auth: React.FC = () => {
     }
 
     try {
-      const { virtualAuthService } = await import('@/services/auth/virtualAuth');
-      // Pass the identifier (either email or username) to the login service
-      const user = await virtualAuthService.login(email, password);
-      
-      // Complete global login state
-      await login(email); // AuthContext.login also supports either now
-      showToast(`${user.name} olarak giriş yapıldı.`);
+        const response = await fetch('/api/v1/auth/login', { 
+            method: 'POST', 
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ identifier: email, password }) 
+        });
+        const json = await response.json();
+        if(!response.ok) throw new Error(json.error?.message || 'Authentication failed');
+        
+        await login(email);
+        showToast(`${json.data.user.name} olarak giriş yapıldı.`);
     } catch (err: any) {
       setErrors({ login: err.message });
     }
   };
-
-  const TestCredentials = () => (
-    <div className="mt-8 p-6 bg-white/5 rounded-3xl border border-white/5 backdrop-blur-md">
-      <h3 className="text-[10px] font-black text-white/20 uppercase tracking-[0.2em] mb-6 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-           <ShieldCheck size={14} className="text-lime-primary" /> Test Erişim Anahtarları
-        </div>
-        <span className="text-[8px] opacity-40 font-bold italic">PRO Sürüm v2.0</span>
-      </h3>
-      <div className="space-y-2 max-h-[350px] overflow-y-auto pr-3 custom-scrollbar">
-        {VIRTUAL_DB.users.map(cred => (
-          <div 
-            key={cred.email} 
-            className="group relative flex flex-col gap-1.5 p-3.5 bg-black/20 hover:bg-white/5 rounded-2xl border border-white/5 hover:border-white/10 transition-all duration-300 cursor-pointer"
-            onClick={() => {
-              // Decide whether to use email or username to fill. Let's use username to demonstrate it works.
-              setEmail(cred.username);
-              setPassword(cred.password);
-              showToast(`${cred.name} bilgileri yüklendi.`);
-            }}
-          >
-            <div className="flex justify-between items-center">
-               <div className="flex flex-col">
-                  <span className="text-[10px] font-bold text-white/80 group-hover:text-white transition-colors">
-                    {cred.name}
-                  </span>
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[8px] font-black uppercase tracking-wider text-lime-primary/60">
-                      {cred.appRole || cred.role}
-                    </span>
-                    <span className="text-[8px] font-medium text-white/20 tracking-widest uppercase">
-                      @{cred.username}
-                    </span>
-                  </div>
-               </div>
-               <div className="flex items-center gap-2">
-                 <div className="text-[8px] font-black px-2 py-0.5 rounded-full bg-white/5 border border-white/5 group-hover:bg-lime-primary group-hover:text-black transition-all">
-                    DOLDUR
-                 </div>
-               </div>
-            </div>
-            <div className="flex justify-between text-[9px] mt-1">
-              <span className="text-white/20 group-hover:text-white/40 transition-colors truncate">{cred.email}</span>
-              <span className="font-mono text-white/40 tracking-tighter shrink-0">{cred.password}</span>
-            </div>
-          </div>
-        ))}
-      </div>
-      <div className="mt-4 pt-4 border-t border-white/5 text-center">
-        <p className="text-[8px] font-bold text-white/20 uppercase tracking-widest">Geliştirici Modu: Tüm yetkiler sanal ortamda tanımlanmıştır.</p>
-      </div>
-    </div>
-  );
 
   const completeRegistration = () => {
     setCurrentUser({
@@ -557,8 +506,6 @@ export const Auth: React.FC = () => {
                   Hesap Oluştur
                 </button>
               </div>
-
-              <TestCredentials />
             </motion.div>
           )}
 

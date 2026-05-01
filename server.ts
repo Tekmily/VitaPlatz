@@ -34,6 +34,9 @@ app.get('/api/v1/users', (req, res) => res.json({ data: DEMO_USERS }));
 app.post('/api/v1/social/action', (req, res) => res.json({ success: true }));
 app.get('/api/v1/notifications', (req, res) => res.json({ data: [] }));
 app.get('/api/v1/chats', (req, res) => res.json({ data: [] }));
+app.get('/api/v1/license', (req, res) => res.json({ data: { status: 'active' } }));
+app.get('/api/v1/media/videos', (req, res) => res.json({ data: [] }));
+app.get('/api/v1/media/images', (req, res) => res.json({ data: [] }));
 app.post('/api/v1/auth/register', (req, res) => {
     res.json({ data: { token: 'mock-token', user: req.body } });
 });
