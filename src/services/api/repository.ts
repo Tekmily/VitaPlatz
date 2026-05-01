@@ -8,7 +8,7 @@ import { ApiAdapter } from './adapter';
  * CONFIGURATION
  * Toggle this to 'true' to use real Java Backend API calls.
  */
-const USE_REAL_BACKEND = false;
+const USE_REAL_BACKEND = true;
 
 /**
  * REPOSITORY LAYER
@@ -18,15 +18,18 @@ const USE_REAL_BACKEND = false;
 export const DataRepository = {
   
   getFeed: async (userId: string) => {
-    let response;
+    let responseData;
     if (USE_REAL_BACKEND) {
-      response = { data: [] }; // Placeholder for real logic
+        const response = await fetch('/api/v1/feed', { headers: { 'X-User-Id': userId } });
+        const json = await response.json();
+        responseData = json.data;
     } else {
-      response = await dataProvider.get('/feed', { userId });
+        const response = await dataProvider.get('/feed', { userId });
+        responseData = response.data;
     }
     
     // Adapt raw data to system Post type
-    return (response.data || []).map(ApiAdapter.adaptPost);
+    return (responseData || []).map(ApiAdapter.adaptPost);
   },
 
   getUsers: async () => {
@@ -107,21 +110,28 @@ export const DataRepository = {
 
   auth: {
     login: async (identifier: string, password?: string) => {
-      let response;
+      let result;
       if (USE_REAL_BACKEND) {
-        // response = await fetch('/api/v1/auth/login', { method: 'POST', body: JSON.stringify({ identifier }) }).then(r => r.json());
-        response = { data: null };
+        const response = await fetch('/api/v1/auth/login', { 
+            method: 'POST', 
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ identifier, password }) 
+        });
+        const json = await response.json();
+        if(!response.ok) throw new Error(json.error?.message || 'Authentication failed');
+        result = { token: json.data.token, user: json.data.user };
       } else {
-        response = await virtualBackend.login(identifier, password);
+        const response = await virtualBackend.login(identifier, password);
+        if (response.status === 200) {
+            result = { token: response.data.token, user: ApiAdapter.adaptUser(response.data.user) };
+        } else {
+            throw new Error(response.error || 'Authentication failed');
+        }
       }
-      
-      if (response.status === 200) {
-        return {
-          token: response.data.token,
-          user: ApiAdapter.adaptUser(response.data.user)
-        };
-      }
-      throw new Error(response.error || 'Authentication failed');
+      return {
+          token: result.token,
+          user: ApiAdapter.adaptUser(result.user)
+      };
     },
 
     register: async (data: { email?: string, phone?: string, password?: string, name: string, membershipTier?: string, appRole?: string }) => {

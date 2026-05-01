@@ -13,6 +13,8 @@ Bu proje **Java 21, Spring Boot 3.4.3** kullanılarak **Domain Driven Design (DD
 - **Post:** Kullanıcıların metin, görsel veya video paylaşımlarını (`PostEntity`) yönetir.
 - **Profile:** Kullanıcıların profil detaylarını (bio, avatar, vb.) yönetir.
 - **Booking & Field:** Rezervasyon sistemi `unique_booking_slot` ile double booking engeller.
+- **Reels & Stories:** Kısa videolar (Reels) ve 24 saatlik geçici içerikler (Stories) için entity ve tablolar oluşturuldu.
+- **Notification & Live:** Bildirim yönetimi ve Canlı yayın yapıları eklendi.
 
 ## Adım Adım Geliştirme Planı
 - **Adım 1:** Temel yapılandırma, Maven/POM upgrade ve Flyway entegrasyonu (Tamamlandı).
