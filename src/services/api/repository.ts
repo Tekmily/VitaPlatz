@@ -1,12 +1,10 @@
 // © Yusuf Tekmil - All Rights Reserved
-import { virtualBackend } from '../../backend/virtualBackend';
 import { virtualLicenseBackend } from '../../backend/virtualLicenseBackend';
-import { dataProvider } from '../../api/dataProvider';
 import { ApiAdapter } from './adapter';
 
 /**
  * CONFIGURATION
- * Toggle this to 'true' to use real Java Backend API calls.
+ * Now exclusively using real Java Backend API calls.
  */
 const USE_REAL_BACKEND = true;
 
@@ -83,62 +81,51 @@ export const DataRepository = {
   },
 
   getCourts: async () => {
-    let response;
-    if (USE_REAL_BACKEND) {
-      response = { data: [] };
-    } else {
-      response = await virtualBackend.getCourts();
-    }
-    return (response.data || []).map(ApiAdapter.adaptCourt);
+    const response = await fetch('/api/v1/courts');
+    const json = await response.json();
+    return (json.data || []).map(ApiAdapter.adaptCourt);
   },
 
   getMatches: async () => {
-    let response;
-    if (USE_REAL_BACKEND) {
-      response = { data: [] };
-    } else {
-      response = await virtualBackend.getMatches();
-    }
-    return (response.data || []).map(ApiAdapter.adaptMatch);
+    const response = await fetch('/api/v1/matches');
+    const json = await response.json();
+    return (json.data || []).map(ApiAdapter.adaptMatch);
   },
 
   getTournaments: async () => {
-    let response;
-    if (USE_REAL_BACKEND) {
-      response = { data: [] };
-    } else {
-      response = await virtualBackend.getTournaments();
-    }
-    // No specific adapter needed yet if it's generic, but good to have
-    return response.data || [];
+    const response = await fetch('/api/v1/tournaments');
+    const json = await response.json();
+    return json.data || [];
   },
 
   getNotifications: async (userId: string) => {
-    const response = await virtualBackend.getNotifications(userId);
-    return response.data || [];
+    const response = await fetch(`/api/v1/notifications?userId=${userId}`);
+    const json = await response.json();
+    return json.data || [];
   },
 
   getChats: async (userId: string) => {
-    const response = await virtualBackend.getChats(userId);
-    return (response.data || []).map((chat: any) => ({
+    const response = await fetch(`/api/v1/chats?userId=${userId}`);
+    const json = await response.json();
+    return (json.data || []).map((chat: any) => ({
       ...chat,
       type: chat.type as 'direct' | 'group' | 'match'
     }));
   },
 
   socialAction: async (actionType: string, payload: any) => {
-    const response = await virtualBackend.executeAction(actionType, payload);
-    return response;
+    const response = await fetch('/api/v1/social/action', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ actionType, payload })
+    });
+    return await response.json();
   },
 
   getClubs: async () => {
-    let response;
-    if (USE_REAL_BACKEND) {
-      response = { data: [] };
-    } else {
-      response = await virtualBackend.getClubs();
-    }
-    return (response.data || []).map(ApiAdapter.adaptClub);
+    const response = await fetch('/api/v1/clubs');
+    const json = await response.json();
+    return (json.data || []).map(ApiAdapter.adaptClub);
   },
 
   getLicense: async () => {
@@ -174,34 +161,27 @@ export const DataRepository = {
     },
 
     register: async (data: { email?: string, phone?: string, password?: string, name: string, membershipTier?: string, appRole?: string }) => {
-      let response;
-      if (USE_REAL_BACKEND) {
-        response = { data: null };
-      } else {
-        response = await virtualBackend.register(data);
-      }
-      
-      if (response.status === 200) {
+        const response = await fetch('/api/v1/auth/register', { 
+            method: 'POST', 
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data) 
+        });
+        const json = await response.json();
+        if(!response.ok) throw new Error(json.error?.message || 'Registration failed');
         return {
-          token: response.data.token,
-          user: ApiAdapter.adaptUser(response.data.user)
+          token: json.data.token,
+          user: ApiAdapter.adaptUser(json.data.user)
         };
-      }
-      throw new Error(response.error || 'Registration failed');
     },
 
     resetPassword: async (identifier: string) => {
-      let response;
-      if (USE_REAL_BACKEND) {
-        response = { success: true };
-      } else {
-        response = await virtualBackend.resetPassword(identifier);
-      }
-      
-      if (response.status === 200) {
+        const response = await fetch('/api/v1/auth/reset-password', { 
+            method: 'POST', 
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ identifier }) 
+        });
+        if(!response.ok) throw new Error('Password reset failed');
         return true;
-      }
-      throw new Error(response.error || 'Password reset failed');
     }
   }
 };

@@ -17,13 +17,20 @@ app.use(cors({ origin: '*' }));
 app.use(express.json());
 
 // --- MOCKED DATABASE ---
-import { DEMO_POSTS, DEMO_USERS, DEMO_COURTS, DEMO_MATCHS, DEMO_TOURNAMENTS } from './src/constants/demoData';
+import { DEMO_POSTS, DEMO_USERS, DEMO_COURTS, DEMO_MATCHS, DEMO_TOURNAMENTS, DEMO_CLUBS } from './src/constants/demoData';
 
 // API ROUTES
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
-app.get('/api/courts', (req, res) => res.json(DEMO_COURTS));
+app.get('/api/courts', (req, res) => res.json({ data: DEMO_COURTS }));
+app.get('/api/v1/courts', (req, res) => res.json({ data: DEMO_COURTS }));
+app.get('/api/v1/matches', (req, res) => res.json({ data: DEMO_MATCHS }));
+app.get('/api/v1/tournaments', (req, res) => res.json({ data: DEMO_TOURNAMENTS }));
+app.get('/api/v1/clubs', (req, res) => res.json({ data: DEMO_CLUBS }));
 app.get('/api/v1/feed', (req, res) => res.json({ data: DEMO_POSTS }));
 app.get('/api/v1/users', (req, res) => res.json({ data: DEMO_USERS }));
+app.post('/api/v1/social/action', (req, res) => res.json({ success: true }));
+app.get('/api/v1/notifications', (req, res) => res.json({ data: [] }));
+app.get('/api/v1/chats', (req, res) => res.json({ data: [] }));
 app.post('/api/v1/auth/login', (req, res) => {
     const { identifier } = req.body;
     const user = DEMO_USERS.find(u => u.username === identifier || u.email === identifier);
