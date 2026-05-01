@@ -17,7 +17,7 @@ app.use(cors({ origin: '*' }));
 app.use(express.json());
 
 // --- MOCKED DATABASE ---
-import { DEMO_POSTS, DEMO_USERS, DEMO_COURTS, DEMO_MATCHS, DEMO_TOURNAMENTS, DEMO_CLUBS } from './src/constants/demoData';
+import { DEMO_POSTS, DEMO_USERS, DEMO_COURTS, DEMO_MATCHS, DEMO_TOURNAMENTS, DEMO_CLUBS } from '../../frontend/constants/demoData';
 
 // API ROUTES
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));

@@ -16,17 +16,17 @@
     "allowJs": true,
     "jsx": "react-jsx",
     "paths": {
-      "@/*": ["./src/*"],
-      "@assets/*": ["./src/assets/*"],
-      "@components/*": ["./src/components/*"],
-      "@features/*": ["./src/features/*"],
-      "@hooks/*": ["./src/hooks/*"],
-      "@pages/*": ["./src/pages/*"],
-      "@services/*": ["./src/services/*"],
-      "@utils/*": ["./src/utils/*"],
-      "@store/*": ["./src/store/*"],
-      "@context/*": ["./src/context/*"],
-      "@layout/*": ["./src/layout/*"]
+      "@/*": ["./frontend/*"],
+      "@assets/*": ["./frontend/assets/*"],
+      "@components/*": ["./frontend/components/*"],
+      "@features/*": ["./frontend/features/*"],
+      "@hooks/*": ["./frontend/hooks/*"],
+      "@pages/*": ["./frontend/pages/*"],
+      "@services/*": ["./frontend/services/*"],
+      "@utils/*": ["./frontend/utils/*"],
+      "@store/*": ["./frontend/store/*"],
+      "@context/*": ["./frontend/context/*"],
+      "@layout/*": ["./frontend/layout/*"]
     },
     "allowImportingTsExtensions": true,
     "noEmit": true
