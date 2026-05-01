@@ -280,7 +280,7 @@ export const Sidebar: React.FC = () => {
           )} 
           onClick={() => openProfile(currentUser.id)}
         >
-          <Avatar src={currentUser.avatar} size="md" cut={isSidebarCollapsed} />
+          <Avatar src={currentUser?.avatar} size="md" cut={isSidebarCollapsed} />
           
           {!isSidebarCollapsed && (
             <motion.div 
@@ -490,7 +490,7 @@ export const BottomNav: React.FC = () => {
             )}
             style={activeProfileId === currentUser.id ? { borderColor: accentColor, boxShadow: `0 0 20px ${accentColor}66` } : {}}
           >
-            <Avatar src={currentUser.avatar} size="md" cut={true} />
+            <Avatar src={currentUser?.avatar} size="md" cut={true} />
           </button>
         </div>
         

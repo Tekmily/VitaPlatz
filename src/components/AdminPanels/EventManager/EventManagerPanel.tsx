@@ -75,7 +75,7 @@ export const EventManagerPanel: React.FC = () => {
 
         <div className="p-6 border-t border-white/5 bg-black/40">
           <div className="hidden lg:flex items-center gap-4 mb-6 p-4 rounded-2xl bg-white/5 border border-white/5">
-            <Avatar src={currentUser.avatar} size="sm" cut={false} className="border border-white/10" />
+            <Avatar src={currentUser?.avatar} size="sm" cut={false} className="border border-white/10" />
             <div className="flex-1 min-w-0">
               <p className="text-xs font-black text-white truncate uppercase tracking-tighter">{currentUser.name}</p>
               <p className="text-[10px] font-bold text-white/30 truncate uppercase">Lead Coordinator</p>
@@ -99,7 +99,7 @@ export const EventManagerPanel: React.FC = () => {
                 Syncing with 4 Sectors
              </div>
              <div className="w-px h-8 bg-white/10" />
-             <Avatar src={currentUser.avatar} size="sm" cut={false} className="border-2 border-cyan-400/50" />
+             <Avatar src={currentUser?.avatar} size="sm" cut={false} className="border-2 border-cyan-400/50" />
           </div>
         </header>
 

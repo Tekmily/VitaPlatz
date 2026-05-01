@@ -32,13 +32,52 @@ export const DataRepository = {
     return (responseData || []).map(ApiAdapter.adaptPost);
   },
 
+  addLike: async (postId: string, userId: string) => {
+    if (USE_REAL_BACKEND) {
+        const response = await fetch('/api/v1/posts/' + postId + '/likes', {
+            method: 'POST',
+            headers: { 'X-User-Id': userId, 'Content-Type': 'application/json' }
+        });
+        if(!response.ok) throw new Error('Like failed');
+        return true;
+    }
+    return true; // Virtual
+  },
+
+  followUser: async (followerId: string, followingId: string) => {
+    if (USE_REAL_BACKEND) {
+        const response = await fetch('/api/v1/users/' + followingId + '/follow', {
+            method: 'POST',
+            headers: { 'X-User-Id': followerId }
+        });
+        if(!response.ok) throw new Error('Follow failed');
+        return true;
+    }
+    return true; // Virtual
+  },
+  
+  createBooking: async (userId: string, bookingData: any) => {
+    if (USE_REAL_BACKEND) {
+        const response = await fetch('/api/v1/bookings', {
+            method: 'POST',
+            headers: { 'X-User-Id': userId, 'Content-Type': 'application/json' },
+            body: JSON.stringify(bookingData)
+        });
+        const json = await response.json();
+        if(!response.ok) throw new Error(json.error?.message || 'Booking failed');
+        return json.data;
+    }
+    return {}; // Virtual
+  },
+
   getUsers: async () => {
     let response;
     if (USE_REAL_BACKEND) {
-      // response = await fetch('/api/v1/users').then(r => r.json());
-      response = { data: [] };
+        const responseFetch = await fetch('/api/v1/users');
+        const json = await responseFetch.json();
+        return (json.data || []).map(ApiAdapter.adaptUser);
     } else {
-      response = await virtualBackend.getUsers();
+        response = await virtualBackend.getUsers();
     }
     return (response.data || []).map(ApiAdapter.adaptUser);
   },

@@ -264,7 +264,7 @@ export const CommentsSheet: React.FC = () => {
 
         <div className="p-4 border-t border-text-primary/10 bg-bg-primary pb-safe">
           <form onSubmit={handleSend} className="flex gap-2">
-            <Avatar src={currentUser.avatar} size="sm" />
+            <Avatar src={currentUser?.avatar} size="sm" />
             <input
               type="text"
               value={input}

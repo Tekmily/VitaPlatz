@@ -34,10 +34,11 @@ export const ApiAdapter = {
   }),
 
   adaptUser: (raw: any): User => ({
-    ...raw, // Spreading initially, but we can explicitly map sensitive fields
+    ...raw,
     id: raw.id,
     email: raw.email,
-    username: raw.username || raw.user_name
+    username: raw.username || raw.user_name,
+    avatar: raw.avatar || raw.avatarUrl || raw.avatar_url || ''
   }),
 
   adaptCourt: (raw: any): Court => ({

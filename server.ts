@@ -22,6 +22,17 @@ import { DEMO_POSTS, DEMO_USERS, DEMO_COURTS, DEMO_MATCHS, DEMO_TOURNAMENTS } fr
 // API ROUTES
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 app.get('/api/courts', (req, res) => res.json(DEMO_COURTS));
+app.get('/api/v1/feed', (req, res) => res.json({ data: DEMO_POSTS }));
+app.get('/api/v1/users', (req, res) => res.json({ data: DEMO_USERS }));
+app.post('/api/v1/auth/login', (req, res) => {
+    const { identifier } = req.body;
+    const user = DEMO_USERS.find(u => u.username === identifier || u.email === identifier);
+    if (user) {
+        res.json({ data: { token: 'mock-token', user: user } });
+    } else {
+        res.status(401).json({ error: { message: 'Authentication failed' } });
+    }
+});
 
 // --- VITE MIDDLEWARE ---
 async function startServer() {

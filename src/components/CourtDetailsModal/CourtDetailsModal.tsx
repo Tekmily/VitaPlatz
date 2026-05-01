@@ -191,7 +191,7 @@ const PositionPopover: React.FC<{
                 selectedUserIds.includes(currentUser.id) && currentSelection !== currentUser.id && "opacity-50 grayscale cursor-not-allowed"
               )}
             >
-              <img src={currentUser.avatar} className="w-8 h-8 rounded-full border-2 transition-all" style={{ borderColor: `${accentColor}33` }} />
+              <img src={currentUser?.avatar} className="w-8 h-8 rounded-full border-2 transition-all" style={{ borderColor: `${accentColor}33` }} />
               <div>
                 <div className="text-[10px] font-black text-text-primary uppercase tracking-tight">Kendim İçin Seç</div>
                 <div className="text-[7px] text-text-primary/50 uppercase font-black tracking-tighter">Pozisyonu sen dolduracaksın</div>
@@ -411,7 +411,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
     const review: Review = {
       id: Math.random().toString(36).substr(2, 9),
       userName: currentUser.name,
-      userAvatar: currentUser.avatar,
+      userAvatar: currentUser?.avatar,
       rating: newRating,
       comment: newComment,
       date: 'Şimdi',

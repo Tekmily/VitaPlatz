@@ -82,7 +82,7 @@ export const SuperAdminPanel: React.FC = () => {
 
         <div className="p-4 border-t border-white/5 bg-black/50">
           <div className="hidden lg:flex items-center gap-3 mb-6 p-3 rounded-2xl bg-white/5 border border-white/5">
-            <Avatar src={currentUser.avatar} size="sm" cut={false} className="border border-white/10" />
+            <Avatar src={currentUser?.avatar} size="sm" cut={false} className="border border-white/10" />
             <div className="flex-1 min-w-0">
               <p className="text-[10px] font-black text-white truncate uppercase tracking-tighter">{currentUser.name}</p>
               <p className="text-[9px] font-bold text-white/30 truncate">SYSOPS-ADMIN</p>
@@ -144,7 +144,7 @@ export const SuperAdminPanel: React.FC = () => {
                <Bell size={18} className="text-white/40 group-hover:text-white transition-colors" />
                <div className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full border-2 border-black" />
             </button>
-            <Avatar src={currentUser.avatar} size="sm" cut={false} className="border-2 border-red-500/50" />
+            <Avatar src={currentUser?.avatar} size="sm" cut={false} className="border-2 border-red-500/50" />
           </div>
         </header>
 
