@@ -9,7 +9,9 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-@Table(name = "follows")
+@Table(name = "follows", uniqueConstraints = {
+    @UniqueConstraint(columnNames = {"follower_id", "following_id"})
+})
 public class FollowEntity extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)

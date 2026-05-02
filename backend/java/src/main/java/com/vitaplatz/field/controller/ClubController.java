@@ -1,5 +1,6 @@
 package com.vitaplatz.field.controller;
 
+import com.vitaplatz.common.dto.CommonResponse;
 import com.vitaplatz.field.entity.ClubEntity;
 import com.vitaplatz.field.service.ClubService;
 import lombok.RequiredArgsConstructor;
@@ -15,12 +16,12 @@ public class ClubController {
     private final ClubService clubService;
 
     @GetMapping
-    public List<ClubEntity> getAllClubs() {
-        return clubService.getAllClubs();
+    public CommonResponse<List<ClubEntity>> getAllClubs() {
+        return CommonResponse.success(clubService.getAllClubs());
     }
 
     @GetMapping("/{id}")
-    public ClubEntity getClubById(@PathVariable UUID id) {
-        return clubService.getClubById(id);
+    public CommonResponse<ClubEntity> getClubById(@PathVariable UUID id) {
+        return CommonResponse.success(clubService.getClubById(id));
     }
 }

@@ -17,13 +17,13 @@ app.use(cors({ origin: '*' }));
 app.use(express.json());
 
 // --- MOCKED DATABASE ---
-import { DEMO_POSTS, DEMO_USERS, DEMO_COURTS, DEMO_MATCHS, DEMO_TOURNAMENTS, DEMO_CLUBS } from '../../common/demoData';
+import { DEMO_POSTS, DEMO_USERS, DEMO_COURTS, DEMO_MATCHES, DEMO_TOURNAMENTS, DEMO_CLUBS } from '../../common/demoData';
 
 // API ROUTES
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 app.get('/api/courts', (req, res) => res.json({ data: DEMO_COURTS }));
 app.get('/api/v1/courts', (req, res) => res.json({ data: DEMO_COURTS }));
-app.get('/api/v1/matches', (req, res) => res.json({ data: DEMO_MATCHS }));
+app.get('/api/v1/matches', (req, res) => res.json({ data: DEMO_MATCHES }));
 app.get('/api/v1/tournaments', (req, res) => res.json({ data: DEMO_TOURNAMENTS }));
 app.get('/api/v1/clubs', (req, res) => res.json({ data: DEMO_CLUBS }));
 app.get('/api/v1/feed', (req, res) => res.json({ data: DEMO_POSTS }));

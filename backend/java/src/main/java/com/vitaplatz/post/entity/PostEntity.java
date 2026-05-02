@@ -13,17 +13,17 @@ import lombok.Setter;
 public class PostEntity extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "author_id", nullable = false)
-    private UserEntity author;
+    @JoinColumn(name = "user_id", nullable = false)
+    private UserEntity user;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(length = 2000)
     private String content;
 
     @Column(name = "media_url")
     private String mediaUrl;
 
     @Column(name = "media_type")
-    private String mediaType;
+    private String mediaType; // IMAGE, VIDEO
 
     @Column(name = "likes_count")
     private Integer likesCount = 0;
