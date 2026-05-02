@@ -67,5 +67,10 @@
 - `/src/core/`: Security and content distribution pipelines.
 - `/src/constants/`: Centralized demo data and configuration.
 
+---
+
+## AI Code Generation Rules
+As of recent updates, the AI system adheres to strict Full-Stack Auto-Sync guidelines detailed in `AGENTS.md`. ALL backend changes must immediately trigger frontend, database, and documentation synchronization. No "orphaned" code is allowed.
+
 © 2026 Yusuf Tekmil. All Rights Reserved.
 
