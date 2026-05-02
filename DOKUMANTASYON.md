@@ -44,7 +44,7 @@ Vitaplatz çoklu kullanıcı mimarisi üzerine kuruludur ve her kullanıcının 
 
 ### 4. Yapay Zeka (AI) ve Analiz Araçları
 * **Pro Hub:** Spor profesyonellerine (Coach & Scout) özel olarak ayrılmış profesyonel havuzdur. Antrenörler oyunculara doğrudan uzman tavsiyesi verebilir.
-* **AI Scout / Virtual Coach:** Yapay zeka tabanlı yetenek avcısı ve antrenör modülleridir. Oyuncuların gelişim istatistikleri, maç skorları ve paylaştıkları videolara dayanarak sistem oyuncuları derecelendirir, eksiklerini tespit edip birebir sanal koç tavsiyeleri verir.
+* **AI Scout / AI Coach:** Yapay zeka tabanlı yetenek avcısı ve antrenör modülleridir. Oyuncuların gelişim istatistikleri, maç skorları ve paylaştıkları videolara dayanarak sistem oyuncuları derecelendirir, eksiklerini tespit edip birebir AI antrenör tavsiyeleri verir.
 * **Kulüp Kimyası (Club Chemistry):** Takım içi oyuncuların veri puanlarına (sinerji, mevkii uyumu, moral) göre takımların başarı oranını hesaplayan algoritma ekranı.
 
 ### 5. Oyunlaştırma (Gamification)

@@ -1,6 +1,6 @@
 const fs = require('fs');
 
-const file = 'frontend/src/types.ts';
+const file = 'src/types.ts';
 let content = fs.readFileSync(file, 'utf8');
 
 const ALL_SPORT_BRANCHES = [

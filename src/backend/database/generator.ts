@@ -31,9 +31,9 @@ const VIDEO_URLS = [
   'https://player.vimeo.com/external/467886981.sd.mp4?s=7240c0628dc12410a8d4d1253ded0404fa368aa4&profile_id=165&oauth2_token_id=57447761'
 ];
 
-export const generateVirtualData = async () => {
+export const generateAppData = async () => {
   const users: User[] = [
-    // Include predefined test users synchronized with virtualAuth.ts
+    // Include predefined test users synchronized with authService.ts
     { id: 'SuperAdmin', name: 'Yusuf Tekmil', username: 'yusuftekmil', email: 'yusuftekmil.YT@gmail.com', role: 'superadmin', panelType: 'SuperAdminPanel', appRole: 'SuperAdmin', isVerified: true, avatar: 'https://i.pravatar.cc/150?u=yusuf', branch: 'Football', rank: 'MASTER', xp: 50000, level: 'Elite', location: 'Istanbul', followers: [], following: [], bio: 'CEO & Founder of Vitaplatz', VtCoinBalance: 9999, followedClubs: [], clubMemberships: [], transactions: [], hasStory: true, savedPosts: [], membershipTier: 'Elit' },
     { id: 'Scout', name: 'Scout Pro', username: 'scout_pro', email: 'scout@vita.com', role: 'user', panelType: 'ExpertPanel', appRole: 'Scout', isVerified: true, avatar: 'https://i.pravatar.cc/150?u=scout', branch: 'Football', rank: 'DIAMOND', xp: 20000, level: 'Professional', location: 'London', followers: [], following: [], bio: 'Identifying the next generations stars.', VtCoinBalance: 5000, followedClubs: [], clubMemberships: [], transactions: [], savedPosts: [], membershipTier: 'Profesyonel' },
     { id: 'Coach', name: 'Coach Alex', username: 'coach_alex', email: 'coach@vita.com', role: 'user', panelType: 'ExpertPanel', appRole: 'Coach', isVerified: true, avatar: 'https://i.pravatar.cc/150?u=coach', branch: 'Football', rank: 'MASTER', xp: 45000, level: 'Elite', location: 'Madrid', followers: [], following: [], bio: 'Tactical genius and player developer.', VtCoinBalance: 3000, followedClubs: [], clubMemberships: [], transactions: [], savedPosts: [], membershipTier: 'Elit' },

@@ -2,7 +2,7 @@
  * AuthService: Kimlik doğrulama işlemlerini yönetir.
  */
 
-export const VIRTUAL_DB = {
+export const AUTH_DB = {
   users: [
     { email: 'superadmin@vita.com', phone: '+905550000001', password: 'vita123', role: 'superadmin', name: 'Yusuf Tekmil', appRole: 'SuperAdmin' },
     { email: 'scout@vita.com', phone: '+905550000002', password: 'vita123', role: 'user', name: 'Scout Pro', appRole: 'Scout' },
@@ -29,7 +29,7 @@ export const authService = {
     // Login with identifier (email or phone) and password, or only phone (for OTP simulated login later)
     const normalizedIdentifier = identifier.trim().toLowerCase();
     
-    const user = VIRTUAL_DB.users.find(u => 
+    const user = AUTH_DB.users.find(u => 
       (u.email.toLowerCase() === normalizedIdentifier || u.phone === normalizedIdentifier) && 
       (!password || u.password === password)
     );
@@ -60,7 +60,7 @@ export const authService = {
   resetPassword: async (identifier: string) => {
     await new Promise(resolve => setTimeout(resolve, 800));
     const normalizedIdentifier = identifier.trim().toLowerCase();
-    const user = VIRTUAL_DB.users.find(u => 
+    const user = AUTH_DB.users.find(u => 
       u.email.toLowerCase() === normalizedIdentifier || u.phone === normalizedIdentifier
     );
     

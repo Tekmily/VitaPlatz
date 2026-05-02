@@ -1,25 +1,25 @@
 // © Yusuf Tekmil - All Rights Reserved
-import { virtualBackend } from '../../backend/virtualBackend';
-import { virtualLicenseBackend } from '../../backend/virtualLicenseBackend';
+import { apiBackend } from '../../backend/apiBackend';
+import { licenseBackend } from '../../backend/licenseBackend';
 import { dataProvider } from '../../api/dataProvider';
 import { ApiAdapter } from './adapter';
 
 /**
  * CONFIGURATION
- * Toggle this to 'true' to use real Java Backend API calls.
+ * Toggle this to 'true' to use Remote Backend API calls.
  */
-const USE_REAL_BACKEND = false;
+const USE_REMOTE_BACKEND = false;
 
 /**
  * REPOSITORY LAYER
  * Purpose: The unique source of truth for data access.
- * Components call these methods without knowing IF the data is mock or real.
+ * Components call these methods without knowing IF the data is local or remote.
  */
 export const DataRepository = {
   
   getFeed: async (userId: string) => {
     let response;
-    if (USE_REAL_BACKEND) {
+    if (USE_REMOTE_BACKEND) {
       response = { data: [] }; // Placeholder for real logic
     } else {
       response = await dataProvider.get('/feed', { userId });
@@ -31,53 +31,53 @@ export const DataRepository = {
 
   getUsers: async () => {
     let response;
-    if (USE_REAL_BACKEND) {
+    if (USE_REMOTE_BACKEND) {
       // response = await fetch('/api/v1/users').then(r => r.json());
       response = { data: [] };
     } else {
-      response = await virtualBackend.getUsers();
+      response = await apiBackend.getUsers();
     }
     return (response.data || []).map(ApiAdapter.adaptUser);
   },
 
   getCourts: async () => {
     let response;
-    if (USE_REAL_BACKEND) {
+    if (USE_REMOTE_BACKEND) {
       response = { data: [] };
     } else {
-      response = await virtualBackend.getCourts();
+      response = await apiBackend.getCourts();
     }
     return (response.data || []).map(ApiAdapter.adaptCourt);
   },
 
   getMatches: async () => {
     let response;
-    if (USE_REAL_BACKEND) {
+    if (USE_REMOTE_BACKEND) {
       response = { data: [] };
     } else {
-      response = await virtualBackend.getMatches();
+      response = await apiBackend.getMatches();
     }
     return (response.data || []).map(ApiAdapter.adaptMatch);
   },
 
   getTournaments: async () => {
     let response;
-    if (USE_REAL_BACKEND) {
+    if (USE_REMOTE_BACKEND) {
       response = { data: [] };
     } else {
-      response = await virtualBackend.getTournaments();
+      response = await apiBackend.getTournaments();
     }
     // No specific adapter needed yet if it's generic, but good to have
     return response.data || [];
   },
 
   getNotifications: async (userId: string) => {
-    const response = await virtualBackend.getNotifications(userId);
+    const response = await apiBackend.getNotifications(userId);
     return response.data || [];
   },
 
   getChats: async (userId: string) => {
-    const response = await virtualBackend.getChats(userId);
+    const response = await apiBackend.getChats(userId);
     return (response.data || []).map((chat: any) => ({
       ...chat,
       type: chat.type as 'direct' | 'group' | 'match'
@@ -85,34 +85,34 @@ export const DataRepository = {
   },
 
   socialAction: async (actionType: string, payload: any) => {
-    const response = await virtualBackend.executeAction(actionType, payload);
+    const response = await apiBackend.executeAction(actionType, payload);
     return response;
   },
 
   getClubs: async () => {
     let response;
-    if (USE_REAL_BACKEND) {
+    if (USE_REMOTE_BACKEND) {
       response = { data: [] };
     } else {
-      response = await virtualBackend.getClubs();
+      response = await apiBackend.getClubs();
     }
     return (response.data || []).map(ApiAdapter.adaptClub);
   },
 
   getLicense: async () => {
-    // License check always goes thru secure virtual handshake
-    const response = await virtualLicenseBackend.getLicenseInfo();
+    // License check always goes thru secure handshake
+    const response = await licenseBackend.getLicenseInfo();
     return ApiAdapter.adaptLicense(response);
   },
 
   auth: {
     login: async (identifier: string, password?: string) => {
       let response;
-      if (USE_REAL_BACKEND) {
+      if (USE_REMOTE_BACKEND) {
         // response = await fetch('/api/v1/auth/login', { method: 'POST', body: JSON.stringify({ identifier }) }).then(r => r.json());
         response = { data: null };
       } else {
-        response = await virtualBackend.login(identifier, password);
+        response = await apiBackend.login(identifier, password);
       }
       
       if (response.status === 200) {
@@ -126,10 +126,10 @@ export const DataRepository = {
 
     register: async (data: { email?: string, phone?: string, password?: string, name: string, membershipTier?: string, appRole?: string }) => {
       let response;
-      if (USE_REAL_BACKEND) {
+      if (USE_REMOTE_BACKEND) {
         response = { data: null };
       } else {
-        response = await virtualBackend.register(data);
+        response = await apiBackend.register(data);
       }
       
       if (response.status === 200) {
@@ -143,10 +143,10 @@ export const DataRepository = {
 
     resetPassword: async (identifier: string) => {
       let response;
-      if (USE_REAL_BACKEND) {
+      if (USE_REMOTE_BACKEND) {
         response = { success: true };
       } else {
-        response = await virtualBackend.resetPassword(identifier);
+        response = await apiBackend.resetPassword(identifier);
       }
       
       if (response.status === 200) {

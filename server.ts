@@ -16,8 +16,12 @@ app.use(helmet({ contentSecurityPolicy: false })); // Disable CSP to allow ifram
 app.use(cors({ origin: '*' }));
 app.use(express.json());
 
+// --- DATABASE ---
+import { POSTS, USERS, COURTS, MATCHS, TOURNAMENTS } from './src/constants/appData';
+
 // API ROUTES
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
+app.get('/api/courts', (req, res) => res.json(COURTS));
 
 // --- VITE MIDDLEWARE ---
 async function startServer() {

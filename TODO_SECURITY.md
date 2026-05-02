@@ -7,7 +7,7 @@ Provide a flexible security mechanism that allows development-mode bypassing of 
 
 ### Implementation Summary
 1.  **Centralized Security Policy:** Created `src/config/securityConfig.ts` to manage bypass logic based on `import.meta.env.MODE`.
-2.  **Structured Secrets:** Updated `src/config/virtualSecrets.ts` to consume `securityConfig`.
+2.  **Structured Secrets:** Updated `src/config/appSecrets.ts` to consume `securityConfig`.
 3.  **Environment Resolver:** Maintained `src/config/envResolver.ts` as the underlying source for production values.
 
 ### File/Line Change Log
@@ -15,7 +15,7 @@ Provide a flexible security mechanism that allows development-mode bypassing of 
 | File | Status | Issue | Fix | Notes |
 | :--- | :--- | :--- | :--- | :--- |
 | `src/config/securityConfig.ts` | NEW | Missing central security control | Implemented bypass logic | Core security policy file. |
-| `src/config/virtualSecrets.ts` | UPDATED | Direct `env` dependency | Switched to `securityConfig` | Secure structure bridge. |
+| `src/config/appSecrets.ts` | UPDATED | Direct `env` dependency | Switched to `securityConfig` | Secure structure bridge. |
 
 ### Backend Migration Notes
 - **Development:** Security is currently bypassed.

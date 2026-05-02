@@ -3,7 +3,6 @@ import { motion } from "motion/react";
 import { Eye, EyeOff, AlertCircle, ShieldCheck } from "lucide-react";
 import { Button, Input } from "@/components/ui/UI";
 import { cn } from "@/lib/utils";
-import { VIRTUAL_DB } from "../services/auth.service";
 import { useAuth } from "@/context/AppContext";
 import { useForm } from "@/hooks/useForm";
 
@@ -157,39 +156,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({
         >
           Hesap Oluştur
         </button>
-      </div>
-
-      {/* Test Credentials inside LoginForm */}
-      <div className="mt-8 p-6 bg-white/5 rounded-3xl border border-white/5 backdrop-blur-md">
-        <h3 className="text-[10px] font-black text-white/20 uppercase tracking-[0.2em] mb-6 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <ShieldCheck size={14} className="text-lime-primary" /> Test Erişim
-          </div>
-        </h3>
-        <div className="space-y-2 max-h-[200px] overflow-y-auto pr-3 custom-scrollbar">
-          {VIRTUAL_DB.users.map((cred) => (
-            <div
-              key={cred.email}
-              className="group flex flex-col gap-1 p-3 bg-black/20 hover:bg-white/5 rounded-2xl border border-white/5 transition-all cursor-pointer"
-              onClick={() => {
-                handleChange({
-                  target: { name: "email", value: cred.email },
-                } as any);
-                handleChange({
-                  target: { name: "password", value: cred.password },
-                } as any);
-                showToast(`${cred.name} bilgileri yüklendi.`);
-              }}
-            >
-              <div className="flex justify-between items-center text-[10px]">
-                <span className="font-bold text-white/80">{cred.name}</span>
-                <span className="text-[8px] uppercase text-lime-primary/60">
-                  {cred.appRole}
-                </span>
-              </div>
-            </div>
-          ))}
-        </div>
       </div>
     </motion.div>
   );

@@ -1,9 +1,8 @@
 // © Yusuf Tekmil - All Rights Reserved
 
 /**
- * VIRTUAL LICENSE BACKEND
+ * LICENSE BACKEND
  * Purpose: Simulates a secure license authority for the application.
- * Contains ownership, versioning, and rights information.
  */
 
 export interface LicenseInfo {
@@ -17,9 +16,9 @@ export interface LicenseInfo {
   developer: string;
 }
 
-import { virtualSecrets } from '@/config/virtualSecrets';
+import { appSecrets } from '@/config/appSecrets';
 
-export const virtualLicenseBackend = {
+export const licenseBackend = {
   getLicenseInfo: async (): Promise<LicenseInfo> => {
     // Simulating secure handshake
     await new Promise(r => setTimeout(r, 300));
@@ -43,7 +42,7 @@ export const virtualLicenseBackend = {
   getEnvStatus: async () => {
     return {
       status: 'CONFIGURED',
-      protected_keys: Object.keys(virtualSecrets),
+      protected_keys: Object.keys(appSecrets),
       timestamp: new Date().toISOString()
     };
   }

@@ -92,7 +92,7 @@ export const SocialProvider: React.FC<{ children: React.ReactNode }> = ({ childr
        DataRepository.getNotifications(currentUser.id).then(setNotifications).catch(console.error);
        DataRepository.getChats(currentUser.id).then(setChatList).catch(console.error);
     } else {
-        // Sanal veriler
+        // Uygulama verileri
         const mockNotifs = Array.from({ length: 10 }, (_, i) => ({
             id: i,
             text: `Bildirim içeriği ${i + 1}`,
@@ -116,7 +116,7 @@ export const SocialProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
   }, [currentUser?.id]);
 
-  // Sanal veri güncelleme kaldırıldı (Performans optimizasyonu)
+  // Veri güncelleme kaldırıldı (Performans optimizasyonu)
   useEffect(() => {
     // Bu alan artık sadece gerçek veri senkronizasyonu için kullanılacak
   }, []);

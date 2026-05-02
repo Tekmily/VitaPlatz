@@ -1,12 +1,9 @@
 /**
  * PURPOSE:
- * Uygulama için sanal bir kullanıcı veritabanı ve kimlik doğrulama servisi sağlar.
- * 
- * WHY:
- * Gerçek bir backend olmadığı durumlarda test ve demo için güvenilir bir veri kaynağı sunar.
+ * Uygulama için kullanıcı veritabanı ve kimlik doğrulama servisi sağlar.
  */
 
-export const VIRTUAL_DB = {
+export const AUTH_DB = {
   users: [
     { email: 'yusuftekmil.YT@gmail.com', username: 'yusuftekmil', password: 'vita123', role: 'superadmin', name: 'Yusuf Tekmil', appRole: 'SuperAdmin' },
     { email: 'scout@vita.com', username: 'scout_pro', password: 'vita123', role: 'user', name: 'Scout Pro', appRole: 'Scout' },
@@ -25,12 +22,12 @@ export const VIRTUAL_DB = {
   ]
 };
 
-export const virtualAuthService = {
+export const authService = {
   login: async (identifier: string, password: string) => {
     // Simulate network delay
     await new Promise(resolve => setTimeout(resolve, 800));
     
-    const user = VIRTUAL_DB.users.find(u => 
+    const user = AUTH_DB.users.find(u => 
       (u.email === identifier || u.username === identifier) && u.password === password
     );
     if (user) {

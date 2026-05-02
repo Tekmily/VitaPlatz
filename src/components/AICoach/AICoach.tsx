@@ -16,7 +16,7 @@ const COACH_TIPS = [
   "Takım arkadaşlarınla iletişim kur, konuş!",
 ];
 
-export const VirtualCoach: React.FC = () => {
+export const AICoach: React.FC = () => {
   const { showToast, accentColor } = useAppContext();
   const [isActive, setIsActive] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
@@ -66,7 +66,7 @@ export const VirtualCoach: React.FC = () => {
         <Button 
           onClick={() => {
             setIsActive(true);
-            showToast('Sanal Koç aktif! Kulaklıklarınızı takın. 🎧');
+            showToast('AI Koç aktif! Kulaklıklarınızı takın. 🎧');
           }}
           className="w-14 h-14 rounded-full shadow-2xl flex items-center justify-center p-0 overflow-hidden group border-2 border-white/20"
           style={{ backgroundColor: accentColor }}
@@ -96,7 +96,7 @@ export const VirtualCoach: React.FC = () => {
               />
             )}
           </div>
-          <span className="text-xs font-black uppercase tracking-widest">Sanal Koç</span>
+          <span className="text-xs font-black uppercase tracking-widest">AI Koç</span>
         </div>
         <div className="flex items-center gap-1">
           <button 

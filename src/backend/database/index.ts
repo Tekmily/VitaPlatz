@@ -1,13 +1,13 @@
 // src/backend/database/index.ts
-import { generateVirtualData } from './generator';
+import { generateAppData } from './generator';
 
 // In-memory Database
-class VirtualDatabase {
+class AppDatabase {
   private data: any = null;
 
   private async ensureData() {
     if (!this.data) {
-      this.data = await generateVirtualData();
+      this.data = await generateAppData();
     }
   }
 
@@ -47,4 +47,4 @@ class VirtualDatabase {
   }
 }
 
-export const VirtualDB = new VirtualDatabase();
+export const Database = new AppDatabase();

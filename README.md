@@ -32,8 +32,8 @@
 - **Unified Data Source:** Standardized all components (Feed, Sidebar, BottomNav, Profile) to consume data exclusively from `DataContext` and `AuthContext`, removing direct imports of `DEMO_USERS` or `DEMO_CLUBS` inside rendering logic.
 - **Improved Media Hydration:** Enhanced `hydrateMedia` with better error handling and fallback mechanisms for unsynchronized user lists.
 
-### 3. Virtual License & About Screen
-- **License Backend:** Implemented `virtualLicenseBackend.ts` to simulate a secure license authority.
+### 3. Application License & About Screen
+- **License Backend:** Implemented `licenseBackend.ts` to simulate a secure license authority.
 - **Adapters:** Added `adaptLicense` to the adapter layer for data normalization.
 - **UI Integration:** Created a dedicated "About & License" section in `Settings.tsx` to display ownership and versioning data for Yusuf Tekmil.
 
@@ -47,16 +47,16 @@
 
 | File | Changes | Purpose |
 | :--- | :--- | :--- |
-| `src/backend/virtualBackend.ts` | **New File**. Complete virtual REST API implementation. | Decoupling mock data transition. |
+| `src/backend/apiBackend.ts` | **New File**. Complete API implementation. | Decoupling mock data transition. |
 | `src/services/api/repository.ts` | Refactored for all data access with optional real-backend flag. | Scalable data layer. |
-| `src/services/api/adapter.ts` | Normalizes legacy/mock data to application schemas. | Backend-agnostic components. |
-| `src/backend/virtualLicenseBackend.ts` | Complete virtual licensing and status. | Security and Auditing. |
+| `src/services/api/adapter.ts` | Normalizes legacy/app data to application schemas. | Backend-agnostic components. |
+| `src/backend/licenseBackend.ts` | Complete licensing and status. | Security and Auditing. |
 | `src/context/DataContext.tsx` | Hydrates state via `DataRepository`. | Backend-ready state. |
-| `src/services/api/repository.ts` | **Complete.** Centralized Data Access Layer. | Scalable backend readiness. |
-| `src/services/api/adapter.ts` | **Complete.** Normalizes all backend data to types. | Backend-agnostic frontend. |
-| `src/config/envResolver.ts` | **NEW.** Secure env access. | Backend-ready security. |
-| `src/config/virtualSecrets.ts` | **NEW.** Structured secrets. | Backend-ready security. |
-| `src/backend/virtualBackend.ts` | **Complete.** All data endpoints implemented. | Backend-ready persistence. |
+| `src/services/api/repository.ts" | **Complete.** Centralized Data Access Layer. | Scalable backend readiness. |
+| `src/services/api/adapter.ts" | **Complete.** Normalizes all backend data to types. | Backend-agnostic frontend. |
+| `src/config/envResolver.ts" | **NEW.** Secure env access. | Backend-ready security. |
+| `src/config/appSecrets.ts" | **NEW.** Structured secrets. | Backend-ready security. |
+| `src/backend/apiBackend.ts" | **Complete.** All data endpoints implemented. | Backend-ready persistence. |
 
 ---
 
@@ -66,11 +66,6 @@
 - `/src/services/`: Media, API bridges and centralized preloaders.
 - `/src/core/`: Security and content distribution pipelines.
 - `/src/constants/`: Centralized demo data and configuration.
-
----
-
-## AI Code Generation Rules
-As of recent updates, the AI system adheres to strict Full-Stack Auto-Sync guidelines detailed in `AGENTS.md`. ALL backend changes must immediately trigger frontend, database, and documentation synchronization. No "orphaned" code is allowed.
 
 © 2026 Yusuf Tekmil. All Rights Reserved.
 

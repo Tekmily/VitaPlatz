@@ -1,5 +1,5 @@
 import { Post } from '@/types';
-import { DEMO_POSTS } from '@/constants/demoData';
+import { POSTS } from '@/constants/appData';
 
 /**
  * FeedService: Handles data fetching for the feed feature.
@@ -14,7 +14,7 @@ export const FeedService = {
     // const response = await fetch('/api/feed');
     // return response.json();
     
-    return [...DEMO_POSTS];
+    return [...POSTS];
   },
 
   likePost: async (postId: string): Promise<boolean> => {

@@ -5,8 +5,8 @@
  * 
  * NOTE: 
  * Bu dosya artık bir geçiş katmanıdır. Tüm tip tanımları `/src/types/` klasörüne taşınmıştır.
- * Sabit demo verileri ise `/src/constants/demoData.ts` içerisindedir.
+ * Sabit veriler ise `/src/constants/appData.ts` içerisindedir.
  */
 
 export * from './types/index';
-export * from './constants/demoData';
+export * from './constants/appData';

@@ -1,14 +1,14 @@
 // src/api/dataProvider.ts
-import { virtualBackend } from '@/backend/virtualBackend';
+import { apiBackend } from '@/backend/apiBackend';
 
 export const dataProvider = {
   get: async (endpoint: string, params?: any) => {
     switch (endpoint) {
-      case '/reels': return await virtualBackend.getReels();
-      case '/feed': return await virtualBackend.getFeed(params?.userId || '1');
-      case '/clubs': return await virtualBackend.getClubs();
-      case '/map/config': return await virtualBackend.getMapConfig();
-      case '/map/fields': return await virtualBackend.getMapFields();
+      case '/reels': return await apiBackend.getReels();
+      case '/feed': return await apiBackend.getFeed(params?.userId || '1');
+      case '/clubs': return await apiBackend.getClubs();
+      case '/map/config': return await apiBackend.getMapConfig();
+      case '/map/fields': return await apiBackend.getMapFields();
       default: throw new Error(`Unknown endpoint: ${endpoint}`);
     }
   }

@@ -1,24 +1,24 @@
 // © Yusuf Tekmil - All Rights Reserved
-import { VirtualDB } from './database';
+import { Database } from './database';
 import { mapExternalApi } from './externalApis/mapExternalApi';
 
 /**
- * VIRTUAL BACKEND (V2 - Consolidated Database)
+ * API BACKEND (V2 - Consolidated Database)
  */
 
-export const virtualBackend = {
+export const apiBackend = {
   getReels: async () => ({
-    data: await VirtualDB.getReels(),
+    data: await Database.getReels(),
     meta: {},
     error: null
   }),
   getFeed: async (userId: string) => ({
-    data: await VirtualDB.getPosts(),
+    data: await Database.getPosts(),
     meta: {},
     error: null
   }),
   getClubs: async () => ({
-    data: await VirtualDB.getClubs(),
+    data: await Database.getClubs(),
     meta: {},
     error: null
   }),
@@ -32,15 +32,15 @@ export const virtualBackend = {
     meta: {},
     error: null
   }),
-  getUsers: async () => ({ status: 200, data: await VirtualDB.getUsers() }),
-  getCourts: async () => ({ status: 200, data: await VirtualDB.getCourts() }),
-  getMatches: async () => ({ status: 200, data: await VirtualDB.getMatches() }),
-  getTournaments: async () => ({ status: 200, data: await VirtualDB.getTournaments() }),
+  getUsers: async () => ({ status: 200, data: await Database.getUsers() }),
+  getCourts: async () => ({ status: 200, data: await Database.getCourts() }),
+  getMatches: async () => ({ status: 200, data: await Database.getMatches() }),
+  getTournaments: async () => ({ status: 200, data: await Database.getTournaments() }),
   getNotifications: async (userId: string) => ({ status: 200, data: [] }),
   getChats: async (userId: string) => ({ status: 200, data: [] }),
   executeAction: async (actionType: string, payload: any) => ({ status: 200, success: true }),
   login: async (identifier: string, password?: string) => {
-    const users = await VirtualDB.getUsers();
+    const users = await Database.getUsers();
     
     const normalizedIdentifier = identifier.trim().toLowerCase();
     
@@ -54,7 +54,7 @@ export const virtualBackend = {
     
     if (!user) return { status: 401, error: 'Bu bilgilere ait kullanıcı bulunamadı.' };
     
-    // If password is provided, we should check it. But our VirtualDB users may not have a password field.
+    // If password is provided, we should check it. But our Database users may not have a password field.
     // For test users, we assume password is 'vita123'. 
     // In a real app we'd verify the hash.
     if (password && password !== 'vita123') {
@@ -108,7 +108,7 @@ export const virtualBackend = {
   },
 
   resetPassword: async (identifier: string) => {
-    const users = await VirtualDB.getUsers();
+    const users = await Database.getUsers();
     const normalizedIdentifier = identifier.trim().toLowerCase();
     
     const user = users.find((u: any) => {

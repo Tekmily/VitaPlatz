@@ -16,17 +16,17 @@
     "allowJs": true,
     "jsx": "react-jsx",
     "paths": {
-      "@/*": ["./frontend/src/*"],
-      "@assets/*": ["./frontend/src/assets/*"],
-      "@components/*": ["./frontend/src/components/*"],
-      "@features/*": ["./frontend/src/features/*"],
-      "@hooks/*": ["./frontend/src/hooks/*"],
-      "@pages/*": ["./frontend/src/pages/*"],
-      "@services/*": ["./frontend/src/services/*"],
-      "@utils/*": ["./frontend/src/utils/*"],
-      "@store/*": ["./frontend/src/store/*"],
-      "@context/*": ["./frontend/src/context/*"],
-      "@layout/*": ["./frontend/src/layout/*"]
+      "@/*": ["./src/*"],
+      "@assets/*": ["./src/assets/*"],
+      "@components/*": ["./src/components/*"],
+      "@features/*": ["./src/features/*"],
+      "@hooks/*": ["./src/hooks/*"],
+      "@pages/*": ["./src/pages/*"],
+      "@services/*": ["./src/services/*"],
+      "@utils/*": ["./src/utils/*"],
+      "@store/*": ["./src/store/*"],
+      "@context/*": ["./src/context/*"],
+      "@layout/*": ["./src/layout/*"]
     },
     "allowImportingTsExtensions": true,
     "noEmit": true

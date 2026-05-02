@@ -3,7 +3,7 @@
  * Kullanıcıların VtCoin bakiyelerini yönettiği, bakiye yükleme (Top-Up) ve çekme (Withdraw) işlemlerini yaptığı cüzdan bileşeni.
  *
  * WHY:
- * Platform içi harcamalar (tesis kiralama, etkinliklere katılma) için sanal para birimi olan
+ * Platform içi harcamalar (tesis kiralama, etkinliklere katılma) için platform para birimi olan
  * VtCoin'in yönetilmesini sağlar. Ayrıca işlem geçmişini gösterir.
  *
  * HOW:

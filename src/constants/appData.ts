@@ -1,6 +1,6 @@
 import { User, Post, Match, Court, Tournament, Club, SportBranch } from '../types';
 
-export const DEMO_CLUBS: Club[] = Array.from({ length: 100 }).map((_, i) => {
+export const CLUBS: Club[] = Array.from({ length: 100 }).map((_, i) => {
   const sport = ['Football', 'Cricket', 'Basketball', 'Hockey', 'Tennis', 'Volleyball', 'Table Tennis', 'Badminton', 'Baseball', 'Rugby', 'Golf', 'American Football', 'Athletics', 'Swimming', 'Fitness', 'Cycling', 'Amateur Football', 'Padel', 'Club Tennis', 'Street Basketball', 'Beach Volleyball', 'Club Badminton', 'Club Table Tennis', 'Squash', 'Handball', 'Boxing', 'Judo', 'Taekwondo', 'Karate', 'Wrestling', 'Weightlifting', 'Rowing', 'Canoeing', 'Sailing', 'Triathlon', 'Archery', 'Shooting', 'Skateboarding', 'Climbing', 'Surfing', 'Figure Skating', 'Speed Skating', 'Curling', 'Snowboarding', 'Alpine Skiing', 'Cross-country Skiing', 'MMA', 'Running', 'Other'][i % 49];
   return {
     id: `t${i + 1}`,
@@ -17,7 +17,7 @@ export const DEMO_CLUBS: Club[] = Array.from({ length: 100 }).map((_, i) => {
   };
 });
 
-export const DEMO_USERS: User[] = [
+export const USERS: User[] = [
   {
     id: '1',
     name: 'Yusuf TEKMIL',
@@ -132,7 +132,7 @@ export const DEMO_USERS: User[] = [
   }
 ];
 
-export const DEMO_POSTS: Post[] = [
+export const POSTS: Post[] = [
   {
     id: 'p1',
     authorId: '1',
@@ -171,7 +171,7 @@ export const DEMO_POSTS: Post[] = [
   }
 ];
 
-export const DEMO_COURTS: Court[] = [
+export const COURTS: Court[] = [
   {
     id: 'c1',
     name: 'Atatürk Olimpiyat Stadı Yan Saha',
@@ -190,7 +190,7 @@ export const DEMO_COURTS: Court[] = [
   }
 ];
 
-export const DEMO_MATCHS: Match[] = [
+export const MATCHS: Match[] = [
   {
     id: 'm1',
     sport: 'Football',
@@ -202,7 +202,7 @@ export const DEMO_MATCHS: Match[] = [
   }
 ];
 
-export const DEMO_TOURNAMENTS: Tournament[] = [
+export const TOURNAMENTS: Tournament[] = [
   {
     id: 't1',
     name: 'İstanbul Veteranlar Ligi',
