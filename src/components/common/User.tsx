@@ -1,0 +1,15 @@
+import React from 'react';
+import { Avatar } from '@/components/ui/Avatar';
+import { cn } from '@/lib/utils';
+
+export const User: React.FC<{ name: string; username: string; avatar: string; size?: 'sm' | 'md' }> = ({
+  name, username, avatar, size = 'md'
+}) => (
+  <div className="flex items-center gap-3">
+    <Avatar src={avatar} size={size} />
+    <div className="flex flex-col">
+      <span className={cn("font-bold", size === 'sm' ? 'text-xs' : 'text-sm')}>{name}</span>
+      <span className={cn("text-text-primary/40", size === 'sm' ? 'text-[10px]' : 'text-xs')}>@{username}</span>
+    </div>
+  </div>
+);

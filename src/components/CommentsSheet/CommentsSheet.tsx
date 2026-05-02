@@ -1,0 +1,287 @@
+import React, { useState, useMemo } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { X, Send, Search, Filter, ArrowUpDown, Shield } from 'lucide-react';
+import { useAppContext } from '@/context/AppContext';
+import { Avatar } from '../ui/UI';
+import { cn, formatNumber } from '@/lib/utils';
+import { censorText } from '@/lib/moderation';
+import { useModerationStore } from '@/features/moderation/store/useModerationStore';
+
+type SortOption = 'newest' | 'most_liked';
+
+export const CommentsSheet: React.FC = () => {
+  const { setActiveSheet, currentUser, t, accentColor } = useAppContext();
+  const { blockedWords, isFilteringEnabled } = useModerationStore();
+  const [input, setInput] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState<SortOption>('newest');
+  const [showFilters, setShowFilters] = useState(false);
+
+  const [comments, setComments] = useState([
+    { id: 1, user: 'ahmet_y', text: 'Harika vuruş!', time: '2m ago', timestamp: Date.now() - 120000, likes: 12, replies: [{ id: 101, user: 'yusuftekmil', text: 'Teşekkürler!', time: '1m ago' }] },
+    { id: 2, user: 'sude.k', text: '🔥🔥🔥', time: '5m ago', timestamp: Date.now() - 300000, likes: 8, replies: [] },
+    { id: 3, user: 'can_spor', text: 'Hangi saha burası?', time: '1h ago', timestamp: Date.now() - 3600000, likes: 25, replies: [] },
+    { id: 4, user: 'mehmet_spor', text: 'Takım çok iyi!', time: '2h ago', timestamp: Date.now() - 7200000, likes: 5, replies: [] },
+    { id: 5, user: 'asli.v', text: 'Tekrar ne zaman maç?', time: '3h ago', timestamp: Date.now() - 10800000, likes: 18, replies: [] },
+  ]);
+
+  const [expandedComments, setExpandedComments] = useState<number[]>([]);
+  const [likedComments, setLikedComments] = useState<number[]>([]);
+  const [likedReplies, setLikedReplies] = useState<number[]>([]);
+  const [replyingTo, setReplyingTo] = useState<number | null>(null);
+  const [replyInput, setReplyInput] = useState('');
+
+  const filteredAndSortedComments = useMemo(() => {
+    let result = [...comments];
+
+    // Filter by search query
+    if (searchQuery.trim()) {
+      const query = searchQuery.toLowerCase();
+      result = result.filter(c => 
+        c.text.toLowerCase().includes(query) || 
+        c.user.toLowerCase().includes(query)
+      );
+    }
+
+    // Sort
+    if (sortBy === 'newest') {
+      result.sort((a, b) => b.timestamp - a.timestamp);
+    } else if (sortBy === 'most_liked') {
+      result.sort((a, b) => b.likes - a.likes);
+    }
+
+    return result;
+  }, [comments, searchQuery, sortBy]);
+
+  const toggleExpand = (id: number) => {
+    setExpandedComments(prev => 
+      prev.includes(id) ? prev.filter(cId => cId !== id) : [...prev, id]
+    );
+  };
+
+  const handleLikeComment = (id: number) => {
+    const isAlreadyLiked = likedComments.includes(id);
+    setLikedComments(prev => 
+      isAlreadyLiked ? prev.filter(cId => cId !== id) : [...prev, id]
+    );
+    setComments(prev => prev.map(c => c.id === id ? { ...c, likes: isAlreadyLiked ? c.likes - 1 : c.likes + 1 } : c));
+  };
+
+  const handleLikeReply = (replyId: number) => {
+    setLikedReplies(prev => 
+      prev.includes(replyId) ? prev.filter(rId => rId !== replyId) : [...prev, replyId]
+    );
+  };
+
+  const handleReplySubmit = (e: React.FormEvent, commentId: number) => {
+    e.preventDefault();
+    if (!replyInput.trim()) return;
+    setComments(prev => prev.map(c => c.id === commentId ? { 
+      ...c, 
+      replies: [...c.replies, { id: Date.now(), user: currentUser.username, text: replyInput, time: 'Just now' }] 
+    } : c));
+    setReplyInput('');
+    setReplyingTo(null);
+  };
+
+  const handleSend = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!input.trim()) return;
+    setComments([{ 
+      id: Date.now(), 
+      user: currentUser.username, 
+      text: input, 
+      time: 'Just now', 
+      timestamp: Date.now(),
+      likes: 0, 
+      replies: [] 
+    }, ...comments]);
+    setInput('');
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="modal-overlay"
+    >
+      <motion.div
+        initial={{ y: '100%' }}
+        animate={{ y: 0 }}
+        exit={{ y: '100%' }}
+        transition={{ type: "spring", damping: 25, stiffness: 200 }}
+        className="modal-content max-w-md h-[70vh] sm:h-[80vh] bg-bg-sidebar flex flex-col"
+      >
+        {/* Handle for mobile */}
+        <div className="w-full flex justify-center pt-3 pb-1 sm:hidden">
+          <div className="w-12 h-1.5 bg-text-primary/20 rounded-full" />
+        </div>
+
+        <div className="p-4 border-b border-text-primary/10">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-bold">{t('comments')} <span className="text-text-primary/40 text-sm font-normal">({comments.length})</span></h2>
+            <div className="flex items-center gap-2">
+              <button 
+                onClick={() => setShowFilters(!showFilters)}
+                className={cn(
+                  "w-8 h-8 rounded-full flex items-center justify-center transition-all",
+                  showFilters ? "bg-primary text-black" : "bg-text-primary/5 hover:bg-text-primary/10 text-text-primary"
+                )}
+              >
+                <Filter size={16} />
+              </button>
+              <button 
+                onClick={() => setActiveSheet('none')}
+                className="w-8 h-8 bg-text-primary/5 hover:bg-text-primary/10 rounded-full flex items-center justify-center transition-colors"
+              >
+                <X size={18} />
+              </button>
+            </div>
+          </div>
+
+          <AnimatePresence>
+            {showFilters && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: 'auto', opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                className="overflow-hidden"
+              >
+                <div className="space-y-3 pb-4">
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-text-primary/40 size-4" />
+                    <input 
+                      type="text"
+                      value={searchQuery}
+                      onChange={e => setSearchQuery(e.target.value)}
+                      placeholder={t('search_comments')}
+                      className="w-full bg-text-primary/5 border border-text-primary/10 rounded-xl pl-9 pr-4 py-2 text-xs outline-none focus:border-primary transition-all"
+                    />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <ArrowUpDown size={14} className="text-text-primary/40" />
+                    <div className="flex gap-1">
+                      {(['newest', 'most_liked'] as const).map((option) => (
+                        <button
+                          key={option}
+                          onClick={() => setSortBy(option)}
+                          className={cn(
+                            "px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider transition-all border",
+                            sortBy === option 
+                              ? "bg-primary border-primary text-black" 
+                              : "bg-transparent border-text-primary/10 text-text-primary/60 hover:border-text-primary/30"
+                          )}
+                        >
+                          {t(option)}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-4 space-y-6 no-scrollbar">
+          {filteredAndSortedComments.length > 0 ? (
+            filteredAndSortedComments.map(comment => (
+              <div key={comment.id} className="space-y-4">
+                <div className="flex gap-3">
+                  <Avatar src={`https://i.pravatar.cc/150?u=${comment.user}`} size="sm" />
+                  <div className="flex-1">
+                    <div className="flex items-baseline gap-2">
+                      <span className="font-bold text-sm">{comment.user}</span>
+                      <span className="text-[10px] text-text-primary/40">{comment.time}</span>
+                    </div>
+                    <p className="text-sm text-text-primary/80 mt-1">
+                      {isFilteringEnabled ? censorText(comment.text, blockedWords) : comment.text}
+                    </p>
+                    <div className="flex gap-4 mt-2 text-xs text-text-primary/40 font-bold">
+                      <button onClick={() => setReplyingTo(comment.id)} className="hover:text-text-primary transition-colors">{t('reply')}</button>
+                      <button onClick={() => handleLikeComment(comment.id)} className={cn("hover:text-red-500 transition-colors", likedComments.includes(comment.id) && "text-red-500")} title={comment.likes.toString()}>{formatNumber(comment.likes)} {t('likes')}</button>
+                      {comment.replies.length > 0 && (
+                        <button onClick={() => toggleExpand(comment.id)} className="hover:text-primary transition-colors flex items-center gap-1">
+                          <div className="w-4 h-[1px] bg-text-primary/20" />
+                          {expandedComments.includes(comment.id) ? t('hide_replies') : `${t('view')} ${comment.replies.length} ${t('replies')}`}
+                        </button>
+                      )}
+                    </div>
+                    {replyingTo === comment.id && (
+                      <form onSubmit={(e) => handleReplySubmit(e, comment.id)} className="mt-2 flex gap-2">
+                        <input
+                          type="text"
+                          value={replyInput}
+                          onChange={e => setReplyInput(e.target.value)}
+                          placeholder={`${t('reply_to')} ${comment.user}...`}
+                          className="flex-1 bg-text-primary/5 border border-text-primary/10 rounded-full px-3 py-1 text-xs text-text-primary outline-none focus:border-primary"
+                        />
+                        <button type="submit" className="text-primary text-xs font-bold">{t('send')}</button>
+                      </form>
+                    )}
+                  </div>
+                </div>
+
+                <AnimatePresence>
+                  {expandedComments.includes(comment.id) && (
+                    <motion.div 
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      className="overflow-hidden ml-11 space-y-4 border-l border-text-primary/10 pl-4"
+                    >
+                      {comment.replies.map(reply => (
+                        <div key={reply.id} className="flex gap-2">
+                          <Avatar src={`https://i.pravatar.cc/150?u=${reply.user}`} size="sm" />
+                          <div>
+                            <div className="flex items-baseline gap-2">
+                              <span className="font-bold text-xs">{reply.user}</span>
+                              <span className="text-[10px] text-text-primary/40">{reply.time}</span>
+                            </div>
+                            <p className="text-xs text-text-primary/80">
+                              {isFilteringEnabled ? censorText(reply.text, blockedWords) : reply.text}
+                            </p>
+                            <div className="flex gap-3 mt-1 text-[10px] text-text-primary/40 font-bold">
+                              <button onClick={() => setReplyingTo(comment.id)} className="hover:text-text-primary">{t('reply')}</button>
+                              <button onClick={() => handleLikeReply(reply.id)} className={cn("hover:text-red-500", likedReplies.includes(reply.id) && "text-red-500")}>{t('like')}</button>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            ))
+          ) : (
+            <div className="flex flex-col items-center justify-center h-full opacity-40">
+              <Search size={48} className="mb-4" />
+              <p className="text-sm font-bold uppercase tracking-widest">{t('no_comments_found')}</p>
+            </div>
+          )}
+        </div>
+
+        <div className="p-4 border-t border-text-primary/10 bg-bg-primary pb-safe">
+          <form onSubmit={handleSend} className="flex gap-2">
+            <Avatar src={currentUser.avatar} size="sm" />
+            <input
+              type="text"
+              value={input}
+              onChange={e => setInput(e.target.value)}
+              placeholder={t('add_comment')}
+              className="flex-1 bg-text-primary/5 border border-text-primary/10 rounded-full px-4 py-2 text-sm text-text-primary placeholder:text-text-primary/40 outline-none focus:border-primary transition-colors"
+            />
+            <button 
+              type="submit"
+              disabled={!input.trim()}
+              className="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-black disabled:opacity-50 disabled:bg-text-primary/10 disabled:text-text-primary/40 transition-colors shrink-0"
+            >
+              <Send size={16} className="ml-1" />
+            </button>
+          </form>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+};

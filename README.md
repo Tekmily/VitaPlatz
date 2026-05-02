@@ -1,66 +1,71 @@
-# VitaPlatz - Proje Dokümantasyonu
+# VitaPlatz - Comprehensive Sports Social Network
 
-VitaPlatz, spor dünyasını dijitalleştiren, sosyal ağ dinamikleri ile tesis yönetimini birleştiren hibrit bir platformdur. Bu doküman, projenin teknik yapısını ve bileşenlerini detaylandırmak amacıyla hazırlanmıştır.
-
-## 📂 Genel Proje Yapısı
-
-Proje, sürdürülebilirlik ve ölçeklenebilirlik için üç ana servis katmanına ayrılmıştır:
-
-### 1. 🎨 Frontend (`/frontend`)
-React 19, TypeScript ve Vite kullanılarak geliştirilen modern SPA katmanı.
-- **`frontend/components/`**: Yeniden kullanılabilir UI bileşenleri.
-    - `ui/`: Buton, Input, Modal, Dropdown gibi temel tasarım elementleri.
-    - `layout/`: Navbar, Sidebar ve sayfa iskeletleri.
-    - `Feed/`, `Booking/`, `Auth/`: Özelliğe özel (feature-specific) UI bileşenleri.
-- **`frontend/features/`**: Karmaşık iş mantığına sahip servis modülleri.
-- **`frontend/hooks/`**: Uygulama genelinde kullanılan özel React hook'ları.
-    - `useAuth.ts`: Kullanıcı oturum yönetimi.
-    - `useMap.ts`: Harita etkileşimleri.
-- **`frontend/store/`**: Zustand ile yönetilen merkezi durum yönetimi (Global State).
-- **`frontend/repositories/`**: Veri erişim soyutlaması. Frontend, verinin nereden geldiğini bilmeden bu katman üzerinden veri ister.
-- **`frontend/services/`**: API çağrılarını gerçekleştiren ve gelen veriyi frontend modellerine dönüştüren (adapte eden) katman.
-- **`frontend/context/`**: Proje geneline yayılan tema, dil ve yetkilendirme bağlamları.
-- **`frontend/types/`**: TypeScript arayüzleşleri ve tip tanımlamaları.
-
-### 2. ⚙️ Backend (`/backend`)
-
-#### ☕ Java Backend (`/backend/java`)
-Platformun "beyni" olan bu katman, Spring Boot 3.4 ve Java 21 ile geliştirilmiştir.
-- **`com.vitaplatz.auth`**: JWT tabanlı güvenli kimlik doğrulama, rollere göre erişim kontrolü (Role-Based Access Control).
-- **`com.vitaplatz.booking`**: Saha rezervasyon motoru, dinamik fiyatlandırma ve takvim yönetimi.
-- **`com.vitaplatz.user`**: Kullanıcı ekosistemi, profil yönetimi ve sosyal grafo (takipçi ilişkileri).
-- **`com.vitaplatz.post`**: Çoklu ortam destekli gönderi paylaşım sistemi ve etkileşim motoru.
-- **`com.vitaplatz.feed`**: Kullanıcıya özel içerik akışı sağlayan akıllı sıralama algoritmaları.
-- **`com.vitaplatz.notification`**: WebSocket ve Push tabanlı gerçek zamanlı bildirim yönetimi.
-- **`com.vitaplatz.search`**: Esnek ve hızlı arama mekanizması.
-
-#### 🚀 Express Proxy (`/backend/express`)
-Development ortamında API isteklerini yönlendiren ve frontend geliştiricisinin Java backend çalışmasa bile demo veriyle çalışabilmesini sağlayan orta katman.
-
-### 3. 🗄️ Database
-Veritabanı işlemleri **backend/java/src/main/resources/db/migration** altında tutulur.
-- **Flyway Migrations**: SQL şemalarının versiyon kontrollü takibi. Her bir değişim (V1, V2, ...) izlenebilir ve geri alınabilir.
-- **PostgreSQL**: İlişkisel veri yapısı ile veri tutarlılığı sağlar.
-
-## 🛠️ Teknolojik Stack
-
-- **Frontend**: React 19, TypeScript, Vite, Tailwind CSS, Framer Motion, Zustand, Lucide Icons, Leaflet.
-- **Backend**: Java 21, Spring Boot 3.4.3, Hibernate (JPA), Spring Security, JWT, Express.js (Proxy).
-- **Veritabanı**: PostgreSQL, H2 (Testing), Flyway.
-- **Mimari**: Domain Driven Design (DDD), Modular Monolith, Repository Pattern, Adapter Pattern.
-
-## 🚀 Kurulum ve Çalıştırma
-
-### Gereksinimler
-- **Node.js**: v18 ve üzeri.
-- **Java**: JDK 21.
-- **Maven**: Bağımlılık yönetimi için.
-
-### Adımlar
-1. Ana dizinde `npm install` komutunu çalıştırarak bağımlılıkları yükleyin.
-2. `npm run dev` komutu ile frontend ve express proxy'yi başlatın.
-3. Java backend'i çalıştırmak için `/backend/java` dizinine gidin ve `mvn spring-boot:run` komutunu verin.
-4. Tarayıcınızdan `http://localhost:3000` adresine erişin.
+© Yusuf Tekmil - All Rights Reserved.
 
 ---
-© 2026 Yusuf Tekmil - Tüm hakları saklıdır.
+
+## Technical Audit & Refactor Summary (Current Session)
+
+### 1. Performance Optimization Audit
+- **Re-renders & Lazy Loading:** Extensively applied `React.lazy` across `ReelsPage`, `MapPage`, `AdminPanel` and heavily isolated component trees to drastically reduce TTI (Time to Interactive).
+- **GPU Animations:** Minimized layout shifting by stripping complex CSS `filter: blur` calls in `framer-motion` rendering layers. Standardized usage of `opacity` and `transform` via `once: true`.
+- **Media Optimization:** Added `loading="lazy"` to high-count image render sequences (e.g., `MediaRenderer`). Configured IntersectionObservers for automated `play/pause` video states based strictly on viewport bounds, reducing background CPU overhead.
+- **Map View Architecture:** Replaced synchronous, thread-blocking Leaflet instances in `Courts.tsx` with a lazy-suspended `CourtsMap` component. Used `MarkerClusterGroup` to offload deep DOM tree creations for mass map pins during zoom operations.
+- **Virtualization:** `react-window` and `react-virtualized-auto-sizer` integrations in `Reels` were configured for strict list virtualisation, circumventing huge DOM growths up to 100+ scroll items.
+- *Refer to [TODO_PERFORMANCE.md](TODO_PERFORMANCE.md) for full audit reports and upcoming items.*
+
+### 1. Navigation System Fix
+- **Menü -> Route -> Component Eşleşmesi:** Ana Navigation menüsündeki tüm ID'ler (Feed, Explore, Reels, Courts vb.) `App.tsx` içindeki `<motion.div>` tab gridi ile sorunsuz şekilde manuel eşleştirildi. Hatalı menü itemları kaydırılarak uygun indekslere alındı (Örn: `Matches` 4 yerine 5).
+- **Yapılan Düzeltmeler:** `Sidebar.tsx` ve `BottomNav.tsx` componentleri taranarak `menuItems` objeleri `AppContent`'e uyumlu id numaraları ile düzenlendi. Live Ticker tıklandığında yanlış ekrana giden `setActiveTab(4)` referansları düzeltildi ve `setActiveTab(5)` yapıldı. Profile -> Payment sekmesinde yer alan tıkla hatalı açılan liderlik tablosu ID 10 ile düzeltildi.
+- **Yanlış Mapping Örnekleri:** "Courts" tıklandığında "Matches" verisinin, "Clubs" açıkken "Courts" haritalarının render edilmesi grid dizi kaymasından dolayı tamamen arayüzsel (UI level) bir hataydı, `AppProvider`'a ait hookların yanlış okunmasından kaynaklı değildi.
+- **Çözüm Yaklaşımı:** Her iki dosyaya ait indeks sayıları doğrudan analiz edilip `[]` dizi eşleşmeleri 1:1 şekilde senkronize edildi.
+
+### 2. Refactored Auth & Data Synchronization
+- **Problem:** Automatic errors were detected immediately after login due to race conditions between `AuthContext` and `DataContext`.
+- **Solution:** 
+  - Introduced `authTrigger` in `AuthContext` to signal data providers when authentication state changes.
+  - Refactored `DataContext` to re-fetch and re-hydrate all global data (Feed, courts, matches) specifically for the logged-in `userId`.
+  - Fixed logic in `AppContent` that was using stale or hardcoded demo data instead of context-aware state.
+
+### 2. Architecture & Performance
+- **Circular Dependency Fix:** Moved all dynamic component loaders to `src/services/loaders.ts`. This breaks the circular dependency between `App.tsx` and `Navigation.tsx`, resolving potential timing issues with integrity checks.
+- **Unified Data Source:** Standardized all components (Feed, Sidebar, BottomNav, Profile) to consume data exclusively from `DataContext` and `AuthContext`, removing direct imports of `DEMO_USERS` or `DEMO_CLUBS` inside rendering logic.
+- **Improved Media Hydration:** Enhanced `hydrateMedia` with better error handling and fallback mechanisms for unsynchronized user lists.
+
+### 3. Virtual License & About Screen
+- **License Backend:** Implemented `virtualLicenseBackend.ts` to simulate a secure license authority.
+- **Adapters:** Added `adaptLicense` to the adapter layer for data normalization.
+- **UI Integration:** Created a dedicated "About & License" section in `Settings.tsx` to display ownership and versioning data for Yusuf Tekmil.
+
+### 4. Production Audit & Clean Code
+- **Performance:** Optimized `DataContext` hydration by standardizing the initialization flow.
+- **Robustness:** Added defensive checks in `AuthContext` and `DataContext` to handle `localStorage` corruption and rapid auth state transitions.
+- **Consistency:** Removed all remaining direct `DEMO_...` imports from main components (`App.tsx`, `UserProfile.tsx`, `Auth.tsx`), ensuring they only speak to the Repository/Context layers.
+- **Integrity:** Added missing license headers to all newly created or refactored files.
+
+### 6. File-by-File Change Log (Latest)
+
+| File | Changes | Purpose |
+| :--- | :--- | :--- |
+| `src/backend/virtualBackend.ts` | **New File**. Complete virtual REST API implementation. | Decoupling mock data transition. |
+| `src/services/api/repository.ts` | Refactored for all data access with optional real-backend flag. | Scalable data layer. |
+| `src/services/api/adapter.ts` | Normalizes legacy/mock data to application schemas. | Backend-agnostic components. |
+| `src/backend/virtualLicenseBackend.ts` | Complete virtual licensing and status. | Security and Auditing. |
+| `src/context/DataContext.tsx` | Hydrates state via `DataRepository`. | Backend-ready state. |
+| `src/services/api/repository.ts` | **Complete.** Centralized Data Access Layer. | Scalable backend readiness. |
+| `src/services/api/adapter.ts` | **Complete.** Normalizes all backend data to types. | Backend-agnostic frontend. |
+| `src/config/envResolver.ts` | **NEW.** Secure env access. | Backend-ready security. |
+| `src/config/virtualSecrets.ts` | **NEW.** Structured secrets. | Backend-ready security. |
+| `src/backend/virtualBackend.ts` | **Complete.** All data endpoints implemented. | Backend-ready persistence. |
+
+---
+
+## Directory Structure Revamped
+- `/src/types/`: Sub-indexed type definitions.
+- `/src/context/`: Modularized providers with cross-dependency handling.
+- `/src/services/`: Media, API bridges and centralized preloaders.
+- `/src/core/`: Security and content distribution pipelines.
+- `/src/constants/`: Centralized demo data and configuration.
+
+© 2026 Yusuf Tekmil. All Rights Reserved.
+
