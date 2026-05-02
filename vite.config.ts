@@ -23,6 +23,7 @@ export default defineConfig(({mode}) => {
         '@store': path.resolve(__dirname, './frontend/store'),
         '@context': path.resolve(__dirname, './frontend/context'),
         '@layout': path.resolve(__dirname, './frontend/layout'),
+        '@common': path.resolve(__dirname, './common'),
       },
     },
     server: {

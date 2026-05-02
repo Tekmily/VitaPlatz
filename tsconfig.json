@@ -26,7 +26,8 @@
       "@utils/*": ["./frontend/utils/*"],
       "@store/*": ["./frontend/store/*"],
       "@context/*": ["./frontend/context/*"],
-      "@layout/*": ["./frontend/layout/*"]
+      "@layout/*": ["./frontend/layout/*"],
+      "@common/*": ["./common/*"]
     },
     "allowImportingTsExtensions": true,
     "noEmit": true
