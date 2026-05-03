@@ -213,3 +213,8 @@ export const TOURNAMENTS: Tournament[] = [
     matches: []
   }
 ];
+
+export const CONFIGURATIONS = [
+  { id: 'api-main', key: 'api_url', value: 'https://api.vitaplatz.com' },
+  { id: 'support-email', key: 'support_email', value: 'support@vitaplatz.com' }
+];

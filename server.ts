@@ -6,7 +6,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import { adminDb } from './server/firebaseAdmin';
 import { SeedService } from './server/services/seedService';
-import { USERS, POSTS, COURTS, MATCHS, TOURNAMENTS, CLUBS } from './src/constants/appData';
+import { USERS, POSTS, COURTS, MATCHS, TOURNAMENTS, CLUBS, CONFIGURATIONS } from './src/constants/appData';
 
 // --- CONFIGURATION ---
 const PORT = 3000;
@@ -61,9 +61,13 @@ app.get('/api/health', asyncHandler(async (req, res) => {
   }
 }));
 
-app.get('/api/seed', asyncHandler(async (req, res) => {
-  await SeedService.seedAll();
-  res.json({ message: "Seeding successful" });
+app.get('/api/debug/collections', asyncHandler(async (req, res) => {
+  try {
+    const collections = await adminDb.listCollections();
+    res.json({ collections: collections.map(c => c.id) });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
 }));
 
 // Real Entity Routes (with Fallback to in-memory data for AI Studio environment)
@@ -125,6 +129,15 @@ app.get('/api/tournaments', asyncHandler(async (req, res) => {
     res.json(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
   } catch (err) {
     res.json(TOURNAMENTS);
+  }
+}));
+
+app.get('/api/config', asyncHandler(async (req, res) => {
+  try {
+    const snapshot = await adminDb.collection('configurations').get();
+    res.json(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+  } catch (err) {
+    res.json(CONFIGURATIONS);
   }
 }));
 

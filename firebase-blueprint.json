@@ -102,6 +102,17 @@
         "image": { "type": "string" }
       },
       "required": ["id", "name", "sport", "status"]
+    },
+    "Configuration": {
+      "title": "Configuration",
+      "description": "App configuration and API links",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "key": { "type": "string" },
+        "value": { "type": "string" }
+      },
+      "required": ["id", "key", "value"]
     }
   },
   "firestore": {
@@ -128,6 +139,10 @@
     "/tournaments/{tournamentId}": {
       "schema": "Tournament",
       "description": "Tournament events"
+    },
+    "/configurations/{configId}": {
+      "schema": "Configuration",
+      "description": "App configuration"
     }
   }
 }

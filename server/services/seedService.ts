@@ -1,6 +1,6 @@
 // © Yusuf Tekmil - All Rights Reserved
 import { adminDb } from '../firebaseAdmin';
-import { USERS, POSTS, CLUBS, COURTS, MATCHS, TOURNAMENTS } from '../../src/constants/appData';
+import { USERS, POSTS, CLUBS, COURTS, MATCHS, TOURNAMENTS, CONFIGURATIONS } from '../../src/constants/appData';
 
 export const SeedService = {
   seedIfNeeded: async () => {
@@ -19,7 +19,6 @@ export const SeedService = {
       const { id, ...data } = user;
       await adminDb.collection('users').doc(id).set(data);
     }
-
     // Seed Posts
     for (const post of POSTS) {
       const { id, ...data } = post;
@@ -48,6 +47,12 @@ export const SeedService = {
     for (const tournament of TOURNAMENTS) {
       const { id, ...data } = tournament;
       await adminDb.collection('tournaments').doc(id).set(data);
+    }
+
+    // Seed Configs
+    for (const config of CONFIGURATIONS) {
+      const { id, ...data } = config;
+      await adminDb.collection('configurations').doc(id).set(data);
     }
 
     console.log("Seeding completed.");

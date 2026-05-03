@@ -18,26 +18,13 @@ if (!admin.apps.length) {
   }
 }
 
-// Database selection strategy:
-// 1. Try named database if provided
-// 2. Fallback to (default) if naming fails or is missing
-const dbId = (firebaseConfig.firestoreDatabaseId && firebaseConfig.firestoreDatabaseId !== 'YOUR_DATABASE_ID')
-  ? firebaseConfig.firestoreDatabaseId
-  : '(default)';
-
-console.log(`[Firebase Admin] Connecting to database: ${dbId}`);
-
-let _db: admin.firestore.Firestore | null = null;
-
-export const getAdminDb = () => {
-  if (!_db) {
-    _db = getFirestore(dbId);
-  }
-  return _db;
-};
-
-// For backward compatibility, we can also export a proxy or just the variable
-// However, it's safer to use the getter. 
-// Let's use the getter in server.ts and seedService.
-export const adminDb = getFirestore(dbId);
+// Connect to the (default) database
+export const adminDb = getFirestore(admin.app());
 export const adminAuth = admin.auth();
+console.log(`[Firebase Admin] adminDb initialized for project: ${firebaseConfig.projectId}, database: (default)`);
+
+adminDb.listCollections().then(collections => {
+  console.log("[Firebase Admin] Existing collections:", collections.map(c => c.id));
+}).catch(err => {
+  console.error("[Firebase Admin] Could not list collections:", err);
+});
