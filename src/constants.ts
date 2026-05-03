@@ -94,3 +94,18 @@ export const PRESENCE_CONFIG: Record<PresenceStatus, { label: string; emoji: str
   'traveling': { label: 'Seyahatte', emoji: '✈️', color: '#06b6d4', animationClass: '' },
   'looking-for-match': { label: 'Maç Arıyor', emoji: '🔍', color: '#5ca815', animationClass: 'presence-pulse' }
 };
+
+export const STRUCTURED_TAGS = [
+  "Fair-Play",
+  "Dakik",
+  "Yetenekli",
+  "Lider",
+  "Takım Oyuncusu",
+  "Centilmen",
+  "Hızlı",
+  "Teknik",
+  "Güçlü",
+  "Dayanıklı",
+  "Stratejist",
+  "Gelişime Açık"
+];

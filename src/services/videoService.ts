@@ -15,10 +15,8 @@
  * Bileşenler (örn. Reels, Feed) medya yüklemek istediklerinde bu servisi çağırır.
  */
 
-import { env } from '@/config/envResolver';
-
-const PEXELS_KEY = env.PexelsKey();
-const PIXABAY_KEY = env.PixabayKey();
+const PEXELS_KEY = import.meta.env.VITE_PEXELS_KEY || '';
+const PIXABAY_KEY = import.meta.env.VITE_PIXABAY_KEY || '';
 
 // Simple in-memory cache to prevent redundant API calls during the same session.
 const cache: Record<string, string | null> = {};
@@ -187,9 +185,9 @@ export async function getImage(query: string): Promise<string | null> {
  * Verilen sorguyla birden fazla resim getirir. Court detaylarında kullanılır.
  */
 export async function fetchImages(query: string, count: number = 3): Promise<string[]> {
-  const unsplashKey = env.UnsplashKey();
-  const pixabayKey = env.PixabayKey();
-  const pexelsKey = env.PexelsKey();
+  const unsplashKey = import.meta.env.VITE_UNSPLASH_KEY || '';
+  const pixabayKey = import.meta.env.VITE_PIXABAY_KEY || '';
+  const pexelsKey = import.meta.env.VITE_PEXELS_KEY || '';
 
   let images: string[] = [];
 

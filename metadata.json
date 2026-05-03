@@ -1,6 +1,6 @@
 {
-  "name": "VitaPlatz - Elite Sports Social Network",
-  "description": "Elite sports social network and court booking platform with real-time scores, reels, Sanal Koç, and advanced interactive messaging features. Integrated with Unified Node.js & Firebase backend.",
+  "name": "VitaPlatz - Elite Java Spring Boot Platform",
+  "description": "Elite sports social network and court booking platform. Backend: Java 21 + Spring Boot + PostgreSQL. Advanced interactive messaging, real-time scores, and reels.",
   "requestFramePermissions": [
     "camera",
     "microphone",

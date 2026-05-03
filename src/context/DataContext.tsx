@@ -2,7 +2,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { Post, Court, Tournament, Match, User, Club } from '@/types';
 import { SPORTS_DATA as INITIAL_SPORTS_DATA } from '@/constants';
-import { mediaRepository } from '@/repositories/mediaRepository';
+import { getVideo, getShortVideo, getImage, getTeamLogo, fetchImages } from '@/services/videoService';
 import { DataRepository } from '@/services/api/repository';
 import { useAuth } from './AuthContext';
 
@@ -80,24 +80,20 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }, {} as Record<string, Club>);
   }, [clubs]);
 
-  const getVideo = async (query: string) => {
-    const res = await mediaRepository.getVideos(query);
-    return res.length > 0 ? res[0].url : null;
+  const getVideoUrl = async (query: string) => {
+    return await getVideo(query);
   };
 
-  const getShortVideo = async (query: string) => {
-    const res = await mediaRepository.getVideos(query);
-    return res.length > 0 ? res[0].url : null;
+  const getShortVideoUrl = async (query: string) => {
+    return await getShortVideo(query);
   };
 
-  const getImage = async (query: string): Promise<string | null> => {
-    const res = await mediaRepository.getImages(query, 1);
-    return res.length > 0 ? res[0].url : null;
+  const getImageUrl = async (query: string): Promise<string | null> => {
+    return await getImage(query);
   };
 
-  const getTeamLogo = async (teamName: string): Promise<string | null> => {
-    const res = await mediaRepository.getImages(teamName, 1);
-    return res.length > 0 ? res[0].url : null;
+  const getTeamLogoUrl = async (teamName: string): Promise<string | null> => {
+    return await getTeamLogo(teamName);
   };
 
   const hydrateMedia = useCallback(async (data: any[], type: 'post' | 'court' | 'match' | 'tournament' | 'sport', targetUsers?: User[]) => {
@@ -216,7 +212,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       isAppLoading,
       refreshFeed,
       userMap, courtMap, clubMap,
-      getVideo, getShortVideo, getImage, getTeamLogo
+      getVideo: getVideoUrl, getShortVideo: getShortVideoUrl, getImage: getImageUrl, getTeamLogo: getTeamLogoUrl
     }}>
       {children}
     </DataContext.Provider>

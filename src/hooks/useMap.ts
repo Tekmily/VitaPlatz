@@ -1,28 +1,28 @@
 // src/hooks/useMap.ts
-import { useState, useEffect } from 'react';
-import { mapRepository } from '@/repositories/mapRepository';
+import { useState, useEffect, useCallback } from 'react';
+import { DataRepository } from '@/services/api/repository';
 
 export const useMap = () => {
-  const [config, setConfig] = useState<any>(null);
+  const [config, setConfig] = useState<any>({
+    center: [41.0082, 28.9784],
+    zoom: 12,
+    theme: 'dark'
+  });
   const [fields, setFields] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<any>(null);
 
-  const refetch = async () => {
+  const refetch = useCallback(async () => {
     setLoading(true);
     try {
-      const [configRes, fieldsRes] = await Promise.all([
-        mapRepository.getConfig(),
-        mapRepository.getFields()
-      ]);
-      setConfig(configRes.data as any);
-      setFields((fieldsRes.data as any).fields);
+      const courts = await DataRepository.getCourts();
+      setFields(courts);
     } catch (err) {
       setError(err);
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     refetch();

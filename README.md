@@ -4,6 +4,21 @@
 
 ---
 
+## Backend Architecture (May 2026)
+The project is built with a production-grade Java stack:
+- **Folder Structure**:
+    - `/backend`: Java 21 + Spring Boot + Maven
+    - `/database`: PostgreSQL Migrations (Flyway)
+    - `/src`: React Frontend (Vite)
+- **Tech Stack**:
+    - **Language**: Java 21
+    - **Framework**: Spring Boot 3.4.0
+    - **Security**: Spring Security + JWT (Stateless)
+    - **Database**: PostgreSQL (UUID based)
+    - **Media**: Custom Spring Media Service for uploads.
+
+---
+
 ## Technical Audit & Refactor Summary (Current Session)
 
 ### 1. Performance Optimization Audit

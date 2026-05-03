@@ -1,30 +1,33 @@
 # Backend Bilgilendirme (Backend Info)
 
-Bu uygulama artık gerçek bir Express + Firebase/Firestore mimarisine sahiptir.
+Bu uygulama artık gerçek bir Java 21 + Spring Boot + PostgreSQL mimarisine geçiş yapmıştır. Bu mimari tercih edilmiştir çünkü:
+1. **Güçlü Veri Tutarlılığı:** PostgreSQL ile ACID uyumlu, ilişkisel bir veritabanı.
+2. **Kurumsal Standartlar:** Spring Boot sayesinde güvenli, sürdürülebilir ve ölçeklenebilir bir backend altyapısı.
+3. **JWT ile Güvenli Auth:** Spring Security ve JWT ile modern ve güvenli bir kimlik doğrulama sistemi.
 
 ## Mimari Yapı
-- **Database:** Firebase Firestore (NoSQL, Real-time)
-- **Backend:** Node.js Express Server
-- **Authentication:** Firebase Auth
-- **Admin:** Firebase Admin SDK
+- **Database:** PostgreSQL (İlişkisel Veritabanı)
+- **Backend:** Java 21 + Spring Boot (REST API)
+- **Authentication:** Spring Security + JWT
+- **Migration:** Flyway veya Liquibase
 
 ## Katmanlar
-1. **Entity:** `firebase-blueprint.json` dosyasında tanımlanan veri modelleri.
-2. **Repository (Backend):** `server/repositories/` içinde Firestore ile etkileşime giren sınıflar.
-3. **Controller (Backend):** `server.ts` içindeki API endpoint'leri.
-4. **Repository (Frontend):** `src/services/api/repository.ts` içinde backend API'lerini çağıran yapı.
-5. **Adapter:** `src/services/api/adapter.ts` içinde gelen veriyi normalize eden katman.
+1. **Entity:** Veritabanı tablolarını temsil eden JPA Entity'leri.
+2. **DTO (Data Transfer Object):** Frontend ile backend arasında veri transferi yapan yapılar.
+3. **Repository (Backend):** Spring Data JPA ile veritabanı işlemleri.
+4. **Service (Backend):** İş mantığının (business logic) bulunduğu katman.
+5. **Controller (Backend):** REST API endpoint'lerinin yönetildiği katman.
+6. **Mapper:** Entity ve DTO dönüşümleri.
 
-## Endpoint'ler
-- `GET /api/users`: Tüm kullanıcıları getirir.
-- `GET /api/posts`: Tüm gönderileri getirir.
-- `GET /api/courts`: Tesisleri/Kortları getirir.
-- `GET /api/clubs`: Kulüpleri getirir.
-- `GET /api/matches`: Maçları getirir.
-- `GET /api/tournaments`: Turnuvaları getirir.
-- `GET /api/seed`: Veritabanını başlangıç verileriyle doldurur.
+## Öncelikli Endpoint'ler
+Tüm frontedn veri akışları aşağıdaki REST yapılarına bağlıdır:
+- `GET /api/v1/auth/login`: JWT login için.
+- `GET /api/v1/users`: Kullanıcı işlemleri için.
+- `GET /api/v1/posts`: Gönderiler.
+- `GET /api/v1/courts`: Kortlar.
+- ... diğer domainler için benzer REST yapıları.
 
-## Performans ve Güvenlik
-- **Firestore Rules:** `firestore.rules` ile yetkilendirme kontrolü sağlanmıştır.
-- **Helmet & CORS:** Sunucu tarafında güvenlik başlıkları ve CORS yapılandırılmıştır.
-- **Lazy Loading:** Frontend tarafında veriler dinamik olarak çekilir.
+## Güvenlik
+- **Spring Security:** Tüm API endpoint'leri JWT tabanlı token ile korunmaktadır.
+- **Transactional Consistency:** PostgreSQL sayesinde veritabanı işlemleri atomik ve tutarlıdır.
+

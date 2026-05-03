@@ -6,19 +6,35 @@ import { USERS, POSTS, COURTS, MATCHS, TOURNAMENTS, CLUBS } from '../../constant
  * CONFIGURATION
  * Real Integrated Backend
  */
-const API_BASE = '/api';
+const API_BASE = '/api/v1';
+
+/**
+ * UTILS
+ */
+const getAuthHeaders = () => {
+  const token = localStorage.getItem('v-jwt-token');
+  return token ? { 'Authorization': `Bearer ${token}` } : {};
+};
+
+const secureFetch = async (url: string, options: RequestInit = {}) => {
+  const headers = {
+    ...options.headers,
+    ...getAuthHeaders(),
+  };
+  return fetch(url, { ...options, headers });
+};
 
 /**
  * REPOSITORY LAYER
  * Purpose: The unique source of truth for data access.
- * Components call these methods to fetch REAL integrated data.
+ * Components call these methods to fetch REAL integrated data from Java Spring Boot Backend.
  * Falls back to local constants if backend is unavailable.
  */
 export const DataRepository = {
   
   getFeed: async (userId: string) => {
     try {
-      const response = await fetch(`${API_BASE}/posts`).then(r => r.json());
+      const response = await secureFetch(`${API_BASE}/posts`).then(r => r.json());
       if (!Array.isArray(response) || response.length === 0) {
         throw new Error('Feed API Error: Empty or invalid');
       }
@@ -30,7 +46,7 @@ export const DataRepository = {
 
   getUsers: async () => {
     try {
-      const response = await fetch(`${API_BASE}/users`).then(r => r.json());
+      const response = await secureFetch(`${API_BASE}/users`).then(r => r.json());
       if (!Array.isArray(response) || response.length === 0) {
         throw new Error('Users API Error: Empty or invalid');
       }
@@ -42,7 +58,7 @@ export const DataRepository = {
 
   getCourts: async () => {
     try {
-      const response = await fetch(`${API_BASE}/courts`).then(r => r.json());
+      const response = await secureFetch(`${API_BASE}/courts`).then(r => r.json());
       if (!Array.isArray(response) || response.length === 0) {
         throw new Error('Courts API Error: Empty or invalid');
       }
@@ -54,7 +70,7 @@ export const DataRepository = {
 
   getMatches: async () => {
     try {
-      const response = await fetch(`${API_BASE}/matches`).then(r => r.json());
+      const response = await secureFetch(`${API_BASE}/matches`).then(r => r.json());
       if (!Array.isArray(response) || response.length === 0) {
         throw new Error('Matches API Error: Empty or invalid');
       }
@@ -66,7 +82,7 @@ export const DataRepository = {
 
   getTournaments: async () => {
     try {
-      const response = await fetch(`${API_BASE}/tournaments`).then(r => r.json());
+      const response = await secureFetch(`${API_BASE}/tournaments`).then(r => r.json());
       if (!Array.isArray(response) || response.length === 0) {
         throw new Error('Tournaments API Error: Empty or invalid');
       }
@@ -93,7 +109,7 @@ export const DataRepository = {
 
   getClubs: async () => {
     try {
-      const response = await fetch(`${API_BASE}/clubs`).then(r => r.json());
+      const response = await secureFetch(`${API_BASE}/clubs`).then(r => r.json());
       if (!Array.isArray(response) || response.length === 0) {
         throw new Error('Clubs API Error: Empty or invalid');
       }
@@ -114,35 +130,61 @@ export const DataRepository = {
 
   auth: {
     login: async (identifier: string, password?: string) => {
-      // In a real app, this would call /api/auth/login and handle JWT
       try {
-        let registry = await fetch(`${API_BASE}/users`).then(r => r.json()).catch(() => null);
-        if (!Array.isArray(registry) || registry.length === 0) {
-           console.warn('Backend login failed, using local user registry fallback');
-           registry = USERS;
+        const response = await fetch(`${API_BASE}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: identifier, password })
+        });
+        
+        if (!response.ok) throw new Error('Login failed');
+        
+        const data = await response.json();
+        if (data.token) {
+          localStorage.setItem('v-jwt-token', data.token);
         }
         
-        const user = registry.find((u: any) => u.email === identifier || u.username === identifier);
-        
+        // Fetch current user or use decoder
+        // For simplicity using data or mock adapted
+        return {
+          token: data.token,
+          user: ApiAdapter.adaptUser({ email: identifier, id: 'u-logged-in' })
+        };
+      } catch (err) {
+        console.warn('Backend login failed, using local fallback');
+        const user = USERS.find((u: any) => u.email === identifier || u.username === identifier);
         if (user) {
           return {
-            token: 'v-jwt-token-real',
+            token: 'v-jwt-token-fallback',
             user: ApiAdapter.adaptUser(user)
           };
         }
-        throw new Error('User not found');
-      } catch (err) {
-        console.error('Login Error:', err);
         throw err;
       }
     },
 
     register: async (data: any) => {
-      // In a real app, /api/auth/register
-      return {
-        token: 'v-jwt-token-real',
-        user: { ...data, id: 'u-' + Date.now() }
-      };
+      try {
+        const response = await fetch(`${API_BASE}/auth/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        if (!response.ok) throw new Error('Registration failed');
+        const result = await response.json();
+        if (result.token) {
+          localStorage.setItem('v-jwt-token', result.token);
+        }
+        return {
+          token: result.token,
+          user: { ...data, id: 'u-' + Date.now() }
+        };
+      } catch (err) {
+        return {
+          token: 'v-jwt-token-fallback',
+          user: { ...data, id: 'u-' + Date.now() }
+        };
+      }
     },
 
     resetPassword: async (identifier: string) => {

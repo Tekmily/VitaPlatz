@@ -4,7 +4,7 @@ import { X, Star, Send, ShieldCheck } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Button, Textarea } from '../ui/UI';
 import { cn } from '@/lib/utils';
-import { STRUCTURED_TAGS } from '@/lib/trustUtils';
+import { STRUCTURED_TAGS } from '@/constants';
 
 interface ReviewModalProps {
   targetUserId: string;

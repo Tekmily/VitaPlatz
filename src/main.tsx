@@ -7,7 +7,6 @@ import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import App from './App.tsx';
 import './index.css';
-import { IntegritySystem } from './lib/integrity';
 
 /**
  * APPLICATION ENTRY POINT
@@ -30,10 +29,6 @@ HTMLVideoElement.prototype.play = function() {
   }
   return promise;
 };
-
-// 1. Initialize core integrity check before rendering anything
-// This ensures the environment is valid and hasn't been tampered with.
-IntegritySystem.validate();
 
 // 2. Initialize React Query Client
 // Used for data fetching, caching, and state synchronization with the backend.
