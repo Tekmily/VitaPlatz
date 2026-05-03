@@ -278,9 +278,9 @@ export const Sidebar: React.FC = () => {
             "nav-glass border border-text-sidebar/10 flex cursor-pointer hover:bg-text-sidebar/5 transition-all group overflow-hidden relative",
             isSidebarCollapsed ? "flex-col justify-center items-center rounded-2xl p-2" : "items-center gap-3 p-3 rounded-2xl"
           )} 
-          onClick={() => openProfile(currentUser.id)}
+          onClick={() => currentUser && openProfile(currentUser.id)}
         >
-          <Avatar src={currentUser.avatar} size="md" cut={isSidebarCollapsed} />
+          <Avatar src={currentUser?.avatar} size="md" cut={isSidebarCollapsed} />
           
           {!isSidebarCollapsed && (
             <motion.div 
@@ -289,7 +289,7 @@ export const Sidebar: React.FC = () => {
               className="flex flex-col flex-1 min-w-0"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-bold truncate">{currentUser.name}</span>
+                <span className="text-sm font-bold truncate">{currentUser?.name || 'Kullanıcı'}</span>
               </div>
               <button 
                 onClick={(e) => { e.stopPropagation(); setActiveTab('payment'); }}
@@ -297,13 +297,13 @@ export const Sidebar: React.FC = () => {
                 style={{ color: accentColor }}
               >
                 <CreditCard size={10} />
-                {currentUser.VtCoinBalance} VtCoin
+                {currentUser?.VtCoinBalance || 0} Sanal Para
               </button>
             </motion.div>
           )}
 
           <button 
-            onClick={(e) => { e.stopPropagation(); logout(); }}
+            onClick={(e) => { e.stopPropagation(); currentUser && logout(); }}
             className={cn(
               "w-[30px] h-[30px] cut-corner flex items-center justify-center bg-red-500/20 text-red-500 hover:bg-red-500 hover:text-white transition-all",
               isSidebarCollapsed ? "mt-2" : "ml-auto"
@@ -483,14 +483,14 @@ export const BottomNav: React.FC = () => {
         {/* Separator and Profile Button */}
         <div className="flex items-center gap-2 border-l border-text-sidebar/20 pl-2">
           <button 
-            onClick={() => openProfile(currentUser.id)}
+            onClick={() => currentUser && openProfile(currentUser.id)}
             className={cn(
               "w-[50px] h-[50px] cut-corner border-2 shrink-0 transition-all flex items-center justify-center overflow-hidden hover:scale-110 active:scale-95",
-              activeProfileId === currentUser.id ? "shadow-lg" : "border-text-sidebar/10"
+              activeProfileId === currentUser?.id ? "shadow-lg" : "border-text-sidebar/10"
             )}
-            style={activeProfileId === currentUser.id ? { borderColor: accentColor, boxShadow: `0 0 20px ${accentColor}66` } : {}}
+            style={activeProfileId === currentUser?.id ? { borderColor: accentColor, boxShadow: `0 0 20px ${accentColor}66` } : {}}
           >
-            <Avatar src={currentUser.avatar} size="md" cut={true} />
+            <Avatar src={currentUser?.avatar} size="md" cut={true} />
           </button>
         </div>
         

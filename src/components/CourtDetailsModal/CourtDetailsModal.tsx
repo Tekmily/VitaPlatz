@@ -126,12 +126,12 @@ const PositionPopover: React.FC<{
   
   const selectedUserIds = selectedPositions.map(p => p.userId);
   
-  const friends = users.filter(u => 
-    u.id !== currentUser.id && 
+  const friends = (users || []).filter(u => 
+    u.id !== currentUser?.id && 
     (u.name.toLowerCase().includes(search.toLowerCase()) || u.username.toLowerCase().includes(search.toLowerCase())) &&
     (!selectedUserIds.includes(u.id) || u.id === currentSelection)
   );
-  const mateGroups = currentUser.mateGroups || [];
+  const mateGroups = currentUser?.mateGroups || [];
 
   const getPositionSuitability = (user: any, pos: string) => {
     if (!user.scoutStats) return 0;
@@ -184,14 +184,14 @@ const PositionPopover: React.FC<{
 
           {tab === 'me' && (
             <button 
-              disabled={selectedUserIds.includes(currentUser.id) && currentSelection !== currentUser.id}
-              onClick={() => onSelect(currentUser.id)}
+              disabled={selectedUserIds.includes(currentUser?.id) && currentSelection !== currentUser?.id}
+              onClick={() => onSelect(currentUser?.id)}
               className={cn(
                 "w-full flex items-center gap-2 p-2 rounded-xl bg-text-primary/5 hover:bg-text-primary/10 border border-text-primary/10 transition-all text-left group shadow-sm",
-                selectedUserIds.includes(currentUser.id) && currentSelection !== currentUser.id && "opacity-50 grayscale cursor-not-allowed"
+                selectedUserIds.includes(currentUser?.id) && currentSelection !== currentUser?.id && "opacity-50 grayscale cursor-not-allowed"
               )}
             >
-              <img src={currentUser.avatar} className="w-8 h-8 rounded-full border-2 transition-all" style={{ borderColor: `${accentColor}33` }} />
+              <img src={currentUser?.avatar} className="w-8 h-8 rounded-full border-2 transition-all" style={{ borderColor: `${accentColor}33` }} />
               <div>
                 <div className="text-[10px] font-black text-text-primary uppercase tracking-tight">Kendim İçin Seç</div>
                 <div className="text-[7px] text-text-primary/50 uppercase font-black tracking-tighter">Pozisyonu sen dolduracaksın</div>
@@ -334,11 +334,11 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
   const [mode, setMode] = useState<'details' | 'booking' | 'invite' | 'view'>(initialMode === 'view' ? 'details' : initialMode);
   
   const restrictedRoles = ['Commentator', 'Journalist', 'Photographer', 'Referee', 'Scout', 'Doctor', 'Physiotherapist', 'Nutritionist'];
-  const canBook = !restrictedRoles.includes(currentUser.appRole as string);
+  const canBook = !restrictedRoles.includes(currentUser?.appRole as string);
 
   const handleStartBooking = () => {
     if (!canBook) {
-      showToast(`${currentUser.appRole} rolündeyken saha kiralama işlemi yapamazsınız.`);
+      showToast(`${currentUser?.appRole} rolündeyken saha kiralama işlemi yapamazsınız.`);
       return;
     }
     setMode('booking');
@@ -410,8 +410,8 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
 
     const review: Review = {
       id: Math.random().toString(36).substr(2, 9),
-      userName: currentUser.name,
-      userAvatar: currentUser.avatar,
+      userName: currentUser?.name || 'user',
+      userAvatar: currentUser?.avatar || '',
       rating: newRating,
       comment: newComment,
       date: 'Şimdi',
@@ -521,7 +521,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
         id: Math.random().toString(36).substr(2, 9),
         courtId: court.id,
         userId: p.userId,
-        bookedByUserId: currentUser.id,
+        bookedByUserId: currentUser?.id || '',
         date: dateStr,
         time: selectedTime,
         position: p.pos,
@@ -1264,10 +1264,10 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                     <div className="flex flex-wrap gap-2">
                       {selectedPositions.length > 0 ? (
                         selectedPositions.map(p => {
-                          const user = users.find(u => u.id === p.userId) || currentUser;
+                          const user = (users || []).find(u => u.id === p.userId) || currentUser;
                           return (
                             <div key={p.pos} className="bg-white/10 px-2 py-1 rounded-lg flex items-center gap-1.5 border border-white/10">
-                              <img src={user.avatar} className="w-4 h-4 rounded-full" />
+                              <img src={user?.avatar} className="w-4 h-4 rounded-full" />
                               <span className="text-[9px] font-bold uppercase">{p.pos}</span>
                             </div>
                           );

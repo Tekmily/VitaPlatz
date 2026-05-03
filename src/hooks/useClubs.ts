@@ -11,7 +11,7 @@ export const useClubs = () => {
     setLoading(true);
     try {
       const response = await clubRepository.getClubs();
-      setData(response.data as any[]);
+      setData(response as any[]);
     } catch (err) {
       setError(err);
     } finally {

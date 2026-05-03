@@ -1,0 +1,133 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Platform user profile and data",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "username": { "type": "string" },
+        "email": { "type": "string" },
+        "avatar": { "type": "string" },
+        "location": { "type": "string" },
+        "bio": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "admin", "owner", "superadmin", "facility_manager", "event_manager", "sponsor"] },
+        "appRole": { "type": "string" },
+        "membershipTier": { "type": "string", "enum": ["Standart", "Profesyonel", "Elit"] },
+        "VtCoinBalance": { "type": "number" },
+        "xp": { "type": "number" },
+        "rank": { "type": "string" },
+        "level": { "type": "string" },
+        "branch": { "type": "string" },
+        "isVerified": { "type": "boolean" },
+        "followers": { "type": "array", "items": { "type": "string" } },
+        "following": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "username"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "Feed post or reel",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "authorId": { "type": "string" },
+        "content": { "type": "string" },
+        "media": { "type": "string" },
+        "mediaType": { "type": "string", "enum": ["image", "video"] },
+        "type": { "type": "string", "enum": ["post", "reel", "longVideo"] },
+        "likes": { "type": "number" },
+        "comments": { "type": "number" },
+        "shares": { "type": "number" },
+        "views": { "type": "number" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "authorId", "content", "timestamp"]
+    },
+    "Club": {
+      "title": "Club",
+      "description": "Sports club entity",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "logo": { "type": "string" },
+        "branch": { "type": "string" },
+        "members": { "type": "number" },
+        "isVerified": { "type": "boolean" },
+        "chemistryScore": { "type": "number" }
+      },
+      "required": ["id", "name"]
+    },
+    "Court": {
+      "title": "Court",
+      "description": "Sports facility or court",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "location": { "type": "string" },
+        "sport": { "type": "string" },
+        "price": { "type": "number" },
+        "rating": { "type": "number" },
+        "image": { "type": "string" }
+      },
+      "required": ["id", "name", "location"]
+    },
+    "Match": {
+      "title": "Match",
+      "description": "Sport match event",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "sport": { "type": "string" },
+        "status": { "type": "string", "enum": ["upcoming", "live", "finished"] },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "teamA": { "type": "object" },
+        "teamB": { "type": "object" }
+      },
+      "required": ["id", "sport", "status", "timestamp"]
+    },
+    "Tournament": {
+      "title": "Tournament",
+      "description": "Tournament event",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "sport": { "type": "string" },
+        "status": { "type": "string", "enum": ["upcoming", "ongoing", "finished"] },
+        "image": { "type": "string" }
+      },
+      "required": ["id", "name", "sport", "status"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "/posts/{postId}": {
+      "schema": "Post",
+      "description": "Feed content"
+    },
+    "/clubs/{clubId}": {
+      "schema": "Club",
+      "description": "Sports clubs"
+    },
+    "/courts/{courtId}": {
+      "schema": "Court",
+      "description": "Facilities and courts"
+    },
+    "/matches/{matchId}": {
+      "schema": "Match",
+      "description": "Match records"
+    },
+    "/tournaments/{tournamentId}": {
+      "schema": "Tournament",
+      "description": "Tournament events"
+    }
+  }
+}

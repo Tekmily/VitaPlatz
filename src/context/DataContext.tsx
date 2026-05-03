@@ -82,22 +82,22 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const getVideo = async (query: string) => {
     const res = await mediaRepository.getVideos(query);
-    return res.length > 0 ? res[0].videoUrl : null;
+    return res.length > 0 ? res[0].url : null;
   };
 
   const getShortVideo = async (query: string) => {
     const res = await mediaRepository.getVideos(query);
-    return res.length > 0 ? res[0].videoUrl : null;
+    return res.length > 0 ? res[0].url : null;
   };
 
-  const getImage = async (query: string) => {
+  const getImage = async (query: string): Promise<string | null> => {
     const res = await mediaRepository.getImages(query, 1);
-    return res.length > 0 ? res[0] : null;
+    return res.length > 0 ? res[0].url : null;
   };
 
-  const getTeamLogo = async (teamName: string) => {
+  const getTeamLogo = async (teamName: string): Promise<string | null> => {
     const res = await mediaRepository.getImages(teamName, 1);
-    return res.length > 0 ? res[0] : null;
+    return res.length > 0 ? res[0].url : null;
   };
 
   const hydrateMedia = useCallback(async (data: any[], type: 'post' | 'court' | 'match' | 'tournament' | 'sport', targetUsers?: User[]) => {

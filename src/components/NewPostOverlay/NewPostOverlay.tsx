@@ -118,7 +118,7 @@ export const NewPostOverlay: React.FC = () => {
           showToast('AI senin için en uygun videoyu buldu! 🤖');
         }
       } else {
-        const url = await getImage(`${currentUser.branch} ${content}`);
+        const url = await getImage(`${currentUser?.branch || 'sports'} ${content}`);
         if (url) {
           setSelectedMedia(url);
           setContentType('photo');
@@ -142,7 +142,7 @@ export const NewPostOverlay: React.FC = () => {
     const isReel = contentType === 'video';
     const newPost: Post = {
       id: `post-${Date.now()}`,
-      authorId: currentUser.id,
+      authorId: currentUser?.id || '1',
       type: showPollEditor ? 'poll' : (isReel ? 'reel' : (contentType === 'longVideo' ? 'longVideo' : 'post')),
       visibility: 'public',
       content: content,
@@ -240,7 +240,7 @@ export const NewPostOverlay: React.FC = () => {
                 </AnimatePresence>
 
                 <div className="flex items-center gap-3 mb-4">
-                  <Avatar src={currentUser.avatar} size="sm" />
+                  <Avatar src={currentUser?.avatar} size="sm" />
                   <span className="text-xs font-bold text-white/60">{currentUser.username}</span>
                   <div className="ml-auto flex items-center gap-1.5 text-[8px] font-black text-lime-primary uppercase tracking-widest bg-lime-primary/10 px-2 py-1 rounded-full border border-lime-primary/20">
                     <ShieldCheck size={10} /> Orijinal İçerik

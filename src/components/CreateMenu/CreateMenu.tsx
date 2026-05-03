@@ -62,7 +62,7 @@ export const CreateMenu: React.FC = () => {
     },
     { 
       id: 'ai-scout', 
-      label: 'AI Scout\'a Sor', 
+      label: 'Sanal Koç\'a Sor', 
       icon: Brain, 
       color: 'bg-lime-primary', 
       desc: 'Yapay zeka ile analiz yap',

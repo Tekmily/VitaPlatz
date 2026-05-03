@@ -21,9 +21,9 @@ export const MediaPanel: React.FC = () => {
   ]);
 
   // Role Checks
-  const isCommentator = currentUser.appRole === 'Commentator';
-  const isJournalist = currentUser.appRole === 'Journalist';
-  const isPhotographer = currentUser.appRole === 'Photographer';
+  const isCommentator = currentUser?.appRole === 'Commentator';
+  const isJournalist = currentUser?.appRole === 'Journalist';
+  const isPhotographer = currentUser?.appRole === 'Photographer';
 
   const getMenus = () => {
     const base = [
@@ -378,20 +378,27 @@ export const MediaPanel: React.FC = () => {
         <div className="w-80 border-l border-white/10 p-6 flex flex-col relative z-[60]">
            <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40 mb-6 font-display">Live Fan Chat</h4>
            <div className="flex-1 space-y-4 overflow-y-auto no-scrollbar pb-20">
-              {[1,2,3,4].map(i => (
-                <motion.div 
-                  initial={{ x: 20, opacity: 0 }}
-                  animate={{ x: 0, opacity: 1 }}
-                  key={i} 
-                  className="flex gap-3 group"
-                >
-                   <Avatar src={users[i % users.length].avatar} size="xs" />
-                   <div className="flex-1 p-3 bg-white/5 rounded-2xl rounded-tl-none border border-white/5 group-hover:border-blue-500/20 transition-all">
-                      <div className="text-[9px] font-bold text-white/40 mb-1">@{users[i % users.length].username}</div>
-                      <div className="text-[10px] font-medium leading-relaxed">This match is insane! Commentary is fire tonight {i % 2 === 0 ? '🔥' : '⚽'}</div>
-                   </div>
-                </motion.div>
-              ))}
+              {[1,2,3,4].map(i => {
+                const userIndex = users.length > 0 ? (i % users.length) : null;
+                const fanUser = userIndex !== null ? users[userIndex] : null;
+
+                if (!fanUser) return null;
+
+                return (
+                  <motion.div 
+                    initial={{ x: 20, opacity: 0 }}
+                    animate={{ x: 0, opacity: 1 }}
+                    key={i} 
+                    className="flex gap-3 group"
+                  >
+                     <Avatar src={fanUser.avatar} size="xs" />
+                     <div className="flex-1 p-3 bg-white/5 rounded-2xl rounded-tl-none border border-white/5 group-hover:border-blue-500/20 transition-all">
+                        <div className="text-[9px] font-bold text-white/40 mb-1">@{fanUser.username}</div>
+                        <div className="text-[10px] font-medium leading-relaxed">This match is insane! Commentary is fire tonight {i % 2 === 0 ? '🔥' : '⚽'}</div>
+                     </div>
+                  </motion.div>
+                );
+              })}
            </div>
            
            {/* Reaction Alert Notification */}
@@ -479,10 +486,10 @@ export const MediaPanel: React.FC = () => {
         <div className="p-6 mt-auto">
           <div className="p-4 rounded-3xl bg-white/5 border border-white/5 mb-4 group hover:border-white/20 transition-all">
             <div className="flex items-center gap-3">
-              <Avatar src={currentUser.avatar} size="sm" />
+              <Avatar src={currentUser?.avatar} size="sm" />
               <div className="flex-1 min-w-0">
-                <p className="text-xs font-black uppercase tracking-widest truncate">{currentUser.name}</p>
-                <p className="text-[9px] font-bold text-text-primary/40 uppercase tracking-widest truncate">{currentUser.appRole}</p>
+                <p className="text-xs font-black uppercase tracking-widest truncate">{currentUser?.name}</p>
+                <p className="text-[9px] font-bold text-text-primary/40 uppercase tracking-widest truncate">{currentUser?.appRole}</p>
               </div>
             </div>
           </div>

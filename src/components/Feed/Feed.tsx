@@ -583,7 +583,7 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
                   <Trophy size={10} /> MVP
                 </div>
               )}
-              {user.id !== currentUser.id && (
+              {user.id !== currentUser?.id && (
                 <Button 
                   onClick={(e) => { e.stopPropagation(); handleFollow(); }}
                   variant="glass"

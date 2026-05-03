@@ -3,8 +3,8 @@
  * Kullanıcıların VtCoin bakiyelerini yönettiği, bakiye yükleme (Top-Up) ve çekme (Withdraw) işlemlerini yaptığı cüzdan bileşeni.
  *
  * WHY:
- * Platform içi harcamalar (tesis kiralama, etkinliklere katılma) için platform para birimi olan
- * VtCoin'in yönetilmesini sağlar. Ayrıca işlem geçmişini gösterir.
+ * Platform içi harcamalar (tesis kiralama, etkinliklere katılma) için sanal para birimi olan
+ * Sanal Para'nın yönetilmesini sağlar. Ayrıca işlem geçmişini gösterir.
  *
  * HOW:
  * - `currentUser.VtCoinBalance` ve `currentUser.transactions` verilerini kullanır.
@@ -187,7 +187,7 @@ export const Payment: React.FC = () => {
         setTopUpAmount(null);
         setCardDetails({ number: "", expiry: "", cvv: "" });
         showToast(
-          `${topUpAmount} VtCoin hesabınıza güvenli bir şekilde yüklendi!`,
+          `${topUpAmount} Sanal Para hesabınıza güvenli bir şekilde yüklendi!`,
         );
       } else {
         showToast(result.error || "İşlem başarısız oldu.");
@@ -270,7 +270,7 @@ export const Payment: React.FC = () => {
         setWithdrawAmount(null);
         setWithdrawCardDetails({ number: "", expiry: "", cvv: "" });
         showToast(
-          `${withdrawAmount} VtCoin banka hesabınıza güvenli bir şekilde aktarıldı!`,
+          `${withdrawAmount} Sanal Para banka hesabınıza güvenli bir şekilde aktarıldı!`,
         );
       } else {
         showToast(result.error || "İşlem başarısız oldu.");

@@ -8,7 +8,7 @@ import { SponsorPanel } from './Sponsor/SponsorPanel';
 export const BusinessAdminPanel: React.FC = () => {
   const { currentUser } = useAppContext();
 
-  switch (currentUser.appRole) {
+  switch (currentUser?.appRole) {
     case 'ClubManager':
       return <ClubManagerPanel />;
     case 'FacilityManager':

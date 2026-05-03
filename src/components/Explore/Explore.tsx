@@ -268,8 +268,8 @@ export const Explore: React.FC = () => {
               
               <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/90 via-black/40 to-transparent flex flex-col justify-end">
                 <div className="flex items-center gap-2 mb-2">
-                  <Avatar src={user.avatar} size="xs" />
-                  <span className="text-[10px] font-bold text-white drop-shadow-md truncate">{user.name}</span>
+                  <Avatar src={user?.avatar} size="xs" />
+                  <span className="text-[10px] font-bold text-white drop-shadow-md truncate">{user?.name}</span>
                 </div>
                 <h3 className="text-white font-black text-sm uppercase tracking-wider mb-2 drop-shadow-md line-clamp-1">{post.hashtags.length > 0 ? `#${post.hashtags[0]}` : 'Feed'}</h3>
                 <div className="flex items-center gap-4 text-white/90">
@@ -348,7 +348,7 @@ export const Explore: React.FC = () => {
                     <div className="flex items-center gap-3">
                       <Avatar src={userMap[selectedContent.authorId]?.avatar || undefined} size="md" />
                       <div>
-                        <div className="font-bold text-sm text-text-primary uppercase tracking-wider">{userMap[selectedContent.authorId]?.name}</div>
+                        <div className="font-bold text-sm text-text-primary uppercase tracking-wider">{userMap[selectedContent.authorId]?.name || 'Kullanıcı'}</div>
                         <div className="text-[10px] text-text-primary/60">{new Date(selectedContent.timestamp).toLocaleString()}</div>
                       </div>
                     </div>

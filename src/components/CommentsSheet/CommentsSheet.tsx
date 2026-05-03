@@ -78,7 +78,7 @@ export const CommentsSheet: React.FC = () => {
     if (!replyInput.trim()) return;
     setComments(prev => prev.map(c => c.id === commentId ? { 
       ...c, 
-      replies: [...c.replies, { id: Date.now(), user: currentUser.username, text: replyInput, time: 'Just now' }] 
+      replies: [...c.replies, { id: Date.now(), user: currentUser?.username || 'user', text: replyInput, time: 'Just now' }] 
     } : c));
     setReplyInput('');
     setReplyingTo(null);
@@ -89,7 +89,7 @@ export const CommentsSheet: React.FC = () => {
     if (!input.trim()) return;
     setComments([{ 
       id: Date.now(), 
-      user: currentUser.username, 
+      user: currentUser?.username || 'user', 
       text: input, 
       time: 'Just now', 
       timestamp: Date.now(),
@@ -264,7 +264,7 @@ export const CommentsSheet: React.FC = () => {
 
         <div className="p-4 border-t border-text-primary/10 bg-bg-primary pb-safe">
           <form onSubmit={handleSend} className="flex gap-2">
-            <Avatar src={currentUser.avatar} size="sm" />
+            <Avatar src={currentUser?.avatar} size="sm" />
             <input
               type="text"
               value={input}

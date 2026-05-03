@@ -15,10 +15,10 @@ export const ExpertPanel: React.FC = () => {
   const { currentUser, logout, users, matches, clubs } = useAppContext();
   const [activeMenu, setActiveMenu] = useState('dashboard');
 
-  const isScout = currentUser.appRole === 'Scout';
-  const isReferee = currentUser.appRole === 'Referee';
-  const isCoach = currentUser.appRole === 'Coach';
-  const isHealth = ['Doctor', 'Physiotherapist', 'Nutritionist'].includes(currentUser.appRole as string);
+  const isScout = currentUser?.appRole === 'Scout';
+  const isReferee = currentUser?.appRole === 'Referee';
+  const isCoach = currentUser?.appRole === 'Coach';
+  const isHealth = ['Doctor', 'Physiotherapist', 'Nutritionist'].includes(currentUser?.appRole as string);
 
   const getMenus = () => {
     const base = [{ id: 'dashboard', label: 'Command Center', icon: <Activity size={18} /> }];
@@ -356,10 +356,10 @@ export const ExpertPanel: React.FC = () => {
         <div className="p-6">
           <div className="p-4 rounded-3xl bg-white/5 border border-white/5 mb-4">
             <div className="flex items-center gap-3">
-              <Avatar src={currentUser.avatar} size="sm" />
+              <Avatar src={currentUser?.avatar} size="sm" />
               <div className="flex-1 min-w-0">
-                <p className="text-xs font-black uppercase tracking-widest truncate">{currentUser.name}</p>
-                <p className="text-[9px] font-bold text-white/30 uppercase truncate">{currentUser.appRole}</p>
+                <p className="text-xs font-black uppercase tracking-widest truncate">{currentUser?.name}</p>
+                <p className="text-[9px] font-bold text-white/30 uppercase truncate">{currentUser?.appRole}</p>
               </div>
             </div>
           </div>

@@ -37,14 +37,15 @@ const AppContent: React.FC = () => {
   const { 
     isAuthenticated,
     currentUser,
-    isAppLoading
+    isAppLoading: isAuthLoading
   } = useAuth();
 
   const {
     users,
     clubs,
     matches,
-    courts
+    courts,
+    isAppLoading: isDataLoading
   } = useData();
 
   const {
@@ -76,7 +77,7 @@ const AppContent: React.FC = () => {
     closeOverlays();
   }, [activeTab, isAuthenticated, closeOverlays]);
 
-  if (isAppLoading) return <LoadingScreen />;
+  if (isAuthLoading || isDataLoading) return <LoadingScreen />;
   if (!isAuthenticated) return <AuthPage />;
 
   // Dedicated Admin Panels

@@ -106,8 +106,8 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
   const [showHistoryModal, setShowHistoryModal] = React.useState(false);
   const [showReviewModal, setShowReviewModal] = React.useState(false);
 
-  const isFollowing = currentUser.following?.includes(user?.id);
-  const isOwnProfile = currentUser.id === user?.id;
+  const isFollowing = currentUser?.following?.includes(user?.id);
+  const isOwnProfile = currentUser?.id === user?.id;
   const displayUser = isOwnProfile ? currentUser : user;
   const isManagementVisible = isOwnProfile && (displayUser.role === 'admin' || displayUser.role === 'owner');
   
@@ -830,7 +830,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                     style={activeTab === 'matchmaker' ? { color: accentColor, borderColor: accentColor } : {}}
                     onClick={() => { setActiveTab('matchmaker' as any); }}
                   >
-                    AI Matchmaker
+                    Sanal Eşleştirici
                   </button>
                   <button 
                     className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'settings' ? "border-current" : "border-transparent text-text-primary/40")}
@@ -867,8 +867,8 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                       <Brain size={24} />
                     </div>
                     <div>
-                      <h3 className="font-black uppercase tracking-widest italic text-lg leading-none">Quantum Matchmaking</h3>
-                      <p className="text-[9px] text-lime-primary/60 font-black uppercase tracking-[0.2em] mt-1">AI-Powered Neural Network Coupling</p>
+                      <h3 className="font-black uppercase tracking-widest italic text-lg leading-none">Sanal Eşleştirici</h3>
+                      <p className="text-[9px] text-lime-primary/60 font-black uppercase tracking-[0.2em] mt-1">Sanal Koç Destekli Neural Network</p>
                     </div>
                   </div>
                   
@@ -1006,7 +1006,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                 </div>
                 <div className="flex flex-col items-center gap-4 text-center max-w-xs">
                   <h3 className="font-black italic uppercase tracking-widest text-xl">Senin Dijital Kimliğin</h3>
-                  <p className="text-xs text-text-primary/60">Bu kart senin sahadaki performansını ve yeteneklerini temsil eder. Maçlar kazandıkça ve AI Scout analizleri yaptıkça gelişir.</p>
+                  <p className="text-xs text-text-primary/60">Bu kart senin sahadaki performansını ve yeteneklerini temsil eder. Maçlar kazandıkça ve Sanal Koç analizleri yaptıkça gelişir.</p>
                   <div className="flex gap-2 w-full">
                     <Button variant="primary" className="flex-1 gap-2" onClick={() => showToast('Kart indiriliyor... 📥')}>
                       <Download size={16} /> İndir

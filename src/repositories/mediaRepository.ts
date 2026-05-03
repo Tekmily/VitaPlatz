@@ -1,5 +1,5 @@
 // src/repositories/mediaRepository.ts
-import { mediaExternalApi } from '@/backend/externalApis/mediaExternalApi';
+import { mediaExternalApi } from '@/utils/mediaUtils';
 
 export const mediaRepository = {
   getVideos: async (query: string) => await mediaExternalApi.getVideos(query),

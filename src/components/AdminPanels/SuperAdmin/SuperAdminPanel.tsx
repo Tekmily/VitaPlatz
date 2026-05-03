@@ -82,9 +82,9 @@ export const SuperAdminPanel: React.FC = () => {
 
         <div className="p-4 border-t border-white/5 bg-black/50">
           <div className="hidden lg:flex items-center gap-3 mb-6 p-3 rounded-2xl bg-white/5 border border-white/5">
-            <Avatar src={currentUser.avatar} size="sm" cut={false} className="border border-white/10" />
+            <Avatar src={currentUser?.avatar} size="sm" cut={false} className="border border-white/10" />
             <div className="flex-1 min-w-0">
-              <p className="text-[10px] font-black text-white truncate uppercase tracking-tighter">{currentUser.name}</p>
+              <p className="text-[10px] font-black text-white truncate uppercase tracking-tighter">{currentUser?.name || 'Admin'}</p>
               <p className="text-[9px] font-bold text-white/30 truncate">SYSOPS-ADMIN</p>
             </div>
           </div>
@@ -144,7 +144,7 @@ export const SuperAdminPanel: React.FC = () => {
                <Bell size={18} className="text-white/40 group-hover:text-white transition-colors" />
                <div className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full border-2 border-black" />
             </button>
-            <Avatar src={currentUser.avatar} size="sm" cut={false} className="border-2 border-red-500/50" />
+            <Avatar src={currentUser?.avatar} size="sm" cut={false} className="border-2 border-red-500/50" />
           </div>
         </header>
 
@@ -239,7 +239,7 @@ export const SuperAdminPanel: React.FC = () => {
                               <div className="text-green-500/80">[12:04:15] <span className="text-white">CORE:</span> Memory leak prevented in Sector-B4. Sanitizing...</div>
                               <div className="text-blue-500/80">[12:04:18] <span className="text-white">AUTH:</span> MFA challenge bypassed for Trusted Root: @admin_yt. </div>
                               <div className="text-yellow-500/80">[12:04:22] <span className="text-white">DB:</span> Optimizing 12,400 user shards for low-latency retrieval.</div>
-                              <div className="text-purple-500/80">[12:04:30] <span className="text-white">AI:</span> Neural Agent "Platz-Coach" successfully calculated match prediction with 92% confidence.</div>
+                              <div className="text-purple-500/80">[12:04:30] <span className="text-white">SYSTEM:</span> Sanal Koç birimi maç tahminini %92 doğrulukla hesapladı.</div>
                               <div className="text-green-500/80">[12:04:35] <span className="text-white">SOCKET:</span> 4.8K new connections established from Istanbul Sector.</div>
                               <div className="text-white/20 animate-pulse">_ await next system interrupt...</div>
                            </div>

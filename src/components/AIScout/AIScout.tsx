@@ -1,14 +1,14 @@
 /**
  * PURPOSE:
- * Yapay zeka destekli performans analizi, AI rehberlik ve istatistiksel verileri sunan bileşen.
+ * Yapay zeka destekli performans analizi, sanal rehberlik ve istatistiksel verileri sunan bileşen.
  * 
  * WHY:
  * Kullanıcıların spor performanslarını detaylı grafiklerle (Radar, Bar, Line chart) incelemesini,
- * AI Antrenör'den sesli/yazılı taktikler almasını ve gelişimlerini takip etmesini sağlar.
+ * Sanal Koç'tan sesli/yazılı taktikler almasını ve gelişimlerini takip etmesini sağlar.
  * 
  * HOW:
  * - `recharts` kütüphanesi ile performans verilerini (radarData, performanceData) görselleştirir.
- * - `SpeechSynthesisUtterance` API'sini kullanarak AI Antrenör'ün (AI Coach) sesli geri bildirim vermesini sağlar.
+ * - `SpeechSynthesisUtterance` API'sini kullanarak Sanal Koç'un (Virtual Coach) sesli geri bildirim vermesini sağlar.
  * - Kamera izni (`permissions.camera`) gerektirir, izin yoksa uyarı (`PermissionWarning`) gösterir.
  * - Kullanıcının branşına ve seviyesine göre analizleri filtreleme arayüzü sunar.
  * 
@@ -106,7 +106,7 @@ const PermissionWarning: React.FC<{ type: 'location' | 'camera' | 'notifications
  * AI Scout sekmesinin ana içeriğini oluşturan bileşen.
  * 
  * HOW:
- * - `isCoachActive` state'i ile AI Antrenör'ün durumunu yönetir ve `setInterval` ile rastgele ipuçları üretir.
+ * - `isVirtualCoachActive` state'i ile Sanal Koç'un durumunu yönetir ve `setInterval` ile rastgele ipuçları üretir.
  * - `chatMessages` state'i ile AI asistan ile yapılan sohbet geçmişini tutar.
  * - Recharts kütüphanesi ile radar ve çizgi (line) grafiklerini render eder.
  * - İndirme, karşılaştırma ve video yükleme gibi işlemler için modal'ları yönetir.
@@ -119,7 +119,7 @@ export const AIScoutContent: React.FC = () => {
   const isPro = currentUser?.membershipTier === 'Profesyonel' || currentUser?.membershipTier === 'Elit';
   const isElite = currentUser?.membershipTier === 'Elit';
 
-  // AI Antrenör State
+  // Sanal Koç State
   const [isCoachActive, setIsCoachActive] = React.useState(false);
   const [isCoachMuted, setIsCoachMuted] = React.useState(false);
   const [currentCoachTip, setCurrentCoachTip] = React.useState("");
@@ -286,12 +286,12 @@ export const AIScoutContent: React.FC = () => {
             variant={isCoachActive ? 'primary' : 'outline'} 
             onClick={() => {
               setIsCoachActive(!isCoachActive);
-              if (!isCoachActive) showToast('AI Antrenör aktif! 🎧');
+              if (!isCoachActive) showToast('Sanal Koç aktif! 🎧');
             }}
             className={cn("flex-1 md:flex-none gap-2", isCoachActive && "bg-lime-primary text-black")}
           >
             <Brain size={16} />
-            {isCoachActive ? 'Antrenör Aktif' : 'AI Antrenör'}
+            {isCoachActive ? 'Koç Aktif' : 'Sanal Koç'}
           </Button>
           <Button 
             variant={isCompareMode ? 'primary' : 'outline'} 
@@ -318,7 +318,7 @@ export const AIScoutContent: React.FC = () => {
         </div>
       </div>
 
-      {/* AI Antrenör Canlı Panel */}
+      {/* Sanal Koç Canlı Panel */}
       <AnimatePresence>
         {isCoachActive && (
           <motion.div 
@@ -343,7 +343,7 @@ export const AIScoutContent: React.FC = () => {
                     )}
                   </div>
                   <div>
-                    <h4 className="text-xs font-black uppercase tracking-widest">AI Antrenör Canlı Analiz</h4>
+                    <h4 className="text-xs font-black uppercase tracking-widest">Sanal Koç Canlı Analiz</h4>
                     <div className="flex items-center gap-1.5">
                       <div className="w-1.5 h-1.5 bg-lime-primary rounded-full animate-pulse" />
                       <span className="text-[10px] text-lime-primary font-bold uppercase tracking-tighter">Aktif Dinlemede</span>
@@ -479,7 +479,7 @@ export const AIScoutContent: React.FC = () => {
         {permissions.camera === 'denied' && (
           <PermissionWarning 
             type="camera" 
-            message="AI Scout analizleri ve AI Antrenör özelliği için kamera izni gereklidir." 
+            message="AI Scout analizleri ve Sanal Koç özelliği için kamera izni gereklidir." 
           />
         )}
         <div>
@@ -536,7 +536,7 @@ export const AIScoutContent: React.FC = () => {
         <div>
           <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
             <Brain size={18} className="text-lime-primary" />
-            AI Scout'a Soru Sor
+            Sanal Koç'a Soru Sor
           </h3>
           <div className="central-card !p-5 space-y-4">
             <div className="flex justify-between items-center">
