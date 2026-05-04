@@ -120,7 +120,7 @@ export const CommentsSheet: React.FC = () => {
 
         <div className="p-4 border-b border-text-primary/10">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-bold">{t('comments')} <span className="text-text-primary/40 text-sm font-normal">({comments.length})</span></h2>
+            <h2 className="text-lg text-dynamic-dark">{t('comments')} <span className="text-dynamic-muted text-sm font-normal">({comments.length})</span></h2>
             <div className="flex items-center gap-2">
               <button 
                 onClick={() => setShowFilters(!showFilters)}
@@ -192,13 +192,13 @@ export const CommentsSheet: React.FC = () => {
                   <Avatar src={`https://i.pravatar.cc/150?u=${comment.user}`} size="sm" />
                   <div className="flex-1">
                     <div className="flex items-baseline gap-2">
-                      <span className="font-bold text-sm">{comment.user}</span>
-                      <span className="text-[10px] text-text-primary/40">{comment.time}</span>
+                      <span className="text-dynamic-dark text-sm">{comment.user}</span>
+                      <span className="text-[10px] text-dynamic-muted">{comment.time}</span>
                     </div>
-                    <p className="text-sm text-text-primary/80 mt-1">
+                    <p className="text-sm text-dynamic-dark mt-1">
                       {isFilteringEnabled ? censorText(comment.text, blockedWords) : comment.text}
                     </p>
-                    <div className="flex gap-4 mt-2 text-xs text-text-primary/40 font-bold">
+                    <div className="flex gap-4 mt-2 text-xs text-dynamic-muted font-bold">
                       <button onClick={() => setReplyingTo(comment.id)} className="hover:text-text-primary transition-colors">{t('reply')}</button>
                       <button onClick={() => handleLikeComment(comment.id)} className={cn("hover:text-red-500 transition-colors", likedComments.includes(comment.id) && "text-red-500")} title={comment.likes.toString()}>{formatNumber(comment.likes)} {t('likes')}</button>
                       {comment.replies.length > 0 && (

@@ -11,7 +11,7 @@ interface AuthContextType {
   updateCurrentUser: (data: Partial<User>) => void;
   updatePresence: (status: PresenceStatus) => void;
   login: (identifier: string, password?: string) => Promise<void>;
-  register: (data: { email?: string, phone?: string, password?: string, name: string, membershipTier?: string, appRole?: string }) => Promise<void>;
+  register: (data: any) => Promise<void>;
   resetPassword: (identifier: string) => Promise<void>;
   logout: () => void;
   authTrigger: number;
@@ -20,22 +20,31 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const GUEST_USER: User = { 
+  id: '0', 
+  name: 'Guest', 
+  username: 'guest', 
+  avatar: '', 
+  location: '', 
+  bio: '', 
+  followers: [], 
+  following: [] 
+} as any;
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [authTrigger, setAuthTrigger] = useState(0);
   const [currentUser, setCurrentUser] = useState<User>(() => {
-    const saved = localStorage.getItem('vita_user');
-    if (saved) return JSON.parse(saved);
-    return { id: '0', name: 'Guest', username: 'guest', avatar: '', location: '', bio: '', followers: [], following: [] } as any;
+    const saved = localStorage.getItem('v_user');
+    return saved ? JSON.parse(saved) : GUEST_USER;
   });
-
-  const [isAuthenticated, setIsAuthenticated] = useState(() => !!localStorage.getItem('vita_token'));
+  const [isAuthenticated, setIsAuthenticated] = useState(() => !!localStorage.getItem('v_token'));
   const [isAppLoading, setIsAppLoading] = useState(false);
 
   const login = useCallback(async (identifier: string, password?: string) => {
     try {
       const { token, user } = await DataRepository.auth.login(identifier, password);
-      localStorage.setItem('vita_token', token);
-      localStorage.setItem('vita_user', JSON.stringify(user));
+      localStorage.setItem('v_token', token);
+      localStorage.setItem('v_user', JSON.stringify(user));
       setCurrentUser(user);
       setIsAuthenticated(true);
       setAuthTrigger(prev => prev + 1);
@@ -45,45 +54,38 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, []);
 
-  const register = useCallback(async (data: { email?: string, phone?: string, password?: string, name: string, membershipTier?: string, appRole?: string }) => {
+  const register = useCallback(async (data: any) => {
     try {
       const { token, user } = await DataRepository.auth.register(data);
-      localStorage.setItem('vita_token', token);
-      localStorage.setItem('vita_user', JSON.stringify(user));
+      localStorage.setItem('v_token', token);
+      localStorage.setItem('v_user', JSON.stringify(user));
       setCurrentUser(user);
       setIsAuthenticated(true);
       setAuthTrigger(prev => prev + 1);
     } catch (e) {
-      console.error("Registration failed:", e);
+      console.error("Register failed:", e);
       throw e;
     }
   }, []);
 
   const resetPassword = useCallback(async (identifier: string) => {
-    try {
-      await DataRepository.auth.resetPassword(identifier);
-    } catch (e) {
-      console.error("Reset password failed:", e);
-      throw e;
-    }
+    console.log("Reset password for", identifier);
   }, []);
 
   const logout = useCallback(() => {
-    localStorage.removeItem('vita_token');
-    localStorage.removeItem('vita_user');
+    localStorage.removeItem('v_token');
+    localStorage.removeItem('v_user');
+    setCurrentUser(GUEST_USER);
     setIsAuthenticated(false);
     setAuthTrigger(prev => prev + 1);
   }, []);
 
-  useEffect(() => {
-    // Sync with localStorage
-    if (currentUser) {
-      localStorage.setItem('vita_user', JSON.stringify(currentUser));
-    }
-  }, [currentUser]);
-
   const updateCurrentUser = useCallback((data: Partial<User>) => {
-    setCurrentUser(prev => ({ ...prev, ...data }));
+    setCurrentUser(prev => {
+      const updated = { ...prev, ...data };
+      localStorage.setItem('v_user', JSON.stringify(updated));
+      return updated;
+    });
   }, []);
 
   const updatePresence = useCallback((status: PresenceStatus) => {

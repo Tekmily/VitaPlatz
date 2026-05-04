@@ -17,6 +17,7 @@ interface SocialContextType {
   addMateToGroup: (groupId: string, userId: string) => void;
   repostPost: (postId: string) => void;
   likePost: (postId: string) => void;
+  createPost: (postData: any) => Promise<void>;
   togglePinPost: (postId: string) => void;
   
   // Follow/Unfollow Entities
@@ -149,22 +150,30 @@ export const SocialProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
   }, [currentUser.savedPosts, setCurrentUser, showToast]);
 
-  const likePost = useCallback((postId: string) => {
-    const post = posts.find(p => p.id === postId);
-    const isLiked = post?.likedBy.includes(currentUser.id);
-    DataRepository.socialAction(isLiked ? 'unlike_post' : 'like_post', { postId, userId: currentUser.id });
-    
-    setPosts(prev => prev.map(post => {
-      if (post.id === postId) {
-        const isLiked = post.likedBy.includes(currentUser.id);
-        const newLikedBy = isLiked 
-          ? post.likedBy.filter(id => id !== currentUser.id)
-          : [...post.likedBy, currentUser.id];
-        return { ...post, likedBy: newLikedBy, likes: isLiked ? post.likes - 1 : post.likes + 1 };
+  const likePost = useCallback(async (postId: string) => {
+    if (!currentUser.id) return;
+    try {
+      const updatedPost = await DataRepository.likePost(postId, currentUser.id);
+      if (updatedPost) {
+        setPosts(prev => prev.map(p => p.id === postId ? updatedPost : p));
       }
-      return post;
-    }));
-  }, [currentUser.id, posts, setPosts]);
+    } catch (err) {
+      console.error("Like failed", err);
+    }
+  }, [currentUser.id, setPosts]);
+
+  const createPost = useCallback(async (postData: any) => {
+    if (!currentUser.id) return;
+    try {
+      const newPost = await DataRepository.createPost({ ...postData, authorId: currentUser.id });
+      if (newPost) {
+        setPosts(prev => [newPost, ...prev]);
+        showToast('Gönderi paylaşıldı! 🚀');
+      }
+    } catch (err) {
+      console.error("Create post failed", err);
+    }
+  }, [currentUser.id, setPosts, showToast]);
 
   const repostPost = useCallback((postId: string) => {
     setPosts(prev => prev.map(post => {
@@ -318,14 +327,19 @@ export const SocialProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const clearAllNotifications = useCallback(() => setNotifications([]), []);
 
-  const bookMultiplePositions = useCallback((newBookings: Booking[]) => {
+  const bookMultiplePositions = useCallback(async (newBookings: Booking[]) => {
     const totalPrice = newBookings.reduce((sum, b) => sum + b.price, 0);
     const success = deductVtCoin(totalPrice, 'Rezervasyon', 'booking');
     if (success) {
-      setBookings(prev => [...prev, ...newBookings]);
-      showToast('Rezervasyon başarılı');
+      try {
+        await Promise.all(newBookings.map(b => DataRepository.createBooking({ ...b, userId: currentUser.id })));
+        setBookings(prev => [...prev, ...newBookings]);
+        showToast('Rezervasyon başarılı');
+      } catch (err) {
+        showToast('Rezervasyon sırasında bir hata oluştu');
+      }
     }
-  }, [deductVtCoin, showToast]);
+  }, [deductVtCoin, showToast, currentUser.id]);
 
   const bookCourt = useCallback((booking: Booking) => bookMultiplePositions([booking]), [bookMultiplePositions]);
 
@@ -345,7 +359,7 @@ export const SocialProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   return (
     <SocialContext.Provider value={{
       addXp, followUser, unfollowUser, savePost, createMateGroup, addMateToGroup,
-      repostPost, likePost, togglePinPost, followClub, unfollowClub,
+      repostPost, likePost, createPost, togglePinPost, followClub, unfollowClub,
       followTournament, unfollowTournament, followCourt, unfollowCourt,
       requestClubMembership, leaveClubMembership, predictMatch,
       addUserReview, deleteUserReview,

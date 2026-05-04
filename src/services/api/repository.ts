@@ -1,85 +1,61 @@
 // © Yusuf Tekmil - All Rights Reserved
 import { ApiAdapter } from './adapter';
 import { USERS, POSTS, COURTS, MATCHS, TOURNAMENTS, CLUBS } from '../../constants/appData';
-import CryptoJS from 'crypto-js';
+import axios from 'axios';
 
 /**
- * CONFIGURATION
- * Real Integrated Backend
+ * REPOSITORY LAYER - SQL BACKEND INTEGRATION
+ * Purpose: Direct communication with Node.js/Express + SQLite backend.
  */
+
 const API_BASE = '/api/v1';
-const SIGNING_KEY = import.meta.env.VITE_API_SIGNING_KEY || '404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970';
 
-/**
- * UTILS
- */
-const getAuthHeaders = () => {
-  const token = localStorage.getItem('v-jwt-token');
-  return token ? { 'Authorization': `Bearer ${token}` } : {};
-};
-
-const calculateSignature = (method: string, path: string, timestamp: string) => {
-  const data = `${method}:${path}:${timestamp}`;
-  return CryptoJS.HmacSHA256(data, SIGNING_KEY).toString(CryptoJS.enc.Base64);
-};
-
-const secureFetch = async (url: string, options: RequestInit = {}) => {
-  const method = options.method || 'GET';
-  const urlObj = new URL(url, window.location.origin);
-  const path = urlObj.pathname;
-  const timestamp = Date.now().toString();
-  
-  const signature = calculateSignature(method, path, timestamp);
-
-  const headers: any = {
-    ...options.headers,
-    ...getAuthHeaders(),
-    'X-API-SIGNATURE': signature,
-    'X-API-TIMESTAMP': timestamp,
-  };
-
-  return fetch(url, { ...options, headers });
-};
-
-/**
- * REPOSITORY LAYER
- * Purpose: The unique source of truth for data access.
- * Components call these methods to fetch REAL integrated data from Java Spring Boot Backend.
- * Falls back to local constants if backend is unavailable.
- */
 export const DataRepository = {
   
   getFeed: async (userId: string) => {
     try {
-      const response = await secureFetch(`${API_BASE}/posts`).then(r => r.json());
-      if (!Array.isArray(response) || response.length === 0) {
-        throw new Error('Feed API Error: Empty or invalid');
+      const response = await axios.get(`${API_BASE}/posts?size=50`);
+      // Spring Data Page object has a 'content' field
+      if (response.data && response.data.content) {
+        return response.data.content.map((p: any) => ApiAdapter.adaptPost(p));
       }
-      return response.map(ApiAdapter.adaptPost);
-    } catch (err) {
       return POSTS.map(post => ApiAdapter.adaptPost(post as any));
+    } catch (err) {
+      console.error("Feed API Error:", err);
+      return POSTS.map(post => ApiAdapter.adaptPost(post as any));
+    }
+  },
+
+  createPost: async (postData: any) => {
+    try {
+      const response = await axios.post(`${API_BASE}/posts`, postData);
+      return ApiAdapter.adaptPost(response.data);
+    } catch (err) {
+      console.error("Create Post Error:", err);
+      return null;
     }
   },
 
   getUsers: async () => {
     try {
-      const response = await secureFetch(`${API_BASE}/users`).then(r => r.json());
-      if (!Array.isArray(response) || response.length === 0) {
-        throw new Error('Users API Error: Empty or invalid');
+      const response = await axios.get(`${API_BASE}/users`);
+      if (response.data && response.data.length > 0) {
+        return response.data.map((u: any) => ApiAdapter.adaptUser(u));
       }
-      return response.map(ApiAdapter.adaptUser);
+      return USERS.map(user => ApiAdapter.adaptUser(user as any));
     } catch (err) {
+      console.error("Users API Error:", err);
       return USERS.map(user => ApiAdapter.adaptUser(user as any));
     }
   },
 
   getCourts: async () => {
     try {
-      const response = await secureFetch(`${API_BASE}/courts`).then(r => r.json());
-      if (!Array.isArray(response) || response.length === 0) {
-        throw new Error('Courts API Error: Empty or invalid');
+      const response = await axios.get(`${API_BASE}/courts`);
+      if (response.data && response.data.length > 0) {
+        return response.data.map((c: any) => ApiAdapter.adaptCourt(c));
       }
-      return response.map(ApiAdapter.adaptCourt);
+      return COURTS.map(court => ApiAdapter.adaptCourt(court as any));
     } catch (err) {
       return COURTS.map(court => ApiAdapter.adaptCourt(court as any));
     }
@@ -87,11 +63,8 @@ export const DataRepository = {
 
   getMatches: async () => {
     try {
-      const response = await secureFetch(`${API_BASE}/matches`).then(r => r.json());
-      if (!Array.isArray(response) || response.length === 0) {
-        throw new Error('Matches API Error: Empty or invalid');
-      }
-      return response.map(ApiAdapter.adaptMatch);
+      const response = await axios.get(`${API_BASE}/matches`);
+      return response.data.map((match: any) => ApiAdapter.adaptMatch(match));
     } catch (err) {
       return MATCHS.map(match => ApiAdapter.adaptMatch(match as any));
     }
@@ -99,75 +72,34 @@ export const DataRepository = {
 
   getTournaments: async () => {
     try {
-      const response = await secureFetch(`${API_BASE}/tournaments`).then(r => r.json());
-      if (!Array.isArray(response) || response.length === 0) {
-        throw new Error('Tournaments API Error: Empty or invalid');
-      }
-      return response;
+      const response = await axios.get(`${API_BASE}/tournaments`);
+      return response.data;
     } catch (err) {
       return TOURNAMENTS;
     }
   },
 
   getNotifications: async (userId: string) => {
-    // For now, return empty or implement real endpoint
-    return [];
-  },
-
-  getChats: async (userId: string) => {
-    // For now, return empty or implement real endpoint
-    return [];
-  },
-
-  socialAction: async (actionType: string, payload: any) => {
-    console.log(`Social action ${actionType} executed with`, payload);
-    return { status: 200, success: true };
-  },
-
-  getClubs: async () => {
     try {
-      const response = await secureFetch(`${API_BASE}/clubs`).then(r => r.json());
-      if (!Array.isArray(response) || response.length === 0) {
-        throw new Error('Clubs API Error: Empty or invalid');
-      }
-      return response.map(ApiAdapter.adaptClub);
-    } catch (err) {
-      return CLUBS.map(club => ApiAdapter.adaptClub(club as any));
-    }
-  },
-
-  likePost: async (postId: string) => {
-    try {
-      const response = await secureFetch(`${API_BASE}/posts/${postId}/like`, {
-        method: 'POST'
-      }).then(r => r.json());
-      return ApiAdapter.adaptPost(response);
-    } catch (err) {
-      console.error('Like failed', err);
-      return null;
-    }
-  },
-
-  getBookings: async (userId: string) => {
-    try {
-      const response = await secureFetch(`${API_BASE}/bookings/user/${userId}`).then(r => r.json());
-      return response;
+      const response = await axios.get(`${API_BASE}/notifications/${userId}`);
+      return response.data;
     } catch (err) {
       return [];
     }
   },
 
-  createBooking: async (bookingData: any) => {
+  getChats: async (userId: string) => {
     try {
-      const response = await secureFetch(`${API_BASE}/bookings`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(bookingData)
-      }).then(r => r.json());
-      return response;
+      const response = await axios.get(`${API_BASE}/chats/${userId}`);
+      return response.data;
     } catch (err) {
-      throw err;
+      return [];
     }
+  },
+
+  socialAction: async (actionType: string, payload: any) => {
+    console.log(`Social action ${actionType} executed`, payload);
+    return { success: true };
   },
 
   getLicense: async () => {
@@ -179,68 +111,74 @@ export const DataRepository = {
     };
   },
 
+  createBooking: async (bookingData: any) => {
+    try {
+      const response = await axios.post(`${API_BASE}/bookings`, bookingData);
+      return response.data;
+    } catch (err) {
+      console.error("Booking Error:", err);
+      return null;
+    }
+  },
+
+  getBookings: async (userId: string) => {
+    try {
+      const response = await axios.get(`${API_BASE}/bookings/${userId}`);
+      return response.data;
+    } catch (err) {
+      console.error("Get Bookings Error:", err);
+      return [];
+    }
+  },
+
+  getClubs: async () => {
+    try {
+      return CLUBS.map(club => ApiAdapter.adaptClub(club as any));
+    } catch (err) {
+      return CLUBS.map(club => ApiAdapter.adaptClub(club as any));
+    }
+  },
+
+  likePost: async (postId: string, userId: string) => {
+    try {
+      const response = await axios.post(`${API_BASE}/posts/${postId}/like`, { userId });
+      if (response.data) {
+        return ApiAdapter.adaptPost(response.data);
+      }
+      return null;
+    } catch (err) {
+      console.error("Like Error:", err);
+      return null;
+    }
+  },
+
   auth: {
     login: async (identifier: string, password?: string) => {
       try {
-        const response = await fetch(`${API_BASE}/auth/login`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: identifier, password })
-        });
-        
-        if (!response.ok) throw new Error('Login failed');
-        
-        const data = await response.json();
-        if (data.token) {
-          localStorage.setItem('v-jwt-token', data.token);
-        }
-        
-        // Fetch current user or use decoder
-        // For simplicity using data or mock adapted
+        const response = await axios.post(`${API_BASE}/auth/login`, { identifier, password });
         return {
-          token: data.token,
-          user: ApiAdapter.adaptUser({ email: identifier, id: 'u-logged-in' })
+          token: response.data.token,
+          user: ApiAdapter.adaptUser(response.data.user)
         };
-      } catch (err) {
-        console.warn('Backend login failed, using local fallback');
-        const user = USERS.find((u: any) => u.email === identifier || u.username === identifier);
-        if (user) {
-          return {
-            token: 'v-jwt-token-fallback',
-            user: ApiAdapter.adaptUser(user)
-          };
-        }
-        throw err;
+      } catch (err: any) {
+        throw new Error(err.response?.data?.error || "Giriş başarısız oldu.");
       }
     },
 
-    register: async (data: any) => {
+    register: async (payload: any) => {
       try {
-        const response = await fetch(`${API_BASE}/auth/register`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(data)
-        });
-        if (!response.ok) throw new Error('Registration failed');
-        const result = await response.json();
-        if (result.token) {
-          localStorage.setItem('v-jwt-token', result.token);
-        }
+        const response = await axios.post(`${API_BASE}/auth/register`, payload);
         return {
-          token: result.token,
-          user: { ...data, id: 'u-' + Date.now() }
+          token: response.data.token,
+          user: ApiAdapter.adaptUser(response.data.user)
         };
-      } catch (err) {
-        return {
-          token: 'v-jwt-token-fallback',
-          user: { ...data, id: 'u-' + Date.now() }
-        };
+      } catch (err: any) {
+        throw new Error(err.response?.data?.error || "Kayıt başarısız oldu.");
       }
     },
 
-    resetPassword: async (identifier: string) => {
-      console.log('Password reset for', identifier);
-      return true;
+    logout: async () => {
+      // Local clean logic
     }
   }
 };

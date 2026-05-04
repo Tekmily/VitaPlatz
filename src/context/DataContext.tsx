@@ -165,7 +165,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       // Set base data immediately
       setUsers(rawUsers);
       setClubs(rawClubs);
-      setTournaments(rawTournaments);
+      setTournaments(rawTournaments as Tournament[]);
 
       // Background hydration for media items to stay responsive
       hydrateMedia(rawPosts, 'post', rawUsers).then(setPosts).catch(e => console.error("Hydrate Feed error:", e));

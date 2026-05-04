@@ -39,4 +39,12 @@ public class Match {
     @ManyToOne
     @JoinColumn(name = "organizer_id")
     private User organizer;
+
+    @ManyToMany
+    @JoinTable(
+        name = "match_participants",
+        joinColumns = @JoinColumn(name = "match_id"),
+        inverseJoinColumns = @JoinColumn(name = "user_id")
+    )
+    private java.util.Set<User> participants;
 }

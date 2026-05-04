@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -30,11 +31,33 @@ public class User implements UserDetails {
     @Column(unique = true)
     private String email;
 
+    @ToString.Exclude
     private String password;
 
     private String role; // e.g., ROLE_USER, ROLE_ADMIN
 
     private String profileImage;
+
+    private String city;
+    private String level;
+    
+    @Column(name = "preferred_sport")
+    private String preferredSport;
+    
+    private String bio;
+
+    @ManyToMany
+    @JoinTable(
+        name = "user_followers",
+        joinColumns = @JoinColumn(name = "following_id"),
+        inverseJoinColumns = @JoinColumn(name = "follower_id")
+    )
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    private java.util.Set<User> followers;
+
+    @ManyToMany(mappedBy = "followers")
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    private java.util.Set<User> following;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

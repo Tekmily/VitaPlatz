@@ -28,7 +28,7 @@ import { Post } from '@/types';
  * Yeni gönderi oluşturma modalı.
  */
 export const NewPostOverlay: React.FC = () => {
-  const { setActiveOverlay, showToast, currentUser, t, setPosts, accentColor, getVideo, getImage } = useAppContext();
+  const { setActiveOverlay, showToast, currentUser, t, setPosts, accentColor, getVideo, getImage, createPost } = useAppContext();
   const [content, setContent] = useState('');
   const [contentType, setContentType] = useState<'text' | 'video' | 'photo' | 'longVideo'>('text');
   const [selectedMusic, setSelectedMusic] = useState<string | null>(null);
@@ -133,42 +133,32 @@ export const NewPostOverlay: React.FC = () => {
     }
   };
 
-  const handlePost = () => {
+  const handlePost = async () => {
     if (!content.trim() && !selectedMedia && !showPollEditor) {
       showToast('Lütfen bir içerik girin veya medya ekleyin.');
       return;
     }
     
+    setIsSearching(true);
     const isReel = contentType === 'video';
-    const newPost: Post = {
-      id: `post-${Date.now()}`,
-      authorId: currentUser?.id || '1',
+    const postData: any = {
       type: showPollEditor ? 'poll' : (isReel ? 'reel' : (contentType === 'longVideo' ? 'longVideo' : 'post')),
       visibility: 'public',
       content: content,
       media: selectedMedia || undefined,
       mediaType: selectedMedia ? (isReel || contentType === 'longVideo' ? 'video' : 'image') : undefined,
       hashtags: content.match(/#[\p{L}0-9_]+/gu)?.map(t => t.substring(1)) || [],
-      likes: 0,
-      comments: 0,
-      shares: 0,
-      reposts: 0,
-      views: 0,
-      likedBy: [],
-      timestamp: new Date().toISOString(),
-      isMVP: false,
-      repostedBy: [],
       pollOptions: showPollEditor ? pollOptions.filter(o => o.trim()).map(text => ({ text, votes: 0 })) : undefined
     };
 
-    // Feed'e ekle
-    setPosts(prev => [newPost, ...prev]);
-
-    // Eğer reels ise, reels sistemine de yansıtılması için (eğer ayrı bir setter varsa) burada tetiklenebilir
-    // Şuan setPosts hem feed hem de uygulama genelindeki gönderi kaynağı olduğu için zaten güncellenmiş olacak.
-    
-    showToast('Gönderin başarıyla paylaşıldı! 🚀');
-    setActiveOverlay('none');
+    try {
+      await createPost(postData);
+      setActiveOverlay('none');
+    } catch (err) {
+      showToast('Paylaşım sırasında bir hata oluştu.');
+    } finally {
+      setIsSearching(false);
+    }
   };
 
   useEffect(() => {

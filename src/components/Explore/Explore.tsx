@@ -2,16 +2,45 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { Search, TrendingUp, Grid, Play, Image as ImageIcon, FileText, Send, Heart, MessageCircle, X } from 'lucide-react';
+import { Search, TrendingUp, Grid, Play, Image as ImageIcon, FileText, Send, Heart, MessageCircle, X, Wifi } from 'lucide-react';
 import { Avatar, Button } from '../ui/UI';
 import { cn, formatNumber } from '@/lib/utils';
 import { useUI, useAuth, useData, useSettings, useSocial } from '@/context/AppContext';
 import { ContentItem } from '@/types';
+import { User } from '@/types/user';
+
+const LiveStreamSlider: React.FC<{ liveUsers: User[] }> = ({ liveUsers }) => {
+  if (!liveUsers || liveUsers.length === 0) return null;
+
+  return (
+    <div className="mb-8">
+      <div className="flex items-center gap-2 mb-4 px-4">
+        <Wifi size={16} className="text-red-500" />
+        <h2 className="text-sm font-black uppercase tracking-widest text-text-primary">Canlı Yayınlar</h2>
+      </div>
+      <div className="flex gap-3 overflow-x-auto no-scrollbar px-4" style={{ touchAction: 'pan-x' }}>
+        {liveUsers.map(user => (
+          <motion.div
+            key={user.id}
+            className="shrink-0 w-32 aspect-[3/4] cut-corner overflow-hidden cursor-pointer border border-red-500/30 relative"
+            whileHover={{ scale: 1.05 }}
+          >
+            <img src={user.avatar} className="w-full h-full object-cover opacity-80" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-2 flex flex-col justify-end">
+              <span className="text-[10px] font-bold text-white truncate">{user.name}</span>
+            </div>
+            <div className="absolute top-1 left-1 bg-red-600 text-[8px] font-bold text-white px-1 rounded">LIVE</div>
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  );
+};
 
 const getTrendingHashtags = (posts: ContentItem[]): string[] => {
   const tagCounts: Record<string, number> = {};
   posts.forEach(post => {
-    post.hashtags.forEach(tag => {
+    (post.hashtags || []).forEach(tag => {
       tagCounts[tag] = (tagCounts[tag] || 0) + 1;
     });
   });
@@ -32,49 +61,42 @@ export const Explore: React.FC = () => {
   const [contentType, setContentType] = useState<'all' | 'video' | 'photo' | 'text'>('all');
   const [commentText, setCommentText] = useState('');
   
-  const TRENDING_HASHTAGS = useMemo(() => getTrendingHashtags(posts), [posts]);
+  const TRENDING_HASHTAGS = useMemo(() => getTrendingHashtags(posts || []), [posts]);
 
   // Explore Algorithm: Recency, Engagement, Hashtag Relevance
   const exploreFeed = useMemo(() => {
-    const postScores = posts
+    const postScores = (posts || [])
       .filter(p => p.visibility === 'public')
       .map(post => {
         // Pre-calculate score once
         const ageHours = (Date.now() - new Date(post.timestamp).getTime()) / 3600000;
         const recencyScore = Math.max(0, 24 - ageHours) * 2;
         const engagementScore = (post.likes * 1) + (post.comments * 2) + (post.shares * 3);
-        const hashtagBonus = selectedTag && post.hashtags.includes(selectedTag.replace('#', '')) ? 5000 : 0;
-        let score = recencyScore + engagementScore + hashtagBonus;
+        
+        // Location Bonus
+        const author = userMap[post.authorId];
+        const isSameLocation = currentUser?.location && (
+            author?.location === currentUser.location || 
+            post.eventDetails?.location === currentUser.location
+          );
+        const locationBonus = isSameLocation ? 2000 : 0;
+        const hashtagBonus = selectedTag && (post.hashtags || []).includes(selectedTag.replace('#', '')) ? 5000 : 0;
+        
+        let score = recencyScore + engagementScore + locationBonus + hashtagBonus;
         if (post.isMVP) score *= 1.5;
 
-        return { item: post, score, isLiveCard: false };
+        return { item: post, score };
       });
 
-    // 2. Live streams
-    const liveScores = users
-      .filter(u => u.isLive)
-      .map(user => {
-         const trustScore = typeof user.trustScore === 'number' ? user.trustScore : 50;
-         const viewers = user.viewerCount || 0;
-         const hashtagBonus = selectedTag ? 0 : 2000; 
-         const score = (viewers * 10) + trustScore * 5 + hashtagBonus + 10000; 
-
-         return { item: user, score, isLiveCard: true };
-      });
-
-    // 3. Combine and sort
-    return [...postScores, ...liveScores]
+  // 2. Live streams handled in LiveStreamSlider
+  
+  // 3. Combine and sort
+  return postScores
       .sort((a, b) => b.score - a.score)
-      .map(f => ({ ...f.item, _isLiveCard: f.isLiveCard })) // inject flag
       .filter((mixedItem: any) => {
-        if (mixedItem._isLiveCard) {
-           if (contentType !== 'all' && contentType !== 'video') return false;
-           return true; 
-        }
-
-        const post = mixedItem as ContentItem;
+        const post = mixedItem.item as ContentItem;
         if (selectedTag) {
-          if (!post.hashtags.includes(selectedTag.replace('#', ''))) return false;
+          if (!(post.hashtags || []).includes(selectedTag.replace('#', ''))) return false;
         }
         if (contentType !== 'all') {
            if (contentType === 'video' && post.mediaType !== 'video') return false;
@@ -83,7 +105,7 @@ export const Explore: React.FC = () => {
         }
         return true;
       });
-  }, [posts, selectedTag, contentType]);
+  }, [posts, selectedTag, contentType, currentUser?.location]);
 
   useEffect(() => {
     if (selectedContent) {
@@ -114,6 +136,8 @@ export const Explore: React.FC = () => {
         />
       </div>
 
+      <LiveStreamSlider liveUsers={users ? users.filter(u => u.isLive) : []} />
+
       <div className="space-y-4">
         <div className="flex gap-2 overflow-x-auto no-scrollbar" style={{ touchAction: 'pan-y' }} data-swipe-ignore="true">
           <Button 
@@ -129,9 +153,9 @@ export const Explore: React.FC = () => {
           >
             {t('all')}
           </Button>
-          {TRENDING_HASHTAGS.map(tag => (
+          {TRENDING_HASHTAGS.map((tag, index) => (
             <Button 
-              key={tag} 
+              key={`${tag}-${index}`} 
               variant="ghost"
               size="sm"
               className={cn(
@@ -191,7 +215,7 @@ export const Explore: React.FC = () => {
             const user = item;
             return (
               <motion.div
-                key={`live-${user.id}`}
+                key={`live-${user.id}-${index}`}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.05 }}
@@ -230,7 +254,7 @@ export const Explore: React.FC = () => {
           const user = userMap[post.authorId] || users[0] || { id: post.authorId, name: 'Unknown User', avatar: '' };
           return (
             <motion.div
-              key={post.id}
+              key={`post-${post.id}-${index}`}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.05 }}
@@ -271,10 +295,10 @@ export const Explore: React.FC = () => {
                   <Avatar src={user?.avatar} size="xs" />
                   <span className="text-[10px] font-bold text-white drop-shadow-md truncate">{user?.name}</span>
                 </div>
-                <h3 className="text-white font-black text-sm uppercase tracking-wider mb-2 drop-shadow-md line-clamp-1">{post.hashtags.length > 0 ? `#${post.hashtags[0]}` : 'Feed'}</h3>
+                <h3 className="text-white font-black text-sm uppercase tracking-wider mb-2 drop-shadow-md line-clamp-1">{post.hashtags && post.hashtags.length > 0 ? `#${post.hashtags[0]}` : 'Feed'}</h3>
                 <div className="flex items-center gap-4 text-white/90">
                   <span className="flex items-center gap-1.5 text-[11px] font-bold">
-                    <Heart size={14} className={post.likedBy.includes(currentUser?.id || '') ? "fill-red-500 text-red-500" : ""} />
+                    <Heart size={14} className={(post.likedBy || []).includes(currentUser?.id || '') ? "fill-red-500 text-red-500" : ""} />
                     {formatNumber(post.likes)}
                   </span>
                   <span className="flex items-center gap-1.5 text-[11px] font-bold">
@@ -288,7 +312,7 @@ export const Explore: React.FC = () => {
         })}
       </div>
 
-      {exploreFeed.length === 0 && (
+      {(exploreFeed || []).length === 0 && (
         <div className="py-20 text-center">
           <div className="inline-flex items-center justify-center w-20 h-20 bg-lime-primary/10 rounded-full mb-6">
             <Search size={40} className="text-lime-primary opacity-50" />
@@ -356,8 +380,8 @@ export const Explore: React.FC = () => {
                   <p className="text-sm font-medium text-text-primary/90 leading-relaxed max-h-32 overflow-y-auto no-scrollbar">{selectedContent.content}</p>
                   
                   <div className="flexflex-wrap gap-2 mt-3">
-                    {selectedContent.hashtags.map(t => (
-                      <span key={t} className="text-xs text-lime-primary font-bold mr-2">#{t}</span>
+                    {(selectedContent.hashtags || []).map((t, index) => (
+                      <span key={`${t}-${index}`} className="text-xs text-lime-primary font-bold mr-2">#{t}</span>
                     ))}
                   </div>
 
@@ -366,7 +390,7 @@ export const Explore: React.FC = () => {
                       onClick={() => likePost(selectedContent.id)}
                       className="btn-base flex items-center gap-2 group"
                     >
-                      <Heart size={20} className={cn("transition-transform group-hover:scale-110", selectedContent.likedBy.includes(currentUser?.id || '') ? "text-red-500 fill-red-500" : "text-text-primary/40")} />
+                      <Heart size={20} className={cn("transition-transform group-hover:scale-110", (selectedContent.likedBy || []).includes(currentUser?.id || '') ? "text-red-500 fill-red-500" : "text-text-primary/40")} />
                       <span className="text-sm font-bold text-text-primary">{formatNumber(selectedContent.likes)}</span>
                     </button>
                     <div className="flex items-center gap-2 text-text-primary/40">

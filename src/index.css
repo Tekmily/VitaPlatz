@@ -29,14 +29,14 @@
 
 @layer base {
     :root {
-    --bg-primary: #FFFFFF; /* White */
-    --text-primary: #000000; /* Black */
+    --bg-primary: #FFFFFF; /* High contrast clean white */
+    --text-primary: #0A0A0A; /* Extremely dark for maximum legibility */
     
-    --bg-sidebar: #E5E7EB; /* Slightly darker gray to improve sidebar contrast */
-    --text-sidebar: #000000;
+    --bg-sidebar: #F8FAFC; 
+    --text-sidebar: #0F172A;
     
-    --bg-card: #F9FAFB; /* More solid background */
-    --border-card: #D1D5DB; /* Higher contrast border */
+    --bg-card: #FFFFFF; 
+    --border-card: #E5E7EB; 
 
     --glass-bg: rgba(255, 255, 255, 0.9);
     --glass-border: rgba(0, 0, 0, 0.3);
@@ -125,6 +125,13 @@
 
   .span-accent {
     @apply bg-black text-white px-2 py-0.5 cut-corner-sm hover:bg-gray-800;
+  }
+  /* High-contrast text utility */
+  .text-dynamic-dark {
+    @apply text-text-primary/90 font-medium;
+  }
+  .text-dynamic-muted {
+    @apply text-text-primary/60 font-normal;
   }
 }
 

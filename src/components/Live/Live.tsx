@@ -21,6 +21,7 @@ import { Heart, Share2, Gift, ChevronLeft, Users, Send } from 'lucide-react';
 import { Avatar, Button } from '../ui/UI';
 import { cn } from '@/lib/utils';
 import { useAppContext } from '@/context/AppContext';
+import { useUIStore } from '@/store/useUIStore';
 
 const MOCK_MESSAGES = [
   { id: 1, user: 'Alex', text: 'Incredible skills! 🔥' },
@@ -58,7 +59,8 @@ export const Live: React.FC = () => {
 };
 
 const LiveItem: React.FC<{ live: any }> = ({ live }) => {
-  const { setActiveSheet, showToast, setActiveTab, setActiveProfileUserId, followUser, unfollowUser, currentUser, getVideo, users } = useAppContext();
+  const { setActiveSheet, showToast, setActiveProfileUserId, followUser, unfollowUser, currentUser, getVideo, users } = useAppContext();
+  const { setActiveTab } = useUIStore();
   const [messages, setMessages] = useState(MOCK_MESSAGES);
   const [input, setInput] = useState('');
   const [viewersCount, setViewersCount] = useState(live.viewers);
@@ -158,6 +160,18 @@ const LiveItem: React.FC<{ live: any }> = ({ live }) => {
     return () => clearInterval(interval);
   }, []);
 
+  // Yeni katılan kullanıcı bildirimleri (simülasyon)
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (Math.random() > 0.7) {
+        const joiners = ['Kullanici1', 'SporSever', 'CanlıTakipci', 'VitaplatzUser'];
+        const randomUser = joiners[Math.floor(Math.random() * joiners.length)];
+        setMessages(prev => [...prev, { id: Date.now(), user: 'System', text: `${randomUser} katıldı` }]);
+      }
+    }, 5000);
+    return () => clearInterval(interval);
+  }, []);
+
   const handleSend = () => {
     if (!input.trim()) return;
     setMessages([...messages, { id: Date.now(), user: 'You', text: input }]);
@@ -211,8 +225,21 @@ const LiveItem: React.FC<{ live: any }> = ({ live }) => {
 
       {/* Top Header */}
       <div className="absolute top-4 left-4 right-4 flex justify-between items-start z-20">
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-2 glass p-1.5 pr-4 cut-corner-sm cursor-pointer" onClick={() => setActiveProfileUserId(liveUser.id)}>
+        <div className="flex items-center gap-2">
+           <Button variant="glass" size="icon" onClick={() => setActiveTab('feed')} className="rounded-full">
+            <ChevronLeft size={20} />
+          </Button>
+          <div className="bg-red-500 px-3 py-1 cut-corner-sm text-[10px] font-bold live-pulse text-white">
+            LIVE
+          </div>
+          <div className="bg-white/20 backdrop-blur px-3 py-1 cut-corner-sm text-[9px] font-bold text-white">
+             Featured Session
+          </div>
+        </div>
+
+        <div className="flex flex-col items-end gap-2">
+          {/* User Info Pinned to Top Right */}
+          <div className="flex items-center gap-2 glass p-1.5 pr-4 cut-corner-sm cursor-pointer shadow-2xl" onClick={() => setActiveProfileUserId(liveUser.id)}>
             <Avatar src={liveUser.avatar} size="sm" isLive />
             <div className="flex flex-col">
               <span className="text-[10px] font-bold leading-none">{liveUser.name}</span>
@@ -228,21 +255,18 @@ const LiveItem: React.FC<{ live: any }> = ({ live }) => {
             </Button>
           </div>
           
-          <div className="flex -space-x-2 isolate">
-            {currentViewers.map((v, i) => (
-              <Avatar key={v.id} src={v.avatar} size="xs" className="border-2 border-black" />
-            ))}
-            <div className="w-8 h-8 rounded-full bg-white/10 border-2 border-black flex items-center justify-center text-[8px] font-black">+1.2K</div>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <div className="glass px-3 py-1 cut-corner-sm flex items-center gap-2">
-            <Users size={14} className="text-white/60" />
-            <span className="text-xs font-bold text-white">{viewersCount.toLocaleString()}</span>
-          </div>
-          <div className="bg-red-500 px-3 py-1 cut-corner-sm text-[10px] font-bold live-pulse text-white">
-            LIVE
+          <div className="flex items-center gap-3">
+            <div className="flex -space-x-2 isolate">
+              {currentViewers.map((v, i) => (
+                <Avatar key={v.id} src={v.avatar} size="xs" className="border-2 border-black" />
+              ))}
+              <div className="w-8 h-8 rounded-full bg-white/10 border-2 border-black flex items-center justify-center text-[8px] font-black">+1.2K</div>
+            </div>
+            
+            <div className="glass px-3 py-1 cut-corner-sm flex items-center gap-2">
+              <Users size={14} className="text-white/60" />
+              <span className="text-xs font-bold text-white">{viewersCount.toLocaleString()}</span>
+            </div>
           </div>
         </div>
       </div>

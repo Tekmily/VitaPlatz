@@ -225,7 +225,7 @@ export const ReelsPlayer: React.FC<ReelsPlayerProps> = ({
       </div>
 
       {/* Interaction Layers */}
-      <div className="absolute inset-0 z-10 flex">
+      <div className="absolute inset-0 z-[5] flex">
         <div className="w-[30%] h-full" onClick={handleSideClick} />
         <div className="w-[40%] h-full" onClick={handleCenterClick} />
         <div 
@@ -263,7 +263,7 @@ export const ReelsPlayer: React.FC<ReelsPlayerProps> = ({
       </AnimatePresence>
 
       {/* Top Controls */}
-      <div className="absolute top-6 right-6 z-30 flex flex-col gap-4">
+      <div className="absolute top-6 right-6 z-[40] flex flex-col gap-4">
         <button 
           onClick={handleClose}
           className="w-10 h-10 rounded-full bg-black/40 backdrop-blur-md border border-white/10 flex items-center justify-center text-white hover:bg-black/60 transition-all"
@@ -295,7 +295,7 @@ export const ReelsPlayer: React.FC<ReelsPlayerProps> = ({
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 1.2 }}
             transition={{ duration: 0.2 }}
-            className="absolute inset-0 flex items-center justify-center z-20 pointer-events-none"
+            className="absolute inset-0 flex items-center justify-center z-[15] pointer-events-none"
           >
             <div className="w-20 h-20 rounded-full bg-black/40 backdrop-blur-md flex items-center justify-center">
               {playing ? (

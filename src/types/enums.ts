@@ -1,13 +1,10 @@
 export type SportBranch = 
-  | 'Football' | 'Cricket' | 'Basketball' | 'Hockey' | 'Tennis' | 'Volleyball' 
-  | 'Table Tennis' | 'Badminton' | 'Baseball' | 'Rugby' | 'Golf' | 'American Football' 
-  | 'Athletics' | 'Swimming' | 'Fitness' | 'Cycling' | 'Amateur Football' | 'Padel' 
-  | 'Club Tennis' | 'Street Basketball' | 'Beach Volleyball' | 'Club Badminton' 
-  | 'Club Table Tennis' | 'Squash' | 'Handball' | 'Boxing' | 'Judo' | 'Taekwondo' 
-  | 'Karate' | 'Wrestling' | 'Weightlifting' | 'Rowing' | 'Canoeing' | 'Sailing' 
-  | 'Triathlon' | 'Archery' | 'Shooting' | 'Skateboarding' | 'Climbing' | 'Surfing' 
-  | 'Figure Skating' | 'Speed Skating' | 'Curling' | 'Snowboarding' | 'Alpine Skiing' 
-  | 'Cross-country Skiing' | 'MMA' | 'Running' | 'Other';
+  | 'Football' | 'Motorsport' | 'Basketball' | 'Handball' | 'Tennis' 
+  | 'Cycling' | 'WinterSports' | 'Fitness' | 'IceHockey' | 'Volleyball'
+  | 'Amateur Football' | 'American Football' | 'Rugby' | 'Hockey' | 'Boxing' 
+  | 'MMA' | 'Club Tennis' | 'Padel' | 'Street Basketball' | 'Beach Volleyball' 
+  | 'Table Tennis' | 'Club Table Tennis' | 'Badminton' | 'Club Badminton' 
+  | 'Squash' | 'Baseball' | 'Swimming';
 
 export type SkillLevel = 'Beginner' | 'Intermediate' | 'Advanced' | 'Professional' | 'Elite';
 

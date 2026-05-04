@@ -8,20 +8,27 @@
 The project is built with a production-grade Java stack:
 - **Folder Structure**:
     - `/backend`: Java 21 + Spring Boot + Maven
-    - `/database`: PostgreSQL Migrations (Flyway)
+    - `/backend/src/main/resources/db/migration`: PostgreSQL Migrations (Flyway)
     - `/src`: React Frontend (Vite)
 - **Tech Stack**:
     - **Language**: Java 21
     - **Framework**: Spring Boot 3.4.0
     - **Security**: Spring Security + JWT (Stateless)
-    - **Database**: PostgreSQL (UUID based)
-    - **Media**: Custom Spring Media Service for uploads.
+    - **Database**: PostgreSQL (Standardized Schema)
+- **Status**: SQLite and Firebase have been fully decommissioned. The app now communicates via the `/api/v1/` contract.
 
 ---
 
 ## Technical Audit & Refactor Summary (Current Session)
 
-### 1. Performance Optimization Audit
+### 1. Backend Migration (Java & PostgreSQL)
+- **Spring Boot Transition:** Fully migrated the backend logic to Java 21.
+- **Decommissioned SQLite:** Removed `better-sqlite3` and deleted the local `app.db`.
+- **Removed Firebase:** Completely stripped Firebase dependencies and configuration.
+- **Java Controllers Alignment:** Synchronized `DataRepository` to strictly use the Java Spring Boot API endpoints (`/api/v1`).
+- **Preview Mediator:** Implemented a lightweight Node.js mediator to maintain UI preview functionality within the shell environment.
+
+### 2. Performance Optimization Audit
 - **Re-renders & Lazy Loading:** Extensively applied `React.lazy` across `ReelsPage`, `MapPage`, `AdminPanel` and heavily isolated component trees to drastically reduce TTI (Time to Interactive).
 - **GPU Animations:** Minimized layout shifting by stripping complex CSS `filter: blur` calls in `framer-motion` rendering layers. Standardized usage of `opacity` and `transform` via `once: true`.
 - **Media Optimization:** Added `loading="lazy"` to high-count image render sequences (e.g., `MediaRenderer`). Configured IntersectionObservers for automated `play/pause` video states based strictly on viewport bounds, reducing background CPU overhead.

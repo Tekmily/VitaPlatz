@@ -39,6 +39,8 @@ const INITIAL_BACKGROUND_IMAGES = [
 import { SPORTS_DATA, THEME_COLORS } from '@/constants';
 import { SPORT_ROLES, ACCOUNT_ROLES } from '@/constants/roles';
 
+import { handleOAuthConnect } from '@/services/auth/oauthService';
+
 export const Auth: React.FC = () => {
   const { login, setCurrentUser, setIsAuthenticated } = useAuth();
   const { setAccentColor, accentColor } = useSettings();
@@ -491,6 +493,52 @@ export const Auth: React.FC = () => {
                 <Button type="submit" className="w-full py-4 text-lg shadow-xl" style={{ backgroundColor: accentColor, boxShadow: `0 10px 30px ${accentColor}44` }}>Giriş Yap</Button>
               </form>
 
+              <div className="relative py-4">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-white/10"></div>
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-black/20 backdrop-blur-xl px-2 text-white/40 tracking-widest font-black">Veya Şununla Devam Et</span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-5 gap-2">
+                {[
+                  { id: 'google', name: 'Google', color: '#EA4335', icon: 'G' },
+                  { id: 'facebook', name: 'Facebook', color: '#1877F2', icon: 'F' },
+                  { id: 'instagram', name: 'Instagram', color: '#E4405F', icon: 'I' },
+                  { id: 'x', name: 'X', color: '#000000', icon: 'X' },
+                  { id: 'tiktok', name: 'TikTok', color: '#000000', icon: 'T' }
+                ].map((social) => (
+                  <button
+                    key={social.id}
+                    type="button"
+                    onClick={() => {
+                      handleOAuthConnect(
+                        social.id,
+                        async (code) => {
+                          showToast(`${social.name} ile başarılı giriş yapıldı!`);
+                          // Simulated login via generic email from mocked oauth
+                          try {
+                            const { authService } = await import('@/services/auth/authService');
+                            const user = await authService.login(`mock_${social.id}@example.com`, 'oauth_password');
+                            await login(`mock_${social.id}@example.com`);
+                            showToast(`${user.name || social.name} olarak giriş yapıldı.`);
+                          } catch(err: any) {
+                            showToast(err.message || 'Giriş Başarısız.');
+                          }
+                        },
+                        (err) => showToast(`Hata: ${err.message}`)
+                      );
+                    }}
+                    className="aspect-square rounded-xl bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white/10 transition-all group relative overflow-hidden"
+                  >
+                    <div className="absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity" style={{ backgroundColor: social.color }} />
+                    <span className="text-lg font-black text-white group-hover:scale-110 transition-transform">{social.icon}</span>
+                  </button>
+                ))}
+              </div>
+
               <div className="text-center mt-6">
                 <span className="text-white/60 text-sm">Hesabınız yok mu? </span>
                 <button 
@@ -745,6 +793,51 @@ export const Auth: React.FC = () => {
                   </p>
                 </div>
                 {errors.terms && <p className="text-[10px] text-red-500 ml-1">{errors.terms}</p>}
+              </div>
+
+              <div className="relative py-2">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-white/10"></div>
+                </div>
+                <div className="relative flex justify-center text-[10px] uppercase">
+                  <span className="bg-black/20 backdrop-blur-xl px-2 text-white/40 tracking-widest font-black">Hızlı Kayıt</span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-5 gap-2">
+                {[
+                  { id: 'google', name: 'Google', color: '#EA4335', icon: 'G' },
+                  { id: 'facebook', name: 'Facebook', color: '#1877F2', icon: 'F' },
+                  { id: 'instagram', name: 'Instagram', color: '#E4405F', icon: 'I' },
+                  { id: 'x', name: 'X', color: '#000000', icon: 'X' },
+                  { id: 'tiktok', name: 'TikTok', color: '#000000', icon: 'T' }
+                ].map((social) => (
+                  <button
+                    key={social.id}
+                    type="button"
+                    onClick={() => {
+                      handleOAuthConnect(
+                        social.id,
+                        async (code) => {
+                          showToast(`${social.name} ile hızlı kayıt başarılı!`);
+                          try {
+                            const { authService } = await import('@/services/auth/authService');
+                            const user = await authService.login(`mock_${social.id}@example.com`, 'oauth_password');
+                            await login(`mock_${social.id}@example.com`);
+                            showToast(`${user.name || social.name} olarak giriş yapıldı.`);
+                          } catch(err: any) {
+                            showToast(err.message || 'Kayıt Başarısız.');
+                          }
+                        },
+                        (err) => showToast(`Hata: ${err.message}`)
+                      );
+                    }}
+                    className="aspect-square rounded-xl bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white/10 transition-all group relative overflow-hidden"
+                  >
+                    <div className="absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity" style={{ backgroundColor: social.color }} />
+                    <span className="text-sm font-black text-white group-hover:scale-110 transition-transform">{social.icon}</span>
+                  </button>
+                ))}
               </div>
 
               <div className="space-y-4 pt-2">

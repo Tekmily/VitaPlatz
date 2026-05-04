@@ -8,8 +8,8 @@ export const User: React.FC<{ name: string; username: string; avatar: string; si
   <div className="flex items-center gap-3">
     <Avatar src={avatar} size={size} />
     <div className="flex flex-col">
-      <span className={cn("font-bold", size === 'sm' ? 'text-xs' : 'text-sm')}>{name}</span>
-      <span className={cn("text-text-primary/40", size === 'sm' ? 'text-[10px]' : 'text-xs')}>@{username}</span>
+      <span className={cn("text-dynamic-dark", size === 'sm' ? 'text-xs' : 'text-sm')}>{name}</span>
+      <span className={cn("text-dynamic-muted", size === 'sm' ? 'text-[10px]' : 'text-xs')}>@{username}</span>
     </div>
   </div>
 );

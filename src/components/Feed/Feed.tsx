@@ -395,6 +395,48 @@ export const Feed: React.FC = () => {
  * - Beğeni, yorum, paylaşım ve kaydetme eylemlerini yönetir.
  * - Performans için `React.memo` ile sarmalanmıştır (sadece proplar değiştiğinde yeniden render edilir).
  */
+
+/**
+ * PURPOSE:
+ * PostCard içinde etkileşimi yöneten ve optimize eden bar bileşeni.
+ * 
+ * WHY:
+ * Beğeni, yorum, paylaşım gibi etkileşimlerin sadece bu küçük parçanın
+ * yeniden render edilmesiyle güncellenmesini sağlar.
+ */
+const PostInteractionBar = React.memo(({ 
+  post, liked, onLike, onComment, onShare, onRepost 
+}: { 
+  post: Post; 
+  liked: boolean; 
+  onLike: () => void; 
+  onComment: () => void; 
+  onShare: () => void; 
+  onRepost: () => void;
+}) => {
+  const { t, accentColor } = useSettings();
+  
+  return (
+      <div className="px-4 pb-2 flex items-center gap-4">
+        <span 
+          onClick={onComment}
+          className={'inline-flex items-center gap-1.5 cursor-pointer transition-colors text-text-primary/60'}
+        >
+          <MessageCircle size={16} />
+          <span className="text-xs font-bold">{formatNumber(post.comments)} {t('comments')}</span>
+        </span>
+
+        <span 
+          onClick={onRepost}
+          className={'inline-flex items-center gap-1.5 cursor-pointer transition-colors text-text-primary/60'}
+        >
+          <Repeat size={16} />
+          <span className="text-xs font-bold">{formatNumber(post.reposts)} {t('reposts')}</span>
+        </span>
+      </div>
+  );
+});
+
 const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
   if (!post) return null;
   const { blockedWords, isFilteringEnabled } = useModerationStore();
@@ -568,7 +610,7 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
           <Avatar src={user.avatar} size="md" roleEmoji={roleInfo?.emoji} roleName={roleInfo?.name} />
           <div>
             <div className="flex items-center gap-1">
-              <span className="text-sm font-bold">{user.name}</span>
+              <span className="text-sm text-dynamic-dark">{user.name}</span>
               <span className="text-[10px] font-bold ml-1 px-1.5 py-0.5 rounded-full" style={{ color: accentColor, backgroundColor: `${accentColor}1a` }}>
                 {SPORT_ROLES[user.branch]?.[0]?.emoji || '🏅'} {user.branch}
               </span>
@@ -634,7 +676,7 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
       </div>
 
       <div className="px-4 pb-3">
-        <p className="text-sm text-text-primary/80 leading-relaxed">
+        <p className="text-sm text-dynamic-dark leading-relaxed">
           {isFilteringEnabled ? censorText(post.content || '', blockedWords) : post.content}
         </p>
       </div>
@@ -645,41 +687,20 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
         </div>
       )}
 
+
       {/* Separator */}
       <div className="px-4 pb-2">
         <div className="h-px bg-text-primary/10" />
       </div>
 
-      <div className="px-4 pb-2 flex items-center gap-4">
-        <span 
-          onClick={() => setIsCommentsExpanded(!isCommentsExpanded)}
-          className={cn('inline-flex items-center gap-1.5 cursor-pointer transition-colors', isCommentsExpanded ? '' : 'text-text-primary/60')}
-          style={isCommentsExpanded ? { color: accentColor } : {}}
-        >
-          <MessageCircle size={16} />
-          <span className="text-xs font-bold">{formatNumber(post.comments)} Yorum</span>
-        </span>
-
-        {post.storyShares && post.storyShares.count > 0 && (
-          <span 
-            onClick={() => setIsStorySharesExpanded(!isStorySharesExpanded)}
-            className={cn('inline-flex items-center gap-1.5 cursor-pointer transition-colors', isStorySharesExpanded ? '' : 'text-text-primary/60')}
-            style={isStorySharesExpanded ? { color: accentColor } : {}}
-          >
-            <History size={16} />
-            <span className="text-xs font-bold">{formatNumber(post.storyShares.count)} Paylaşım</span>
-          </span>
-        )}
-
-        <span 
-          onClick={() => setIsRepostsExpanded(!isRepostsExpanded)}
-          className={cn('inline-flex items-center gap-1.5 cursor-pointer transition-colors', isRepostsExpanded ? '' : 'text-text-primary/60')}
-          style={isRepostsExpanded ? { color: accentColor } : {}}
-        >
-          <Repeat size={16} />
-          <span className="text-xs font-bold">{formatNumber(post.reposts)} Yeniden Paylaşım</span>
-        </span>
-      </div>
+      <PostInteractionBar 
+        post={post}
+        liked={liked}
+        onLike={() => likePost(post.id)}
+        onComment={() => setIsCommentsExpanded(!isCommentsExpanded)}
+        onShare={handleShareToStory}
+        onRepost={handleRepost}
+      />
 
       {/* Expandable Comments */}
       <AnimatePresence>

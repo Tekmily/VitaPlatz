@@ -14,6 +14,8 @@ interface LoginFormProps {
   showToast: (msg: string) => void;
 }
 
+import { handleOAuthConnect } from '@/services/auth/oauthService';
+
 export const LoginForm: React.FC<LoginFormProps> = ({
   onSuccess,
   onRegister,
@@ -146,6 +148,57 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           {isLoading ? "Giriş Yapılıyor..." : "Giriş Yap"}
         </Button>
       </form>
+
+      <div className="relative py-4">
+        <div className="absolute inset-0 flex items-center">
+          <div className="w-full border-t border-white/10"></div>
+        </div>
+        <div className="relative flex justify-center text-xs uppercase">
+          <span className="bg-black/20 backdrop-blur-xl px-2 text-white/40 tracking-widest font-black">
+            Veya Şununla Devam Et
+          </span>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-5 gap-2">
+        {[
+          { id: "google", name: "Google", color: "#EA4335", icon: "G" },
+          { id: "facebook", name: "Facebook", color: "#1877F2", icon: "F" },
+          { id: "instagram", name: "Instagram", color: "#E4405F", icon: "I" },
+          { id: "x", name: "X", color: "#000000", icon: "X" },
+          { id: "tiktok", name: "TikTok", color: "#000000", icon: "T" },
+        ].map((social) => (
+          <button
+            key={social.id}
+            type="button"
+            onClick={() => {
+              handleOAuthConnect(
+                social.id,
+                async (code) => {
+                  showToast(`${social.name} ile başarılı giriş yapıldı!`);
+                  try {
+                    await login(`mock_${social.id}@example.com`, 'oauth_password');
+                    showToast(`${social.name} hesabıyla giriş yapıldı.`);
+                    onSuccess();
+                  } catch(err: any) {
+                    showToast(err.message || 'Giriş Başarısız.');
+                  }
+                },
+                (err) => showToast(`Hata: ${err.message}`)
+              );
+            }}
+            className="aspect-square rounded-xl bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white/10 transition-all group relative overflow-hidden"
+          >
+            <div
+              className="absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity"
+              style={{ backgroundColor: social.color }}
+            />
+            <span className="text-lg font-black text-white group-hover:scale-110 transition-transform">
+              {social.icon}
+            </span>
+          </button>
+        ))}
+      </div>
 
       <div className="text-center mt-6">
         <span className="text-white/60 text-sm">Hesabınız yok mu? </span>

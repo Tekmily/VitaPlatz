@@ -99,4 +99,5 @@ export interface User extends BaseUser {
   reviews?: any[];
   trustScore?: number | TrustScore;
   membershipTier?: MembershipTier;
+  paymentStatus?: 'FREE' | 'PAID' | 'PENDING' | 'FAILED';
 }

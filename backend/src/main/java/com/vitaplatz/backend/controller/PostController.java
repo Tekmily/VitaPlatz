@@ -17,8 +17,8 @@ public class PostController {
     private final PostService service;
 
     @GetMapping
-    public ResponseEntity<List<Post>> getAllPosts() {
-        return ResponseEntity.ok(service.findAll());
+    public ResponseEntity<org.springframework.data.domain.Page<Post>> getAllPosts(org.springframework.data.domain.Pageable pageable) {
+        return ResponseEntity.ok(service.findAll(pageable));
     }
 
     @PostMapping

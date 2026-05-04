@@ -1,7 +1,9 @@
 package com.vitaplatz.backend.service;
 
 import com.vitaplatz.backend.domain.Post;
+import com.vitaplatz.backend.domain.Comment;
 import com.vitaplatz.backend.repository.PostRepository;
+import com.vitaplatz.backend.repository.CommentRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,10 +17,16 @@ import java.util.UUID;
 public class PostService {
 
     private final PostRepository repository;
+    private final CommentRepository commentRepository;
 
     @Transactional(readOnly = true)
     public List<Post> findAll() {
-        return repository.findAll();
+        return repository.findAllByOrderByCreatedAtDesc();
+    }
+
+    @Transactional(readOnly = true)
+    public org.springframework.data.domain.Page<Post> findAll(org.springframework.data.domain.Pageable pageable) {
+        return repository.findAllByOrderByCreatedAtDesc(pageable);
     }
 
     @Transactional
@@ -46,7 +54,7 @@ public class PostService {
     public void addComment(UUID postId, Comment comment) {
         Post post = repository.findById(postId).orElseThrow(() -> new RuntimeException("Post not found"));
         comment.setPost(post);
-        // We'll use a separate CommentService/Repo if needed, but let's inject it here or handle via domain
+        commentRepository.save(comment);
     }
 
     @Transactional
