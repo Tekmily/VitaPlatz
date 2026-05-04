@@ -1,12 +1,14 @@
 // © Yusuf Tekmil - All Rights Reserved
 import { ApiAdapter } from './adapter';
 import { USERS, POSTS, COURTS, MATCHS, TOURNAMENTS, CLUBS } from '../../constants/appData';
+import CryptoJS from 'crypto-js';
 
 /**
  * CONFIGURATION
  * Real Integrated Backend
  */
 const API_BASE = '/api/v1';
+const SIGNING_KEY = import.meta.env.VITE_API_SIGNING_KEY || '404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970';
 
 /**
  * UTILS
@@ -16,11 +18,26 @@ const getAuthHeaders = () => {
   return token ? { 'Authorization': `Bearer ${token}` } : {};
 };
 
+const calculateSignature = (method: string, path: string, timestamp: string) => {
+  const data = `${method}:${path}:${timestamp}`;
+  return CryptoJS.HmacSHA256(data, SIGNING_KEY).toString(CryptoJS.enc.Base64);
+};
+
 const secureFetch = async (url: string, options: RequestInit = {}) => {
-  const headers = {
+  const method = options.method || 'GET';
+  const urlObj = new URL(url, window.location.origin);
+  const path = urlObj.pathname;
+  const timestamp = Date.now().toString();
+  
+  const signature = calculateSignature(method, path, timestamp);
+
+  const headers: any = {
     ...options.headers,
     ...getAuthHeaders(),
+    'X-API-SIGNATURE': signature,
+    'X-API-TIMESTAMP': timestamp,
   };
+
   return fetch(url, { ...options, headers });
 };
 

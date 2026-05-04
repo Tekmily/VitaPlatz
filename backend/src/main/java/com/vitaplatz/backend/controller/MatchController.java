@@ -1,7 +1,7 @@
 package com.vitaplatz.backend.controller;
 
 import com.vitaplatz.backend.domain.Match;
-import com.vitaplatz.backend.repository.MatchRepository;
+import com.vitaplatz.backend.service.MatchService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

@@ -1,7 +1,7 @@
 package com.vitaplatz.backend.controller;
 
 import com.vitaplatz.backend.domain.User;
-import com.vitaplatz.backend.repository.UserRepository;
+import com.vitaplatz.backend.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

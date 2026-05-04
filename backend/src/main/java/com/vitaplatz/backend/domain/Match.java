@@ -1,0 +1,42 @@
+package com.vitaplatz.backend.domain;
+
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@Entity
+@Table(name = "matches")
+public class Match {
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
+    
+    private String title;
+    private String sport;
+    @Column(name = "start_time")
+    private LocalDateTime dateTime;
+
+    private String level;
+
+    @Column(name = "max_participants")
+    private Integer maxPlayers;
+
+    @Column(name = "current_participants")
+    private Integer currentPlayers;
+
+    @ManyToOne
+    @JoinColumn(name = "court_id")
+    private Court court;
+
+    @ManyToOne
+    @JoinColumn(name = "organizer_id")
+    private User organizer;
+}

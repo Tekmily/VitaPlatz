@@ -1,7 +1,7 @@
 package com.vitaplatz.backend.controller;
 
 import com.vitaplatz.backend.domain.Tournament;
-import com.vitaplatz.backend.repository.TournamentRepository;
+import com.vitaplatz.backend.service.TournamentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

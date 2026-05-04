@@ -9,53 +9,96 @@ import { Post, User, Court, Match, Club } from '../../types';
 
 export const ApiAdapter = {
   /**
-   * Normalizes Post data.
-   * Ensures that even if the backend changes field names, the frontend remains stable.
+   * Helper to normalize snake_case keys to camelCase
    */
-  adaptPost: (raw: any): Post => ({
-    id: raw.id || raw.post_id,
-    authorId: raw.authorId || raw.author_id,
-    type: raw.type || 'image',
-    visibility: raw.visibility || 'public',
-    content: raw.content || '',
-    media: raw.media || raw.mediaUrl || raw.media_url,
-    thumbnailUrl: raw.thumbnail,
-    timestamp: raw.timestamp || new Date().toISOString(),
-    hashtags: raw.hashtags || [],
-    likes: raw.likes || 0,
-    comments: raw.comments?.length || 0,
-    shares: raw.shares || 0,
-    reposts: raw.reposts || 0,
-    views: raw.views || 0,
-    likedBy: raw.likedBy || raw.liked_by || [],
-    repostedBy: raw.repostedBy || raw.reposted_by || [],
-    originalAuthorId: raw.originalAuthorId || raw.original_author_id,
-    isAd: !!raw.isAd
-  }),
+  toCamelCase: (obj: any): any => {
+    if (Array.isArray(obj)) {
+      return obj.map(v => ApiAdapter.toCamelCase(v));
+    } else if (obj !== null && obj.constructor === Object) {
+      return Object.keys(obj).reduce(
+        (result, key) => ({
+          ...result,
+          [key.replace(/([-_][a-z])/g, group =>
+            group.toUpperCase().replace('-', '').replace('_', '')
+          )]: ApiAdapter.toCamelCase(obj[key])
+        }),
+        {}
+      );
+    }
+    return obj;
+  },
 
-  adaptUser: (raw: any): User => ({
-    ...raw, // Spreading initially, but we can explicitly map sensitive fields
-    id: raw.id,
-    email: raw.email,
-    username: raw.username || raw.user_name
-  }),
+  /**
+   * Normalizes Post data.
+   */
+  adaptPost: (raw: any): Post => {
+    const normalized = ApiAdapter.toCamelCase(raw);
+    return {
+      id: normalized.id,
+      authorId: normalized.authorId || normalized.userId,
+      type: normalized.type || 'image',
+      visibility: normalized.visibility || 'public',
+      content: normalized.content || '',
+      media: normalized.media || normalized.mediaUrl,
+      thumbnailUrl: normalized.thumbnailUrl || normalized.thumbnail,
+      timestamp: normalized.timestamp || normalized.createdAt || new Date().toISOString(),
+      hashtags: normalized.hashtags || [],
+      likes: normalized.likes || 0,
+      comments: normalized.comments?.length || normalized.comments || 0,
+      shares: normalized.shares || 0,
+      reposts: normalized.reposts || 0,
+      views: normalized.views || 0,
+      likedBy: normalized.likedBy || [],
+      repostedBy: normalized.repostedBy || [],
+      originalAuthorId: normalized.originalAuthorId,
+      isAd: !!normalized.isAd
+    };
+  },
 
-  adaptCourt: (raw: any): Court => ({
-    ...raw,
-    id: raw.id,
-    name: raw.name,
-    distance: raw.distance || 0
-  }),
+  adaptUser: (raw: any): User => {
+    const normalized = ApiAdapter.toCamelCase(raw);
+    return {
+      ...normalized,
+      id: normalized.id,
+      email: normalized.email,
+      username: normalized.username || normalized.name || 'Anonymous',
+      profileImage: normalized.profileImage || normalized.avatarUrl
+    };
+  },
 
-  adaptMatch: (raw: any): Match => ({
-    ...raw,
-    id: raw.id
-  }),
+  adaptCourt: (raw: any): Court => {
+    const normalized = ApiAdapter.toCamelCase(raw);
+    return {
+      ...normalized,
+      id: normalized.id,
+      name: normalized.name,
+      distance: normalized.distance || 0,
+      price: normalized.price || 0,
+      rating: normalized.rating || 5.0
+    };
+  },
 
-  adaptClub: (raw: any): Club => ({
-    ...raw,
-    id: raw.id
-  }),
+  adaptMatch: (raw: any): Match => {
+    const normalized = ApiAdapter.toCamelCase(raw);
+    return {
+      ...normalized,
+      id: normalized.id,
+      sport: normalized.sport || 'Tennis',
+      level: normalized.level || 'Intermediate',
+      maxPlayers: normalized.maxPlayers || 4,
+      currentPlayers: normalized.currentPlayers || 1
+    };
+  },
+
+  adaptClub: (raw: any): Club => {
+    const normalized = ApiAdapter.toCamelCase(raw);
+    return {
+      ...normalized,
+      id: normalized.id,
+      name: normalized.name,
+      memberCount: normalized.memberCount || 0
+    };
+  },
 
   adaptLicense: (raw: any): any => ({
     licenseId: raw.id,

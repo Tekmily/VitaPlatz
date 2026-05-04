@@ -1,7 +1,7 @@
 package com.vitaplatz.backend.controller;
 
 import com.vitaplatz.backend.domain.Court;
-import com.vitaplatz.backend.repository.CourtRepository;
+import com.vitaplatz.backend.service.CourtService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
