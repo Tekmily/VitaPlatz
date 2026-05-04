@@ -34,4 +34,9 @@ public class PostController {
             return ResponseEntity.notFound().build();
         }
     }
+
+    @PostMapping("/{id}/like")
+    public ResponseEntity<Post> likePost(@PathVariable UUID id) {
+        return ResponseEntity.ok(service.likePost(id));
+    }
 }

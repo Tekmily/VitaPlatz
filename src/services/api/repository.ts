@@ -136,6 +136,40 @@ export const DataRepository = {
     }
   },
 
+  likePost: async (postId: string) => {
+    try {
+      const response = await secureFetch(`${API_BASE}/posts/${postId}/like`, {
+        method: 'POST'
+      }).then(r => r.json());
+      return ApiAdapter.adaptPost(response);
+    } catch (err) {
+      console.error('Like failed', err);
+      return null;
+    }
+  },
+
+  getBookings: async (userId: string) => {
+    try {
+      const response = await secureFetch(`${API_BASE}/bookings/user/${userId}`).then(r => r.json());
+      return response;
+    } catch (err) {
+      return [];
+    }
+  },
+
+  createBooking: async (bookingData: any) => {
+    try {
+      const response = await secureFetch(`${API_BASE}/bookings`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(bookingData)
+      }).then(r => r.json());
+      return response;
+    } catch (err) {
+      throw err;
+    }
+  },
+
   getLicense: async () => {
     return {
       id: 'LIC-VITA-2024',

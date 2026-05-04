@@ -34,6 +34,23 @@ public class Tournament {
     @Column(name = "max_participants")
     private Integer maxParticipants;
 
+    @Column(name = "image_url")
+    private String imageUrl;
+
+    private String rules;
+
+    @ManyToOne
+    @JoinColumn(name = "organizer_id")
+    private User organizer;
+
+    @ManyToMany
+    @JoinTable(
+        name = "tournament_participants",
+        joinColumns = @JoinColumn(name = "tournament_id"),
+        inverseJoinColumns = @JoinColumn(name = "user_id")
+    )
+    private java.util.Set<User> participants;
+
     private String prize;
     private String status; // UPCOMING, ONGOING, COMPLETED
 }

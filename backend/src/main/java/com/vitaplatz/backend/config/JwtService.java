@@ -75,7 +75,7 @@ public class JwtService {
                 .setSigningKey(getSignInKey())
                 .build()
                 .parseClaimsJws(token)
-                .getBodies();
+                .getBody();
     }
 
     private Key getSignInKey() {

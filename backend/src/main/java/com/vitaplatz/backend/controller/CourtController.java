@@ -17,4 +17,22 @@ public class CourtController {
     public ResponseEntity<List<Court>> getAllCourts() {
         return ResponseEntity.ok(service.findAll());
     }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Court> getCourtById(@PathVariable UUID id) {
+        return service.findById(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PostMapping
+    public ResponseEntity<Court> createCourt(@RequestBody Court court) {
+        return ResponseEntity.ok(service.save(court));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteCourt(@PathVariable UUID id) {
+        service.delete(id);
+        return ResponseEntity.noContent().build();
+    }
 }
