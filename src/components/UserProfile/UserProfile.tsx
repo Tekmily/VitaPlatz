@@ -415,9 +415,70 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
         </div>
 
         <div className="flex-1 overflow-y-auto no-scrollbar pb-safe">
-          <div className="px-6 pt-6">
-            {/* User Info - Adjusted margin */}
-            <div className="flex flex-col sm:flex-row justify-between items-start mb-4 gap-6 mt-0">
+          <div className="px-6 pb-6 relative">
+            <div className="flex justify-between items-start">
+              {/* Avatar Layering using negative top margin */}
+              <div className="relative -mt-16 z-[60] group inline-block">
+                <input 
+                  type="file" 
+                  ref={avatarInputRef} 
+                  className="hidden" 
+                  accept="image/*" 
+                  onChange={(e) => handleFileChange(e, 'avatar')} 
+                />
+                <div 
+                  className={cn(
+                    "relative p-1 rounded-full transition-all duration-300 group-hover:shadow-[0_0_30px_var(--accent-color)]",
+                    user.hasStory ? "animate-[spin_3s_linear_infinite]" : "hover:scale-105"
+                  )}
+                  style={user.hasStory ? { 
+                    background: 'conic-gradient(from 0deg, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #8b00ff, #ff0000)',
+                    '--accent-color': accentColor 
+                  } as any : { '--accent-color': accentColor } as any}
+                >
+                  <div className={cn("p-1 bg-bg-sidebar rounded-full", user.hasStory && "bg-transparent")}>
+                    <Avatar 
+                      src={editData.avatar} 
+                      size="xl" 
+                      cut={true}
+                      className="w-32 h-32 border-none shadow-2xl" 
+                      roleEmoji={user.role === 'admin' ? '🛡️' : SPORT_ROLES[user.branch as keyof typeof SPORT_ROLES]?.find(r => r.name === user.sportRole)?.emoji}
+                      roleName={user.role === 'admin' ? 'Admin' : user.sportRole}
+                    />
+                    {isEditing && (
+                      <button 
+                        className="absolute inset-0 cut-corner bg-black/60 backdrop-blur-sm flex flex-col items-center justify-center text-[10px] font-black text-white uppercase tracking-tighter transition-all hover:bg-black/80 z-30"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          avatarInputRef.current?.click();
+                        }}
+                      >
+                        <div className="w-8 h-8 cut-corner-sm bg-white/20 flex items-center justify-center mb-1">
+                          <Camera size={14} />
+                        </div>
+                        Fotoğrafı<br/>Değiştir
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Action Buttons Right Side */}
+              <div className="pt-4 flex gap-2 z-10">
+                {user.id === currentUser.id && !isEditing && (
+                  <Button 
+                    variant="glass" 
+                    className="h-9 px-4 cut-corner flex items-center justify-center gap-2 text-black shadow-lg bg-yellow-500 font-black text-[10px] uppercase tracking-widest hover:bg-yellow-400" 
+                    onClick={() => setIsEditing(true)}
+                  >
+                    <Edit2 size={14} /> Profili Düzenle
+                  </Button>
+                )}
+              </div>
+            </div>
+
+            {/* User Info Grid */}
+            <div className="flex flex-col sm:flex-row justify-between items-start mb-4 gap-6 mt-4">
               <div className="flex flex-col items-start gap-4 flex-1 w-full">
                 <div className="text-left w-full relative">
                   {isEditing ? (
@@ -436,10 +497,11 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                           <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-black text-text-primary/40">@</span>
                           <Input 
                             value={editData.username}
-                            onChange={e => setEditData({...editData, username: e.target.value})}
-                            className="pl-7 text-sm font-black h-9"
+                            disabled={true}
+                            className="pl-7 text-sm font-black h-9 opacity-50 cursor-not-allowed"
                           />
                         </div>
+                        <p className="text-[9px] text-text-primary/40 ml-1 mt-1">Kullanıcı adı değiştirilemez.</p>
                       </div>
                       <div className="space-y-1">
                         <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-1">Konum</label>
@@ -469,7 +531,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                       </div>
                     </div>
                   ) : (
-                    <>
+                    <div className="w-full">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex flex-col">
                           <div className="flex items-center gap-2">
@@ -514,25 +576,12 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                             </div>
                           )}
                         </div>
-                        {user.id === currentUser.id && !isEditing && (
-                          <div className="absolute top-0 right-0">
-                            <Button 
-                              variant="glass" 
-                              size="icon" 
-                              className="w-[30px] h-[30px] cut-corner flex items-center justify-center p-0 text-black shadow-lg" 
-                              style={{ backgroundColor: '#eab308' }}
-                              onClick={() => setIsEditing(true)}
-                            >
-                              <Edit2 size={16} />
-                            </Button>
-                          </div>
-                        )}
                       </div>
                       <div className="font-black text-sm mt-1" style={{ color: accentColor }}>@{editData.username}</div>
                       <div className="flex items-center gap-1 text-[10px] text-text-primary/40 mt-1 uppercase font-bold tracking-widest">
                         <MapPin size={10} /> {editData.location}
                       </div>
-                    </>
+                    </div>
                   )}
                 </div>
               </div>
@@ -578,20 +627,59 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                       </div>
                     </div>
 
-                    <div className="space-y-1">
-                      <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-1">Ek Detaylar (JSON)</label>
-                      <Textarea 
-                        value={JSON.stringify(editData.extraDetails || {}, null, 2)}
-                        onChange={e => {
-                          try {
-                            setEditData({...editData, extraDetails: JSON.parse(e.target.value)});
-                          } catch (err) {
-                            // Ignore invalid JSON while typing
-                          }
-                        }}
-                        className="h-[200px] font-mono text-[10px] bg-text-primary/5"
-                        placeholder='{"Deneyim": "5 Yıl", "Sertifika": "UEFA B"}'
-                      />
+                    <div className="space-y-2">
+                      <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-1">Fiziksel / Teknik Detaylar (İsteğe Bağlı)</label>
+                      <div className="bg-text-primary/5 rounded-xl p-3 space-y-3">
+                        {Object.entries(editData.extraDetails || {}).map(([key, value]) => (
+                          <div key={key} className="flex gap-2 items-center">
+                            <Input 
+                              value={key}
+                              placeholder="Örn: Boy"
+                              className="w-1/3 text-xs"
+                              onChange={(e) => {
+                                const newDetails = { ...editData.extraDetails };
+                                const val = newDetails[key];
+                                delete newDetails[key];
+                                newDetails[e.target.value] = val;
+                                setEditData({...editData, extraDetails: newDetails});
+                              }}
+                            />
+                            <Input 
+                              value={String(value)}
+                              placeholder="1.85m"
+                              className="flex-1 text-xs"
+                              onChange={(e) => {
+                                setEditData({
+                                  ...editData, 
+                                  extraDetails: { ...editData.extraDetails, [key]: e.target.value }
+                                });
+                              }}
+                            />
+                            <button 
+                              onClick={() => {
+                                const newDetails = { ...editData.extraDetails };
+                                delete newDetails[key];
+                                setEditData({...editData, extraDetails: newDetails});
+                              }}
+                              className="text-red-500 p-2 hover:bg-red-500/10 rounded-lg transition-colors"
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          </div>
+                        ))}
+                        <Button 
+                          variant="secondary"
+                          className="w-full text-xs py-2 border-dashed border-2 border-text-primary/20 bg-transparent text-text-primary/60 hover:text-text-primary hover:border-text-primary/40"
+                          onClick={() => {
+                            setEditData({
+                              ...editData,
+                              extraDetails: { ...editData.extraDetails, [`Yeni Özellik ${Object.keys(editData.extraDetails||{}).length + 1}`]: "" }
+                            });
+                          }}
+                        >
+                          + Yeni Özellik Ekle
+                        </Button>
+                      </div>
                     </div>
                   </div>
 
@@ -697,17 +785,20 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                           </div>
                         </div>
 
-                        <div className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest">
-                          {user.sportRole} Detayları
-                        </div>
-                        {user.extraDetails ? (
-                          Object.entries(user.extraDetails).map(([key, value]) => (
-                            <div key={key} className="text-xs text-text-primary/80">
-                              <span className="font-bold">{key}:</span> {String(value)}
+                        {user.extraDetails && Object.keys(user.extraDetails).length > 0 && (
+                          <>
+                            <div className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest mt-6 mb-2">
+                              {user.sportRole} Metrikleri
                             </div>
-                          ))
-                        ) : (
-                          <div className="text-xs text-text-primary/40 italic">Henüz detay eklenmedi.</div>
+                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                              {Object.entries(user.extraDetails).map(([key, value]) => (
+                                <div key={key} className="bg-text-primary/5 border border-text-primary/10 rounded-xl p-3 flex flex-col justify-center">
+                                  <span className="text-[9px] font-bold text-text-primary/50 uppercase tracking-widest mb-1 truncate">{key}</span>
+                                  <span className="text-sm font-black text-text-primary truncate">{String(value)}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </>
                         )}
                       </div>
                     )}
@@ -1183,54 +1274,6 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
           onClose={() => setShowReviewModal(false)}
         />
       )}
-      {/* Avatar Overlay - Top Level Layer */}
-      <div className="absolute left-8 top-[65px] z-[200]">
-        <div className="relative group inline-block">
-          <input 
-            type="file" 
-            ref={avatarInputRef} 
-            className="hidden" 
-            accept="image/*" 
-            onChange={(e) => handleFileChange(e, 'avatar')} 
-          />
-          {/* Avatar Wrap with Glow & Story Ring */}
-          <div 
-            className={cn(
-              "relative p-1 rounded-full transition-all duration-300 group-hover:shadow-[0_0_30px_var(--accent-color)]",
-              user.hasStory ? "animate-[spin_3s_linear_infinite]" : "hover:scale-105"
-            )}
-            style={user.hasStory ? { 
-              background: 'conic-gradient(from 0deg, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #8b00ff, #ff0000)',
-              '--accent-color': accentColor 
-            } as any : { '--accent-color': accentColor } as any}
-          >
-            <div className={cn("p-1 bg-bg-card rounded-full", user.hasStory && "bg-transparent")}>
-              <Avatar 
-                src={editData.avatar} 
-                size="xl" 
-                cut={true}
-                className="w-32 h-32 border-none shadow-2xl" 
-                roleEmoji={user.role === 'admin' ? '🛡️' : SPORT_ROLES[user.branch as keyof typeof SPORT_ROLES]?.find(r => r.name === user.sportRole)?.emoji}
-                roleName={user.role === 'admin' ? 'Admin' : user.sportRole}
-              />
-              {isEditing && (
-                <button 
-                  className="absolute inset-0 cut-corner bg-black/60 backdrop-blur-sm flex flex-col items-center justify-center text-[10px] font-black text-white uppercase tracking-tighter transition-all hover:bg-black/80 z-30"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    avatarInputRef.current?.click();
-                  }}
-                >
-                  <div className="w-8 h-8 cut-corner-sm bg-white/20 flex items-center justify-center mb-1">
-                    <Camera size={14} />
-                  </div>
-                  Fotoğrafı<br/>Değiştir
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
     </motion.div>
     </>
   );

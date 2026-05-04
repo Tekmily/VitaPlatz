@@ -115,16 +115,50 @@ async function startServer() {
     });
   });
 
-  app.post(`${API_V1}/auth/register`, async (req, res) => {
-    const { name, email, password, appRole, membershipTier, cardDetails } = req.body;
+  app.post(`${API_V1}/auth/check-username`, (req, res) => {
+    const { username } = req.body;
+    if (!username) return res.status(400).json({ error: "Kullanıcı adı gerekli." });
 
-    if (!name || !email || !password) {
-      return res.status(400).json({ error: "İsim, e-posta ve şifre zorunludur." });
+    const exists = USERS.some(u => u.username.toLowerCase() === username.toLowerCase());
+    if (exists) {
+      const suggestions: string[] = [];
+      let i = 0;
+      while (suggestions.length < 5) {
+        const suggestion = `${username}${Math.floor(Math.random() * 1000)}`;
+        if (!USERS.some(u => u.username.toLowerCase() === suggestion.toLowerCase()) && !suggestions.includes(suggestion)) {
+          suggestions.push(suggestion);
+        }
+        i++;
+        if (i > 100) break; // safety
+      }
+      return res.json({ exists: true, suggestions });
+    }
+    return res.json({ exists: false, suggestions: [] });
+  });
+
+  app.post(`${API_V1}/auth/register`, async (req, res) => {
+    const { name, username, email, password, confirmPassword, appRole, membershipTier, cardDetails } = req.body;
+
+    if (!name || !email || !password || !username) {
+      return res.status(400).json({ error: "İsim, kullanıcı adı, e-posta ve şifre zorunludur." });
+    }
+
+    if (password !== confirmPassword) {
+      return res.status(400).json({ error: "Şifreler eşleşmiyor." });
+    }
+
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+    if (!passwordRegex.test(password)) {
+       return res.status(400).json({ error: "Şifreniz yeterince güçlü değil. (En az 8 karakter, 1 büyük harf, 1 küçük harf, 1 rakam, 1 özel karakter)" });
     }
 
     // Check if email or username is already taken
-    if (USERS.some(u => u.email === email)) {
+    if (USERS.some(u => u.email.toLowerCase() === email.toLowerCase())) {
       return res.status(400).json({ error: "Bu e-posta adresi zaten kullanılıyor." });
+    }
+    
+    if (USERS.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+      return res.status(400).json({ error: "Bu kullanıcı adı zaten alınmış." });
     }
 
     let paymentStatus = 'FREE';
@@ -164,7 +198,7 @@ async function startServer() {
     const newUser = {
       id: newId,
       name,
-      username: email ? email.split('@')[0] : `user${Date.now()}`,
+      username: username,
       email,
       password: hashedPassword, // Store securely
       avatar: `https://i.pravatar.cc/150?u=${newId}`,

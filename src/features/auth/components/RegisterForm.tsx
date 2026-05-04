@@ -1,10 +1,12 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { motion } from "motion/react";
-import { Eye, EyeOff, AlertCircle, CreditCard, Lock, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, AlertCircle, CreditCard, Lock, ShieldCheck, Check, Info } from "lucide-react";
 import { Button, Input } from "@/components/ui/UI";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AppContext";
 import { useForm } from "@/hooks/useForm";
+import { handleOAuthConnect } from '@/services/auth/oauthService';
+import { DataRepository } from "@/services/api/repository";
 
 interface RegisterFormProps {
   onSuccess: () => void;
@@ -13,8 +15,6 @@ interface RegisterFormProps {
   showToast: (msg: string) => void;
 }
 
-import { handleOAuthConnect } from '@/services/auth/oauthService';
-
 export const RegisterForm: React.FC<RegisterFormProps> = ({
   onSuccess,
   onLogin,
@@ -22,16 +22,24 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
   showToast,
 }) => {
   const { register } = useAuth();
-  const { values, handleChange } = useForm({
+  const { values, handleChange, setValues } = useForm({
     name: "",
+    username: "",
     identifier: "",
     password: "",
+    confirmPassword: "",
     membershipTier: "Standart",
     appRole: "Athlete",
   });
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  
+  const [usernameStatus, setUsernameStatus] = useState<'idle' | 'checking' | 'available' | 'taken'>('idle');
+  const [usernameSuggestions, setUsernameSuggestions] = useState<string[]>([]);
+  const [isManualUsername, setIsManualUsername] = useState(false);
+
   const [cardDetails, setCardDetails] = useState({
     cardNumber: "",
     expiryDate: "",
@@ -44,6 +52,23 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
   });
 
   const requiresPayment = values.membershipTier === "Profesyonel" || values.membershipTier === "Elit";
+
+  // Password strength calculation
+  const evaluatePasswordStrength = (pass: string) => {
+    let score = 0;
+    if (pass.length === 0) return { score: 0, color: 'bg-white/10', text: '' };
+    if (pass.length >= 8) score += 1;
+    if (/[A-Z]/.test(pass)) score += 1;
+    if (/[a-z]/.test(pass)) score += 1;
+    if (/[0-9]/.test(pass)) score += 1;
+    if (/[@$!%*?&]/.test(pass)) score += 1;
+
+    if (score <= 2) return { score, color: 'bg-red-500', text: 'Zayıf' };
+    if (score === 3 || score === 4) return { score, color: 'bg-yellow-500', text: 'İyi' };
+    return { score, color: 'bg-emerald-500', text: 'Profesyonel' };
+  };
+
+  const passStrength = evaluatePasswordStrength(values.password);
 
   // Format card number with spaces (1111 2222 3333 4444)
   const formatCardNumber = (value: string) => {
@@ -59,8 +84,24 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
   };
 
   // Format expiry date as MM/YY
-  const formatExpiry = (value: string) => {
-    const v = value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+  const formatExpiry = (value: string, oldValue: string) => {
+    if (oldValue.length === 3 && oldValue.endsWith('/') && value.length === 2 && value === oldValue.substring(0, 2)) {
+      return value.substring(0, 1);
+    }
+    let v = value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+    if (v.length >= 1) {
+      const firstDigit = parseInt(v.substring(0, 1));
+      if (v.length === 1 && firstDigit > 1) {
+        v = `0${firstDigit}`;
+      } else if (v.length >= 2) {
+        const month = parseInt(v.substring(0, 2));
+        if (month > 12) {
+          v = `12${v.substring(2)}`;
+        } else if (month === 0) {
+          v = `01${v.substring(2)}`;
+        }
+      }
+    }
     if (v.length >= 2) {
       return `${v.substring(0, 2)}/${v.substring(2, 4)}`;
     }
@@ -69,16 +110,13 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
 
   const handleCardChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     let { name, value } = e.target;
-    
     if (name === "cardNumber") value = formatCardNumber(value);
-    if (name === "expiryDate") value = formatExpiry(value);
+    if (name === "expiryDate") value = formatExpiry(value, cardDetails.expiryDate);
     if (name === "cvc") value = value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
-
     setCardDetails(prev => ({ ...prev, [name]: value }));
-    setCardErrors(prev => ({ ...prev, [name]: false })); // Clear error on change
+    setCardErrors(prev => ({ ...prev, [name]: false })); 
   };
 
-  // Luhn algorithm check
   const isValidLuhn = (num: string) => {
     let arr = (num + '')
       .split('')
@@ -90,10 +128,82 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
     return sum % 10 === 0;
   };
 
+  const generateBaseUsername = (nameText: string) => {
+    const trMap: Record<string, string> = { 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u', 'Ç': 'C', 'Ğ': 'G', 'İ': 'I', 'Ö': 'O', 'Ş': 'S', 'Ü': 'U' };
+    return nameText
+      .toLowerCase()
+      .trim()
+      .replace(/[çğıöşüÇĞİÖŞÜ]/g, (m) => trMap[m])
+      .replace(/[^a-z0-9]/g, '')
+      .substring(0, 20);
+  };
+
+  const checkUsernameUniqueness = async (u: string) => {
+    if (!u) return setUsernameStatus('idle');
+    setUsernameStatus('checking');
+    try {
+      const res = await DataRepository.auth.checkUsername(u);
+      if (res.exists) {
+        setUsernameStatus('taken');
+        setUsernameSuggestions(res.suggestions || []);
+      } else {
+        setUsernameStatus('available');
+        setUsernameSuggestions([]);
+      }
+    } catch {
+      setUsernameStatus('idle'); 
+    }
+  };
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (values.username) {
+        checkUsernameUniqueness(values.username);
+      } else {
+        setUsernameStatus('idle');
+      }
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [values.username]);
+
+  useEffect(() => {
+    if (!isManualUsername && values.name) {
+       const mapped = generateBaseUsername(values.name);
+       if (mapped !== values.username) {
+         setValues(prev => ({ ...prev, username: mapped }));
+       }
+    }
+  }, [values.name, isManualUsername, setValues, values.username]);
+
+  const handleUsernameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setIsManualUsername(true);
+    handleChange(e);
+  };
+
+  const applySuggestion = (suggestion: string) => {
+    setIsManualUsername(true);
+    setValues(prev => ({ ...prev, username: suggestion }));
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!values.name || !values.identifier || !values.password) {
+    if (!values.name || !values.username || !values.identifier || !values.password || !values.confirmPassword) {
       setError("Lütfen tüm alanları doldurun.");
+      return;
+    }
+
+    if (usernameStatus === 'taken' || usernameStatus === 'checking') {
+      setError("Geçerli ve uygun bir kullanıcı adı seçmelisiniz.");
+      return;
+    }
+
+    if (passStrength.score < 5) {
+      setError("Şifreniz yeterince güçlü değil. (En az 8 karakter, büyük harf, küçük harf, rakam ve özel karakter içermelidir)");
+      return;
+    }
+
+    if (values.password !== values.confirmPassword) {
+      setError("Şifreler eşleşmiyor.");
       return;
     }
 
@@ -139,9 +249,11 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
 
       const payload = {
         name: values.name,
+        username: values.username,
         email: isEmail ? values.identifier : undefined,
         phone: !isEmail ? values.identifier : undefined,
         password: values.password,
+        confirmPassword: values.confirmPassword,
         membershipTier: values.membershipTier,
         appRole: values.appRole,
         cardDetails: requiresPayment ? cardDetails : undefined,
@@ -194,6 +306,56 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
           />
         </div>
 
+        <div className="space-y-2">
+          <div className="relative">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40 text-xs font-bold">@</span>
+            <Input
+              name="username"
+              type="text"
+              placeholder="Kullanıcı Adı"
+              value={values.username}
+              onChange={handleUsernameChange}
+              className={cn(
+                "bg-white/5 border-white/10 text-white text-xs pl-8 pr-10",
+                usernameStatus === 'taken' && "border-red-500/50 bg-red-500/10 focus-visible:ring-red-500",
+                usernameStatus === 'available' && "border-emerald-500/50 bg-emerald-500/10"
+              )}
+            />
+            <div className="absolute right-3 top-1/2 -translate-y-1/2">
+               {usernameStatus === 'checking' && <div className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin" />}
+               {usernameStatus === 'taken' && <AlertCircle size={16} className="text-red-500" />}
+               {usernameStatus === 'available' && <Check size={16} className="text-emerald-500" />}
+            </div>
+          </div>
+          
+          {usernameStatus === 'taken' && usernameSuggestions.length > 0 && (
+             <motion.div 
+               initial={{ opacity: 0, height: 0 }} 
+               animate={{ opacity: 1, height: 'auto' }} 
+               className="text-[10px] space-y-2"
+             >
+               <span className="text-red-400">Bu kullanıcı adı alınmış. Öneriler:</span>
+               <div className="flex flex-wrap gap-2">
+                 {usernameSuggestions.map(s => (
+                   <button 
+                     key={s} 
+                     type="button" 
+                     onClick={() => applySuggestion(s)}
+                     className="px-2 py-1 bg-white/5 hover:bg-white/10 text-white/80 rounded border border-white/10 transition-colors"
+                   >
+                     @{s}
+                   </button>
+                 ))}
+               </div>
+             </motion.div>
+          )}
+
+          <div className="flex items-start gap-1.5 text-[10px] text-white/40 bg-black/20 p-2 rounded-md">
+            <Info size={12} className="shrink-0 mt-0.5" />
+            <span>Kullanıcı adınız kayıttan sonra Profil ayarlarınız üzerinde bir daha değiştirilemez.</span>
+          </div>
+        </div>
+
         <div>
           <Input
             name="identifier"
@@ -205,78 +367,104 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
           />
         </div>
 
-        <div>
-          <select
-            name="appRole"
-            value={values.appRole}
-            onChange={handleChange as any}
-            className={cn(
-              "flex h-12 w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-xs text-white",
-              "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20 disabled:cursor-not-allowed disabled:opacity-50 appearance-none",
-            )}
-          >
-            <option value="Athlete" className="bg-background text-white">
-              Sporcu (Athlete)
-            </option>
-            <option value="Scout" className="bg-background text-white">
-              Scout / Gözlemci
-            </option>
-            <option value="Coach" className="bg-background text-white">
-              Antrenör (Coach)
-            </option>
-            <option value="ClubManager" className="bg-background text-white">
-              Kulüp Yetkilisi
-            </option>
-            <option
-              value="FacilityManager"
-              className="bg-background text-white"
+        <div className="grid grid-cols-2 gap-2">
+          <div>
+            <select
+              name="appRole"
+              value={values.appRole}
+              onChange={handleChange as any}
+              className={cn(
+                "flex h-12 w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-xs text-white",
+                "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20 disabled:cursor-not-allowed disabled:opacity-50 appearance-none",
+              )}
             >
-              Tesis Yöneticisi
-            </option>
-          </select>
+              <option value="Athlete" className="bg-background text-white">Sporcu (Athlete)</option>
+              <option value="Scout" className="bg-background text-white">Scout / Gözlemci</option>
+              <option value="Coach" className="bg-background text-white">Antrenör (Coach)</option>
+              <option value="ClubManager" className="bg-background text-white">Kulüp Yetkilisi</option>
+              <option value="FacilityManager" className="bg-background text-white">Tesis Yöneticisi</option>
+            </select>
+          </div>
+
+          <div>
+            <select
+              name="membershipTier"
+              value={values.membershipTier}
+              onChange={handleChange as any}
+              className={cn(
+                "flex h-12 w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-xs text-white",
+                "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20 disabled:cursor-not-allowed disabled:opacity-50 appearance-none",
+              )}
+            >
+              <option value="Standart" className="bg-background text-white">Standart</option>
+              <option value="Profesyonel" className="bg-background text-white">Profesyonel</option>
+              <option value="Elit" className="bg-background text-white">Elit Üyelik</option>
+            </select>
+          </div>
         </div>
 
-        <div>
-          <select
-            name="membershipTier"
-            value={values.membershipTier}
-            onChange={handleChange as any}
-            className={cn(
-              "flex h-12 w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-xs text-white",
-              "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20 disabled:cursor-not-allowed disabled:opacity-50 appearance-none",
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <div className="relative">
+              <Input
+                name="password"
+                type={showPassword ? "text" : "password"}
+                placeholder="Şifre"
+                value={values.password}
+                onChange={handleChange}
+                className={cn(
+                  "bg-white/5 border-white/10 text-white pr-12 text-xs",
+                )}
+              />
+              <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="text-white/40 hover:text-white transition-colors"
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
+            </div>
+            {/* Password Strength Meter */}
+            {values.password && (
+              <div className="space-y-1">
+                <div className="flex gap-1 h-1.5">
+                  {[1, 2, 3, 4, 5].map(step => (
+                     <div 
+                       key={step} 
+                       className={cn("h-full flex-1 rounded-full transition-all duration-300", 
+                         step <= passStrength.score ? passStrength.color : "bg-white/10"
+                       )}
+                     />
+                  ))}
+                </div>
+                <div className="text-[10px] text-right font-medium" style={{color: passStrength.score > 2 ? '#10b981' : '#ef4444'}}>
+                   {passStrength.text}
+                </div>
+              </div>
             )}
-          >
-            <option value="Standart" className="bg-background text-white">
-              Standart Üyelik (Ücretsiz)
-            </option>
-            <option value="Profesyonel" className="bg-background text-white">
-              Profesyonel Üyelik
-            </option>
-            <option value="Elit" className="bg-background text-white">
-              Elit Üyelik
-            </option>
-          </select>
-        </div>
+          </div>
 
-        <div className="space-y-2">
           <div className="relative">
             <Input
-              name="password"
-              type={showPassword ? "text" : "password"}
-              placeholder="Şifre"
-              value={values.password}
+              name="confirmPassword"
+              type={showConfirmPassword ? "text" : "password"}
+              placeholder="Şifreyi Onayla"
+              value={values.confirmPassword}
               onChange={handleChange}
               className={cn(
                 "bg-white/5 border-white/10 text-white pr-12 text-xs",
+                (values.confirmPassword && values.password !== values.confirmPassword) && "border-red-500/50 bg-red-500/10 focus-visible:ring-red-500"
               )}
             />
             <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => setShowPassword(!showPassword)}
+                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                 className="text-white/40 hover:text-white transition-colors"
               >
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
           </div>
@@ -291,8 +479,8 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
           >
             <div className="flex items-center justify-between">
               <div className="text-sm font-semibold text-white/80">Kart Bilgileri</div>
-              <div className="flex items-center gap-1 text-xs text-emerald-400 bg-emerald-400/10 px-2 py-1 rounded-md">
-                <Lock size={12} />
+              <div className="flex items-center gap-1 text-[10px] text-emerald-400 bg-emerald-400/10 px-2 py-1 rounded-md mb-1">
+                <Lock size={10} />
                 <span>256-bit Uçtan Uca Şifreli</span>
               </div>
             </div>
@@ -364,7 +552,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
         </Button>
       </form>
 
-      <div className="relative py-2">
+      <div className="relative py-2 hidden">
         <div className="absolute inset-0 flex items-center">
           <div className="w-full border-t border-white/10"></div>
         </div>
@@ -375,7 +563,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-5 gap-2">
+      <div className="grid grid-cols-5 gap-2 hidden">
         {[
           { id: "google", name: "Google", color: "#EA4335", icon: "G" },
           { id: "facebook", name: "Facebook", color: "#1877F2", icon: "F" },
@@ -391,20 +579,6 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
                 social.id,
                 async (code) => {
                   showToast(`${social.name} ile hızlı kayıt başarılı!`);
-                  try {
-                    const payload = {
-                      name: `New ${social.name} User`,
-                      email: `mock_${social.id}@example.com`,
-                      password: "oauth_password",
-                      membershipTier: "Standart",
-                      appRole: "Athlete",
-                    };
-                    await register(payload);
-                    showToast(`Kayıt tamamlandı, hoş geldin!`);
-                    onSuccess();
-                  } catch (err: any) {
-                    setError(err.message || "Kayıt işlemi başarısız.");
-                  }
                 },
                 (err) => showToast(`Hata: ${err.message}`)
               );

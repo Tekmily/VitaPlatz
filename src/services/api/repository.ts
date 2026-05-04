@@ -177,6 +177,15 @@ export const DataRepository = {
       }
     },
 
+    checkUsername: async (username: string) => {
+      try {
+        const response = await axios.post(`${API_BASE}/auth/check-username`, { username });
+        return response.data;
+      } catch (err: any) {
+        throw new Error(err.response?.data?.error || "Kullanıcı adı kontrol edilemedi.");
+      }
+    },
+
     logout: async () => {
       // Local clean logic
     }
