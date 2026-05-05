@@ -390,7 +390,7 @@ export const Feed: React.FC = () => {
  * 
  * HOW:
  * - Gönderi verisini (`post`) prop olarak alır.
- * - Yazar bilgilerini `DEMO_USERS` içinden bulur.
+ * - Yazar bilgilerini `userMap` içinden bulur.
  * - Medya varsa (resim veya video) `MediaPlayer` veya `img` etiketi ile gösterir.
  * - Beğeni, yorum, paylaşım ve kaydetme eylemlerini yönetir.
  * - Performans için `React.memo` ile sarmalanmıştır (sadece proplar değiştiğinde yeniden render edilir).

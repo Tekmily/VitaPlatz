@@ -24,11 +24,19 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   showToast,
 }) => {
   const { login } = useAuth();
-  const { values, handleChange } = useForm({ email: "", password: "" });
+  const [values, setValues] = useState(() => {
+    const savedEmail = localStorage.getItem('v_remembered_email');
+    return { email: savedEmail || "", password: "" };
+  });
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(false);
+  const [rememberMe, setRememberMe] = useState(!!localStorage.getItem('v_remembered_email'));
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setValues(prev => ({ ...prev, [name]: value }));
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,7 +44,13 @@ export const LoginForm: React.FC<LoginFormProps> = ({
     setError(null);
     try {
       await login(values.email, values.password);
-      // Wait for React to re-render, show toast
+      
+      if (rememberMe) {
+        localStorage.setItem('v_remembered_email', values.email);
+      } else {
+        localStorage.removeItem('v_remembered_email');
+      }
+
       showToast("Hoş geldin!");
       onSuccess();
     } catch (err: any) {

@@ -22,6 +22,7 @@ import { Court, SportBranch } from '@/types';
 import { SPORTS_DATA } from '@/constants';
 import { Button, Avatar, ContentLoader } from '../ui/UI';
 import { formatCurrency, cn } from '@/lib/utils';
+import { Input } from '../ui/UI';
 import { CourtDetailsModal } from '../CourtDetailsModal/CourtDetailsModal';
 import { useAppContext } from '@/context/AppContext';
 
@@ -167,6 +168,7 @@ export const Courts: React.FC = () => {
   const [selectedSport, setSelectedSport] = useState<SportBranch | 'All'>('All');
   const [lookingForPlayers, setLookingForPlayers] = useState(false);
   const [activeTab, setActiveTab] = useState<'list' | 'map' | 'players' | 'ar'>('list');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const filteredCourts = courts.filter(c => {
     const sportMatch = selectedSport === 'All' || c.sport === selectedSport;
@@ -179,7 +181,15 @@ export const Courts: React.FC = () => {
       lookingMatch = hasAvailable && hasTaken; // Partially filled
     }
 
-    return sportMatch && lookingMatch;
+    let searchMatch = true;
+    if (searchQuery.trim() !== '') {
+      const q = searchQuery.toLowerCase();
+      searchMatch = c.name.toLowerCase().includes(q) || 
+                    c.location.toLowerCase().includes(q) || 
+                    c.sport.toLowerCase().includes(q);
+    }
+
+    return sportMatch && lookingMatch && searchMatch;
   });
 
   const flashDeals = courts.slice(0, 3).map(c => ({
@@ -261,32 +271,39 @@ export const Courts: React.FC = () => {
           </div>
         </div>
 
-        {/* Sport Filter */}
-        <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2" data-swipe-ignore="true">
-          {activeTab !== 'players' && (
-            <>
-              <Button 
-                variant={lookingForPlayers ? 'primary' : 'secondary'}
-                size="xs"
-                onClick={() => setLookingForPlayers(!lookingForPlayers)}
-                className={cn(
-                  "shrink-0 px-5 gap-2 h-10 font-black uppercase tracking-widest transition-all", 
-                  lookingForPlayers 
-                    ? "bg-yellow-400 text-black hover:bg-yellow-500 shadow-[0_0_15px_rgba(250,204,21,0.3)]" 
-                    : "text-yellow-400 border-yellow-400/30 hover:bg-yellow-400/10"
-                )}
-              >
-                <motion.div 
-                  animate={lookingForPlayers ? { scale: [1, 1.3, 1] } : {}}
-                  transition={{ repeat: Infinity, duration: 2 }}
-                  className={cn("w-2 h-2 rounded-full", lookingForPlayers ? "bg-black" : "bg-yellow-400")} 
-                />
-                Eksik Kadro
-              </Button>
-              <div className="w-px h-6 bg-text-primary/10 shrink-0 self-center mx-1" />
-            </>
-          )}
-          <Button 
+        {/* Sport Filter & Search */}
+        <div className="flex flex-col gap-4">
+          <Input 
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+            placeholder="Tesis adı, türü veya konuma göre ara..."
+            className="w-full sm:max-w-md h-10 italic"
+          />
+          <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2" data-swipe-ignore="true">
+            {activeTab !== 'players' && (
+              <>
+                <Button 
+                  variant={lookingForPlayers ? 'primary' : 'secondary'}
+                  size="xs"
+                  onClick={() => setLookingForPlayers(!lookingForPlayers)}
+                  className={cn(
+                    "shrink-0 px-5 gap-2 h-10 font-black uppercase tracking-widest transition-all", 
+                    lookingForPlayers 
+                      ? "bg-yellow-400 text-black hover:bg-yellow-500 shadow-[0_0_15px_rgba(250,204,21,0.3)]" 
+                      : "text-yellow-400 border-yellow-400/30 hover:bg-yellow-400/10"
+                  )}
+                >
+                  <motion.div 
+                    animate={lookingForPlayers ? { scale: [1, 1.3, 1] } : {}}
+                    transition={{ repeat: Infinity, duration: 2 }}
+                    className={cn("w-2 h-2 rounded-full", lookingForPlayers ? "bg-black" : "bg-yellow-400")} 
+                  />
+                  Eksik Kadro
+                </Button>
+                <div className="w-px h-6 bg-text-primary/10 shrink-0 self-center mx-1" />
+              </>
+            )}
+            <Button 
             variant={selectedSport === 'All' ? 'primary' : 'secondary'}
             size="xs"
             onClick={() => setSelectedSport('All')}
@@ -568,5 +585,6 @@ export const Courts: React.FC = () => {
         </AnimatePresence>
       </div>
     </div>
+  </div>
   );
 };

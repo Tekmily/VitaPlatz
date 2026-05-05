@@ -6,7 +6,7 @@
  * Rekabeti teşvik etmek ve en aktif/başarılı kullanıcıları ödüllendirmek için bir sıralama sunar.
  * 
  * HOW:
- * - `DEMO_USERS` verisini XP puanına göre büyükten küçüğe sıralar.
+ * - `users` verisini XP puanına göre büyükten küçüğe sıralar.
  * - İlk 3 kullanıcıyı görsel olarak belirgin bir "Podyum" (Podium) alanında gösterir.
  * - Geri kalan kullanıcıları alt kısımda bir liste/grid halinde sıralar.
  * - Kullanıcılara tıklandığında `setActiveProfileUserId` ile profillerini açar.

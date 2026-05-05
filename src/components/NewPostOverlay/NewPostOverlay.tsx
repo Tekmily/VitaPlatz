@@ -38,6 +38,7 @@ export const NewPostOverlay: React.FC = () => {
   const [isAISuggestionActive, setIsAISuggestionActive] = useState(false);
   const [showPollEditor, setShowPollEditor] = useState(false);
   const [pollOptions, setPollOptions] = useState<string[]>(['', '']);
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -134,6 +135,10 @@ export const NewPostOverlay: React.FC = () => {
   };
 
   const handlePost = async () => {
+    if (!termsAccepted) {
+      showToast('Lütfen kullanım koşullarını kabul edin.');
+      return;
+    }
     if (!content.trim() && !selectedMedia && !showPollEditor) {
       showToast('Lütfen bir içerik girin veya medya ekleyin.');
       return;
@@ -334,6 +339,10 @@ export const NewPostOverlay: React.FC = () => {
                   />
                 </div>
                 <p className="mt-3 text-[9px] text-white/40 font-medium">Bu skor, içeriğinizin uzunluğu, medya kalitesi ve etkileşim araçlarına göre AI tarafından hesaplanır.</p>
+                <div className="flex items-center gap-2 mt-4 text-[10px] text-white/60">
+                  <input type="checkbox" id="terms" checked={termsAccepted} onChange={e => setTermsAccepted(e.target.checked)} className="rounded bg-white/10" />
+                  <label htmlFor="terms">Kullanım Koşulları ve Gizlilik Politikasını okudum, onaylıyorum.</label>
+                </div>
               </div>
             </div>
 

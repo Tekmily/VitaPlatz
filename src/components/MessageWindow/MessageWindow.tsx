@@ -328,6 +328,31 @@ const ChatDetail: React.FC<{ chat: any; onBack: () => void }> = ({ chat, onBack 
           >
             <Video size={14} />
           </button>
+          <div className="relative group ml-1">
+            <button className="w-8 h-8 flex items-center justify-center hover:bg-text-primary/5 rounded-full transition-colors text-text-primary/40 hover:text-text-primary">
+              <MoreVertical size={14} />
+            </button>
+            <div className="absolute right-0 top-full mt-2 hidden group-hover:flex flex-col bg-bg-card border border-border-card rounded-xl p-1 shadow-2xl z-50 min-w-[120px]">
+              <button 
+                onClick={async () => {
+                  await fetch(`http://localhost:3000/api/v1/chats/${chat.id}/archive`, { method: 'PATCH' });
+                  showToast('Sohbet arşivlendi');
+                  onBack();
+                }}
+                className="w-full text-left px-3 py-2 text-[10px] font-black uppercase tracking-widest text-text-primary/60 hover:bg-text-primary/10 rounded-lg transition-all"
+              >Arşive Taşı</button>
+              <button 
+                onClick={async () => {
+                  if (confirm('Bu sohbeti tamamen silmek istediğinize emin misiniz?')) {
+                    await fetch(`http://localhost:3000/api/v1/chats/${chat.id}`, { method: 'DELETE' });
+                    showToast('Sohbet silindi');
+                    onBack();
+                  }
+                }}
+                className="w-full text-left px-3 py-2 text-[10px] font-black uppercase tracking-widest text-red-500 hover:bg-red-500/10 rounded-lg transition-all mt-1"
+              >Sohbeti Sil</button>
+            </div>
+          </div>
         </div>
       </div>
 

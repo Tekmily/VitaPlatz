@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Moon, Palette, Bell, Lock, MessageSquare, Settings as SettingsIcon, LogOut, Activity } from 'lucide-react';
+import { Moon, Palette, Bell, Lock, MessageSquare, Settings as SettingsIcon, LogOut, Activity, User, Phone, Mail } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
-import { Button, Toggle, Select } from '../ui/UI';
+import { Button, Toggle, Select, Input } from '../ui/UI';
 import { THEME_COLORS, PRESENCE_CONFIG } from '@/constants';
 import { LanguageCode, PresenceStatus } from '@/types';
 import { cn } from '@/lib/utils';
 import { AccountHistoryModal } from './AccountHistoryModal';
+import { DataRepository } from '@/services/api/repository';
 
 export const SettingsPanel: React.FC = () => {
   const { 
@@ -21,11 +22,32 @@ export const SettingsPanel: React.FC = () => {
     showToast, 
     t, 
     currentUser,
+    updateCurrentUser,
     updatePresence
   } = useAppContext();
 
   const [showColorPicker, setShowColorPicker] = useState(false);
   const [showHistoryModal, setShowHistoryModal] = useState(false);
+
+  const [accountEdit, setAccountEdit] = useState({
+    email: currentUser.email || '',
+    phoneNumber: currentUser.phoneNumber || '',
+    username: currentUser.username || ''
+  });
+  const [isSaving, setIsSaving] = useState(false);
+
+  const handleUpdateAccount = async () => {
+    setIsSaving(true);
+    try {
+      const updatedUser = await DataRepository.patchUser(currentUser.id, accountEdit);
+      updateCurrentUser(updatedUser);
+      showToast('Hesap bilgileri başarıyla güncellendi');
+    } catch (err: any) {
+      showToast(err.message || 'Güncelleme başarısız');
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
   const Section = ({ title, icon: Icon, children }: any) => (
     <div className="mb-8">
@@ -181,7 +203,60 @@ export const SettingsPanel: React.FC = () => {
         <ToggleRow label="Canlı Yayın Bildirimleri" checked={settings.liveNotifications} onChange={() => updateSetting('liveNotifications', !settings.liveNotifications)} />
       </Section>
 
-      <Section title="Gizlilik" icon={Lock}>
+      <Section title="Güvenlik & Hesap Yönetimi" icon={Lock}>
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <label className="text-[10px] font-black uppercase tracking-widest text-text-primary/40 ml-1">E-Posta Adresi</label>
+            <div className="relative">
+              <Input 
+                value={accountEdit.email}
+                onChange={e => setAccountEdit({...accountEdit, email: e.target.value})}
+                placeholder="E-posta"
+                className="bg-bg-sidebar/50 pl-10"
+              />
+              <Mail size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-primary/40" />
+            </div>
+          </div>
+          
+          <div className="space-y-2">
+            <label className="text-[10px] font-black uppercase tracking-widest text-text-primary/40 ml-1">Telefon Numarası</label>
+            <div className="relative">
+              <Input 
+                value={accountEdit.phoneNumber}
+                onChange={e => setAccountEdit({...accountEdit, phoneNumber: e.target.value})}
+                placeholder="Telefon"
+                className="bg-bg-sidebar/50 pl-10"
+              />
+              <Phone size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-primary/40" />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-[10px] font-black uppercase tracking-widest text-text-primary/40 ml-1">Kullanıcı Adı</label>
+            <div className="relative">
+              <Input 
+                value={accountEdit.username}
+                onChange={e => setAccountEdit({...accountEdit, username: e.target.value})}
+                placeholder="Kullanıcı Adı"
+                className="bg-bg-sidebar/50 pl-10"
+              />
+              <User size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-primary/40" />
+            </div>
+          </div>
+
+          <Button 
+            variant="primary" 
+            className="w-full mt-4 cut-corner"
+            style={{ backgroundColor: accentColor }}
+            onClick={handleUpdateAccount}
+            disabled={isSaving}
+          >
+            {isSaving ? 'KAYDEDİLİYOR...' : 'DEĞİŞİKLİKLERİ KAYDET'}
+          </Button>
+        </div>
+
+        <div className="h-px bg-text-primary/10 my-6" />
+
         <ToggleRow label="Gizli Hesap" description="Sadece takipçilerin gönderilerini görebilir" checked={settings.privateAccount} onChange={() => updateSetting('privateAccount', !settings.privateAccount)} />
         <ToggleRow label="Çevrimiçi Durumu" checked={settings.onlineStatus} onChange={() => updateSetting('onlineStatus', !settings.onlineStatus)} />
       </Section>

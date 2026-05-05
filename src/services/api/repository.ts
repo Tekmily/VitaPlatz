@@ -88,12 +88,30 @@ export const DataRepository = {
     }
   },
 
+  markNotificationAsRead: async (notificationId: string) => {
+    try {
+      const response = await axios.patch(`${API_BASE}/notifications/${notificationId}/read`);
+      return response.data;
+    } catch (err) {
+      return null;
+    }
+  },
+
   getChats: async (userId: string) => {
     try {
       const response = await axios.get(`${API_BASE}/chats/${userId}`);
       return response.data;
     } catch (err) {
       return [];
+    }
+  },
+
+  patchUser: async (userId: string, updates: any) => {
+    try {
+      const response = await axios.patch(`${API_BASE}/users/${userId}`, updates);
+      return ApiAdapter.adaptUser(response.data);
+    } catch (err: any) {
+      throw new Error(err.response?.data?.error || "Kullanıcı güncellenemedi.");
     }
   },
 
@@ -188,6 +206,15 @@ export const DataRepository = {
 
     logout: async () => {
       // Local clean logic
+    },
+
+    resetPassword: async (identifier: string) => {
+      try {
+        const response = await axios.post(`${API_BASE}/auth/reset-password`, { identifier });
+        return response.data;
+      } catch (err: any) {
+        throw new Error(err.response?.data?.error || "Şifre sıfırlama talebi gönderilemedi.");
+      }
     }
   }
 };

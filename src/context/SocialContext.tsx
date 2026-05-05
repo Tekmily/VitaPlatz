@@ -1,5 +1,6 @@
 // © Yusuf Tekmil - All Rights Reserved
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import { io, Socket } from 'socket.io-client';
 import { useAuth } from './AuthContext';
 import { useData } from './DataContext';
 import { DataRepository } from '@/services/api/repository';
@@ -56,7 +57,7 @@ interface SocialContextType {
   notifications: any[];
   setNotifications: React.Dispatch<React.SetStateAction<any[]>>;
   sendMessage: (text: string, sender?: string, receiverId?: string | number, action?: MessageAction, type?: Message['type'], audioFilter?: Message['audioFilter']) => void;
-  markNotificationAsRead: (id: number) => void;
+  markNotificationAsRead: (id: string | number) => void;
   clearAllNotifications: () => void;
   createAutomaticMatchGroup: (matchId: string, courtId: string, userIds: string[]) => void;
   sendChallenge: (receiverId: string, challengeType: '1v1' | 'performance') => void;
@@ -86,12 +87,43 @@ export const SocialProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [messages, setMessages] = useState<Message[]>([]);
   const [chatList, setChatList] = useState<Chat[]>([]);
   const [notifications, setNotifications] = useState<any[]>([]);
+  const [socket, setSocket] = useState<Socket | null>(null);
 
   // INITIALIZATION: Sync with backend
   useEffect(() => {
     if (currentUser?.id) {
        DataRepository.getNotifications(currentUser.id).then(setNotifications).catch(console.error);
        DataRepository.getChats(currentUser.id).then(setChatList).catch(console.error);
+       
+       // Setup WebSocket connection
+       const newSocket = io({
+         path: '/socket.io',
+       });
+       
+       newSocket.on('connect', () => {
+         console.log('Connected to WebSocket server');
+         newSocket.emit('join', currentUser.id);
+       });
+
+       newSocket.on('new_notification', (notification) => {
+         setNotifications(prev => [notification, ...prev]);
+         showToast(`Yeni Bildirim: ${notification.message || notification.text}`);
+       });
+
+       newSocket.on('new_message', ({ chatId, message }) => {
+         setMessages(prev => [...prev, message]);
+         showToast(`Yeni Mesaj`);
+       });
+
+       newSocket.on('messages_read', ({ chatId, readerId }) => {
+         setMessages(prev => prev.map(m => m.sender !== readerId ? { ...m, isRead: true } : m));
+       });
+
+       setSocket(newSocket);
+
+       return () => {
+         newSocket.disconnect();
+       };
     } else {
         // Uygulama verileri
         const mockNotifs = Array.from({ length: 10 }, (_, i) => ({
@@ -321,8 +353,14 @@ export const SocialProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setMessages(prev => prev.map(m => m.id === messageId ? { ...m, action } : m));
   }, []);
 
-  const markNotificationAsRead = useCallback((id: number) => {
-    setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
+  const markNotificationAsRead = useCallback(async (id: string | number) => {
+    // Optimistic UI update
+    setNotifications(prev => prev.map(n => n.id === id ? { ...n, isRead: true, read: true } : n));
+    try {
+      await DataRepository.markNotificationAsRead(String(id));
+    } catch (e) {
+      console.error(e);
+    }
   }, []);
 
   const clearAllNotifications = useCallback(() => setNotifications([]), []);

@@ -1,40 +1,42 @@
 import React, { useState } from "react";
 import { motion } from "motion/react";
-import { AlertCircle, CheckCircle } from "lucide-react";
+import { ArrowLeft, AlertCircle, Mail, Send, CheckCircle2 } from "lucide-react";
 import { Button, Input } from "@/components/ui/UI";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AppContext";
-import { useForm } from "@/hooks/useForm";
 
 interface ForgotPasswordFormProps {
-  onLogin: () => void;
+  onBack: () => void;
   accentColor: string;
+  showToast: (msg: string) => void;
 }
 
 export const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({
-  onLogin,
+  onBack,
   accentColor,
+  showToast,
 }) => {
   const { resetPassword } = useAuth();
-  const { values, handleChange } = useForm({ identifier: "" });
+  const [identifier, setIdentifier] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [isSuccess, setIsSuccess] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isSent, setIsSent] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!values.identifier) {
-      setError("Lütfen e-posta adresinizi veya telefon numaranızı girin.");
+    if (!identifier) {
+      setError("Lütfen e-posta veya telefon numaranızı girin.");
       return;
     }
 
     setIsLoading(true);
     setError(null);
     try {
-      await resetPassword(values.identifier);
-      setIsSuccess(true);
+      await resetPassword(identifier);
+      setIsSent(true);
+      showToast("Şifre sıfırlama bağlantısı gönderildi!");
     } catch (err: any) {
-      setError(err.message || "Bir hata oluştu.");
+      setError(err.message || "İşlem başarısız oldu.");
     } finally {
       setIsLoading(false);
     }
@@ -47,17 +49,42 @@ export const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({
       exit={{ opacity: 0, y: -20 }}
       className="space-y-6 central-card bg-black/40 backdrop-blur-xl border-white/10 shadow-2xl"
     >
-      {!isSuccess ? (
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="text-center mb-8">
-            <h2 className="text-2xl font-bold mb-2 text-white">
-              Şifre Kurtarma
-            </h2>
-            <p className="text-white/60 text-sm">
-              Şifrenizi sıfırlamak için e-posta adresinizi veya telefon
-              numaranızı girin.
-            </p>
+      <div className="flex items-center gap-2 mb-4">
+        <button 
+          onClick={onBack}
+          className="p-2 hover:bg-white/10 rounded-full transition-colors text-white/60 hover:text-white"
+        >
+          <ArrowLeft size={20} />
+        </button>
+        <h2 className="text-xl font-bold text-white">Şifre Kurtarma</h2>
+      </div>
+
+      {isSent ? (
+        <motion.div 
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="text-center py-8 space-y-4"
+        >
+          <div className="w-16 h-16 bg-emerald-500/20 text-emerald-500 rounded-full flex items-center justify-center mx-auto mb-4">
+            <CheckCircle2 size={32} />
           </div>
+          <h3 className="text-lg font-bold text-white h-auto">Bağlantı Gönderildi!</h3>
+          <p className="text-sm text-white/60">
+            {identifier} adresine bir şifre sıfırlama bağlantısı gönderdik. Lütfen gelen kutunuzu (ve spam klasörünü) kontrol edin.
+          </p>
+          <Button 
+            className="w-full mt-6" 
+            onClick={onBack}
+            style={{ backgroundColor: accentColor }}
+          >
+            Giriş Ekranına Dön
+          </Button>
+        </motion.div>
+      ) : (
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <p className="text-white/60 text-sm mb-6">
+            Hesabınıza kayıtlı e-posta adresinizi veya telefon numaranızı girin. Size şifrenizi sıfırlamanız için bir bağlantı göndereceğiz.
+          </p>
 
           {error && (
             <motion.div
@@ -70,69 +97,35 @@ export const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({
             </motion.div>
           )}
 
-          <div>
+          <div className="relative">
             <Input
-              name="identifier"
               type="text"
-              placeholder="E-posta veya Telefon Numarası"
-              value={values.identifier}
-              onChange={handleChange}
-              className={cn("bg-white/5 border-white/10 text-white text-xs")}
+              placeholder="E-posta veya Telefon"
+              value={identifier}
+              onChange={(e) => setIdentifier(e.target.value)}
+              className="bg-white/5 border-white/10 text-white pl-10 h-14"
             />
+            <div className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40">
+              <Mail size={18} />
+            </div>
           </div>
 
           <Button
             type="submit"
             disabled={isLoading}
-            className="w-full py-4 text-lg shadow-xl mt-4"
+            className="w-full py-4 text-lg shadow-xl mt-4 flex items-center justify-center gap-2"
             style={{
               backgroundColor: accentColor,
               boxShadow: `0 10px 30px ${accentColor}44`,
             }}
           >
-            {isLoading ? "Gönderiliyor..." : "Doğrulama Gönder"}
+            {isLoading ? "Gönderiliyor..." : (
+              <>
+                <Send size={18} /> Bağlantı Gönder
+              </>
+            )}
           </Button>
         </form>
-      ) : (
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="text-center py-6"
-        >
-          <div className="flex justify-center mb-6">
-            <CheckCircle size={64} className="text-lime-primary" />
-          </div>
-          <h2 className="text-xl font-bold mb-4 text-white">
-            Doğrulama Gönderildi
-          </h2>
-          <p className="text-white/60 text-sm mb-8">
-            E-posta adresinize veya telefonunuza gelen şifre sıfırlama
-            bağlantısına tıklayarak şifrenizi yenileyebilirsiniz.
-          </p>
-
-          <Button
-            onClick={onLogin}
-            className="w-full py-4 shadow-xl"
-            style={{
-              backgroundColor: accentColor,
-              boxShadow: `0 10px 30px ${accentColor}44`,
-            }}
-          >
-            Giriş Ekranına Dön
-          </Button>
-        </motion.div>
-      )}
-
-      {!isSuccess && (
-        <div className="text-center mt-6">
-          <button
-            onClick={onLogin}
-            className="font-bold text-sm hover:underline"
-            style={{ color: accentColor }}
-          >
-            Giriş Ekranına Dön
-          </button>
-        </div>
       )}
     </motion.div>
   );

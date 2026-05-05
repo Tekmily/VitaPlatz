@@ -73,6 +73,10 @@ export const ReelsCreationOverlay: React.FC = () => {
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      if (file.size > 50 * 1024 * 1024) {
+        showToast('Dosya boyutu çok büyük! En fazla 50 MB video yükleyebilirsiniz.');
+        return;
+      }
       if (file.type.startsWith('video/')) {
         setSelectedFile(file);
         const url = URL.createObjectURL(file);

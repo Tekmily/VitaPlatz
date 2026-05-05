@@ -98,7 +98,9 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
     extraDetails: user.extraDetails,
     sportRole: user.sportRole,
     branch: user.branch,
-    lookingForMates: user.lookingForMates || []
+    lookingForMates: user.lookingForMates || [],
+    email: user.email || '',
+    phoneNumber: user.phoneNumber || ''
   });
   const [followModalType, setFollowModalType] = React.useState<'followers' | 'following' | null>(null);
   const [cancellingBookingId, setCancellingBookingId] = React.useState<string | null>(null);
@@ -121,14 +123,33 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
     }
   }, [initialTab]);
 
-  const handleSave = () => {
-    const updatedUser = { ...user, ...editData };
-    setUser(updatedUser);
-    if (isOwnProfile) {
-      updateCurrentUser(editData);
+  const handleSave = async () => {
+    try {
+      const response = await fetch(`http://localhost:3000/api/v1/users/${user.id}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(editData)
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        showToast(errorData.error || 'Hata oluştu!');
+        return;
+      }
+
+      const updatedUser = await response.json();
+      setUser(updatedUser);
+      if (isOwnProfile) {
+        updateCurrentUser(updatedUser);
+      }
+      setIsEditing(false);
+      showToast('Profil başarıyla güncellendi!');
+    } catch (error) {
+      console.error(error);
+      showToast('Profil güncellenirken bir hata oluştu');
     }
-    setIsEditing(false);
-    showToast('Profil güncellendi!');
   };
 
   const handleCancelEditing = () => {
@@ -144,7 +165,9 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
       extraDetails: user.extraDetails,
       sportRole: user.sportRole,
       branch: user.branch,
-      lookingForMates: user.lookingForMates || []
+      lookingForMates: user.lookingForMates || [],
+      email: user.email || '',
+      phoneNumber: user.phoneNumber || ''
     });
     setIsEditing(false);
   };
@@ -509,6 +532,24 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                           value={editData.location}
                           onChange={e => setEditData({...editData, location: e.target.value})}
                           className="text-xs h-8"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-1">E-posta</label>
+                        <Input 
+                          value={editData.email}
+                          onChange={e => setEditData({...editData, email: e.target.value})}
+                          className="text-xs h-8"
+                          type="email"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-1">Telefon Gsm</label>
+                        <Input 
+                          value={editData.phoneNumber}
+                          onChange={e => setEditData({...editData, phoneNumber: e.target.value})}
+                          className="text-xs h-8"
+                          type="tel"
                         />
                       </div>
                       <div className="flex gap-2 pt-2">

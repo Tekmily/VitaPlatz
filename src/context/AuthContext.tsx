@@ -69,7 +69,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const resetPassword = useCallback(async (identifier: string) => {
-    console.log("Reset password for", identifier);
+    try {
+      await DataRepository.auth.resetPassword(identifier);
+    } catch (e) {
+      console.error("Reset password failed:", e);
+      throw e;
+    }
   }, []);
 
   const logout = useCallback(() => {

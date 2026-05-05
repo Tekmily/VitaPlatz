@@ -102,8 +102,9 @@ export const AuthPage: React.FC = () => {
 
           {step === 'forgot' && (
             <ForgotPasswordForm 
-              onLogin={() => setStep('login')}
+              onBack={() => setStep('login')}
               accentColor={accentColor}
+              showToast={showToast}
             />
           )}
         </AnimatePresence>

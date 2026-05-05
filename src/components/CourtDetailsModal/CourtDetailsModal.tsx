@@ -393,6 +393,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
   const [galleryImages, setGalleryImages] = useState<string[]>([]);
   const [isLoadingGallery, setIsLoadingGallery] = useState(false);
   const [showVoiceRoom, setShowVoiceRoom] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
 
   useEffect(() => {
     if (activeTab === 'gallery' && galleryImages.length === 0) {
@@ -1688,9 +1689,27 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({ court, onC
                     </div>
                   </div>
 
+                  <div className="bg-orange-500/10 border border-orange-500/30 p-3 rounded-lg flex flex-col gap-2 mt-4 text-xs text-orange-500/90 mb-4">
+                    <p className="font-bold flex items-center gap-1"><Info size={14} /> İptal Politikası:</p>
+                    <p>Rezervasyon saatine <strong>24 saat</strong> kala yapılan iptallerde tam iade yapılır. Aksi halde ücret iadesi yapılmaz.</p>
+                  </div>
+
+                  <div className="flex items-start gap-2 mb-4">
+                    <input 
+                      type="checkbox" 
+                      id="terms" 
+                      className="mt-1"
+                      checked={termsAccepted}
+                      onChange={(e) => setTermsAccepted(e.target.checked)}
+                    />
+                    <label htmlFor="terms" className="text-xs text-text-primary/70 leading-snug">
+                      <u className="cursor-pointer hover:text-white transition-colors">Kullanım Koşulları</u> ve <u className="cursor-pointer hover:text-white transition-colors">Gizlilik Politikası</u>'nı okudum ve kabul ediyorum. Yukarıdaki iptal politikasını anladım.
+                    </label>
+                  </div>
+
                   <div className="flex gap-3">
                     <Button variant="outline" className="w-1/3 py-4" onClick={() => setStep(1)}>{t('back')}</Button>
-                    <Button className="w-2/3 py-4" onClick={handleConfirm}>{t('confirm_payment')}</Button>
+                    <Button className="w-2/3 py-4" disabled={!termsAccepted} onClick={handleConfirm}>{t('confirm_payment')}</Button>
                   </div>
                 </motion.div>
               )}

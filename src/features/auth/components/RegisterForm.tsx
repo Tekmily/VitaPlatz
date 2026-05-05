@@ -25,7 +25,8 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
   const { values, handleChange, setValues } = useForm({
     name: "",
     username: "",
-    identifier: "",
+    email: "",
+    phoneNumber: "",
     password: "",
     confirmPassword: "",
     membershipTier: "Standart",
@@ -61,7 +62,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
     if (/[A-Z]/.test(pass)) score += 1;
     if (/[a-z]/.test(pass)) score += 1;
     if (/[0-9]/.test(pass)) score += 1;
-    if (/[@$!%*?&]/.test(pass)) score += 1;
+    if (/[^A-Za-z0-9]/.test(pass)) score += 1;
 
     if (score <= 2) return { score, color: 'bg-red-500', text: 'Zayıf' };
     if (score === 3 || score === 4) return { score, color: 'bg-yellow-500', text: 'İyi' };
@@ -187,7 +188,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!values.name || !values.username || !values.identifier || !values.password || !values.confirmPassword) {
+    if (!values.name || !values.username || !values.email || !values.phoneNumber || !values.password || !values.confirmPassword) {
       setError("Lütfen tüm alanları doldurun.");
       return;
     }
@@ -245,13 +246,11 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
     setIsLoading(true);
     setError(null);
     try {
-      const isEmail = values.identifier.includes("@");
-
       const payload = {
         name: values.name,
         username: values.username,
-        email: isEmail ? values.identifier : undefined,
-        phone: !isEmail ? values.identifier : undefined,
+        email: values.email,
+        phoneNumber: values.phoneNumber,
         password: values.password,
         confirmPassword: values.confirmPassword,
         membershipTier: values.membershipTier,
@@ -358,10 +357,21 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
 
         <div>
           <Input
-            name="identifier"
-            type="text"
-            placeholder="E-posta veya Telefon Numarası"
-            value={values.identifier}
+            name="email"
+            type="email"
+            placeholder="E-posta Adresi"
+            value={values.email}
+            onChange={handleChange}
+            className={cn("bg-white/5 border-white/10 text-white text-xs")}
+          />
+        </div>
+
+        <div>
+          <Input
+            name="phoneNumber"
+            type="tel"
+            placeholder="Telefon Numarası (Örn: +905...)"
+            value={values.phoneNumber}
             onChange={handleChange}
             className={cn("bg-white/5 border-white/10 text-white text-xs")}
           />

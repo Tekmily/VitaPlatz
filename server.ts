@@ -7,6 +7,37 @@ import fs from "fs";
 import cors from "cors";
 import crypto from "crypto";
 import bcrypt from "bcryptjs";
+import http from "http";
+import { Server as SocketIOServer } from "socket.io";
+import Stripe from 'stripe';
+
+// Create a simple in-memory cache to simulate Redis caching
+class MockRedisCache {
+  private cache = new Map<string, { value: any, expiry: number }>();
+  
+  set(key: string, value: any, ttlSeconds: number) {
+    this.cache.set(key, { value, expiry: Date.now() + ttlSeconds * 1000 });
+  }
+  
+  get(key: string) {
+    const item = this.cache.get(key);
+    if (!item) return null;
+    if (Date.now() > item.expiry) {
+      this.cache.delete(key);
+      return null;
+    }
+    return item.value;
+  }
+  
+  delete(key: string) {
+    this.cache.delete(key);
+  }
+}
+const redisCache = new MockRedisCache();
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || 'sk_test_mock', {
+  apiVersion: '2026-04-22.dahlia' // Updated to match expected type from lint error
+});
 
 // Import mock data to simulate DB
 import { USERS, POSTS, COURTS, MATCHS, TOURNAMENTS, CLUBS } from "./src/constants/appData";
@@ -39,7 +70,28 @@ async function startServer() {
   const app = express();
   const PORT = 3000;
 
+  const httpServer = http.createServer(app);
+  const io = new SocketIOServer(httpServer, {
+    cors: { origin: "*" }
+  });
+
+  io.on("connection", (socket) => {
+    console.log("WebSocket client connected:", socket.id);
+    
+    socket.on("join", (userId) => {
+      socket.join(userId);
+      console.log(`User ${userId} joined WebSocket room`);
+    });
+
+    socket.on("disconnect", () => {
+      console.log("WebSocket client disconnected:", socket.id);
+    });
+  });
+
   app.use(cors());
+  
+  // Webhook needs raw body
+  app.use('/api/v1/payments/webhook', express.raw({ type: 'application/json' }));
   app.use(express.json());
 
   // API Routes (aligned with Spring Boot Controller paths)
@@ -137,28 +189,32 @@ async function startServer() {
   });
 
   app.post(`${API_V1}/auth/register`, async (req, res) => {
-    const { name, username, email, password, confirmPassword, appRole, membershipTier, cardDetails } = req.body;
+    const { name, username, email, phoneNumber, password, confirmPassword, appRole, membershipTier, cardDetails } = req.body;
 
-    if (!name || !email || !password || !username) {
-      return res.status(400).json({ error: "İsim, kullanıcı adı, e-posta ve şifre zorunludur." });
+    if (!name || !email || !password || !username || !phoneNumber) {
+      return res.status(400).json({ error: "İsim, kullanıcı adı, e-posta, telefon ve şifre zorunludur." });
     }
 
     if (password !== confirmPassword) {
       return res.status(400).json({ error: "Şifreler eşleşmiyor." });
     }
 
-    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
     if (!passwordRegex.test(password)) {
-       return res.status(400).json({ error: "Şifreniz yeterince güçlü değil. (En az 8 karakter, 1 büyük harf, 1 küçük harf, 1 rakam, 1 özel karakter)" });
+       return res.status(400).json({ error: "Şifreniz yeterince güçlü değil. (En az 8 karakter, 1 büyük harf, 1 küçük harf, 1 rakam ve 1 özel karakter içermelidir)" });
     }
 
-    // Check if email or username is already taken
+    // Check if email, username or phone is already taken
     if (USERS.some(u => u.email.toLowerCase() === email.toLowerCase())) {
       return res.status(400).json({ error: "Bu e-posta adresi zaten kullanılıyor." });
     }
     
     if (USERS.some(u => u.username.toLowerCase() === username.toLowerCase())) {
       return res.status(400).json({ error: "Bu kullanıcı adı zaten alınmış." });
+    }
+
+    if (USERS.some(u => u.phoneNumber === phoneNumber)) {
+      return res.status(400).json({ error: "Bu telefon numarası zaten kullanımda." });
     }
 
     let paymentStatus = 'FREE';
@@ -200,6 +256,7 @@ async function startServer() {
       name,
       username: username,
       email,
+      phoneNumber,
       password: hashedPassword, // Store securely
       avatar: `https://i.pravatar.cc/150?u=${newId}`,
       role: appRole || 'Athlete',
@@ -217,6 +274,49 @@ async function startServer() {
       token: "mock_jwt_token_" + Date.now(),
       user: safeUser
     });
+  });
+
+  app.post(`${API_V1}/auth/reset-password`, (req, res) => {
+    const { identifier } = req.body;
+    const user = USERS.find(u => u.email === identifier || u.phoneNumber === identifier || u.username === identifier);
+    
+    if (!user) {
+      return res.status(404).json({ error: "Kullanıcı bulunamadı." });
+    }
+
+    // Simulating sending reset email/sms
+    console.log(`Reset link sent to ${user.email} or ${user.phoneNumber}`);
+    res.json({ message: "Şifre sıfırlama bağlantısı gönderildi." });
+  });
+
+  app.patch(`${API_V1}/users/:id`, (req, res) => {
+    const { id } = req.params;
+    const updates = req.body;
+    const userIndex = USERS.findIndex(u => u.id === id);
+
+    if (userIndex === -1) {
+      return res.status(404).json({ error: "Kullanıcı bulunamadı." });
+    }
+
+    // Check uniqueness for email/phone/username if they are being updated
+    if (updates.email && USERS.some(u => u.id !== id && u.email.toLowerCase() === updates.email.toLowerCase())) {
+      return res.status(400).json({ error: "Bu e-posta adresi başka bir kullanıcı tarafından kullanılıyor." });
+    }
+    if (updates.phoneNumber && USERS.some(u => u.id !== id && u.phoneNumber === updates.phoneNumber)) {
+      return res.status(400).json({ error: "Bu telefon numarası başka bir kullanıcı tarafından kullanılıyor." });
+    }
+    if (updates.username && USERS.some(u => u.id !== id && u.username.toLowerCase() === updates.username.toLowerCase())) {
+      return res.status(400).json({ error: "Bu kullanıcı adı başka bir kullanıcı tarafından kullanılıyor." });
+    }
+
+    // Include coverPhoto, bio, avatar, etc.
+    USERS[userIndex] = { ...USERS[userIndex], ...updates };
+    
+    // Invalidate cache
+    redisCache.delete(`user_${id}`);
+
+    const { password: _, ...safeUser } = USERS[userIndex];
+    res.json(safeUser);
   });
 
   // ========== COURTS & CLUBS ==========
@@ -238,12 +338,150 @@ async function startServer() {
   });
 
   // ========== NOTIFICATIONS & CHATS ==========
+  let NOTIFICATIONS: any[] = [];
+
   app.get(`${API_V1}/notifications/:userId`, (req, res) => {
-    res.json([]); // return mock notifications if any
+    const userNotifications = NOTIFICATIONS.filter(n => n.userId === req.params.userId);
+    res.json(userNotifications);
   });
 
+  app.post(`${API_V1}/notifications`, (req, res) => {
+    const { userId, type, message, data } = req.body;
+    if (!userId || !message) {
+      return res.status(400).json({ error: "userId and message are required" });
+    }
+
+    const newNotification = {
+      id: `n-${Date.now()}`,
+      userId,
+      type: type || 'GENERAL',
+      message,
+      data: data || {},
+      isRead: false,
+      createdAt: new Date().toISOString()
+    };
+
+    NOTIFICATIONS.unshift(newNotification);
+
+    // Emit real-time WebSocket event
+    io.to(userId).emit("new_notification", newNotification);
+
+    res.status(201).json(newNotification);
+  });
+
+  app.patch(`${API_V1}/notifications/:id/read`, (req, res) => {
+    const notification = NOTIFICATIONS.find(n => n.id === req.params.id);
+    if (notification) {
+      notification.isRead = true;
+      return res.json(notification);
+    }
+    res.status(404).json({ error: "Notification not found" });
+  });
+
+  let CHATS: any[] = [
+    { id: 'chat_1', users: ['u_1', 'u_2'], messages: [{ id: 'm_1', senderId: 'u_2', text: 'Merhaba!', isRead: true, timestamp: new Date().toISOString() }], archived: false }
+  ];
+
   app.get(`${API_V1}/chats/:userId`, (req, res) => {
-    res.json([]); // return mock chats if any
+    const userChats = CHATS.filter(c => c.users.includes(req.params.userId) && !c.archived);
+    res.json(userChats);
+  });
+
+  app.patch(`${API_V1}/chats/:chatId/archive`, (req, res) => {
+    const chat = CHATS.find(c => c.id === req.params.chatId);
+    if (!chat) return res.status(404).json({ error: "Chat not found" });
+    chat.archived = true;
+    res.json({ message: "Chat archived successfully" });
+  });
+
+  app.delete(`${API_V1}/chats/:chatId`, (req, res) => {
+    CHATS = CHATS.filter(c => c.id !== req.params.chatId);
+    res.json({ message: "Chat deleted permanently" });
+  });
+
+  app.post(`${API_V1}/chats/:chatId/messages`, (req, res) => {
+    const { senderId, text } = req.body;
+    const chat = CHATS.find(c => c.id === req.params.chatId);
+    if (!chat) return res.status(404).json({ error: "Chat not found" });
+    const newMessage = { id: `m_${Date.now()}`, senderId, text, isRead: false, timestamp: new Date().toISOString() };
+    chat.messages.push(newMessage);
+    
+    // Real-time emit to other users
+    chat.users.forEach((uid: string) => {
+      if (uid !== senderId) {
+        io.to(uid).emit("new_message", { chatId: chat.id, message: newMessage });
+      }
+    });
+
+    res.status(201).json(newMessage);
+  });
+
+  app.patch(`${API_V1}/chats/:chatId/messages/read`, (req, res) => {
+    const { userId } = req.body;
+    const chat = CHATS.find(c => c.id === req.params.chatId);
+    if (!chat) return res.status(404).json({ error: "Chat not found" });
+    
+    let updatedCount = 0;
+    chat.messages.forEach((m: any) => {
+      if (m.senderId !== userId && !m.isRead) {
+        m.isRead = true;
+        updatedCount++;
+      }
+    });
+
+    // Notify sender that messages were read
+    const otherUser = chat.users.find((u: string) => u !== userId);
+    if (otherUser && updatedCount > 0) {
+      io.to(otherUser).emit("messages_read", { chatId: chat.id, readerId: userId });
+    }
+
+    res.json({ message: `${updatedCount} messages marked as read` });
+  });
+
+  // ========== PAYMENTS (Stripe) ==========
+  app.post(`${API_V1}/payments/create-checkout-session`, async (req, res) => {
+    try {
+      const { priceId, userId, successUrl, cancelUrl } = req.body;
+      const session = await stripe.checkout.sessions.create({
+        payment_method_types: ['card'],
+        line_items: [
+          {
+            price: priceId || 'price_1Mock',
+            quantity: 1,
+          },
+        ],
+        mode: 'subscription',
+        success_url: successUrl || 'http://localhost:3000/settings?success=true',
+        cancel_url: cancelUrl || 'http://localhost:3000/settings?canceled=true',
+        client_reference_id: userId
+      });
+      res.json({ url: session.url, sessionId: session.id });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || 'Payment initialization failed' });
+    }
+  });
+
+  app.post(`${API_V1}/payments/webhook`, (req, res) => {
+    const sig = req.headers['stripe-signature'];
+    try {
+      // In a real app we construct event with stripe.webhooks.constructEvent(req.body, sig, endpointSecret)
+      // Here we simulate successful parsing
+      const event = JSON.parse(req.body.toString());
+      if (event.type === 'checkout.session.completed') {
+        const session = event.data.object;
+        const userId = session.client_reference_id;
+        console.log(`Payment successful for user: ${userId}`);
+        // update user subscription tier
+        const user = USERS.find(u => u.id === userId);
+        if (user) {
+          user.paymentStatus = 'PAID';
+          if (user.id) redisCache.delete(`user_${user.id}`);
+        }
+      }
+      res.json({ received: true });
+    } catch (err: any) {
+      res.status(400).send(`Webhook Error: ${err.message}`);
+    }
   });
 
   // ========== BOOKINGS ==========
@@ -315,7 +553,7 @@ async function startServer() {
     }
   }
 
-  app.listen(PORT, "0.0.0.0", () => {
+  httpServer.listen(PORT, "0.0.0.0", () => {
     console.log(`🚀 Spring Mock Backend running on http://localhost:${PORT}`);
   });
 }

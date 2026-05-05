@@ -58,6 +58,9 @@ export interface Transaction {
 
 export interface User extends BaseUser {
   email?: string;
+  phoneNumber?: string;
+  password?: string;
+  paymentDataRef?: string;
   userType?: UserType;
   createdAt?: string;
   branch?: SportBranch;
