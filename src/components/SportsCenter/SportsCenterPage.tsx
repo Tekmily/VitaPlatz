@@ -1,82 +1,106 @@
-import React from 'react';
-import { Card } from '../ui/UI';
-import { Radio, Star, Users, Zap } from 'lucide-react';
-
-const MOCK_DATA = {
-  leagues: [
-    { 
-      id: 'sl', 
-      name: 'Süper Lig', 
-      live: true, 
-      logo: '⚽',
-      status: 'GS 1 - 0 FB | 75\''
-    },
-    { 
-      id: 'nba', 
-      name: 'NBA', 
-      live: false, 
-      logo: '🏀',
-      status: 'Lakers 112 - 105 Suns'
-    },
-  ],
-  teams: [
-    { id: 'gs', name: 'Galatasaray', form: 'W W W D W', logo: '🦁' },
-    { id: 'lakers', name: 'Lakers', form: 'W L W L W', logo: '🏀' },
-  ],
-  sports: [
-    { name: 'Futbol', icon: '⚽' },
-    { name: 'Basketbol', icon: '🏀' }
-  ]
-};
+import React from "react";
+import { Card } from "../ui/UI";
+import { Star, Users, Zap, Trophy, Timer } from "lucide-react";
+import { useData } from "@/context/DataContext";
+import { format } from "date-fns";
 
 export const SportsCenterPage: React.FC = () => {
+  const { matches, tournaments } = useData();
+
+  const liveMatches = matches.filter(
+    (m) => m.status === "live",
+  );
+  const upcomingMatches = matches
+    .filter((m) => m.status !== "live")
+    .slice(0, 4);
+
   return (
     <div className="p-6 max-w-4xl mx-auto space-y-8">
       <h1 className="text-3xl font-black text-text-primary">Spor Merkezi</h1>
-      
-      {/* Leagues - Card Grid */}
+
+      {/* Live Matches */}
       <section>
-        <h2 className="text-lg font-bold mb-4 flex items-center gap-2 text-text-primary"><Star size={20} className="text-[var(--accent-color)]"/> Takip Edilen Ligler</h2>
+        <h2 className="text-lg font-bold mb-4 flex items-center gap-2 text-text-primary">
+          <Star size={20} className="text-red-500 animate-pulse" /> Canlı
+          Karşılaşmalar
+        </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {MOCK_DATA.leagues.map(l => (
-            <Card key={l.id} className="p-4 bg-bg-secondary border-border-primary/10 flex justify-between items-center">
-              <div className="flex items-center gap-3">
-                <span className="text-2xl">{l.logo}</span>
-                <div>
-                  <h3 className="font-bold">{l.name}</h3>
-                  <p className="text-sm text-text-primary/60">{l.status}</p>
+          {liveMatches.length > 0 ? (
+            liveMatches.map((m) => (
+              <Card
+                key={m.id}
+                className="p-4 bg-bg-secondary border-red-500/30 flex justify-between items-center relative overflow-hidden"
+              >
+                <div className="absolute top-0 right-0 bg-red-500 text-white text-[10px] font-black px-2 py-1 tracking-widest uppercase">
+                  Canlı
                 </div>
-              </div>
-              {l.live && <Radio size={16} className="text-red-500 animate-pulse" />}
-            </Card>
-          ))}
+                <div className="flex items-center gap-3 mt-2">
+                  <div>
+                    <h3 className="font-bold">
+                      {`${m.teamA.name} vs ${m.teamB.name}`}
+                    </h3>
+                    <p className="text-sm text-text-primary/60">
+                      {`${m.teamA.score} - ${m.teamB.score}`}
+                    </p>
+                  </div>
+                </div>
+              </Card>
+            ))
+          ) : (
+            <p className="text-sm text-text-primary/50 italic">
+              Şu an aktif canlı karşılaşma bulunmamaktadır.
+            </p>
+          )}
         </div>
       </section>
 
-      {/* Teams - Card Grid */}
+      {/* Tournaments */}
       <section>
-        <h2 className="text-lg font-bold mb-4 flex items-center gap-2 text-text-primary"><Users size={20} className="text-[var(--accent-color)]"/> Favori Takımlar</h2>
+        <h2 className="text-lg font-bold mb-4 flex items-center gap-2 text-text-primary">
+          <Trophy size={20} className="text-[var(--accent-color)]" /> Yaklaşan
+          Turnuvalar
+        </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {MOCK_DATA.teams.map(t => (
-            <Card key={t.id} className="p-4 bg-bg-secondary border-border-primary/10 flex justify-between items-center">
+          {tournaments.slice(0, 4).map((t) => (
+            <Card
+              key={t.id}
+              className="p-4 bg-bg-secondary border-border-primary/10 flex flex-col justify-between"
+            >
               <div className="flex items-center gap-3">
-                <span className="text-2xl">{t.logo}</span>
-                <h3 className="font-bold">{t.name}</h3>
+                <h3 className="font-bold text-lg">{t.name}</h3>
               </div>
-              <span className="text-xs font-mono bg-bg-primary px-3 py-1 rounded shadow-inner">{t.form}</span>
+              <div className="mt-4 flex items-center justify-between text-sm text-text-primary/60">
+                <span className="flex items-center gap-1">
+                  <Timer size={14} />{" "}
+                  {t.startDate
+                    ? format(new Date(t.startDate), "dd MMM yyyy")
+                    : "Tarih Belirsiz"}
+                </span>
+                <span className="font-mono bg-bg-primary px-3 py-1 rounded shadow-inner">
+                  {t.sport}
+                </span>
+              </div>
             </Card>
           ))}
         </div>
       </section>
 
-      {/* Sports Categories */}
+      {/* Upcoming Matches */}
       <section>
-        <h2 className="text-lg font-bold mb-4 flex items-center gap-2 text-text-primary"><Zap size={20} className="text-[var(--accent-color)]"/> Spor Akışı</h2>
+        <h2 className="text-lg font-bold mb-4 flex items-center gap-2 text-text-primary">
+          <Zap size={20} className="text-[var(--accent-color)]" /> Diğer
+          Karşılaşmalar
+        </h2>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          {MOCK_DATA.sports.map(s => (
-            <Card key={s.name} className="p-4 bg-bg-secondary border-border-primary/10 text-center hover:border-[var(--accent-color)] cursor-pointer transition-colors">
-              <span className="text-3xl block mb-2">{s.icon}</span>
-              <span className="font-bold">{s.name}</span>
+          {upcomingMatches.map((m) => (
+            <Card
+              key={m.id}
+              className="p-4 bg-bg-secondary border-border-primary/10 text-center hover:border-[var(--accent-color)] cursor-pointer transition-colors"
+            >
+              <span className="font-bold block mb-1">{`${m.teamA.name} - ${m.teamB.name}`}</span>
+              <span className="text-xs text-text-primary/50">
+                {m.timestamp ? format(new Date(m.timestamp), "dd MMM yyyy HH:mm") : "Tarih Belirsiz"}
+              </span>
             </Card>
           ))}
         </div>

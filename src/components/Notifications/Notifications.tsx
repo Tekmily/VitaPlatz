@@ -6,7 +6,8 @@ import { Avatar, Button, Badge } from '../ui/UI';
 import { cn, formatNumber } from '@/lib/utils';
 
 export const Notifications: React.FC = () => {
-  const { activeOverlay, setActiveOverlay, setActiveTab, setActiveProfileUserId, setActivePostId, showToast, notifications, markNotificationAsRead, t, accentColor } = useAppContext();
+  const { activeOverlay, setActiveOverlay, setActiveTab, setActiveProfileUserId, setActivePostId, showToast, notifications = [], markNotificationAsRead, t, accentColor } = useAppContext();
+  const safeNotifications = Array.isArray(notifications) ? notifications : [];
 
   if (activeOverlay !== 'notifs') return null;
 
@@ -55,7 +56,7 @@ export const Notifications: React.FC = () => {
     }
   };
 
-  const groupedNotifications = notifications.reduce((acc: Record<string, any[]>, notif) => {
+  const groupedNotifications = safeNotifications.reduce((acc: Record<string, any[]>, notif) => {
     if (!acc[notif.type]) acc[notif.type] = [];
     acc[notif.type].push(notif);
     return acc;
@@ -74,7 +75,7 @@ export const Notifications: React.FC = () => {
           <div className="flex items-center gap-2">
             <h2 className="text-lg font-bold">{t('notifications')}</h2>
             <Badge variant="primary" className="text-[10px] px-1.5 py-0.5">
-              {formatNumber(notifications.filter(n => !n.read).length)}
+              {formatNumber(safeNotifications.filter(n => !n.isRead).length)}
             </Badge>
           </div>
           <button 
@@ -90,7 +91,7 @@ export const Notifications: React.FC = () => {
             variant="ghost" 
             size="xs" 
             className="text-[10px] font-bold uppercase tracking-widest whitespace-nowrap"
-            onClick={() => notifications.forEach(n => markNotificationAsRead(n.id))}
+            onClick={() => safeNotifications.forEach(n => markNotificationAsRead(n.id))}
           >
             {t('mark_all_read')}
           </Button>
@@ -110,7 +111,7 @@ export const Notifications: React.FC = () => {
         </div>
 
         <div className="flex-1 overflow-y-auto p-4 space-y-8 no-scrollbar">
-          {notifications.length === 0 ? (
+          {safeNotifications.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-text-primary/20 space-y-4">
               <div className="w-16 h-16 rounded-full border-2 border-dashed border-current flex items-center justify-center">
                 <Activity size={32} />
@@ -135,11 +136,11 @@ export const Notifications: React.FC = () => {
                       onClick={() => handleNotificationClick(notif)}
                       className={cn(
                         "flex items-start gap-3 p-3 rounded-2xl transition-all cursor-pointer border border-transparent", 
-                        notif.read 
+                        notif.isRead 
                           ? "hover:bg-text-primary/5 hover:border-text-primary/5" 
                           : "bg-text-primary/5 hover:bg-text-primary/10"
                       )}
-                      style={!notif.read ? { borderColor: `${accentColor}1a` } : {}}
+                      style={!notif.isRead ? { borderColor: `${accentColor}1a` } : {}}
                     >
                       <div className="relative">
                         <Avatar src={`https://i.pravatar.cc/150?u=${notif.user}`} size="md" className="ring-2 ring-bg-primary" />
@@ -154,7 +155,7 @@ export const Notifications: React.FC = () => {
                         </p>
                         <div className="flex items-center gap-2 mt-1">
                           <span className="text-[10px] font-bold text-text-primary/30">{notif.time}</span>
-                          {!notif.read && <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: accentColor }} />}
+                          {!notif.isRead && <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: accentColor }} />}
                         </div>
                       </div>
                     </motion.div>

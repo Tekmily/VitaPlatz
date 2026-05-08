@@ -1,6 +1,7 @@
 // © Yusuf Tekmil - All Rights Reserved
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import { io, Socket } from 'socket.io-client';
+import axios from 'axios';
 import { useAuth } from './AuthContext';
 import { useData } from './DataContext';
 import { DataRepository } from '@/services/api/repository';
@@ -44,7 +45,7 @@ interface SocialContextType {
   bookMultiplePositions: (bookings: Booking[]) => void;
   cancelBooking: (bookingId: string) => void;
   updateBooking: (bookingId: string, data: Partial<Booking>) => void;
-  deductVtCoin: (amount: number, description: string, type: 'withdrawal' | 'booking') => boolean;
+  deductVtCoin: (amount: number, description: string, type: 'withdrawal' | 'booking') => Promise<boolean>;
   reportTransaction: (transaction: any) => void;
   
   // Health
@@ -91,9 +92,10 @@ export const SocialProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   // INITIALIZATION: Sync with backend
   useEffect(() => {
-    if (currentUser?.id) {
-       DataRepository.getNotifications(currentUser.id).then(setNotifications).catch(console.error);
-       DataRepository.getChats(currentUser.id).then(setChatList).catch(console.error);
+    if (currentUser?.id && currentUser.id !== '0') {
+       DataRepository.getNotifications(currentUser.id).then((res: any) => setNotifications(res)).catch(console.error);
+       DataRepository.getChats(currentUser.id).then((res: any) => setChatList(res)).catch(console.error);
+       DataRepository.getAllBookings().then(setBookings).catch(console.error);
        
        // Setup WebSocket connection
        const newSocket = io({
@@ -124,30 +126,8 @@ export const SocialProvider: React.FC<{ children: React.ReactNode }> = ({ childr
        return () => {
          newSocket.disconnect();
        };
-    } else {
-        // Uygulama verileri
-        const mockNotifs = Array.from({ length: 10 }, (_, i) => ({
-            id: i,
-            text: `Bildirim içeriği ${i + 1}`,
-            type: i % 2 === 0 ? 'like' : 'comment',
-            user: 'Kullanıcı ' + (i + 1),
-            read: false,
-            time: '1h'
-        }));
-        setNotifications(mockNotifs);
-
-        const mockChats: Chat[] = Array.from({ length: 10 }, (_, i) => ({
-            id: i.toString(),
-            name: 'Kullanıcı ' + (i + 1),
-            lastMsg: `Mesaj içeriği ${i + 1}`,
-            unread: 1,
-            time: 'Şimdi',
-            type: 'direct',
-            avatar: `https://i.pravatar.cc/150?u=${i}`
-        }));
-        setChatList(mockChats);
     }
-  }, [currentUser?.id]);
+  }, [currentUser?.id, showToast]);
 
   // Veri güncelleme kaldırıldı (Performans optimizasyonu)
   useEffect(() => {
@@ -296,15 +276,25 @@ export const SocialProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     showToast('Yorum silindi');
   }, [setCurrentUser, showToast]);
 
-  const deductVtCoin = useCallback((amount: number, description: string, type: 'withdrawal' | 'booking') => {
+  const deductVtCoin = useCallback(async (amount: number, description: string, type: 'withdrawal' | 'booking') => {
     if ((currentUser.VtCoinBalance || 0) < amount) {
       setShowInsufficientBalancePrompt(true);
       return false;
     }
-    const newTransaction = { id: Math.random().toString(36).substr(2, 9), type, amount: -amount, description, timestamp: new Date().toISOString() };
-    setCurrentUser((prev: any) => ({ ...prev, VtCoinBalance: (prev.VtCoinBalance || 0) - amount, transactions: [newTransaction, ...(prev.transactions || [])] }));
-    return true;
-  }, [currentUser.VtCoinBalance, setCurrentUser]);
+
+    try {
+      // It is a deduction, so we use negative but wait, on backend I should pass negative if the backend expects it.
+      // Wait, backend logic: newBalance = currentBalance + request.getAmount(). So amount must be negative.
+      await DataRepository.wallet.processTransaction(-amount, description, type);
+
+      const newTransaction = { id: Math.random().toString(36).substr(2, 9), type, amount: -amount, description, timestamp: new Date().toISOString() };
+      setCurrentUser((prev: any) => ({ ...prev, VtCoinBalance: (prev.VtCoinBalance || 0) - amount, transactions: [newTransaction, ...(prev.transactions || [])] }));
+      return true;
+    } catch (e: any) {
+      showToast(e.message || "Bakiye düşülemedi");
+      return false;
+    }
+  }, [currentUser.VtCoinBalance, setCurrentUser, showToast]);
 
   const reportTransaction = useCallback((tx: any) => {
     setCurrentUser((prev: any) => ({ ...prev, transactions: [tx, ...(prev.transactions || [])] }));
@@ -320,12 +310,23 @@ export const SocialProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     showToast('Veriler güncellendi! ✅');
   }, [setCurrentUser, showToast]);
 
-  const sendMessage = useCallback((text: string, sender: string = 'System', receiverId?: string | number, action?: MessageAction, type: Message['type'] = 'text', audioFilter: Message['audioFilter'] = 'none') => {
-    const newMessage: Message = { id: Math.random().toString(36).substr(2, 9), text, sender, receiverId: receiverId?.toString(), action, type, audioFilter, timestamp: new Date().toISOString(), isRead: false };
-    setMessages(prev => [newMessage, ...prev]);
-    if (receiverId) {
+  const sendMessage = useCallback(async (text: string, sender: string = 'System', receiverId?: string | number, action?: MessageAction, type: Message['type'] = 'text', audioFilter: Message['audioFilter'] = 'none') => {
+    if (!receiverId) return;
+    
+    try {
+      const response = await axios.post(`/api/v1/chats/${receiverId}/messages`, {
+        senderId: currentUser.id,
+        text,
+        action,
+        type,
+        audioFilter
+      });
+      
+      const newMessage = response.data;
+      setMessages(prev => [newMessage, ...prev]);
+      
       setChatList(prev => {
-        const chatIndex = prev.findIndex(c => String(c.id) === String(receiverId) || c.name === sender);
+        const chatIndex = prev.findIndex(c => String(c.id) === String(receiverId));
         if (chatIndex > -1) {
           const newChatList = [...prev];
           newChatList[chatIndex] = { ...newChatList[chatIndex], lastMsg: text, time: 'Şimdi' };
@@ -334,8 +335,10 @@ export const SocialProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         }
         return prev;
       });
+    } catch (err) {
+      console.error("SendMessage Error:", err);
     }
-  }, []);
+  }, [currentUser.id]);
 
   const createAutomaticMatchGroup = useCallback((matchId: string, courtId: string, userIds: string[]) => {
     const court = courts.find(c => c.id === courtId);
@@ -367,7 +370,7 @@ export const SocialProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const bookMultiplePositions = useCallback(async (newBookings: Booking[]) => {
     const totalPrice = newBookings.reduce((sum, b) => sum + b.price, 0);
-    const success = deductVtCoin(totalPrice, 'Rezervasyon', 'booking');
+    const success = await deductVtCoin(totalPrice, 'Rezervasyon', 'booking');
     if (success) {
       try {
         await Promise.all(newBookings.map(b => DataRepository.createBooking({ ...b, userId: currentUser.id })));

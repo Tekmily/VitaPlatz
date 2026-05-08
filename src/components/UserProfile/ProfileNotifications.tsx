@@ -6,8 +6,9 @@ import { cn } from '@/lib/utils';
 
 export const ProfileNotifications: React.FC = () => {
   const { notifications, clearAllNotifications, markNotificationAsRead, showToast, accentColor, t } = useAppContext();
+  const safeNotifications = Array.isArray(notifications) ? notifications : [];
 
-  const groupedNotifications = notifications.reduce((acc: Record<string, any[]>, notif) => {
+  const groupedNotifications = safeNotifications.reduce((acc: Record<string, any[]>, notif) => {
     if (!acc[notif.type]) acc[notif.type] = [];
     acc[notif.type].push(notif);
     return acc;
@@ -58,7 +59,7 @@ export const ProfileNotifications: React.FC = () => {
             ))}
           </div>
         ))}
-        {notifications.length === 0 && (
+        {safeNotifications.length === 0 && (
           <div className="text-center py-20 text-text-primary/20 italic">
             Bildirim bulunmuyor.
           </div>

@@ -1,28 +1,58 @@
 // © Yusuf Tekmil - All Rights Reserved
 import { ApiAdapter } from './adapter';
-import { USERS, POSTS, COURTS, MATCHS, TOURNAMENTS, CLUBS } from '../../constants/appData';
 import axios from 'axios';
 
 /**
  * REPOSITORY LAYER - SQL BACKEND INTEGRATION
- * Purpose: Direct communication with Node.js/Express + SQLite backend.
+ * Purpose: Direct communication with Node.js/Express + SQL backend.
  */
 
 const API_BASE = '/api/v1';
 
 export const DataRepository = {
   
+  wallet: {
+    getBalance: async () => {
+      try {
+        const response = await axios.get(`${API_BASE}/wallet/balance`);
+        return response.data.balance;
+      } catch (e) {
+        console.error("Get Wallet Balance Error: ", e);
+        return 0;
+      }
+    },
+    getTransactions: async () => {
+      try {
+        const response = await axios.get(`${API_BASE}/wallet/transactions`);
+        return response.data;
+      } catch (e) {
+        console.error("Get Wallet Transactions Error: ", e);
+        return [];
+      }
+    },
+    processTransaction: async (amount: number, description: string, type: string) => {
+      try {
+        const response = await axios.post(`${API_BASE}/wallet/transaction`, {
+          amount, description, type
+        });
+        return response.data;
+      } catch (e: any) {
+        console.error("Process Transaction Error: ", e);
+        throw new Error(e.response?.data?.error || "Transfer başarısız");
+      }
+    }
+  },
+
   getFeed: async (userId: string) => {
     try {
       const response = await axios.get(`${API_BASE}/posts?size=50`);
-      // Spring Data Page object has a 'content' field
       if (response.data && response.data.content) {
         return response.data.content.map((p: any) => ApiAdapter.adaptPost(p));
       }
-      return POSTS.map(post => ApiAdapter.adaptPost(post as any));
+      return [];
     } catch (err) {
       console.error("Feed API Error:", err);
-      return POSTS.map(post => ApiAdapter.adaptPost(post as any));
+      return [];
     }
   },
 
@@ -39,25 +69,23 @@ export const DataRepository = {
   getUsers: async () => {
     try {
       const response = await axios.get(`${API_BASE}/users`);
-      if (response.data && response.data.length > 0) {
+      if (response.data) {
         return response.data.map((u: any) => ApiAdapter.adaptUser(u));
       }
-      return USERS.map(user => ApiAdapter.adaptUser(user as any));
+      return [];
     } catch (err) {
       console.error("Users API Error:", err);
-      return USERS.map(user => ApiAdapter.adaptUser(user as any));
+      return [];
     }
   },
 
   getCourts: async () => {
     try {
       const response = await axios.get(`${API_BASE}/courts`);
-      if (response.data && response.data.length > 0) {
-        return response.data.map((c: any) => ApiAdapter.adaptCourt(c));
-      }
-      return COURTS.map(court => ApiAdapter.adaptCourt(court as any));
+      return response.data.map((c: any) => ApiAdapter.adaptCourt(c));
     } catch (err) {
-      return COURTS.map(court => ApiAdapter.adaptCourt(court as any));
+      console.error("Courts API Error:", err);
+      return [];
     }
   },
 
@@ -66,7 +94,8 @@ export const DataRepository = {
       const response = await axios.get(`${API_BASE}/matches`);
       return response.data.map((match: any) => ApiAdapter.adaptMatch(match));
     } catch (err) {
-      return MATCHS.map(match => ApiAdapter.adaptMatch(match as any));
+      console.error("Matches API Error:", err);
+      return [];
     }
   },
 
@@ -75,13 +104,13 @@ export const DataRepository = {
       const response = await axios.get(`${API_BASE}/tournaments`);
       return response.data;
     } catch (err) {
-      return TOURNAMENTS;
+      return [];
     }
   },
 
   getNotifications: async (userId: string) => {
     try {
-      const response = await axios.get(`${API_BASE}/notifications/${userId}`);
+      const response = await axios.get(`${API_BASE}/notifications/user/${userId}`);
       return response.data;
     } catch (err) {
       return [];
@@ -116,8 +145,12 @@ export const DataRepository = {
   },
 
   socialAction: async (actionType: string, payload: any) => {
-    console.log(`Social action ${actionType} executed`, payload);
-    return { success: true };
+    try {
+      const response = await axios.post(`${API_BASE}/social/action`, { actionType, ...payload });
+      return response.data;
+    } catch (err) {
+      return { success: false };
+    }
   },
 
   getLicense: async () => {
@@ -141,7 +174,7 @@ export const DataRepository = {
 
   getBookings: async (userId: string) => {
     try {
-      const response = await axios.get(`${API_BASE}/bookings/${userId}`);
+      const response = await axios.get(`${API_BASE}/bookings/user/${userId}`);
       return response.data;
     } catch (err) {
       console.error("Get Bookings Error:", err);
@@ -149,11 +182,22 @@ export const DataRepository = {
     }
   },
 
+  getAllBookings: async () => {
+    try {
+      const response = await axios.get(`${API_BASE}/bookings`);
+      return response.data;
+    } catch (err) {
+      console.error("GetAll Bookings Error:", err);
+      return [];
+    }
+  },
+
   getClubs: async () => {
     try {
-      return CLUBS.map(club => ApiAdapter.adaptClub(club as any));
+      const response = await axios.get(`${API_BASE}/clubs`);
+      return response.data.map((club: any) => ApiAdapter.adaptClub(club));
     } catch (err) {
-      return CLUBS.map(club => ApiAdapter.adaptClub(club as any));
+      return [];
     }
   },
 
@@ -205,7 +249,8 @@ export const DataRepository = {
     },
 
     logout: async () => {
-      // Local clean logic
+      localStorage.removeItem('v_token');
+      localStorage.removeItem('v_user');
     },
 
     resetPassword: async (identifier: string) => {
@@ -218,4 +263,5 @@ export const DataRepository = {
     }
   }
 };
+
 

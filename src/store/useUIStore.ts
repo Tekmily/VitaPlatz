@@ -23,6 +23,7 @@ interface UIState {
   // Specialized states
   pendingStoryMedia: string | null;
   startReelId: string | null;
+  isMessageWindowOpen: boolean;
   
   // Actions
   setActiveTab: (tab: TabType) => void;
@@ -36,6 +37,7 @@ interface UIState {
   setPendingStoryMedia: (media: string | null) => void;
   setActiveMatchId: (matchId: string | null) => void;
   setActiveClubId: (clubId: string | null) => void;
+  setIsMessageWindowOpen: (isOpen: boolean) => void;
   
   // Modals
   courtModalMode: 'booking' | 'details' | 'view';
@@ -57,6 +59,7 @@ export const useUIStore = create<UIState>((set) => ({
   
   pendingStoryMedia: null,
   startReelId: null,
+  isMessageWindowOpen: false,
   
   courtModalMode: 'details',
 
@@ -100,6 +103,7 @@ export const useUIStore = create<UIState>((set) => ({
   setPendingStoryMedia: (media) => set({ pendingStoryMedia: media }),
   setActiveMatchId: (matchId) => set({ activeMatchId: matchId }),
   setActiveClubId: (clubId) => set({ activeClubId: clubId }),
+  setIsMessageWindowOpen: (isOpen) => set({ isMessageWindowOpen: isOpen }),
   
   setCourtModalMode: (mode) => set({ courtModalMode: mode }),
 }));

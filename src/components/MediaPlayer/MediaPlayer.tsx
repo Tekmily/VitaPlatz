@@ -95,6 +95,31 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
     playingRef.current = playing;
   }, [playing]);
 
+  // Handle quality change
+  useEffect(() => {
+    if (playerRef.current) {
+      const hls = playerRef.current.getInternalPlayer('hls');
+      if (hls) {
+        if (quality === 'Auto') {
+          hls.currentLevel = -1;
+        } else {
+          // Map quality string to height
+          let height: number;
+          if (quality === '4K') height = 2160;
+          else height = parseInt(quality);
+
+          // Find the level index corresponding to the selected quality
+          const levelIndex = hls.levels.findIndex((level: any) => 
+            level.height === height
+          );
+          if (levelIndex !== -1) {
+            hls.currentLevel = levelIndex;
+          }
+        }
+      }
+    }
+  }, [quality]);
+
   // Handle Play/Pause when intersecting and ready
   useEffect(() => {
     if (autoPlay) {

@@ -21,7 +21,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
   accentColor,
   showToast,
 }) => {
-  const { register } = useAuth();
+  const { register, login } = useAuth();
   const { values, handleChange, setValues } = useForm({
     name: "",
     username: "",
@@ -562,7 +562,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
         </Button>
       </form>
 
-      <div className="relative py-2 hidden">
+      <div className="relative py-2">
         <div className="absolute inset-0 flex items-center">
           <div className="w-full border-t border-white/10"></div>
         </div>
@@ -573,7 +573,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-5 gap-2 hidden">
+      <div className="grid grid-cols-5 gap-2">
         {[
           { id: "google", name: "Google", color: "#EA4335", icon: "G" },
           { id: "facebook", name: "Facebook", color: "#1877F2", icon: "F" },
@@ -588,7 +588,13 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
               handleOAuthConnect(
                 social.id,
                 async (code) => {
-                  showToast(`${social.name} ile hızlı kayıt başarılı!`);
+                  try {
+                    await login(`mock_${social.id}@example.com`, "password");
+                    showToast(`${social.name} ile kayıt ve giriş başarılı!`);
+                    onSuccess();
+                  } catch (err: any) {
+                    showToast(err.message || "Giriş Başarısız.");
+                  }
                 },
                 (err) => showToast(`Hata: ${err.message}`)
               );

@@ -23,7 +23,7 @@ import {
   MapPin, Users, BarChart3, CreditCard, Handshake,
   MessageSquare, Bell, PlusSquare, Menu, Brain, Settings as SettingsIcon, MoreHorizontal,
   RefreshCcw, ArrowRightLeft, Calculator, Megaphone, PieChart, Smile, ShieldCheck, LogOut, User,
-  Zap, ChevronLeft, Briefcase
+  Zap, ChevronLeft, Briefcase, Bot
 } from 'lucide-react';
 import { useAuth, useData, useSocial, useSettings } from '@/context/AppContext';
 import { useUIStore } from '@/store/useUIStore';
@@ -83,6 +83,7 @@ export const Sidebar: React.FC = () => {
     { icon: Radio, label: t('live'), id: 'live', preload: loadLive },
     { icon: Briefcase, label: 'Pro Hub', id: 'pro-hub', isProOnly: true },
     { icon: Trophy, label: 'Spor Merkezi', id: 'sports-center' },
+    { icon: Bot, label: 'AI Antrenör', id: 'ai-coach' },
     { icon: Trophy, label: t('matches'), id: 'matches', preload: loadMatches },
     { icon: MapPin, label: t('courts'), id: 'courts', preload: loadCourts },
     { icon: Users, label: t('clubs'), id: 'clubs', preload: loadClubs },
@@ -374,6 +375,7 @@ export const BottomNav: React.FC = () => {
     { icon: (isProfessional ? Briefcase : PlaySquare), id: (isProfessional ? 'pro-hub' : 'reels'), label: (isProfessional ? 'Pro Hub' : t('reels')) },
     { icon: Radio, id: 'live', label: t('live'), preload: loadLive },
     { icon: Trophy, id: 'sports-center', label: 'Spor Merkezi' },
+    { icon: Bot, id: 'ai-coach', label: 'AI Antrenör' },
     { icon: Trophy, id: 'matches', label: t('matches'), preload: loadMatches },
     { icon: MapPin, id: 'courts', label: t('courts'), preload: loadCourts },
     { icon: Users, id: 'clubs', label: t('clubs'), preload: loadClubs },
@@ -528,13 +530,14 @@ export const Topbar: React.FC = () => {
   const { 
     activeTab, setActiveTab, 
     activeOverlay, setActiveOverlay, 
-    isSidebarCollapsed, setSidebarCollapsed 
+    isSidebarCollapsed, setSidebarCollapsed,
+    isMessageWindowOpen, setIsMessageWindowOpen
   } = useUIStore();
-  const { chatList, notifications } = useSocial();
+  const { chatList, notifications = [] } = useSocial();
+  const safeNotifications = Array.isArray(notifications) ? notifications : [];
   const { matches } = useData();
   
-  // Local state for message window until it's also in Zustand
-  const setIsMessageWindowOpen = (val: boolean) => {};
+  // Local state for message window replaced by Zustand store
   const setActiveMatchId = (id: string | null) => {};
   
   /**
@@ -585,9 +588,9 @@ export const Topbar: React.FC = () => {
               onClick={() => setActiveOverlay('notifs')}
             >
               <Bell size={16} />
-              {notifications.filter(n => !n.read).length > 0 && (
+              {safeNotifications.filter(n => !n.isRead).length > 0 && (
                 <span className="absolute -top-1 -right-1 w-4 h-4 bg-yellow-400 rounded-full text-[10px] flex items-center justify-center text-black font-black border-2 border-bg-primary shadow-sm">
-                  {notifications.filter(n => !n.read).length}
+                  {safeNotifications.filter(n => !n.isRead).length}
                 </span>
               )}
             </Button>

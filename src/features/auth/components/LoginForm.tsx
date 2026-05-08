@@ -14,7 +14,7 @@ interface LoginFormProps {
   showToast: (msg: string) => void;
 }
 
-import { handleOAuthConnect } from '@/services/auth/oauthService';
+import { handleOAuthConnect } from "@/services/auth/oauthService";
 
 export const LoginForm: React.FC<LoginFormProps> = ({
   onSuccess,
@@ -25,17 +25,19 @@ export const LoginForm: React.FC<LoginFormProps> = ({
 }) => {
   const { login } = useAuth();
   const [values, setValues] = useState(() => {
-    const savedEmail = localStorage.getItem('v_remembered_email');
+    const savedEmail = localStorage.getItem("v_remembered_email");
     return { email: savedEmail || "", password: "" };
   });
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(!!localStorage.getItem('v_remembered_email'));
+  const [rememberMe, setRememberMe] = useState(
+    !!localStorage.getItem("v_remembered_email"),
+  );
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setValues(prev => ({ ...prev, [name]: value }));
+    setValues((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -44,11 +46,11 @@ export const LoginForm: React.FC<LoginFormProps> = ({
     setError(null);
     try {
       await login(values.email, values.password);
-      
+
       if (rememberMe) {
-        localStorage.setItem('v_remembered_email', values.email);
+        localStorage.setItem("v_remembered_email", values.email);
       } else {
-        localStorage.removeItem('v_remembered_email');
+        localStorage.removeItem("v_remembered_email");
       }
 
       showToast("Hoş geldin!");
@@ -163,6 +165,47 @@ export const LoginForm: React.FC<LoginFormProps> = ({
         </Button>
       </form>
 
+      <div className="space-y-3 mt-4 bg-white/5 border border-white/10 p-4 rounded-xl">
+        <div className="text-[10px] text-white/50 uppercase tracking-widest text-center font-bold">
+          Test Kullanıcıları
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="text-[11px] h-9 bg-white/5 border-white/10 text-white/80"
+            onClick={() => {
+              setValues({ email: "yusuftekmil@vitaplatz.com", password: "password123" });
+            }}
+          >
+            Admin (Yusuf)
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="text-[11px] h-9 bg-white/5 text-yellow-400 border-yellow-500/30"
+            onClick={() => {
+              setValues({ email: "ali@vitaplatz.com", password: "password123" });
+            }}
+          >
+            Pro (Ali)
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="text-[11px] h-9 bg-white/5 text-purple-400 border-purple-500/30"
+            onClick={() => {
+              setValues({ email: "sude@vitaplatz.com", password: "password123" });
+            }}
+          >
+            Elite (Sude)
+          </Button>
+        </div>
+      </div>
+
       <div className="relative py-4">
         <div className="absolute inset-0 flex items-center">
           <div className="w-full border-t border-white/10"></div>
@@ -191,14 +234,17 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                 async (code) => {
                   showToast(`${social.name} ile başarılı giriş yapıldı!`);
                   try {
-                    await login(`mock_${social.id}@example.com`, 'oauth_password');
+                    await login(
+                      `mock_${social.id}@example.com`,
+                      "password",
+                    );
                     showToast(`${social.name} hesabıyla giriş yapıldı.`);
                     onSuccess();
-                  } catch(err: any) {
-                    showToast(err.message || 'Giriş Başarısız.');
+                  } catch (err: any) {
+                    showToast(err.message || "Giriş Başarısız.");
                   }
                 },
-                (err) => showToast(`Hata: ${err.message}`)
+                (err) => showToast(`Hata: ${err.message}`),
               );
             }}
             className="aspect-square rounded-xl bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white/10 transition-all group relative overflow-hidden"

@@ -43,7 +43,7 @@ interface DataContextType {
 const DataContext = createContext<DataContextType | undefined>(undefined);
 
 export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { authTrigger, currentUser: authUser } = useAuth();
+  const { authTrigger, currentUser: authUser, isAuthenticated, isAppLoading: isAuthLoading } = useAuth();
   const [posts, setPosts] = useState<Post[]>([]);
   const [users, setUsers] = useState<User[]>([]);
   const usersRef = React.useRef<User[]>([]);
@@ -138,29 +138,24 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [hydrateMedia, authUser]);
 
-  const initData = useCallback(async (userId: string = '1') => {
+  const initData = useCallback(async (userId: string = 'guest') => {
     // Avoid double-loading or loop
-    if (users.length > 0) {
-      console.log("Data already loaded, skipping initData");
+    if (users.length > 0 && userId !== 'guest') {
       return;
     }
     
-    console.log("initData called with userId:", userId);
-    if (!userId) userId = '1';
     setIsAppLoading(true);
     try {
-      console.log("Fetching from Repository...");
+      const isGuest = userId === 'guest';
       
       const [rawUsers, rawClubs, rawCourts, rawMatches, rawTournaments, rawPosts] = await Promise.all([
-        DataRepository.getUsers().catch(e => { console.error("Users error:", e); return []; }),
-        DataRepository.getClubs().catch(e => { console.error("Clubs error:", e); return []; }),
-        DataRepository.getCourts().catch(e => { console.error("Courts error:", e); return []; }),
-        DataRepository.getMatches().catch(e => { console.error("Matches error:", e); return []; }),
-        DataRepository.getTournaments().catch(e => { console.error("Tournaments error:", e); return []; }),
-        DataRepository.getFeed(userId).catch(e => { console.error("Feed error:", e); return []; })
+        !isGuest ? DataRepository.getUsers().catch(() => []) : Promise.resolve([]),
+        DataRepository.getClubs().catch(() => []),
+        DataRepository.getCourts().catch(() => []),
+        DataRepository.getMatches().catch(() => []),
+        DataRepository.getTournaments().catch(() => []),
+        !isGuest ? DataRepository.getFeed(userId).catch(() => []) : Promise.resolve([])
       ]);
-
-      console.log("Data fetched");
 
       // Set base data immediately
       setUsers(rawUsers);
@@ -168,9 +163,9 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setTournaments(rawTournaments as Tournament[]);
 
       // Background hydration for media items to stay responsive
-      hydrateMedia(rawPosts, 'post', rawUsers).then(setPosts).catch(e => console.error("Hydrate Feed error:", e));
-      hydrateMedia(rawCourts, 'court', rawUsers).then(setCourts).catch(e => console.error("Hydrate Courts error:", e));
-      hydrateMedia(rawMatches, 'match', rawUsers).then(setMatches).catch(e => console.error("Hydrate Matches error:", e));
+      hydrateMedia(rawPosts, 'post', rawUsers).then(setPosts).catch(() => {});
+      hydrateMedia(rawCourts, 'court', rawUsers).then(setCourts).catch(() => {});
+      hydrateMedia(rawMatches, 'match', rawUsers).then(setMatches).catch(() => {});
 
     } catch (e) {
       console.error("Data initialization error:", e);
@@ -180,25 +175,14 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [hydrateMedia, users.length]);
 
   useEffect(() => {
-    const token = localStorage.getItem('vita_token');
-    const savedUser = localStorage.getItem('vita_user');
-    
-    try {
-      if (token && savedUser && savedUser !== 'undefined' && savedUser !== 'null') {
-        const user = JSON.parse(savedUser);
-        if (user && user.id) {
-          initData(user.id);
-        } else {
-          initData('1');
-        }
+    if (!isAuthLoading) {
+      if (isAuthenticated && authUser && authUser.id !== '0') {
+        initData(authUser.id);
       } else {
-        initData('1');
+        initData('guest');
       }
-    } catch (e) {
-      console.error("Auth sync error in DataContext:", e);
-      initData('1');
     }
-  }, [initData, authTrigger]);
+  }, [initData, isAuthenticated, authUser, isAuthLoading]);
 
   return (
     <DataContext.Provider value={{

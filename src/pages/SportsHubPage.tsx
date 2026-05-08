@@ -15,6 +15,7 @@ const Matches = lazy(() => import('@/components/Matches/Matches').then(m => ({ d
 const Courts = lazy(() => import('@/components/Courts/Courts').then(m => ({ default: m.Courts })));
 const Clubs = lazy(() => import('@/components/Clubs/Clubs').then(m => ({ default: m.Clubs })));
 const SportsCenter = lazy(() => import('@/components/SportsCenter/SportsCenterPage').then(m => ({ default: m.SportsCenterPage })));
+const AICoach = lazy(() => import('@/components/AICoach/AICoach').then(m => ({ default: m.AICoach })));
 const Tournaments = lazy(() => import('@/components/Tournaments/Tournaments').then(m => ({ default: m.Tournaments })));
 const FanHubs = lazy(() => import('@/components/Clubs/FanHubs').then(m => ({ default: m.FanHubs })));
 const Leaderboard = lazy(() => import('@/components/Leaderboard/Leaderboard').then(m => ({ default: m.Leaderboard })));
@@ -46,7 +47,7 @@ export const SportsHubPage: React.FC = () => {
 
   const tabs = useMemo(() => {
     const baseTabs = [
-      'feed', 'explore', 'reels', 'live', 'sports-center', 
+      'feed', 'explore', 'reels', 'live', 'sports-center', 'ai-coach',
       'matches', 'courts', 'clubs', 'fan-hubs', 'leaderboard', 
       'payment', 'tournaments', 'pro-hub'
     ];
@@ -88,6 +89,11 @@ export const SportsHubPage: React.FC = () => {
         {/* Tab 4: SportsCenter */}
         <div className="min-w-full h-full overflow-y-auto no-scrollbar">
           <Suspense fallback={<LoadingFallback />}><SportsCenter /></Suspense>
+        </div>
+
+        {/* Tab X: AI Coach */}
+        <div className="min-w-full h-full overflow-y-auto no-scrollbar">
+          <Suspense fallback={<LoadingFallback />}><AICoach /></Suspense>
         </div>
 
         {/* Tab 5: Matches */}

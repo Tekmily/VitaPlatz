@@ -62,7 +62,8 @@ export const ApiAdapter = {
       id: normalized.id,
       email: normalized.email,
       username: normalized.username || normalized.name || 'Anonymous',
-      profileImage: normalized.profileImage || normalized.avatarUrl
+      profileImage: normalized.profileImage || normalized.avatarUrl,
+      VtCoinBalance: normalized.vtcoinBalance || 0
     };
   },
 

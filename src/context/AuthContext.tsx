@@ -91,7 +91,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       localStorage.setItem('v_user', JSON.stringify(updated));
       return updated;
     });
-  }, []);
+    if (currentUser.id && currentUser.id !== '0') {
+      DataRepository.patchUser(currentUser.id, data).catch(console.error);
+    }
+  }, [currentUser.id]);
 
   const updatePresence = useCallback((status: PresenceStatus) => {
     setCurrentUser(prev => ({ ...prev, presence: status }));
@@ -122,3 +125,4 @@ export const useAuth = () => {
   if (!context) throw new Error('useAuth must be used within AuthProvider');
   return context;
 };
+

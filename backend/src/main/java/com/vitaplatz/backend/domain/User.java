@@ -46,6 +46,15 @@ public class User implements UserDetails {
     
     private String bio;
 
+    @Column(name = "membership_tier")
+    private String membershipTier;
+
+    @Column(name = "payment_status")
+    private String paymentStatus;
+
+    @Column(name = "vtcoin_balance")
+    private Double vtcoinBalance;
+
     @ManyToMany
     @JoinTable(
         name = "user_followers",

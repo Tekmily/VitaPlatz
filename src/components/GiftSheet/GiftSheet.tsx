@@ -17,8 +17,8 @@ const GIFTS = [
 export const GiftSheet: React.FC = () => {
   const { setActiveSheet, currentUser, addXp, showToast, deductVtCoin, t, accentColor } = useAppContext();
 
-  const handleSendGift = (gift: any) => {
-    const success = deductVtCoin(gift.price, `Hediye Gönderimi: ${gift.name}`, 'withdrawal');
+  const handleSendGift = async (gift: any) => {
+    const success = await deductVtCoin(gift.price, `Hediye Gönderimi: ${gift.name}`, 'withdrawal');
     if (success) {
       addXp(gift.xp);
       setActiveSheet('none');
