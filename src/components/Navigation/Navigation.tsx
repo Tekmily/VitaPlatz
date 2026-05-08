@@ -599,7 +599,7 @@ export const Topbar: React.FC = () => {
               size="icon" 
               className="relative w-[34px] h-[34px] cut-corner flex items-center justify-center p-0 text-black hover:scale-105 transition-transform" 
               style={{ backgroundColor: accentColor }}
-              onClick={() => setIsMessageWindowOpen(true)}
+              onClick={() => setActiveOverlay('messaging')}
             >
               <MessageSquare size={16} />
               {chatList.reduce((sum, chat) => sum + chat.unread, 0) > 0 && (

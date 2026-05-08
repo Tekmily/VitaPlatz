@@ -136,7 +136,7 @@ const CallScreen: React.FC<{ chat: any; onEnd: () => void; isVideo?: boolean }> 
 
 
 export const MessageWindow: React.FC = () => {
-  const { isMessageWindowOpen, setIsMessageWindowOpen, showToast, t, chatList, setChatList } = useAppContext();
+  const { activeOverlay, setActiveOverlay, showToast, t, chatList, setChatList } = useAppContext();
   const [activeTab, setActiveTab] = useState<'all' | 'direct' | 'groups'>('all');
   const [selectedChat, setSelectedChat] = useState<any | null>(null);
 
@@ -152,7 +152,7 @@ export const MessageWindow: React.FC = () => {
   return (
     <div className="fixed bottom-4 right-4 z-[100] pointer-events-none">
       <AnimatePresence>
-        {isMessageWindowOpen && (
+        {activeOverlay === 'messaging' && (
           <motion.div 
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -172,7 +172,7 @@ export const MessageWindow: React.FC = () => {
                     </h3>
                   </div>
                   <button 
-                    onClick={() => setIsMessageWindowOpen(false)}
+                    onClick={() => setActiveOverlay('none')}
                     className="w-8 h-8 flex items-center justify-center bg-text-primary/5 hover:bg-text-primary/10 rounded-full transition-all"
                   >
                     <X size={16} />
@@ -245,7 +245,7 @@ export const MessageWindow: React.FC = () => {
 };
 
 const ChatDetail: React.FC<{ chat: any; onBack: () => void }> = ({ chat, onBack }) => {
-  const { showToast, messages, currentUser, setActiveCourtId, setCourtModalMode, setActiveBookingId, setIsMessageWindowOpen, sendMessage, updateMessageAction, createAutomaticMatchGroup, sendChallenge } = useAppContext();
+  const { activeOverlay, setActiveOverlay, showToast, messages, currentUser, setActiveCourtId, setCourtModalMode, setActiveBookingId, sendMessage, updateMessageAction, createAutomaticMatchGroup, sendChallenge } = useAppContext();
   const [msg, setMsg] = useState('');
   const [activeCall, setActiveCall] = useState<'voice' | 'video' | null>(null);
   const [showTacticalBoard, setShowTacticalBoard] = useState(false);
@@ -492,7 +492,7 @@ const ChatDetail: React.FC<{ chat: any; onBack: () => void }> = ({ chat, onBack 
                         onClick={() => {
                           setActiveCourtId((m.action as any).courtId || null);
                           setCourtModalMode('booking');
-                          setIsMessageWindowOpen(false);
+                          setActiveOverlay('none');
                         }}
                       >KATIL</Button>
                     </div>
@@ -531,7 +531,7 @@ const ChatDetail: React.FC<{ chat: any; onBack: () => void }> = ({ chat, onBack 
                         setActiveCourtId((m.action as any).courtId);
                         setActiveBookingId((m.action as any).bookingId);
                         setCourtModalMode('booking');
-                        setIsMessageWindowOpen(false);
+                        setActiveOverlay('none');
                       }}
                     >
                       POZİSYONU DEĞİŞTİR

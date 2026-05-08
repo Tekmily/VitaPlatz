@@ -93,7 +93,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
     location: user.location,
     motto: user.motto || 'Hayallerinin peşinden git! ⚽',
     avatar: user.avatar,
-    cover: user.cover || 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=80',
+    coverPhoto: user.coverPhoto || 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=80',
     coverPosition: user.coverPosition || { x: 50, y: 50 },
     extraDetails: user.extraDetails,
     sportRole: user.sportRole,
@@ -111,6 +111,9 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
   const isFollowing = currentUser?.following?.includes(user?.id);
   const isOwnProfile = currentUser?.id === user?.id;
   const displayUser = isOwnProfile ? currentUser : user;
+  const displayFollowers = displayUser?.followers || [];
+  const displayFollowing = displayUser?.following || [];
+  
   const isManagementVisible = isOwnProfile && (displayUser.role === 'admin' || displayUser.role === 'owner');
   
   // Viewer Role Checks
@@ -160,7 +163,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
       location: user.location,
       motto: user.motto || 'Hayallerinin peşinden git! ⚽',
       avatar: user.avatar,
-      cover: user.cover || 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=80',
+      coverPhoto: user.coverPhoto || 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=80',
       coverPosition: user.coverPosition || { x: 50, y: 50 },
       extraDetails: user.extraDetails,
       sportRole: user.sportRole,
@@ -207,7 +210,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
           setEditData({...editData, avatar: result});
           showToast('Profil fotoğrafı güncellendi!');
         } else if (type === 'cover') {
-          setEditData({...editData, cover: result});
+          setEditData({...editData, coverPhoto: result});
           showToast('Kapak fotoğrafı güncellendi!');
         }
       };
@@ -237,7 +240,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
             onChange={(e) => handleFileChange(e, 'cover')} 
           />
           <motion.img 
-            src={isEditing ? editData.cover : (displayUser.cover || 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=80')} 
+            src={isEditing ? editData.coverPhoto : (displayUser.coverPhoto || 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=80')} 
             className="w-full h-full object-cover select-none pointer-events-none" 
             alt="cover"
             referrerPolicy="no-referrer"
@@ -855,14 +858,14 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                   className="flex flex-col items-center cursor-pointer group"
                   onClick={() => setFollowModalType('followers')}
                 >
-                  <span className="text-2xl font-black transition-colors" style={{ color: followModalType === 'followers' ? accentColor : undefined }}>{formatNumber(displayUser.followers.length)}</span>
+                  <span className="text-2xl font-black transition-colors" style={{ color: followModalType === 'followers' ? accentColor : undefined }}>{formatNumber(displayFollowers.length)}</span>
                   <span className="text-[10px] text-text-primary/40 uppercase tracking-widest group-hover:text-text-primary transition-colors">Takipçi</span>
                 </div>
                 <div 
                   className="flex flex-col items-center cursor-pointer group"
                   onClick={() => setFollowModalType('following')}
                 >
-                  <span className="text-2xl font-black transition-colors" style={{ color: followModalType === 'following' ? accentColor : undefined }}>{formatNumber(displayUser.following.length)}</span>
+                  <span className="text-2xl font-black transition-colors" style={{ color: followModalType === 'following' ? accentColor : undefined }}>{formatNumber(displayFollowing.length)}</span>
                   <span className="text-[10px] text-text-primary/40 uppercase tracking-widest group-hover:text-text-primary transition-colors">Takip</span>
                 </div>
               </div>
@@ -1200,7 +1203,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
               </Button>
             </div>
             <div className="p-4 overflow-y-auto no-scrollbar flex-1 space-y-4">
-              {(followModalType === 'followers' ? displayUser.followers : displayUser.following).map((id: string) => {
+              {(followModalType === 'followers' ? displayFollowers : displayFollowing).map((id: string) => {
                 const followUser = users.find(u => u.id === id);
                 if (!followUser) {
                   // Fallback for demo data
@@ -1253,7 +1256,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                   </div>
                 );
               })}
-              {(followModalType === 'followers' ? user.followers : user.following).length === 0 && (
+              {(followModalType === 'followers' ? displayFollowers : displayFollowing).length === 0 && (
                 <div className="text-center py-8 text-text-primary/40 italic text-sm">
                   Henüz kimse yok.
                 </div>

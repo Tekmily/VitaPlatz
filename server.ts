@@ -148,6 +148,52 @@ db.exec(`
     status TEXT,
     image TEXT
   );
+
+  CREATE TABLE IF NOT EXISTS post_comments (
+    id TEXT PRIMARY KEY,
+    post_id TEXT,
+    user_id TEXT,
+    content TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(post_id) REFERENCES posts(id),
+    FOREIGN KEY(user_id) REFERENCES users(id)
+  );
+
+  CREATE TABLE IF NOT EXISTS lessons (
+    id TEXT PRIMARY KEY,
+    trainer_id TEXT,
+    student_id TEXT,
+    court_id TEXT,
+    start_time DATETIME,
+    end_time DATETIME,
+    status TEXT,
+    price REAL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(trainer_id) REFERENCES trainers(id),
+    FOREIGN KEY(student_id) REFERENCES users(id),
+    FOREIGN KEY(court_id) REFERENCES courts(id)
+  );
+
+  CREATE TABLE IF NOT EXISTS trainers (
+    id TEXT PRIMARY KEY,
+    user_id TEXT,
+    experience_years INTEGER,
+    hourly_rate REAL,
+    specialties TEXT,
+    rating REAL DEFAULT 0.0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(user_id) REFERENCES users(id)
+  );
+
+  CREATE TABLE IF NOT EXISTS transactions (
+    id TEXT PRIMARY KEY,
+    user_id TEXT,
+    amount REAL,
+    description TEXT,
+    type TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(user_id) REFERENCES users(id)
+  );
 `);
 
 // Pre-populate if empty
@@ -220,6 +266,24 @@ if (userCount.count === 0) {
         insertTournament.run(t.id, t.name, t.sport, t.status, t.image);
       } catch (e) {}
     });
+
+    // SEED ADDITIONAL TEST DATA
+    for(let i=0; i<10; i++) {
+        db.prepare('INSERT OR IGNORE INTO posts (id, authorId, content, mediaType) VALUES (?, ?, ?, ?)').run(`p_seed_${i}`, USERS[0].id, `Seed post ${i}`, 'image');
+    }
+    for(let i=0; i<10; i++) {
+        db.prepare('INSERT OR IGNORE INTO post_comments (id, post_id, user_id, content) VALUES (?, ?, ?, ?)').run(`c_seed_${i}`, `p_seed_0`, USERS[0].id, `Seed comment ${i}`);
+    }
+    for(let i=0; i<10; i++) {
+        db.prepare('INSERT OR IGNORE INTO transactions (id, user_id, amount, description, type) VALUES (?, ?, ?, ?, ?)').run(`tx_seed_${i}`, USERS[0].id, -10 * i, `Test transaction`, 'purchase');
+    }
+    for(let i=0; i<5; i++) {
+        db.prepare('INSERT OR IGNORE INTO trainers (id, user_id, experience_years, hourly_rate, specialties) VALUES (?, ?, ?, ?, ?)').run(`tr_seed_${i}`, USERS[0].id, 5, 50, '["Tennis"]');
+    }
+    for(let i=0; i<5; i++) {
+        db.prepare('INSERT OR IGNORE INTO lessons (id, trainer_id, student_id, court_id, start_time, end_time, price, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(`l_seed_${i}`, `tr_seed_0`, USERS[0].id, 'c1', '2026-05-09 10:00:00', '2026-05-09 11:00:00', 50, 'PENDING');
+    }
+
   });
 }
 
@@ -270,6 +334,24 @@ async function startServer() {
       size: 50,
       number: 0
     });
+  });
+
+  app.get(`${API_V1}/posts/:postId/comments`, (req, res) => {
+    const comments = db.prepare('SELECT * FROM post_comments WHERE post_id = ? ORDER BY created_at ASC').all(req.params.postId);
+    res.json(comments);
+  });
+
+  app.post(`${API_V1}/posts/:postId/comments`, (req, res) => {
+    const { userId, content } = req.body;
+    const postId = req.params.postId;
+    const id = `c_${Date.now()}`;
+    db.prepare('INSERT INTO post_comments (id, post_id, user_id, content) VALUES (?, ?, ?, ?)').run(id, postId, userId, content);
+    
+    // Increment comment count in posts table
+    db.prepare('UPDATE posts SET comments = comments + 1 WHERE id = ?').run(postId);
+    
+    const comment = db.prepare('SELECT * FROM post_comments WHERE id = ?').get(id);
+    res.status(201).json(comment);
   });
 
   app.post(`${API_V1}/posts`, (req, res) => {
@@ -492,6 +574,38 @@ async function startServer() {
     db.prepare('INSERT INTO bookings (id, userId, courtId, bookingData, status) VALUES (?, ?, ?, ?, ?)')
       .run(id, userId, courtId, JSON.stringify(bookingData), 'confirmed');
     res.status(201).json({ id, userId, courtId, bookingData, status: 'confirmed' });
+  });
+
+  // ========== LESSONS ==========
+  app.get(`${API_V1}/lessons`, (req, res) => {
+    const lessons = db.prepare('SELECT * FROM lessons').all();
+    res.json(lessons);
+  });
+
+  app.post(`${API_V1}/lessons`, (req, res) => {
+    const { trainerId, studentId, courtId, startTime, endTime, price } = req.body;
+    const id = `l_${Date.now()}`;
+    db.prepare('INSERT INTO lessons (id, trainer_id, student_id, court_id, start_time, end_time, price, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(id, trainerId, studentId, courtId, startTime, endTime, price, 'PENDING');
+    res.status(201).json({ id, trainerId, studentId, courtId, startTime, endTime, price, status: 'PENDING' });
+  });
+
+  // ========== TRAINERS ==========
+  app.get(`${API_V1}/trainers`, (req, res) => {
+    const trainers = db.prepare('SELECT * FROM trainers').all();
+    res.json(trainers);
+  });
+
+  app.post(`${API_V1}/trainers`, (req, res) => {
+    const { userId, experienceYears, hourlyRate, specialties } = req.body;
+    const id = `t_${Date.now()}`;
+    db.prepare('INSERT INTO trainers (id, user_id, experience_years, hourly_rate, specialties) VALUES (?, ?, ?, ?, ?)').run(id, userId, experienceYears, hourlyRate, JSON.stringify(specialties));
+    res.status(201).json({ id, userId, experienceYears, hourlyRate, specialties });
+  });
+
+  // ========== TRANSACTIONS ==========
+  app.get(`${API_V1}/transactions/:userId`, (req, res) => {
+    const txs = db.prepare('SELECT * FROM transactions WHERE user_id = ?').all(req.params.userId);
+    res.json(txs);
   });
 
   // ========== PAYMENTS ==========

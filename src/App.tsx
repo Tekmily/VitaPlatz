@@ -94,6 +94,7 @@ const AppContent: React.FC = () => {
       <AnimatePresence>
         {activeOverlay === 'ai-scout' && <Suspense fallback={null}><AIScout /></Suspense>}
         {activeOverlay === 'notifs' && <Suspense fallback={null}><Notifications /></Suspense>}
+        {activeOverlay === 'messaging' && <Suspense fallback={null}><MessageWindow /></Suspense>}
         {activeOverlay === 'newpost' && <Suspense fallback={null}><NewPostOverlay /></Suspense>}
         {activeOverlay === 'feedback' && <Suspense fallback={null}><Feedback /></Suspense>}
         {activeOverlay === 'help-center' && <Suspense fallback={null}><HelpCenter /></Suspense>}
@@ -135,7 +136,6 @@ const AppContent: React.FC = () => {
       </AnimatePresence>
 
       {/* Global Utilities */}
-      <Suspense fallback={null}><MessageWindow /></Suspense>
       <Suspense fallback={null}><InsufficientBalanceModal /></Suspense>
     </MainLayout>
   );

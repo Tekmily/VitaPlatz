@@ -85,6 +85,22 @@ export const Notifications: React.FC = () => {
             <X size={18} />
           </button>
         </div>
+        {permissions.notifications !== 'granted' && (
+          <div className="p-4 bg-yellow-500/10 border-b border-yellow-500/20">
+            <Button 
+              variant="secondary" 
+              className="w-full text-xs font-black uppercase text-yellow-500 border-yellow-500/20"
+              onClick={() => requestPermission('notifications')}
+            >
+              Bildirimleri Aç
+            </Button>
+          </div>
+        )}
+        {permissions.notifications === 'granted' && (
+          <div className="p-4 bg-lime-primary/10 border-b border-lime-primary/20 text-center">
+            <p className="text-xs text-lime-primary font-bold">Bildirimleri daha da geliştirmek için "Maç Özetleri" özelliğini etkinleştirdik!</p>
+          </div>
+        )}
 
         <div className="p-2 border-b border-text-primary/5 flex gap-2 overflow-x-auto no-scrollbar bg-text-primary/5">
           <Button 
