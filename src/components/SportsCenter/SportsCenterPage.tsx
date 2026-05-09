@@ -15,16 +15,16 @@ export const SportsCenterPage: React.FC = () => {
     .slice(0, 4);
 
   return (
-    <div className="p-6 max-w-4xl mx-auto space-y-8">
-      <h1 className="text-3xl font-black text-text-primary">Spor Merkezi</h1>
+    <div className="px-0 py-6 w-full space-y-8">
+      <h1 className="text-3xl font-black text-text-primary px-6">Spor Merkezi</h1>
 
       {/* Live Matches */}
       <section>
-        <h2 className="text-lg font-bold mb-4 flex items-center gap-2 text-text-primary">
+        <h2 className="text-lg font-bold mb-4 flex items-center gap-2 text-text-primary px-6">
           <Star size={20} className="text-red-500 animate-pulse" /> Canlı
           Karşılaşmalar
         </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {liveMatches.length > 0 ? (
             liveMatches.map((m) => (
               <Card
@@ -47,7 +47,7 @@ export const SportsCenterPage: React.FC = () => {
               </Card>
             ))
           ) : (
-            <p className="text-sm text-text-primary/50 italic">
+            <p className="text-sm text-text-primary/50 italic px-6">
               Şu an aktif canlı karşılaşma bulunmamaktadır.
             </p>
           )}
@@ -56,11 +56,11 @@ export const SportsCenterPage: React.FC = () => {
 
       {/* Tournaments */}
       <section>
-        <h2 className="text-lg font-bold mb-4 flex items-center gap-2 text-text-primary">
+        <h2 className="text-lg font-bold mb-4 flex items-center gap-2 text-text-primary px-6">
           <Trophy size={20} className="text-[var(--accent-color)]" /> Yaklaşan
           Turnuvalar
         </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {tournaments.slice(0, 4).map((t) => (
             <Card
               key={t.id}
@@ -87,7 +87,7 @@ export const SportsCenterPage: React.FC = () => {
 
       {/* Upcoming Matches */}
       <section>
-        <h2 className="text-lg font-bold mb-4 flex items-center gap-2 text-text-primary">
+        <h2 className="text-lg font-bold mb-4 flex items-center gap-2 text-text-primary px-6">
           <Zap size={20} className="text-[var(--accent-color)]" /> Diğer
           Karşılaşmalar
         </h2>

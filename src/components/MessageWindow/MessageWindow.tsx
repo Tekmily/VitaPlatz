@@ -245,7 +245,7 @@ export const MessageWindow: React.FC = () => {
 };
 
 const ChatDetail: React.FC<{ chat: any; onBack: () => void }> = ({ chat, onBack }) => {
-  const { activeOverlay, setActiveOverlay, showToast, messages, currentUser, setActiveCourtId, setCourtModalMode, setActiveBookingId, sendMessage, updateMessageAction, createAutomaticMatchGroup, sendChallenge } = useAppContext();
+  const { activeOverlay, setActiveOverlay, showToast, messages, currentUser, setActiveCourtId, setCourtModalMode, setActiveBookingId, sendMessage, updateMessageAction, createAutomaticMatchGroup, sendChallenge, markMessagesAsRead } = useAppContext();
   const [msg, setMsg] = useState('');
   const [activeCall, setActiveCall] = useState<'voice' | 'video' | null>(null);
   const [showTacticalBoard, setShowTacticalBoard] = useState(false);
@@ -258,6 +258,10 @@ const ChatDetail: React.FC<{ chat: any; onBack: () => void }> = ({ chat, onBack 
     (m.sender === currentUser.name && m.receiverId === chat.id) ||
     (chat.type === 'group' && m.receiverId === chat.id)
   ).reverse();
+
+  useEffect(() => {
+    markMessagesAsRead(chat.id);
+  }, [chat.id, markMessagesAsRead]);
 
   const handleSendMessage = () => {
     if (!msg.trim()) return;

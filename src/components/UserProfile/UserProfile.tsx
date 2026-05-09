@@ -385,6 +385,17 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                   >
                     <Brain size={14} />
                   </Button>
+                  {isTargetAthlete && user.membershipTier === 'Elit' && (
+                    <Button 
+                      variant="primary"
+                      className="w-[30px] h-[30px] p-0 flex items-center justify-center shadow-lg cut-corner-sm" 
+                      style={{ backgroundColor: accentColor, boxShadow: `0 4px 10px ${accentColor}44` }}
+                      onClick={() => setActiveTab('ai-coach')} 
+                      title="AI Antrenör"
+                    >
+                      <Target size={14} />
+                    </Button>
+                  )}
                   <Button 
                     variant="primary"
                     className="w-[30px] h-[30px] p-0 flex items-center justify-center shadow-lg cut-corner-sm" 

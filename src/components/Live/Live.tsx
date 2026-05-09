@@ -16,12 +16,22 @@
  * Alt navigasyondan (BottomNav) veya yan menüden (Sidebar) "Canlı" sekmesine tıklandığında açılır.
  */
 import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, useMotionValue, useSpring } from 'motion/react';
 import { Heart, Share2, Gift, ChevronLeft, Users, Send } from 'lucide-react';
 import { Avatar, Button } from '../ui/UI';
 import { cn } from '@/lib/utils';
 import { useAppContext } from '@/context/AppContext';
 import { useUIStore } from '@/store/useUIStore';
+import { SportBranch } from '@/types/enums';
+
+const SPORT_EMOJIS: Record<SportBranch, string> = {
+  'Football': '⚽', 'Motorsport': '🏎️', 'Basketball': '🏀', 'Handball': '🤾', 'Tennis': '🎾',
+  'Cycling': '🚴', 'WinterSports': '⛷️', 'Fitness': '🏋️', 'IceHockey': '🏒', 'Volleyball': '🏐',
+  'Amateur Football': '⚽', 'American Football': '🏈', 'Rugby': '🏉', 'Hockey': '🏒', 'Boxing': '🥊',
+  'MMA': '🥋', 'Club Tennis': '🎾', 'Padel': '🎾', 'Street Basketball': '🏀', 'Beach Volleyball': '🏐',
+  'Table Tennis': '🏓', 'Club Table Tennis': '🏓', 'Badminton': '🏸', 'Club Badminton': '🏸',
+  'Squash': '🎾', 'Baseball': '⚾', 'Swimming': '🏊'
+};
 
 const MOCK_MESSAGES = [
   { id: 1, user: 'Alex', text: 'Incredible skills! 🔥' },
@@ -32,12 +42,12 @@ const MOCK_MESSAGES = [
 
 export const Live: React.FC = () => {
   const { users } = useAppContext();
-  
+  const [activeIndex, setActiveIndex] = useState(0);
+
   const liveUsers = React.useMemo(() => {
     return users.filter(u => u.isLive);
   }, [users]);
 
-  // If no one is live visually, we can mock current users being live for demo purposes
   const liveData = React.useMemo(() => {
     const list = liveUsers.length > 0 ? liveUsers : users.slice(0, 5);
     return list.map((user, idx) => ({
@@ -49,16 +59,29 @@ export const Live: React.FC = () => {
     }));
   }, [liveUsers, users]);
 
+  // Yüksek performanslı animasyon hesaplamaları için MotionValue
+  const scrollY = useMotionValue(0);
+  const springScrollY = useSpring(scrollY, { stiffness: 300, damping: 30 });
+
   return (
-    <div className="h-full w-full overflow-y-scroll snap-y snap-mandatory no-scrollbar bg-bg-primary relative" data-swipe-ignore="true">
-      {liveData.map((live) => (
-        <LiveItem key={live.id} live={live} />
+    <div 
+      className="h-full w-full bg-black overflow-y-scroll snap-y snap-mandatory no-scrollbar relative"
+      onScroll={(e) => {
+        const container = e.currentTarget;
+        const index = Math.round(container.scrollTop / container.clientHeight);
+        setActiveIndex(index);
+      }}
+    >
+      {liveData.map((live, index) => (
+        <div key={live.id} className="h-full w-full snap-start relative">
+             <LiveItem live={live} isActive={index === activeIndex} />
+        </div>
       ))}
     </div>
   );
 };
 
-const LiveItem: React.FC<{ live: any }> = ({ live }) => {
+const LiveItem: React.FC<{ live: any; isActive: boolean }> = ({ live, isActive }) => {
   const { setActiveSheet, showToast, setActiveProfileUserId, followUser, unfollowUser, currentUser, getVideo, users } = useAppContext();
   const { setActiveTab } = useUIStore();
   const [messages, setMessages] = useState(MOCK_MESSAGES);
@@ -66,11 +89,9 @@ const LiveItem: React.FC<{ live: any }> = ({ live }) => {
   const [viewersCount, setViewersCount] = useState(live.viewers);
   const [liked, setLiked] = useState(false);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
-  const [shouldPlay, setShouldPlay] = useState(false);
   const [reactions, setReactions] = useState<{ id: number; emoji: string; x: number }[]>([]);
   
   const videoRef = useRef<HTMLVideoElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
 
   const liveUser = live.user;
   const isFollowing = currentUser?.following?.includes(liveUser.id);
@@ -88,18 +109,6 @@ const LiveItem: React.FC<{ live: any }> = ({ live }) => {
     }, 3000);
   };
 
-  // Intersection Observer to only play when visible
-  useEffect(() => {
-    if (!containerRef.current) return;
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        setShouldPlay(entry.isIntersecting);
-      });
-    }, { threshold: 0.6 });
-    observer.observe(containerRef.current);
-    return () => observer.disconnect();
-  }, []);
-
   useEffect(() => {
     const fetchVideo = async () => {
       const url = await getVideo(live.title);
@@ -114,7 +123,7 @@ const LiveItem: React.FC<{ live: any }> = ({ live }) => {
 
     const syncPlayback = async () => {
       try {
-        if (shouldPlay) {
+        if (isActive) {
           if (video.paused) {
             const p = video.play();
             if (p !== undefined) {
@@ -142,7 +151,7 @@ const LiveItem: React.FC<{ live: any }> = ({ live }) => {
           video.pause();
       }
     };
-  }, [videoUrl, shouldPlay]);
+  }, [videoUrl, isActive]);
 
   const handleFollow = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -179,7 +188,7 @@ const LiveItem: React.FC<{ live: any }> = ({ live }) => {
   };
 
   return (
-    <div ref={containerRef} className="relative h-full w-full snap-start flex items-center justify-center bg-bg-primary overflow-hidden">
+    <div className="relative h-screen w-full snap-start flex items-center justify-center bg-bg-primary overflow-hidden">
       {/* Video Background */}
       <div className="absolute inset-0">
         {videoUrl ? (
@@ -232,23 +241,23 @@ const LiveItem: React.FC<{ live: any }> = ({ live }) => {
           <div className="bg-red-500 px-3 py-1 cut-corner-sm text-[10px] font-bold live-pulse text-white">
             LIVE
           </div>
-          <div className="bg-white/20 backdrop-blur px-3 py-1 cut-corner-sm text-[9px] font-bold text-white">
-             Featured Session
+          <div className="bg-white/20 backdrop-blur px-3 py-1 cut-corner-sm text-[9px] font-bold text-white flex items-center gap-1">
+             {SPORT_EMOJIS[liveUser.branch as SportBranch] || '🏅'} {liveUser.branch || 'Sports'}
           </div>
         </div>
 
         <div className="flex flex-col items-end gap-2">
           {/* User Info Pinned to Top Right */}
-          <div className="flex items-center gap-2 glass p-1.5 pr-4 cut-corner-sm cursor-pointer shadow-2xl" onClick={() => setActiveProfileUserId(liveUser.id)}>
+          <div className="flex items-center gap-2 bg-black/70 backdrop-blur text-white p-1.5 pr-4 cut-corner-sm cursor-pointer shadow-2xl" onClick={() => setActiveProfileUserId(liveUser.id)}>
             <Avatar src={liveUser.avatar} size="sm" isLive />
             <div className="flex flex-col">
               <span className="text-[10px] font-bold leading-none">{liveUser.name}</span>
-              <span className="text-[8px] text-white/60">{live.title}</span>
+              <span className="text-[8px] text-white/80">{live.title}</span>
             </div>
             <Button 
               variant="primary" 
               size="sm" 
-              className={cn("h-6 px-3 text-[8px] ml-2 cut-corner-sm", isFollowing ? "bg-red-500 hover:bg-red-600 border-none" : "")} 
+              className={cn("h-6 px-3 text-[8px] ml-2 cut-corner-sm", isFollowing ? "bg-red-600 hover:bg-red-700 border-none" : "bg-white text-black hover:bg-gray-200")} 
               onClick={handleFollow}
             >
               {isFollowing ? 'Unfollow' : 'Follow'}
@@ -260,11 +269,11 @@ const LiveItem: React.FC<{ live: any }> = ({ live }) => {
               {currentViewers.map((v, i) => (
                 <Avatar key={v.id} src={v.avatar} size="xs" className="border-2 border-black" />
               ))}
-              <div className="w-8 h-8 rounded-full bg-white/10 border-2 border-black flex items-center justify-center text-[8px] font-black">+1.2K</div>
+              <div className="w-8 h-8 rounded-full bg-black/70 border-2 border-white flex items-center justify-center text-[8px] font-black text-white">+1.2K</div>
             </div>
             
-            <div className="glass px-3 py-1 cut-corner-sm flex items-center gap-2">
-              <Users size={14} className="text-white/60" />
+            <div className="bg-black/70 text-white px-3 py-1 cut-corner-sm flex items-center gap-2">
+              <Users size={14} className="text-white/80" />
               <span className="text-xs font-bold text-white">{viewersCount.toLocaleString()}</span>
             </div>
           </div>
@@ -272,7 +281,7 @@ const LiveItem: React.FC<{ live: any }> = ({ live }) => {
       </div>
 
       {/* Chat Area */}
-      <div className="absolute bottom-32 left-4 right-20 max-h-[30vh] overflow-y-auto no-scrollbar flex flex-col gap-2 z-20 mask-fade-top">
+      <div className="absolute bottom-32 left-4 right-20 max-h-[30vh] overflow-y-auto no-scrollbar flex flex-col gap-2 z-20 [mask-image:linear-gradient(to_bottom,transparent,black_30%)]">
         <AnimatePresence initial={false}>
           {messages.map((msg) => (
             <motion.div
@@ -282,40 +291,41 @@ const LiveItem: React.FC<{ live: any }> = ({ live }) => {
               className="flex items-start gap-2"
             >
               <Avatar src={`https://i.pravatar.cc/150?u=${msg.user}`} size="xs" />
-              <div className="glass px-3 py-1.5 cut-corner-sm max-w-full">
-                <span className="text-[10px] font-bold text-lime-primary mr-2">{msg.user}</span>
-                <span className="text-xs text-white/90">{msg.text}</span>
+              <div className="bg-black/60 px-3 py-1.5 cut-corner-sm max-w-full">
+                <span className="text-[10px] font-bold text-yellow-300 mr-2">{msg.user}</span>
+                <span className="text-xs text-white">{msg.text}</span>
               </div>
             </motion.div>
           ))}
         </AnimatePresence>
       </div>
 
+      {/* Emoji Reactions Right Side Overlay */}
+      <div className="absolute right-4 top-1/2 -translate-y-1/2 z-20 flex flex-col gap-3">
+        {['🔥', '⚽', '👏', '😱', '😍', '🙌'].map(emoji => (
+          <button 
+            key={emoji} 
+            onClick={() => sendReaction(emoji)}
+            className="w-10 h-10 rounded-xl bg-black/60 flex items-center justify-center text-xl hover:bg-black/80 transition-all active:scale-90"
+          >
+            {emoji}
+          </button>
+        ))}
+      </div>
+
       {/* Bottom Actions */}
       <div className="absolute bottom-6 left-4 right-4 flex flex-col gap-4 z-20">
-        <div className="flex gap-2 overflow-x-auto no-scrollbar py-2">
-          {['🔥', '⚽', '👏', '😱', '😍', '🙌'].map(emoji => (
-            <button 
-              key={emoji} 
-              onClick={() => sendReaction(emoji)}
-              className="w-10 h-10 rounded-xl glass flex items-center justify-center text-xl hover:bg-white/20 transition-all active:scale-90"
-            >
-              {emoji}
-            </button>
-          ))}
-        </div>
-        
         <div className="flex items-center gap-3">
-          <div className="flex-1 flex items-center glass cut-corner-sm px-4 py-2">
+          <div className="flex-1 flex items-center bg-white/90 text-black cut-corner-sm px-4 py-2">
             <input 
               type="text" 
               placeholder="Say something..." 
-              className="bg-transparent border-none outline-none text-sm w-full text-white placeholder:text-white/40"
+              className="bg-transparent border-none outline-none text-sm w-full text-black placeholder:text-gray-500"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyPress={(e) => e.key === 'Enter' && handleSend()}
             />
-            <button onClick={handleSend} className="text-lime-primary pl-2">
+            <button onClick={handleSend} className="text-black pl-2">
               <Send size={18} />
             </button>
           </div>
@@ -323,7 +333,7 @@ const LiveItem: React.FC<{ live: any }> = ({ live }) => {
           <Button 
             variant="glass" 
             size="icon" 
-            className={cn("shrink-0 transition-colors cut-corner-sm", liked && "text-red-500")}
+            className={cn("shrink-0 transition-colors cut-corner-sm bg-black/60 text-white", liked && "text-red-500")}
             onClick={() => {
               setLiked(true);
               sendReaction('❤️');
@@ -332,10 +342,10 @@ const LiveItem: React.FC<{ live: any }> = ({ live }) => {
           >
             <Heart size={22} fill={liked ? "currentColor" : "none"} />
           </Button>
-          <Button variant="glass" size="icon" className="shrink-0 cut-corner-sm" onClick={() => setActiveSheet('gift')}>
+          <Button variant="glass" size="icon" className="shrink-0 cut-corner-sm bg-black/60 text-white" onClick={() => setActiveSheet('gift')}>
             <Gift size={22} className="text-yellow-400" />
           </Button>
-          <Button variant="glass" size="icon" className="shrink-0 cut-corner-sm" onClick={() => setActiveSheet('share')}>
+          <Button variant="glass" size="icon" className="shrink-0 cut-corner-sm bg-black/60 text-white" onClick={() => setActiveSheet('share')}>
             <Share2 size={22} />
           </Button>
         </div>

@@ -57,7 +57,7 @@ const AppContent: React.FC = () => {
     closeOverlays,
     courtModalMode,
     activeTab
-  } = useUIStore();
+  } = useUI();
 
   const isAdmin = currentUser && ['admin', 'owner', 'superadmin', 'facility_manager'].includes(currentUser.role);
 

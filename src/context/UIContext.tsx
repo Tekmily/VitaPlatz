@@ -60,6 +60,7 @@ interface UIContextType {
   // Messaging UI
   isMessageWindowOpen: boolean;
   setIsMessageWindowOpen: (isOpen: boolean) => void;
+  closeOverlays: () => void;
 }
 
 const UIContext = createContext<UIContextType | undefined>(undefined);
@@ -133,6 +134,18 @@ export const UIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
+  const closeOverlays = useCallback(() => {
+    setActiveOverlay('none');
+    setActiveSheet('none');
+    setInternalActiveProfileUserId(null);
+    setActiveMatchId(null);
+    setActiveCourtId(null);
+    setActivePostId(null);
+    setActiveClubId(null);
+    setPendingStoryMedia(null);
+    setStartReelId(null);
+  }, []);
+  
   return (
     <UIContext.Provider value={{
       activeTab, setActiveTab,
@@ -152,7 +165,8 @@ export const UIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
       activeProfileTab, setActiveProfileTab,
       isSidebarCollapsed, setIsSidebarCollapsed,
       courtViewMode, setCourtViewMode,
-      isMessageWindowOpen, setIsMessageWindowOpen
+      isMessageWindowOpen, setIsMessageWindowOpen,
+      closeOverlays
     }}>
       {children}
     </UIContext.Provider>

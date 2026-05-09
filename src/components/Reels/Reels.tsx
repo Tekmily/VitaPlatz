@@ -20,7 +20,7 @@ import React, { useRef, useState, useEffect } from 'react';
 import { List } from 'react-window';
 // @ts-ignore
 import { AutoSizer } from 'react-virtualized-auto-sizer';
-import { motion, useMotionValue, useTransform, useMotionTemplate } from 'motion/react';
+import { motion, useMotionValue, useTransform, useMotionTemplate, useSpring } from 'motion/react';
 import { 
   Flame, 
   MessageCircle, 
@@ -57,6 +57,7 @@ export const Reels: React.FC = () => {
   
   // Yüksek performanslı animasyon hesaplamaları için MotionValue
   const scrollY = useMotionValue(0);
+  const springScrollY = useSpring(scrollY, { stiffness: 300, damping: 30 });
 
   React.useEffect(() => {
     updatePresence('watching-reels');
@@ -97,7 +98,18 @@ export const Reels: React.FC = () => {
     return filteredAndSorted;
   }, [posts, startReelId]);
 
-  const reelsToShow = React.useMemo(() => reels.slice(0, page * 10), [reels, page]);
+  const [reelsTab, setReelsTab] = useState<'foryou' | 'following'>('foryou');
+
+  // Filter based on tab
+  const reelsToShow = React.useMemo(() => {
+    let filtered = reels;
+    if (reelsTab === 'following') {
+       // Assuming reel has an 'authorId' and app has 'following' list
+       // For now, simple mock filter
+       filtered = reels.filter(r => Math.random() > 0.5); 
+    }
+    return filtered.slice(0, page * 10);
+  }, [reels, page, reelsTab]);
 
   React.useEffect(() => {
     return () => {
@@ -155,12 +167,22 @@ export const Reels: React.FC = () => {
       >
         <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-transparent to-black/40 z-20 pointer-events-none" />
         
-        <ReelsPlayer 
-          url={reel.media || ''} 
-          autoPlay={index === activeIndex}
-          preload={Math.abs(index - activeIndex) <= 1}
-          className="absolute inset-0 w-full h-full object-cover"
-        />
+        {/* Video Background - Only render if media exists */}
+        {reel.media ? (
+          <ReelsPlayer 
+            url={reel.media || ''} 
+            autoPlay={index === activeIndex}
+            preload={Math.abs(index - activeIndex) <= 1}
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+        ) : (
+          <div className="absolute inset-0 flex items-center justify-center bg-black text-white/20">
+             <div className="flex flex-col items-center">
+                <Music size={48} className="mb-2" />
+                <p className="text-xs">Medya yükleniyor...</p>
+             </div>
+          </div>
+        )}
 
         {/* Double Click Like Area */}
         <div 
@@ -312,6 +334,7 @@ export const Reels: React.FC = () => {
 
   const Row = ({ index, style }: any) => {
     const reel = reelsToShow[index];
+    console.log('Rendering Reel Row:', index, style, reel);
     const height = typeof style.height === 'number' && style.height > 0 ? style.height : 800;
     
     return (
@@ -327,52 +350,77 @@ export const Reels: React.FC = () => {
         setActivePostId={setActivePostId}
         setActiveOverlay={setActiveOverlay}
         showToast={showToast}
-        scrollY={scrollY}
+        scrollY={springScrollY}
         height={height}
       />
     );
   };
 
   return (
-    <div className="h-full w-full bg-black overflow-hidden relative reels-container">
-
+    <div 
+      className="h-full w-full bg-black overflow-y-scroll snap-y snap-mandatory no-scrollbar relative"
+      onScroll={(e) => {
+        const container = e.currentTarget;
+        const index = Math.round(container.scrollTop / container.clientHeight);
+        setActiveIndex(index);
+        if (index >= reelsToShow.length - 2 && reelsToShow.length < reels.length) {
+          setPage(p => p + 1);
+        }
+      }}
+    >
       {/* Back to Home Button */}
       <div className="absolute top-6 left-6 z-[100]">
         <Button 
           onClick={() => setActiveTab('feed')}
-          className="bg-black/60 backdrop-blur-md border border-white/20 text-white hover:bg-white/20 transition-all rounded-full p-2 shadow-2xl"
+          className="bg-black/40 backdrop-blur-md border border-white/10 text-white hover:bg-white/20 transition-all rounded-full p-2 shadow-2xl"
         >
           <ChevronLeft size={24} />
         </Button>
       </div>
 
-      {/* @ts-ignore */}
-      <AutoSizer>
-        {({ height, width }: any) => {
-          const VirtualList = List as any;
-          return (
-            <VirtualList
-              className="snap-y snap-mandatory no-scrollbar scroll-smooth"
-              height={height || 800}
-              width={width || 400}
-              itemCount={reelsToShow.length}
-              itemSize={height || 800}
-              onItemsRendered={({ visibleStartIndex, visibleStopIndex }: any) => {
-                setActiveIndex(visibleStartIndex);
-                if (visibleStopIndex >= reelsToShow.length - 2 && reelsToShow.length < reels.length) {
-                  setPage(p => p + 1);
-                }
-              }}
-              onScroll={({ scrollOffset }: any) => {
-                // Sadece MotionValue güncellenir, React state güncellenmez (Çok Yüksek Performans)
-                scrollY.set(scrollOffset);
-              }}
-            >
-              {Row as any}
-            </VirtualList>
-          );
-        }}
-      </AutoSizer>
+      {/* Tabs and Right Actions */}
+      <div className="absolute top-6 left-1/2 -translate-x-1/2 z-[100] flex items-center gap-4 bg-black/20 backdrop-blur-sm px-4 py-2 rounded-full border border-white/10">
+        <button 
+          onClick={() => setReelsTab('following')}
+          className={cn("text-sm font-bold transition-colors", reelsTab === 'following' ? "text-white" : "text-white/50")}
+        >
+          Takip Edilenler
+        </button>
+        <div className="w-px bg-white/20 h-4" />
+        <button 
+          onClick={() => setReelsTab('foryou')}
+          className={cn("text-sm font-bold transition-colors", reelsTab === 'foryou' ? "text-white" : "text-white/50")}
+        >
+          Sizin İçin
+        </button>
+        <div className="w-px bg-white/20 h-4" />
+        <button className="text-white/50 hover:text-white">
+            <Zap size={18} />
+        </button>
+      </div>
+      
+      <div className="absolute top-6 right-6 z-[100] flex gap-2">
+         <Button className="rounded-full bg-black/40 backdrop-blur-md border border-white/10 text-white p-2">
+             <Plus size={20} />
+         </Button>
+      </div>
+      
+      {reelsToShow.map((reel, index) => (
+        <div key={reel.id} className="h-full w-full snap-start relative">
+            <ReelRow 
+              index={index}
+              reel={reel}
+              activeIndex={activeIndex}
+              currentUser={currentUser}
+              users={users}
+              likePost={likePost}
+              setActiveSheet={setActiveSheet}
+              setActivePostId={setActivePostId}
+              setActiveOverlay={setActiveOverlay}
+              showToast={showToast}
+            />
+        </div>
+      ))}
     </div>
   );
 };

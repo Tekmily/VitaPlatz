@@ -59,6 +59,7 @@ interface SocialContextType {
   setNotifications: React.Dispatch<React.SetStateAction<any[]>>;
   sendMessage: (text: string, sender?: string, receiverId?: string | number, action?: MessageAction, type?: Message['type'], audioFilter?: Message['audioFilter']) => void;
   markNotificationAsRead: (id: string | number) => void;
+  markMessagesAsRead: (chatId: string) => void;
   clearAllNotifications: () => void;
   createAutomaticMatchGroup: (matchId: string, courtId: string, userIds: string[]) => void;
   sendChallenge: (receiverId: string, challengeType: '1v1' | 'performance') => void;
@@ -366,6 +367,14 @@ export const SocialProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
   }, []);
 
+  const markMessagesAsRead = useCallback((chatId: string) => {
+    if (!socket) return;
+    // Mark locally
+    setMessages(prev => prev.map(m => m.receiverId === chatId || m.sender === chatId ? { ...m, isRead: true } : m));
+    // Emit to backend
+    socket.emit('mark_messages_read', { chatId, readerId: currentUser.id });
+  }, [socket, currentUser.id]);
+
   const clearAllNotifications = useCallback(() => setNotifications([]), []);
 
   const bookMultiplePositions = useCallback(async (newBookings: Booking[]) => {
@@ -407,7 +416,7 @@ export const SocialProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       bookings, bookCourt, bookMultiplePositions, cancelBooking, updateBooking, deductVtCoin, reportTransaction,
       syncHealthData,
       messages, chatList, setChatList, notifications, setNotifications,
-      sendMessage, markNotificationAsRead, clearAllNotifications,
+      sendMessage, markNotificationAsRead, markMessagesAsRead, clearAllNotifications,
       createAutomaticMatchGroup, sendChallenge, updateMessageAction,
       showToast, toastMessage, showInsufficientBalancePrompt, setShowInsufficientBalancePrompt
     }}>

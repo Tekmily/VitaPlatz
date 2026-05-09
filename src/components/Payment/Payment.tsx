@@ -39,6 +39,7 @@ import { useAppContext } from "@/context/AppContext";
 import { Button, Badge, ContentLoader } from "../ui/UI";
 import { formatCurrency, cn } from "@/lib/utils";
 import { processSecurePayment } from "@/services/paymentService";
+import { MembershipTier } from "@/types/enums";
 
 /**
  * PURPOSE:
@@ -768,39 +769,31 @@ export const Payment: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <PlanCard
-            icon={Zap}
-            name="Starter"
-            price="500"
-            features={[
-              "Reklamsız Deneyim",
-              "Temel İstatistikler",
-              "Topluluk Erişimi",
-            ]}
-          />
-          <PlanCard
-            icon={Trophy}
-            name="Pro Athlete"
-            price="1000"
-            active
-            features={[
-              "AI Scout Erişimi",
-              "%20 Saha İndirimi",
-              "Gelişmiş Analizler",
-              "Öncelikli Rezervasyon",
-            ]}
-          />
-          <PlanCard
-            icon={Diamond}
-            name="Elite Club"
-            price="2000"
-            features={[
-              "Tüm Pro Özellikler",
-              "NFT Sertifikası",
-              "VIP Destek",
-              "Özel Turnuvalar",
-            ]}
-          />
+          {['Starter', 'Pro Athlete', 'Elite Club'].map((plan) => {
+            const isActive = (plan === 'Starter' && (!currentUser.membershipTier || currentUser.membershipTier === 'Standart')) ||
+                              (plan === 'Pro Athlete' && currentUser.membershipTier === 'Profesyonel') ||
+                              (plan === 'Elite Club' && currentUser.membershipTier === 'Elit');
+            
+            const iconMap: any = { 'Starter': Zap, 'Pro Athlete': Trophy, 'Elite Club': Diamond };
+            const priceMap: any = { 'Starter': '0', 'Pro Athlete': '1000', 'Elite Club': '2000' };
+            const featuresMap: any = {
+                'Starter': ["Reklamsız Deneyim", "Temel İstatistikler", "Topluluk Erişimi"],
+                'Pro Athlete': ["AI Scout Erişimi", "%20 Saha İndirimi", "Gelişmiş Analizler", "Öncelikli Rezervasyon"],
+                'Elite Club': ["Tüm Pro Özellikler", "NFT Sertifikası", "VIP Destek", "Özel Turnuvalar"]
+            };
+
+            return (
+              <PlanCard                
+                key={plan}
+                icon={iconMap[plan]}
+                name={plan}
+                price={priceMap[plan]}
+                features={featuresMap[plan]}
+                active={isActive}
+                activeUntil={isActive ? (plan === 'Starter' ? "∞" : "30.06.2026") : undefined}
+              />
+            )
+          })}
         </div>
       </div>
 
@@ -924,8 +917,9 @@ const PlanCard: React.FC<{
   price: string;
   features: string[];
   active?: boolean;
-}> = ({ icon: Icon, name, price, features, active }) => {
-  const { showToast, accentColor } = useAppContext();
+  activeUntil?: string;
+}> = ({ icon: Icon, name, price, features, active, activeUntil }) => {
+  const { showToast, accentColor, updateCurrentUser } = useAppContext();
   return (
     <div
       className={cn(
@@ -941,36 +935,47 @@ const PlanCard: React.FC<{
           : {}
       }
     >
-      <div className="flex items-center gap-4 mb-4">
-        <div
-          className={cn(
-            "w-10 h-10 rounded-xl flex items-center justify-center transition-transform group-hover:rotate-12",
-            active
-              ? "text-black shadow-lg"
-              : "bg-text-primary/5 text-text-primary/40",
-          )}
-          style={
-            active
-              ? {
-                  backgroundColor: accentColor,
-                  boxShadow: `0 10px 20px ${accentColor}33`,
-                }
-              : {}
-          }
-        >
-          <Icon size={20} />
-        </div>
-        <div>
-          <h4 className="text-sm font-black uppercase tracking-tight">
-            {name}
-          </h4>
-          <div className="flex items-baseline gap-1">
-            <span className="text-lg font-black">€{price}</span>
-            <span className="text-[8px] text-text-primary/40 uppercase tracking-widest font-bold">
-              /ay
-            </span>
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center gap-4">
+          <div
+            className={cn(
+              "w-10 h-10 rounded-xl flex items-center justify-center transition-transform group-hover:rotate-12",
+              active
+                ? "text-black shadow-lg"
+                : "bg-text-primary/5 text-text-primary/40",
+            )}
+            style={
+              active
+                ? {
+                    backgroundColor: accentColor,
+                    boxShadow: `0 10px 20px ${accentColor}33`,
+                  }
+                : {}
+            }
+          >
+            <Icon size={20} />
+          </div>
+          <div>
+            <h4 className="text-sm font-black uppercase tracking-tight">
+              {name}
+            </h4>
+            <div className="flex items-baseline gap-1">
+              <span className="text-lg font-black">
+                {price === '0' ? 'Ücretsiz' : `€${price}`}
+              </span>
+              {price !== '0' && (
+                <span className="text-[8px] text-text-primary/40 uppercase tracking-widest font-bold">
+                  /ay
+                </span>
+              )}
+            </div>
           </div>
         </div>
+        {active && activeUntil && (
+           <div className="text-[8px] font-black uppercase text-text-primary/60 bg-text-primary/10 px-2 py-1 rounded">
+             AKTİF: {activeUntil}
+           </div>
+        )}
       </div>
       <ul className="space-y-2 mb-6 flex-1">
         {features.slice(0, 3).map((f, i) => (
@@ -1004,7 +1009,16 @@ const PlanCard: React.FC<{
               }
             : {}
         }
-        onClick={() => showToast(`${name} planına geçildi!`)}
+        onClick={() => {
+          const tierMap: Record<string, MembershipTier> = {
+            'Starter': 'Standart',
+            'Pro Athlete': 'Profesyonel',
+            'Elite Club': 'Elit'
+          };
+          updateCurrentUser({ membershipTier: tierMap[name] });
+          showToast(`${name} planına geçildi!`);
+        }}
+        disabled={active}
       >
         {active ? "AKTİF" : "SEÇ"}
       </Button>
