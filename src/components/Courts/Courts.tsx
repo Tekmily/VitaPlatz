@@ -25,6 +25,7 @@ import { formatCurrency, cn } from '@/lib/utils';
 import { Input } from '../ui/UI';
 import { CourtDetailsModal } from '../CourtDetailsModal/CourtDetailsModal';
 import { useAppContext } from '@/context/AppContext';
+import { prioritizeCourts } from '@/services/aiPrioritizationService';
 
 // Lazy load map component
 const CourtsMap = React.lazy(() => import('./CourtsMap'));
@@ -169,18 +170,31 @@ export const Courts: React.FC = () => {
   const [lookingForPlayers, setLookingForPlayers] = useState(false);
   const [activeTab, setActiveTab] = useState<'list' | 'map' | 'players' | 'ar'>('list');
   const [searchQuery, setSearchQuery] = useState('');
+  const [prioritizedCourts, setPrioritizedCourts] = useState<Court[]>([]);
 
-  const filteredCourts = courts.filter(c => {
-    const sportMatch = selectedSport === 'All' || c.sport === selectedSport;
+  useEffect(() => {
+    const timer = setTimeout(async () => {
+        const uniqueCourts = Array.from(new Map(courts.map(c => [c.id, c])).values());
+        const courtsToPrioritize = uniqueCourts.filter(c => {
+            const sportMatch = selectedSport === 'All' || c.sport === selectedSport;
+            let lookingMatch = true;
+            if (lookingForPlayers) {
+                const positions = Object.values(c.positions || {}) as any[];
+                const hasAvailable = positions.some(p => p.available);
+                const hasTaken = positions.some(p => !p.available);
+                lookingMatch = hasAvailable && hasTaken;
+            }
+            return sportMatch && lookingMatch;
+        });
+        const prioritized = await prioritizeCourts(courtsToPrioritize, currentUser, userLocation);
+        const uniquePrioritized = Array.from(new Map(prioritized.map(c => [c.id, c])).values());
+        setPrioritizedCourts(uniquePrioritized);
+    }, 500); // 500ms debounce
     
-    let lookingMatch = true;
-    if (lookingForPlayers) {
-      const positions = Object.values(c.positions || {}) as any[];
-      const hasAvailable = positions.some(p => p.available);
-      const hasTaken = positions.some(p => !p.available);
-      lookingMatch = hasAvailable && hasTaken; // Partially filled
-    }
+    return () => clearTimeout(timer);
+  }, [courts, selectedSport, lookingForPlayers, userLocation, currentUser?.id, currentUser?.sportRole]);
 
+  const filteredCourts = prioritizedCourts.filter(c => {
     let searchMatch = true;
     if (searchQuery.trim() !== '') {
       const q = searchQuery.toLowerCase();
@@ -188,9 +202,43 @@ export const Courts: React.FC = () => {
                     c.location.toLowerCase().includes(q) || 
                     c.sport.toLowerCase().includes(q);
     }
-
-    return sportMatch && lookingMatch && searchMatch;
+    return searchMatch;
   });
+
+  const displayCourts = filteredCourts.length > 0 ? filteredCourts : [
+    {
+      id: 'ex-1',
+      name: 'Örnek Halı Saha (Test)',
+      location: 'Bakırköy, İstanbul',
+      lat: 41.0082,
+      lng: 28.9784,
+      price: 300,
+      currency: 'TRY',
+      rating: 4.8,
+      image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?q=80&w=600&auto=format&fit=crop',
+      occupancy: 2,
+      sport: 'Football',
+      description: 'Harika bir halı saha.',
+      maxPlayers: 14,
+      positions: {}
+    },
+    {
+      id: 'ex-2',
+      name: 'Örnek Basketbol Sahası (Test)',
+      location: 'Kadıköy, İstanbul',
+      lat: 41.0082,
+      lng: 28.9784,
+      price: 200,
+      currency: 'TRY',
+      rating: 4.5,
+      image: 'https://images.unsplash.com/photo-1504450758481-7338eba7524a?q=80&w=600&auto=format&fit=crop',
+      occupancy: 5,
+      sport: 'Basketball',
+      description: 'Profesyonel parke saha.',
+      maxPlayers: 10,
+      positions: {}
+    }
+  ] as Court[];
 
   const flashDeals = courts.slice(0, 3).map(c => ({
     ...c,
@@ -448,7 +496,7 @@ export const Courts: React.FC = () => {
                   WebkitMaskImage: 'linear-gradient(to bottom, transparent, black 20px, black calc(100% - 20px), transparent)'
                 }}
               >
-                {filteredCourts.map(court => {
+                {displayCourts.map(court => {
                   const positions = Object.values(court.positions || {}) as any[];
                   const hasAvailable = positions.some(p => p.available);
                   const hasTaken = positions.some(p => !p.available);
@@ -456,7 +504,7 @@ export const Courts: React.FC = () => {
 
                   return (
                     <motion.div
-                      key={court.id}
+                      key={`list-${court.id}`}
                       initial={shouldReduceMotion ? { opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' } : { opacity: 0, scale: 0.8, y: 50, filter: 'blur(10px)' }}
                       whileInView={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
                       viewport={{ once: false, margin: "-10% 0px -10% 0px" }}
@@ -491,7 +539,7 @@ export const Courts: React.FC = () => {
               <React.Suspense fallback={<div className="w-full h-full flex items-center justify-center bg-[#0a0a0a]"><ContentLoader type="map" /></div>}>
                 <CourtsMap 
                   userLocation={userLocation}
-                  filteredCourts={filteredCourts}
+                  filteredCourts={displayCourts}
                   tileUrl={tileUrl}
                   setActiveCourtId={setActiveCourtId}
                   setCourtModalMode={setCourtModalMode}

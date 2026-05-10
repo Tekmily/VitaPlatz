@@ -25,8 +25,10 @@ import { cn } from '@/lib/utils';
 import { AnimatePresence } from 'motion/react';
 import { hasMembershipFeature, isPro, isElite } from '@/constants/membership';
 
+import { useUIStore } from '@/store/useUIStore';
+
 const MembershipLock: React.FC<{ tierRequired: string; message?: string }> = ({ tierRequired, message }) => {
-  const { setActiveOverlay } = useAppContext();
+  const { setActiveOverlay } = useUIStore();
   return (
     <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-6 text-center bg-bg-primary/90 backdrop-blur-md rounded-3xl border border-white/10 group-hover:border-white/20 transition-all overflow-hidden">
       <div className="p-4 bg-lime-primary/20 rounded-full mb-4 animate-bounce">
@@ -112,7 +114,8 @@ const PermissionWarning: React.FC<{ type: 'location' | 'camera' | 'notifications
  * - İndirme, karşılaştırma ve video yükleme gibi işlemler için modal'ları yönetir.
  */
 export const AIScoutContent: React.FC = () => {
-  const { accentColor, showToast, permissions, currentUser, setActiveOverlay } = useAppContext();
+  const { accentColor, showToast, permissions, currentUser } = useAppContext();
+  const { setActiveOverlay } = useUIStore();
   const [selectedSport, setSelectedSport] = React.useState<string>('Football');
   const [selectedLevel, setSelectedLevel] = React.useState<string>('Elite');
   
@@ -412,8 +415,10 @@ export const AIScoutContent: React.FC = () => {
       </AnimatePresence>
 
       {showUploadModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="border border-white/10 rounded-2xl p-6 w-full max-w-md" style={{ backgroundColor: `color-mix(in srgb, ${accentColor} 20%, var(--bg-card))` }}>
+        <div className="fixed inset-0 z-[300] bg-black/60 backdrop-blur-sm overflow-y-auto overflow-x-hidden flex flex-col items-center">
+          <div className="fixed inset-0 z-0" onClick={() => setShowUploadModal(false)} />
+          <div className="flex-1 w-full min-h-[2rem]" onClick={() => setShowUploadModal(false)} />
+          <div className="relative z-10 border border-white/10 rounded-2xl p-6 w-full max-w-md shrink-0 shadow-2xl" style={{ backgroundColor: `color-mix(in srgb, ${accentColor} 20%, var(--bg-card))` }}>
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-lg font-bold">Performans Verisi Yükle</h3>
               <button onClick={() => setShowUploadModal(false)}><X size={20} /></button>
@@ -470,6 +475,7 @@ export const AIScoutContent: React.FC = () => {
               </Button>
             </div>
           </div>
+          <div className="flex-1 w-full min-h-[2rem]" onClick={() => setShowUploadModal(false)} />
         </div>
       )}
 
@@ -775,8 +781,10 @@ export const AIScoutContent: React.FC = () => {
     </div>
 
     {showReportModal && (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-        <div className="border border-white/10 rounded-2xl p-6 w-full max-w-md" style={{ backgroundColor: `color-mix(in srgb, ${accentColor} 20%, var(--bg-card))` }}>
+      <div className="fixed inset-0 z-[300] bg-black/60 backdrop-blur-sm overflow-y-auto overflow-x-hidden flex flex-col items-center">
+        <div className="fixed inset-0 z-0" onClick={() => setShowReportModal(false)} />
+        <div className="flex-1 w-full min-h-[2rem]" onClick={() => setShowReportModal(false)} />
+        <div className="relative z-10 border border-white/10 rounded-2xl p-6 w-full max-w-md shrink-0 shadow-2xl" style={{ backgroundColor: `color-mix(in srgb, ${accentColor} 20%, var(--bg-card))` }}>
           <div className="flex justify-between items-center mb-4">
             <h3 className="text-lg font-bold">Raporu Özelleştir</h3>
             <button onClick={() => setShowReportModal(false)}><X size={20} /></button>
@@ -796,6 +804,7 @@ export const AIScoutContent: React.FC = () => {
           </div>
           <Button className="w-full mt-4" onClick={() => setShowReportModal(false)}>Kaydet</Button>
         </div>
+        <div className="flex-1 w-full min-h-[2rem]" onClick={() => setShowReportModal(false)} />
       </div>
     )}
   </div>

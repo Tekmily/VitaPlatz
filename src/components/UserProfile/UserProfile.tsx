@@ -19,7 +19,7 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { motion, useMotionValue, useTransform, useSpring } from 'motion/react';
 import { AnimatePresence } from 'motion/react';
-import { X, MapPin, Calendar, Trophy, Star, Shield, Activity, Settings as SettingsIcon, LogOut, Moon, Sun, Bell, Lock, PlayCircle, Brain, History, CreditCard, UserPlus, UserCheck, Copy, Trash2, PauseCircle, Handshake, Send, Edit2, Check, Heart, MessageCircle, Share2, Palette, Download, RefreshCcw, Flame, Zap, Clock, Camera, MessageSquare, Target, Crown } from 'lucide-react';
+import { X, MapPin, Calendar, Trophy, Star, Shield, Activity, Settings as SettingsIcon, LogOut, Moon, Sun, Bell, Lock, PlayCircle, Brain, History, CreditCard, UserPlus, UserCheck, Users, Copy, Trash2, PauseCircle, Handshake, Send, Edit2, Check, Heart, MessageCircle, Share2, Palette, Download, RefreshCcw, Flame, Zap, Clock, Camera, MessageSquare, Target, Crown } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Avatar, Button, Input, Textarea, Select, Toggle } from '../ui/UI';
 import { ClubLogo } from '../ui/ClubLogo';
@@ -60,11 +60,43 @@ interface UserProfileProps {
  * Kullanıcı profil bileşeni.
  */
 export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onClose, initialTab = 'posts' }) => {
-  const { showToast, currentUser, followUser, unfollowUser, t, logout, settings, updateSetting, language, setLanguage, accentColor, setAccentColor, setActiveOverlay, setActiveTab: setGlobalTab, updateCurrentUser, isSidebarCollapsed, setActiveProfileTab, bookings, cancelBooking, setActivePostId, createMateGroup, notifications, clearAllNotifications, markNotificationAsRead, posts, users, setActiveClubId, addUserReview, deleteUserReview } = useAppContext();
+  const { 
+    showToast, 
+    currentUser, 
+    followUser, 
+    unfollowUser, 
+    requestClubMembership,
+    leaveClubMembership,
+    t, 
+    logout, 
+    settings, 
+    updateSetting, 
+    language, 
+    setLanguage, 
+    accentColor, 
+    setAccentColor, 
+    setActiveOverlay, 
+    setActiveTab: setGlobalTab, 
+    updateCurrentUser, 
+    isSidebarCollapsed, 
+    setActiveProfileTab, 
+    bookings, 
+    cancelBooking, 
+    setActivePostId, 
+    createMateGroup, 
+    notifications, 
+    clearAllNotifications, 
+    markNotificationAsRead, 
+    posts, 
+    users, 
+    setActiveClubId, 
+    addUserReview, 
+    deleteUserReview 
+  } = useAppContext();
   const { blockedWords, isFilteringEnabled } = useModerationStore();
   const [user, setUser] = React.useState(initialUser);
   // ... inside UserProfile component
-  const [activeTab, setActiveTab] = React.useState<'posts' | 'saved' | 'admin' | 'settings' | 'history' | 'ai-scout' | 'bookings' | 'mates' | 'notifications' | 'card' | 'health' | 'player-card' | 'followed-clubs' | 'reviews' | 'facilities' | 'team' | 'comments' | 'matchmaker' | 'scout-analysis'>(initialTab as any);
+  const [activeTab, setActiveTab] = React.useState<'posts' | 'saved' | 'admin' | 'settings' | 'history' | 'ai-scout' | 'bookings' | 'mates' | 'notifications' | 'card' | 'health' | 'player-card' | 'followed-clubs' | 'reviews' | 'facilities' | 'team' | 'comments' | 'matchmaker' | 'scout-analysis' | 'ai-coach'>(initialTab as any);
 
   // Example of dynamic tab logic (simplified for implementation)
   const getTabs = () => {
@@ -376,6 +408,26 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                       </>
                     )}
                   </Button>
+                  {user.userType === 'club' && (
+                    <Button 
+                      variant={(currentUser?.clubMemberships?.some((m: any) => m.clubId === user.id)) ? "secondary" : "primary"}
+                      className="h-8 px-4 flex items-center justify-center shadow-lg cut-corner font-black text-[10px] uppercase tracking-widest"
+                      style={!(currentUser?.clubMemberships?.some((m: any) => m.clubId === user.id)) ? { backgroundColor: accentColor, boxShadow: `0 4px 10px ${accentColor}44` } : {}}
+                      onClick={() => {
+                        const m = currentUser?.clubMemberships?.find((m: any) => m.clubId === user.id);
+                        if (m) {
+                          leaveClubMembership(user.id);
+                        } else {
+                          requestClubMembership(user.id);
+                        }
+                      }}
+                    >
+                      <Users size={14} className="mr-2" />
+                      {(currentUser?.clubMemberships?.find((m: any) => m.clubId === user.id)) 
+                        ? (currentUser?.clubMemberships?.find((m: any) => m.clubId === user.id)?.status === 'pending' ? 'İstek Gönderildi' : 'Üyelikten Ayrıl') 
+                        : 'Üye Ol'}
+                    </Button>
+                  )}
                   <Button 
                     variant="primary"
                     className="w-[30px] h-[30px] p-0 flex items-center justify-center shadow-lg cut-corner-sm" 

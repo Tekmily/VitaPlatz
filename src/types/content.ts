@@ -7,6 +7,7 @@ export interface MessageAction {
 
 export interface Message {
   id: string;
+  chatId?: string;
   text: string;
   sender: string;
   receiverId?: string;
@@ -42,6 +43,9 @@ export interface ContentItem {
   pollOptions?: { text: string; votes: number }[];
   eventDetails?: { date: string; location: string; attendees: number };
   storyShares?: { count: number; users: { id: string; name: string; avatar: string }[] };
+  storySharedBy?: string[];
+  saves?: number;
+  fireCount?: number;
   isMVP?: boolean;
   isPinned?: boolean;
   isAd?: boolean;

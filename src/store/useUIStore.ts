@@ -19,6 +19,7 @@ interface UIState {
   activeClubId: string | null;
   activePostId: string | null;
   activeTournamentId: string | null;
+  activeLiveStreamUserId: string | null;
   
   // Specialized states
   pendingStoryMedia: string | null;
@@ -38,6 +39,7 @@ interface UIState {
   setActiveMatchId: (matchId: string | null) => void;
   setActiveClubId: (clubId: string | null) => void;
   setIsMessageWindowOpen: (isOpen: boolean) => void;
+  setActiveLiveStreamUserId: (userId: string | null) => void;
   
   // Modals
   courtModalMode: 'booking' | 'details' | 'view';
@@ -56,6 +58,7 @@ export const useUIStore = create<UIState>((set) => ({
   activeClubId: null,
   activePostId: null,
   activeTournamentId: null,
+  activeLiveStreamUserId: null,
   
   pendingStoryMedia: null,
   startReelId: null,
@@ -71,6 +74,7 @@ export const useUIStore = create<UIState>((set) => ({
     activeCourtId: null,
     activeClubId: null,
     activePostId: null,
+    activeLiveStreamUserId: null,
   }),
   
   setSidebarCollapsed: (collapsed) => set({ isSidebarCollapsed: collapsed }),
@@ -104,6 +108,7 @@ export const useUIStore = create<UIState>((set) => ({
   setActiveMatchId: (matchId) => set({ activeMatchId: matchId }),
   setActiveClubId: (clubId) => set({ activeClubId: clubId }),
   setIsMessageWindowOpen: (isOpen) => set({ isMessageWindowOpen: isOpen }),
+  setActiveLiveStreamUserId: (userId) => set({ activeLiveStreamUserId: userId }),
   
   setCourtModalMode: (mode) => set({ courtModalMode: mode }),
 }));

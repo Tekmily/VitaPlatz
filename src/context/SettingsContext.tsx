@@ -97,6 +97,17 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         'booking_error_conflict': 'pozisyonu zaten dolu.',
         'court': 'Saha',
         'courts': 'Sahalar',
+        'like': 'Beğen',
+        'unlike': 'Beğenme',
+        'comment': 'Yorum',
+        'repost': 'Paylaş',
+        'unrepost_confirm': 'Paylaşımı iptal etmek istediğinizden emin misiniz?',
+        'unshare_story_confirm': 'Hikaye paylaşımını iptal etmek istediğinizden emin misiniz?',
+        'share_story': 'Hikaye',
+        'save': 'Kaydet',
+        'saved': 'Kaydedildi',
+        'view_all_comments': 'Tüm yorumları gör',
+        'reply': 'Yanıtla'
     };
     return translations[key] || key;
   };

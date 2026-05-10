@@ -192,12 +192,13 @@ const PositionPopover: React.FC<{
   });
 
   return (
-    <div className="fixed inset-0 z-[300] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+    <div className="fixed inset-0 z-[300] bg-black/40 backdrop-blur-sm overflow-y-auto px-4 py-8 flex flex-col items-center">
+      <div className="flex-1 min-h-[2rem] w-full" onClick={onClose} />
       <motion.div
         initial={{ opacity: 0, scale: 0.8, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.8, y: 10 }}
-        className="w-full max-w-[280px] bg-bg-primary backdrop-blur-2xl border border-text-primary/10 shadow-2xl overflow-hidden rounded-3xl !p-0"
+        className="w-full max-w-[280px] bg-bg-primary backdrop-blur-2xl border border-text-primary/10 shadow-2xl overflow-hidden rounded-3xl !p-0 shrink-0 relative z-10"
       >
         <div className="p-3 border-b border-text-primary/10 flex items-center justify-between bg-text-primary/5">
           <div className="flex flex-col">
@@ -415,6 +416,7 @@ const PositionPopover: React.FC<{
           </div>
         </div>
       </motion.div>
+      <div className="flex-1 w-full min-h-[2rem]" onClick={onClose} />
     </div>
   );
 };

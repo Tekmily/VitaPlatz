@@ -34,6 +34,20 @@ db.exec(`
     coverPhoto TEXT,
     VtCoinBalance INTEGER DEFAULT 0,
     xp INTEGER DEFAULT 0,
+    branch TEXT,
+    level TEXT,
+    rank TEXT,
+    streak INTEGER DEFAULT 0,
+    isVerified INTEGER DEFAULT 0,
+    hasStory INTEGER DEFAULT 0,
+    isLive INTEGER DEFAULT 0,
+    sportRole TEXT,
+    accountRole TEXT,
+    extraDetails TEXT,
+    trustScore TEXT,
+    lookingForMates TEXT,
+    mateGroups TEXT,
+    healthData TEXT,
     createdAt DATETIME DEFAULT CURRENT_TIMESTAMP
   );
 
@@ -43,11 +57,40 @@ db.exec(`
     content TEXT,
     media TEXT,
     mediaType TEXT,
+    type TEXT DEFAULT 'post',
+    visibility TEXT DEFAULT 'public',
     likes INTEGER DEFAULT 0,
     comments INTEGER DEFAULT 0,
     shares INTEGER DEFAULT 0,
+    views INTEGER DEFAULT 0,
+    story_shares INTEGER DEFAULT 0,
+    saves INTEGER DEFAULT 0,
     timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY(authorId) REFERENCES users(id)
+  );
+
+  CREATE TABLE IF NOT EXISTS story_shared_posts (
+    userId TEXT,
+    postId TEXT,
+    PRIMARY KEY(userId, postId),
+    FOREIGN KEY(userId) REFERENCES users(id),
+    FOREIGN KEY(postId) REFERENCES posts(id)
+  );
+
+  CREATE TABLE IF NOT EXISTS saved_posts (
+    userId TEXT,
+    postId TEXT,
+    PRIMARY KEY(userId, postId),
+    FOREIGN KEY(userId) REFERENCES users(id),
+    FOREIGN KEY(postId) REFERENCES posts(id)
+  );
+
+  CREATE TABLE IF NOT EXISTS reposted_posts (
+    userId TEXT,
+    postId TEXT,
+    PRIMARY KEY(userId, postId),
+    FOREIGN KEY(userId) REFERENCES users(id),
+    FOREIGN KEY(postId) REFERENCES posts(id)
   );
 
   CREATE TABLE IF NOT EXISTS liked_posts (
@@ -194,33 +237,136 @@ db.exec(`
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY(user_id) REFERENCES users(id)
   );
+
+  CREATE TABLE IF NOT EXISTS follows (
+    followerId TEXT,
+    followingId TEXT,
+    PRIMARY KEY(followerId, followingId),
+    FOREIGN KEY(followerId) REFERENCES users(id),
+    FOREIGN KEY(followingId) REFERENCES users(id)
+  );
+
+  CREATE TABLE IF NOT EXISTS follow_clubs (
+    userId TEXT,
+    clubId TEXT,
+    PRIMARY KEY(userId, clubId),
+    FOREIGN KEY(userId) REFERENCES users(id),
+    FOREIGN KEY(clubId) REFERENCES clubs(id)
+  );
+
+  CREATE TABLE IF NOT EXISTS follow_tournaments (
+    userId TEXT,
+    tournamentId TEXT,
+    PRIMARY KEY(userId, tournamentId),
+    FOREIGN KEY(userId) REFERENCES users(id),
+    FOREIGN KEY(tournamentId) REFERENCES tournaments(id)
+  );
+
+  CREATE TABLE IF NOT EXISTS follow_courts (
+    userId TEXT,
+    courtId TEXT,
+    PRIMARY KEY(userId, courtId),
+    FOREIGN KEY(userId) REFERENCES users(id),
+    FOREIGN KEY(courtId) REFERENCES courts(id)
+  );
+
+  CREATE TABLE IF NOT EXISTS club_members (
+    userId TEXT,
+    clubId TEXT,
+    status TEXT DEFAULT 'pending', -- 'pending', 'active', 'rejected'
+    PRIMARY KEY(userId, clubId),
+    FOREIGN KEY(userId) REFERENCES users(id),
+    FOREIGN KEY(clubId) REFERENCES clubs(id)
+  );
 `);
+
+// Migration for existing databases
+const tables = {
+  users: ['branch', 'level', 'rank', 'streak', 'isVerified', 'hasStory', 'isLive', 'sportRole', 'accountRole', 'extraDetails', 'trustScore', 'lookingForMates', 'mateGroups', 'healthData'],
+  posts: ['type', 'visibility', 'views', 'story_shares', 'saves']
+};
+
+for (const [table, columns] of Object.entries(tables)) {
+  const info = db.prepare(`PRAGMA table_info(${table})`).all() as any[];
+  const existingColumns = info.map(c => c.name);
+  for (const column of columns) {
+    if (!existingColumns.includes(column)) {
+      try {
+        db.prepare(`ALTER TABLE ${table} ADD COLUMN ${column} ${column === 'streak' || column.startsWith('is') || column === 'views' ? 'INTEGER DEFAULT 0' : 'TEXT'}`).run();
+        console.log(`Added column ${column} to table ${table}`);
+      } catch (e) {
+        console.error(`Error adding column ${column} to table ${table}:`, e);
+      }
+    }
+  }
+}
 
 // Pre-populate if empty
 const userCount = db.prepare('SELECT count(*) as count FROM users').get() as { count: number };
-if (userCount.count === 0) {
+  if (userCount.count === 0) {
   // Import mock data to seed
   import("./src/constants/appData").then(({ USERS, POSTS, CLUBS, COURTS, MATCHS, TOURNAMENTS }) => {
     const insertUser = db.prepare(`
-      INSERT INTO users (id, name, username, email, phoneNumber, password, avatar, role, membershipTier, VtCoinBalance, xp)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO users (id, name, username, email, phoneNumber, password, avatar, role, membershipTier, VtCoinBalance, xp, branch, level, rank, streak, isVerified, hasStory, isLive, sportRole, extraDetails, trustScore, lookingForMates, mateGroups)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
     
     USERS.forEach((u: any) => {
       try {
-        insertUser.run(u.id, u.name, u.username, u.email, u.phoneNumber || '', u.password || 'password123', u.avatar, u.role, u.membershipTier, u.VtCoinBalance || 0, u.xp || 0);
-      } catch (e) {}
+        insertUser.run(
+          u.id, 
+          u.name, 
+          u.username, 
+          u.email, 
+          u.phoneNumber || '', 
+          u.password || 'password123', 
+          u.avatar, 
+          u.role, 
+          u.membershipTier, 
+          u.VtCoinBalance || 0, 
+          u.xp || 0,
+          u.branch || '',
+          u.level || '',
+          u.rank || '',
+          u.streak || 0,
+          u.isVerified ? 1 : 0,
+          u.hasStory ? 1 : 0,
+          u.isLive ? 1 : 0,
+          u.sportRole || '',
+          JSON.stringify(u.extraDetails || {}),
+          JSON.stringify(u.trustScore || {}),
+          JSON.stringify(u.lookingForMates || []),
+          JSON.stringify(u.mateGroups || [])
+        );
+      } catch (e) {
+        console.error("Error seeding user:", u.username, e);
+      }
     });
 
     const insertPost = db.prepare(`
-      INSERT INTO posts (id, authorId, content, media, mediaType, likes, comments, shares, timestamp)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO posts (id, authorId, content, media, mediaType, type, visibility, likes, comments, shares, views, timestamp)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
 
     POSTS.forEach((p: any) => {
       try {
-        insertPost.run(p.id, p.authorId, p.content, p.media || '', p.mediaType || 'image', p.likes || 0, p.comments || 0, p.shares || 0, p.timestamp);
-      } catch (e) {}
+        insertPost.run(
+          p.id, 
+          p.authorId, 
+          p.content, 
+          p.media || '', 
+          p.mediaType || 'image', 
+          p.type || 'post',
+          p.visibility || 'public',
+          p.likes || 0, 
+          p.comments || 0, 
+          p.shares || 0, 
+          p.views || 0,
+          p.timestamp
+        );
+      } catch (e) {
+        console.error("Error seeding post:", p.id, e);
+      }
     });
 
     const insertClub = db.prepare(`
@@ -326,7 +472,20 @@ async function startServer() {
 
   // ========== POSTS ==========
   app.get(`${API_V1}/posts`, (req, res) => {
-    const posts = db.prepare('SELECT * FROM posts ORDER BY timestamp DESC LIMIT 50').all();
+    const posts = db.prepare('SELECT * FROM posts ORDER BY timestamp DESC LIMIT 50').all() as any[];
+    posts.forEach(p => {
+      const likedBy = db.prepare('SELECT userId FROM liked_posts WHERE postId = ?').all(p.id) as { userId: string }[];
+      p.likedBy = likedBy.map(l => l.userId);
+
+      const savedBy = db.prepare('SELECT userId FROM saved_posts WHERE postId = ?').all(p.id) as { userId: string }[];
+      p.savedBy = savedBy.map(s => s.userId);
+
+      const repostedBy = db.prepare('SELECT userId FROM reposted_posts WHERE postId = ?').all(p.id) as { userId: string }[];
+      p.repostedBy = repostedBy.map(r => r.userId);
+
+      const storySharedBy = db.prepare('SELECT userId FROM story_shared_posts WHERE postId = ?').all(p.id) as { userId: string }[];
+      p.storySharedBy = storySharedBy.map(s => s.userId);
+    });
     res.json({
       content: posts,
       totalElements: posts.length,
@@ -361,7 +520,12 @@ async function startServer() {
     db.prepare('INSERT INTO posts (id, authorId, content, media, mediaType, timestamp) VALUES (?, ?, ?, ?, ?, ?)')
       .run(id, authorId, content, media || '', mediaType || 'image', timestamp);
     
-    const newPost = db.prepare('SELECT * FROM posts WHERE id = ?').get(id);
+    const newPost = db.prepare('SELECT * FROM posts WHERE id = ?').get(id) as any;
+    if (newPost) {
+      newPost.likedBy = [];
+      newPost.savedBy = [];
+      newPost.repostedBy = [];
+    }
     res.status(201).json(newPost);
   });
 
@@ -370,25 +534,178 @@ async function startServer() {
     const postId = req.params.id;
     
     try {
-      db.prepare('INSERT INTO liked_posts (userId, postId) VALUES (?, ?)').run(userId, postId);
-      db.prepare('UPDATE posts SET likes = likes + 1 WHERE id = ?').run(postId);
-      const post = db.prepare('SELECT * FROM posts WHERE id = ?').get(postId);
+      const existing = db.prepare('SELECT 1 FROM liked_posts WHERE userId = ? AND postId = ?').get(userId, postId);
+      
+      if (existing) {
+        db.prepare('DELETE FROM liked_posts WHERE userId = ? AND postId = ?').run(userId, postId);
+        db.prepare('UPDATE posts SET likes = MAX(0, likes - 1) WHERE id = ?').run(postId);
+      } else {
+        db.prepare('INSERT INTO liked_posts (userId, postId) VALUES (?, ?)').run(userId, postId);
+        db.prepare('UPDATE posts SET likes = likes + 1 WHERE id = ?').run(postId);
+      }
+      
+      const post = db.prepare('SELECT * FROM posts WHERE id = ?').get(postId) as any;
+      if (post) {
+        const likedBy = db.prepare('SELECT userId FROM liked_posts WHERE postId = ?').all(postId) as { userId: string }[];
+        post.likedBy = likedBy.map(l => l.userId);
+        
+        const savedBy = db.prepare('SELECT userId FROM saved_posts WHERE postId = ?').all(postId) as { userId: string }[];
+        post.savedBy = savedBy.map(s => s.userId);
+
+        const repostedBy = db.prepare('SELECT userId FROM reposted_posts WHERE postId = ?').all(postId) as { userId: string }[];
+        post.repostedBy = repostedBy.map(r => r.userId);
+
+        const storySharedBy = db.prepare('SELECT userId FROM story_shared_posts WHERE postId = ?').all(postId) as { userId: string }[];
+        post.storySharedBy = storySharedBy.map(s => s.userId);
+      }
       res.json(post);
-    } catch (e) {
-      res.status(400).json({ error: "Zaten beğenilmiş veya post yok." });
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  app.post(`${API_V1}/posts/:id/save`, (req, res) => {
+    const { userId } = req.body;
+    const postId = req.params.id;
+    
+    try {
+      const existing = db.prepare('SELECT 1 FROM saved_posts WHERE userId = ? AND postId = ?').get(userId, postId);
+      
+      if (existing) {
+        db.prepare('DELETE FROM saved_posts WHERE userId = ? AND postId = ?').run(userId, postId);
+        db.prepare('UPDATE posts SET saves = MAX(0, saves - 1) WHERE id = ?').run(postId);
+      } else {
+        db.prepare('INSERT INTO saved_posts (userId, postId) VALUES (?, ?)').run(userId, postId);
+        db.prepare('UPDATE posts SET saves = saves + 1 WHERE id = ?').run(postId);
+      }
+      
+      const post = db.prepare('SELECT * FROM posts WHERE id = ?').get(postId) as any;
+      if (post) {
+        const likedBy = db.prepare('SELECT userId FROM liked_posts WHERE postId = ?').all(postId) as { userId: string }[];
+        post.likedBy = likedBy.map(l => l.userId);
+        
+        const savedBy = db.prepare('SELECT userId FROM saved_posts WHERE postId = ?').all(postId) as { userId: string }[];
+        post.savedBy = savedBy.map(s => s.userId);
+
+        const repostedBy = db.prepare('SELECT userId FROM reposted_posts WHERE postId = ?').all(postId) as { userId: string }[];
+        post.repostedBy = repostedBy.map(r => r.userId);
+
+        const storySharedBy = db.prepare('SELECT userId FROM story_shared_posts WHERE postId = ?').all(postId) as { userId: string }[];
+        post.storySharedBy = storySharedBy.map(s => s.userId);
+      }
+      res.json(post);
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  app.post(`${API_V1}/posts/:id/repost`, (req, res) => {
+    const { userId } = req.body;
+    const postId = req.params.id;
+    
+    try {
+      const existing = db.prepare('SELECT 1 FROM reposted_posts WHERE userId = ? AND postId = ?').get(userId, postId);
+      
+      if (existing) {
+        db.prepare('DELETE FROM reposted_posts WHERE userId = ? AND postId = ?').run(userId, postId);
+        db.prepare('UPDATE posts SET shares = MAX(0, shares - 1) WHERE id = ?').run(postId);
+      } else {
+        db.prepare('INSERT INTO reposted_posts (userId, postId) VALUES (?, ?)').run(userId, postId);
+        db.prepare('UPDATE posts SET shares = shares + 1 WHERE id = ?').run(postId);
+      }
+      
+      const post = db.prepare('SELECT * FROM posts WHERE id = ?').get(postId) as any;
+      if (post) {
+        const likedBy = db.prepare('SELECT userId FROM liked_posts WHERE postId = ?').all(postId) as { userId: string }[];
+        post.likedBy = likedBy.map(l => l.userId);
+        
+        const savedBy = db.prepare('SELECT userId FROM saved_posts WHERE postId = ?').all(postId) as { userId: string }[];
+        post.savedBy = savedBy.map(s => s.userId);
+
+        const repostedBy = db.prepare('SELECT userId FROM reposted_posts WHERE postId = ?').all(postId) as { userId: string }[];
+        post.repostedBy = repostedBy.map(r => r.userId);
+
+        const storySharedBy = db.prepare('SELECT userId FROM story_shared_posts WHERE postId = ?').all(postId) as { userId: string }[];
+        post.storySharedBy = storySharedBy.map(s => s.userId);
+      }
+      res.json(post);
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  app.post(`${API_V1}/posts/:id/share-story`, (req, res) => {
+    const { userId } = req.body;
+    const postId = req.params.id;
+    
+    try {
+      const existing = db.prepare('SELECT 1 FROM story_shared_posts WHERE userId = ? AND postId = ?').get(userId, postId);
+      
+      if (existing) {
+        db.prepare('DELETE FROM story_shared_posts WHERE userId = ? AND postId = ?').run(userId, postId);
+        db.prepare('UPDATE posts SET story_shares = MAX(0, story_shares - 1) WHERE id = ?').run(postId);
+      } else {
+        db.prepare('INSERT INTO story_shared_posts (userId, postId) VALUES (?, ?)').run(userId, postId);
+        db.prepare('UPDATE posts SET story_shares = story_shares + 1 WHERE id = ?').run(postId);
+      }
+      
+      const post = db.prepare('SELECT * FROM posts WHERE id = ?').get(postId) as any;
+      if (post) {
+        const likedBy = db.prepare('SELECT userId FROM liked_posts WHERE postId = ?').all(postId) as { userId: string }[];
+        post.likedBy = likedBy.map(l => l.userId);
+        
+        const savedBy = db.prepare('SELECT userId FROM saved_posts WHERE postId = ?').all(postId) as { userId: string }[];
+        post.savedBy = savedBy.map(s => s.userId);
+
+        const repostedBy = db.prepare('SELECT userId FROM reposted_posts WHERE postId = ?').all(postId) as { userId: string }[];
+        post.repostedBy = repostedBy.map(r => r.userId);
+
+        const storySharedBy = db.prepare('SELECT userId FROM story_shared_posts WHERE postId = ?').all(postId) as { userId: string }[];
+        post.storySharedBy = storySharedBy.map(s => s.userId);
+      }
+      res.json(post);
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
     }
   });
 
   // ========== USERS & AUTH ==========
+  const jsonFields = ['extraDetails', 'trustScore', 'lookingForMates', 'mateGroups', 'healthData'];
+  const booleanFields = ['isVerified', 'hasStory', 'isLive'];
+
+  const adaptUser = (user: any) => {
+    if (!user) return null;
+    const adapted = { ...user };
+    if (adapted.password) delete adapted.password;
+    
+    jsonFields.forEach(field => {
+      if (adapted[field] && typeof adapted[field] === 'string') {
+        try {
+          adapted[field] = JSON.parse(adapted[field]);
+        } catch (e) {
+          adapted[field] = field === 'extraDetails' ? {} : [];
+        }
+      }
+    });
+
+    booleanFields.forEach(field => {
+      if (adapted[field] !== undefined) {
+        adapted[field] = !!adapted[field];
+      }
+    });
+
+    return adapted;
+  };
+
   app.get(`${API_V1}/users`, (req, res) => {
-    const users = db.prepare('SELECT id, name, username, email, avatar, role, membershipTier, bio, location, coverPhoto, VtCoinBalance, xp FROM users').all();
-    res.json(users);
+    const users = db.prepare('SELECT * FROM users').all();
+    res.json(users.map(u => adaptUser(u)));
   });
 
   app.get(`${API_V1}/users/:id`, (req, res) => {
-    const user = db.prepare('SELECT id, name, username, email, avatar, role, membershipTier, bio, location, coverPhoto, VtCoinBalance, xp FROM users WHERE id = ?').get(req.params.id);
+    const user = db.prepare('SELECT * FROM users WHERE id = ?').get(req.params.id) as any;
     if (!user) return res.status(404).json({ error: "User not found" });
-    res.json(user);
+    res.json(adaptUser(user));
   });
 
   app.post(`${API_V1}/auth/login`, async (req, res) => {
@@ -400,8 +717,7 @@ async function startServer() {
     const isMatch = (password === user.password) || (user.password.startsWith('$') && await bcrypt.compare(password, user.password));
     if (!isMatch) return res.status(401).json({ error: "Geçersiz şifre veya kullanıcı adı." });
 
-    const { password: _, ...safeUser } = user;
-    res.json({ token: "jwt_" + Date.now(), user: safeUser });
+    res.json({ token: "jwt_" + Date.now(), user: adaptUser(user) });
   });
 
   app.post(`${API_V1}/auth/register`, async (req, res) => {
@@ -420,8 +736,7 @@ async function startServer() {
     `).run(id, name, username, email, phoneNumber, hashedPassword, `https://i.pravatar.cc/150?u=${id}`, 'Athlete', membershipTier || 'Standart');
 
     const user = db.prepare('SELECT * FROM users WHERE id = ?').get(id) as any;
-    const { password: _, ...safeUser } = user;
-    res.status(201).json({ token: "jwt_" + Date.now(), user: safeUser });
+    res.status(201).json({ token: "jwt_" + Date.now(), user: adaptUser(user) });
   });
 
   app.post(`${API_V1}/auth/check-username`, (req, res) => {
@@ -464,6 +779,38 @@ async function startServer() {
     `);
   });
 
+  app.post(`${API_V1}/auth/oauth-callback`, async (req, res) => {
+    const { provider, code } = req.body;
+    
+    // In a real app, you would exchange the auth code with the provider (Google, TikTok, Instagram)
+    // for an access token, then fetch user profile data.
+    // For this simulation/preview environment, we parse mock info from the provider.
+    
+    // Simulated profile from code
+    const simulatedEmail = `mock_${provider}@example.com`;
+    const simulatedName = `${provider.charAt(0).toUpperCase() + provider.slice(1)} User`;
+    const simulatedUsername = `${provider}_user_${Date.now().toString().slice(-4)}`;
+    const avatar = `https://i.pravatar.cc/150?u=${simulatedEmail}`;
+
+    let user = db.prepare('SELECT * FROM users WHERE email = ?').get(simulatedEmail) as any;
+    
+    if (!user) {
+      // Register new user automatically (fast registration algorithm)
+      const id = `u_${Date.now()}`;
+      const salt = await bcrypt.genSalt(10);
+      const hashedPassword = await bcrypt.hash('oauth_dummy_password', salt);
+      
+      db.prepare(`
+        INSERT INTO users (id, name, username, email, phoneNumber, password, avatar, role, membershipTier)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `).run(id, simulatedName, simulatedUsername, simulatedEmail, null, hashedPassword, avatar, 'Athlete', 'Standart');
+
+      user = db.prepare('SELECT * FROM users WHERE id = ?').get(id) as any;
+    }
+
+    res.json({ token: "jwt_oauth_" + Date.now(), user: adaptUser(user) });
+  });
+
   app.post(`${API_V1}/auth/reset-password`, (req, res) => {
     const { identifier } = req.body;
     const user = db.prepare('SELECT id FROM users WHERE email = ? OR username = ?').get(identifier, identifier);
@@ -471,10 +818,66 @@ async function startServer() {
     res.json({ success: true, message: "Şifre sıfırlama bağlantısı gönderildi (Simüle edildi)." });
   });
 
+  app.get(`${API_V1}/social/state/:userId`, (req, res) => {
+    const userId = req.params.userId;
+    const following = db.prepare('SELECT followingId FROM follows WHERE followerId = ?').all(userId) as any[];
+    const followedClubs = db.prepare('SELECT clubId FROM follow_clubs WHERE userId = ?').all(userId) as any[];
+    const followedTournaments = db.prepare('SELECT tournamentId FROM follow_tournaments WHERE userId = ?').all(userId) as any[];
+    const followedCourts = db.prepare('SELECT courtId FROM follow_courts WHERE userId = ?').all(userId) as any[];
+    const clubMemberships = db.prepare('SELECT clubId, status FROM club_members WHERE userId = ?').all(userId) as any[];
+
+    res.json({
+      following: following.map(f => f.followingId),
+      followedClubs: followedClubs.map(f => f.clubId),
+      followedTournaments: followedTournaments.map(f => f.tournamentId),
+      followedCourts: followedCourts.map(f => f.courtId),
+      clubMemberships: clubMemberships.map(m => ({ clubId: m.clubId, status: m.status })),
+      savedPosts: db.prepare('SELECT postId FROM saved_posts WHERE userId = ?').all(userId).map((s: any) => s.postId)
+    });
+  });
+
   app.post(`${API_V1}/social/action`, (req, res) => {
-    const { actionType, followerId, followingId, clubId, tournamentId, courtId } = req.body;
-    // Simple placeholder for social actions, can be expanded to update real linked tables
-    res.json({ success: true });
+    const { actionType, followerId, followingId, clubId, tournamentId, courtId, userId } = req.body;
+    
+    try {
+      switch (actionType) {
+        case 'follow_user':
+          db.prepare('INSERT OR IGNORE INTO follows (followerId, followingId) VALUES (?, ?)').run(followerId, followingId);
+          break;
+        case 'unfollow_user':
+          db.prepare('DELETE FROM follows WHERE followerId = ? AND followingId = ?').run(followerId, followingId);
+          break;
+        case 'follow_club':
+          db.prepare('INSERT OR IGNORE INTO follow_clubs (userId, clubId) VALUES (?, ?)').run(userId, clubId);
+          break;
+        case 'unfollow_club':
+          db.prepare('DELETE FROM follow_clubs WHERE userId = ? AND clubId = ?').run(userId, clubId);
+          break;
+        case 'follow_tournament':
+          db.prepare('INSERT OR IGNORE INTO follow_tournaments (userId, tournamentId) VALUES (?, ?)').run(userId, tournamentId);
+          break;
+        case 'unfollow_tournament':
+          db.prepare('DELETE FROM follow_tournaments WHERE userId = ? AND tournamentId = ?').run(userId, tournamentId);
+          break;
+        case 'follow_court':
+          db.prepare('INSERT OR IGNORE INTO follow_courts (userId, courtId) VALUES (?, ?)').run(userId, courtId);
+          break;
+        case 'unfollow_court':
+          db.prepare('DELETE FROM follow_courts WHERE userId = ? AND courtId = ?').run(userId, courtId);
+          break;
+        case 'request_club_membership':
+          db.prepare('INSERT OR REPLACE INTO club_members (userId, clubId, status) VALUES (?, ?, ?)').run(userId, clubId, 'pending');
+          break;
+        case 'leave_club_membership':
+          db.prepare('DELETE FROM club_members WHERE userId = ? AND clubId = ?').run(userId, clubId);
+          break;
+        default:
+          return res.status(400).json({ error: "Invalid action type" });
+      }
+      res.json({ success: true });
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
   });
 
   app.patch(`${API_V1}/users/:id`, (req, res) => {
@@ -485,13 +888,21 @@ async function startServer() {
     const keys = Object.keys(updates).filter(k => k !== 'id' && k !== 'password');
     if (keys.length === 0) return res.status(400).json({ error: "No fields to update" });
 
-    const values = keys.map(k => updates[k]);
+    const values = keys.map(k => {
+      const val = updates[k];
+      if (jsonFields.includes(k) || (val && typeof val === 'object')) {
+        return JSON.stringify(val);
+      }
+      if (booleanFields.includes(k)) {
+        return val ? 1 : 0;
+      }
+      return val;
+    });
     const setClause = keys.map(k => `${k} = ?`).join(', ');
     
     db.prepare(`UPDATE users SET ${setClause} WHERE id = ?`).run(...values, id);
     const user = db.prepare('SELECT * FROM users WHERE id = ?').get(id) as any;
-    const { password: _, ...safeUser } = user;
-    res.json(safeUser);
+    res.json(adaptUser(user));
   });
 
   // ========== CHATS ==========
@@ -563,7 +974,12 @@ async function startServer() {
   });
 
   // ========== BOOKINGS ==========
-  app.get(`${API_V1}/bookings/:userId`, (req, res) => {
+  app.get(`${API_V1}/bookings`, (req, res) => {
+    const bookings = db.prepare('SELECT * FROM bookings ORDER BY createdAt DESC').all();
+    res.json(bookings.map((b: any) => ({ ...b, ...JSON.parse(b.bookingData) })));
+  });
+
+  app.get(`${API_V1}/bookings/user/:userId`, (req, res) => {
     const bookings = db.prepare('SELECT * FROM bookings WHERE userId = ? ORDER BY createdAt DESC').all(req.params.userId);
     res.json(bookings.map((b: any) => ({ ...b, bookingData: JSON.parse(b.bookingData) })));
   });

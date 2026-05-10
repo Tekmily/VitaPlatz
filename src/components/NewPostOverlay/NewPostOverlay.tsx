@@ -414,6 +414,13 @@ export const NewPostOverlay: React.FC = () => {
                     active={!!selectedMusic} 
                     onClick={() => { setSelectedMusic('Stadium Anthem'); setEngagementScore(p => p + 10); showToast('Müzik eklendi: Stadium Anthem'); }} 
                   />
+                  {contentType === 'video' && (
+                    <ToolButton 
+                      icon={<Film size={20} />} 
+                      label="Videoyu Düzenle" 
+                      onClick={() => setActiveOverlay('video-editor')} 
+                    />
+                  )}
                   <ToolButton 
                     icon={<BarChart2 size={20} />} 
                     label="Anket Oluştur" 

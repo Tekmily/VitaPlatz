@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import * as fabric from 'fabric';
 import { motion } from 'motion/react';
-import { X, Layout, Pencil, MousePointer2, Trash2, Share2, Ruler, Square, Circle as CircleIcon } from 'lucide-react';
+import { X, Layout, Pencil, MousePointer2, Trash2, Share2, Ruler, Square, Circle as CircleIcon, Palette } from 'lucide-react';
 import { Button } from '../ui/UI';
 import { cn } from '@/lib/utils';
 import { useAppContext } from '@/context/AppContext';
@@ -13,7 +13,7 @@ interface TacticBoardProps {
   onShare: (imageData: string) => void;
 }
 
-const SPORTS = ['Futbol', 'Halı Saha', 'Basketbol', 'Voleybol', 'Tenis', 'Hentbol', 'Buz Hokeyi', 'Boş'];
+const SPORTS = ['Futbol', 'Basketbol', 'Voleybol', 'Tenis', 'Hentbol', 'Buz Hokeyi', 'Boş'];
 
 export const TacticBoard: React.FC<TacticBoardProps> = ({ onClose, onShare }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -22,11 +22,29 @@ export const TacticBoard: React.FC<TacticBoardProps> = ({ onClose, onShare }) =>
   const [fabricCanvas, setFabricCanvas] = useState<fabric.Canvas | null>(null);
   const [mode, setMode] = useState<'select' | 'draw'>('select');
   const [activeSport, setActiveSport] = useState<string>('Futbol');
-  const { accentColor } = useAppContext();
+  const [pitchBgColor, setPitchBgColor] = useState<string>('#09090b');
+  const { accentColor, showToast } = useAppContext();
 
   // Player numbering states
   const [teamACount, setTeamACount] = useState(1);
   const [teamBCount, setTeamBCount] = useState(1);
+  const [playerName, setPlayerName] = useState('');
+  const [playerPosition, setPlayerPosition] = useState('GK');
+
+  const positionsBySport: Record<string, string[]> = {
+    'Futbol': ['GK', 'CB', 'LB', 'RB', 'CM', 'CAM', 'CF'],
+    'Basketbol': ['PG', 'SG', 'SF', 'PF', 'C'],
+    'Voleybol': ['OH', 'OP', 'MB', 'S', 'L'],
+    'Tenis': ['S', 'D'],
+    'Hentbol': ['GK', 'LW', 'LB', 'CB', 'RB', 'RW', 'P'],
+    'Buz Hokeyi': ['G', 'D', 'C', 'LW', 'RW']
+  };
+    
+  const currentPositions = positionsBySport[activeSport] || ['P1', 'P2', 'P3'];
+
+  useEffect(() => {
+    setPlayerPosition(currentPositions[0]);
+  }, [activeSport]);
 
   useEffect(() => {
     if (!canvasRef.current || fabricCanvasInstance.current) return;
@@ -50,16 +68,24 @@ export const TacticBoard: React.FC<TacticBoardProps> = ({ onClose, onShare }) =>
 
   const addPlayer = (color: string, textColor: string, isTeamA: boolean) => {
     if (!fabricCanvas) return;
-    // ... addPlayer aynı kalacak
 
-    const currentCount = isTeamA ? teamACount : teamBCount;
-    const label = `${isTeamA ? 'A' : 'B'}${currentCount}`;
+    const positionExists = fabricCanvas.getObjects().some(obj => {
+       if (obj instanceof fabric.Group) {
+         const textObj = obj.getObjects().find(o => o instanceof fabric.Text) as fabric.Text;
+         return textObj && textObj.text?.startsWith(playerPosition + " ");
+       }
+       return false;
+    });
 
-    if (isTeamA) setTeamACount(p => p + 1);
-    else setTeamBCount(p => p + 1);
+    if (positionExists) {
+        showToast?.('Bu pozisyon zaten sahada ekli!');
+        return;
+    }
+
+    const label = `${playerPosition} ${playerName ? playerName.substring(0, 3).toUpperCase() : ''}`;
 
     const circle = new fabric.Circle({
-      radius: 12,
+      radius: 20,
       fill: color,
       stroke: 'white',
       strokeWidth: 2,
@@ -68,7 +94,7 @@ export const TacticBoard: React.FC<TacticBoardProps> = ({ onClose, onShare }) =>
     });
 
     const text = new fabric.Text(label, {
-      fontSize: 10,
+      fontSize: label.length > 5 ? 8 : 10,
       fontFamily: 'Inter',
       fontWeight: 'bold',
       fill: textColor,
@@ -89,6 +115,45 @@ export const TacticBoard: React.FC<TacticBoardProps> = ({ onClose, onShare }) =>
 
     fabricCanvas.add(group);
     fabricCanvas.setActiveObject(group);
+  };
+
+  const addShape = (type: 'rect' | 'circle' | 'line') => {
+    if (!fabricCanvas) return;
+    
+    let shape;
+    if (type === 'rect') {
+      shape = new fabric.Rect({
+        left: 100,
+        top: 100,
+        fill: 'transparent',
+        stroke: 'white',
+        strokeWidth: 2,
+        width: 100,
+        height: 60,
+        strokeDashArray: [5, 5]
+      });
+    } else if (type === 'circle') {
+      shape = new fabric.Circle({
+        left: 100,
+        top: 100,
+        fill: 'transparent',
+        stroke: 'white',
+        strokeWidth: 2,
+        radius: 40,
+        strokeDashArray: [5, 5]
+      });
+    } else {
+      shape = new fabric.Line([50, 50, 150, 50], {
+        left: 100,
+        top: 100,
+        stroke: 'white',
+        strokeWidth: 2,
+        strokeDashArray: [5, 5]
+      });
+    }
+
+    fabricCanvas.add(shape);
+    fabricCanvas.setActiveObject(shape);
   };
 
   const toggleDrawMode = () => {
@@ -159,7 +224,10 @@ export const TacticBoard: React.FC<TacticBoardProps> = ({ onClose, onShare }) =>
 
       <div className="flex-1 flex flex-col md:flex-row gap-6 relative">
         {/* Canvas Area */}
-        <div className="flex-1 bg-[#09090b] rounded-[2.5rem] border-2 border-white/10 overflow-hidden flex items-center justify-center relative shadow-[0_0_80px_-20px_rgba(0,0,0,0.8)]">
+        <div 
+          className="flex-1 rounded-[2.5rem] border-2 border-white/10 overflow-hidden flex items-center justify-center relative shadow-[0_0_80px_-20px_rgba(0,0,0,0.8)] transition-colors duration-300"
+          style={{ backgroundColor: pitchBgColor }}
+        >
           <div className="w-[750px] h-[450px] relative shadow-2xl rounded-2xl overflow-hidden scale-[0.45] sm:scale-[0.75] lg:scale-100 origin-center transition-transform">
              {/* Saha SVGsi */}
             <div className="absolute inset-0">
@@ -197,6 +265,34 @@ export const TacticBoard: React.FC<TacticBoardProps> = ({ onClose, onShare }) =>
             >
               <Pencil size={20} />
             </button>
+
+            {activeSport === 'Boş' && (
+              <>
+                <div className="w-px h-8 bg-white/10 mx-1" />
+                <button 
+                  onClick={() => addShape('rect')}
+                  className="w-12 h-12 flex items-center justify-center rounded-xl text-white/40 hover:bg-white/10 hover:text-white transition-all"
+                  title="Dikdörtgen Ekle"
+                >
+                  <Square size={20} />
+                </button>
+                <button 
+                  onClick={() => addShape('circle')}
+                  className="w-12 h-12 flex items-center justify-center rounded-xl text-white/40 hover:bg-white/10 hover:text-white transition-all"
+                  title="Daire Ekle"
+                >
+                  <CircleIcon size={20} />
+                </button>
+                <button 
+                  onClick={() => addShape('line')}
+                  className="w-12 h-12 flex items-center justify-center rounded-xl text-white/40 hover:bg-white/10 hover:text-white transition-all"
+                  title="Çizgi Ekle"
+                >
+                  <Ruler size={20} />
+                </button>
+              </>
+            )}
+
             <div className="w-px h-8 bg-white/10 mx-2" />
             <button 
               onClick={clearBoard}
@@ -210,6 +306,26 @@ export const TacticBoard: React.FC<TacticBoardProps> = ({ onClose, onShare }) =>
 
         {/* Sidebar Controls */}
         <div className="w-full md:w-[320px] flex flex-col gap-6">
+          <div className="bg-white/5 border border-white/10 rounded-3xl p-5 space-y-4">
+            <div className="flex items-center gap-2 opacity-50 mb-2">
+              <Palette size={14} />
+              <div className="text-xs font-black uppercase tracking-widest text-white">Saha Rengi</div>
+            </div>
+            <div className="flex gap-2 justify-center">
+              {['#09090b', '#1e3a8a', '#166534', '#991b1b', '#374151'].map(color => (
+                <button
+                  key={color}
+                  onClick={() => setPitchBgColor(color)}
+                  className={cn(
+                    "w-8 h-8 rounded-full border-2 transition-transform hover:scale-110",
+                    pitchBgColor === color ? "border-white" : "border-transparent"
+                  )}
+                  style={{ backgroundColor: color }}
+                />
+              ))}
+            </div>
+          </div>
+
           <div className="bg-white/5 border border-white/10 rounded-3xl p-5 space-y-4">
             <div className="flex items-center gap-2 opacity-50 mb-2">
               <Square size={14} />
@@ -239,29 +355,44 @@ export const TacticBoard: React.FC<TacticBoardProps> = ({ onClose, onShare }) =>
           <div className="bg-white/5 border border-white/10 rounded-3xl p-5 space-y-4">
             <div className="flex items-center gap-2 opacity-50 mb-2">
               <CircleIcon size={14} />
-              <div className="text-xs font-black uppercase tracking-widest text-white">Oyuncu Ekle</div>
+              <div className="text-xs font-black uppercase tracking-widest text-white">Oyuncu Ayarları</div>
             </div>
+            
+            <input 
+              type="text" 
+              placeholder="Oyuncu Adı (Opsiyonel)"
+              className="w-full bg-[#121214] border border-white/10 rounded-xl p-3 text-white text-xs"
+              value={playerName}
+              onChange={(e) => setPlayerName(e.target.value)}
+            />
+            
+            <select
+              className="w-full bg-[#121214] border border-white/10 rounded-xl p-3 text-white text-xs capitalize"
+              value={playerPosition}
+              onChange={(e) => setPlayerPosition(e.target.value)}
+            >
+              {currentPositions.map(pos => <option key={pos} value={pos}>{pos}</option>)}
+            </select>
+
             <div className="grid grid-cols-2 gap-3">
               <button 
                 onClick={() => addPlayer('#ef4444', 'white', true)} // Red
-                className="flex flex-col items-center justify-center gap-3 p-4 bg-[#121214] border-2 border-red-500/10 rounded-2xl hover:border-red-500/40 hover:bg-red-500/5 transition-all group cursor-pointer"
+                className="flex flex-col items-center justify-center gap-3 p-3 bg-[#121214] border-2 border-red-500/10 rounded-2xl hover:border-red-500/40 hover:bg-red-500/5 transition-all group cursor-pointer"
               >
-                <div className="w-10 h-10 rounded-full bg-red-500 border-4 border-white/20 shadow-[0_0_20px_rgba(239,68,68,0.3)] flex items-center justify-center relative">
-                  <span className="text-[10px] font-black text-white drop-shadow-md">A{teamACount}</span>
+                <div className="w-8 h-8 rounded-full bg-red-500 border-2 border-white/20 flex items-center justify-center relative">
                   <div className="absolute inset-0 bg-white/20 rounded-full animate-ping opacity-0 group-hover:opacity-100 transition-opacity" />
                 </div>
-                <span className="text-[9px] font-black uppercase tracking-widest text-white/30 group-hover:text-red-400 transition-colors">Takım A Ekle</span>
+                <span className="text-[9px] font-black uppercase tracking-widest text-white/30 group-hover:text-red-400 transition-colors">Takım A</span>
               </button>
               
               <button 
                 onClick={() => addPlayer('#3b82f6', 'white', false)} // Blue
-                className="flex flex-col items-center justify-center gap-3 p-4 bg-[#121214] border-2 border-blue-500/10 rounded-2xl hover:border-blue-500/40 hover:bg-blue-500/5 transition-all group cursor-pointer"
+                className="flex flex-col items-center justify-center gap-3 p-3 bg-[#121214] border-2 border-blue-500/10 rounded-2xl hover:border-blue-500/40 hover:bg-blue-500/5 transition-all group cursor-pointer"
               >
-                <div className="w-10 h-10 rounded-full bg-blue-500 border-4 border-white/20 shadow-[0_0_20px_rgba(59,130,246,0.3)] flex items-center justify-center relative">
-                  <span className="text-[10px] font-black text-white drop-shadow-md">B{teamBCount}</span>
+                <div className="w-8 h-8 rounded-full bg-blue-500 border-2 border-white/20 flex items-center justify-center relative">
                   <div className="absolute inset-0 bg-white/20 rounded-full animate-ping opacity-0 group-hover:opacity-100 transition-opacity" />
                 </div>
-                <span className="text-[9px] font-black uppercase tracking-widest text-white/30 group-hover:text-blue-400 transition-colors">Takım B Ekle</span>
+                <span className="text-[9px] font-black uppercase tracking-widest text-white/30 group-hover:text-blue-400 transition-colors">Takım B</span>
               </button>
             </div>
           </div>

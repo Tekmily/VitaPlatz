@@ -193,15 +193,15 @@ const ClubCard: React.FC<{ team: any; onClick: () => void }> = ({ team, onClick 
         <div className="absolute inset-0 bg-gradient-to-t from-bg-secondary to-transparent" />
         
         {/* Branch Tag with Emoji */}
-        <div className="absolute top-3 right-3 px-3 py-1 bg-black/60 backdrop-blur-md rounded-full border border-white/10 flex items-center gap-1.5">
+        <div className="absolute top-3 right-3 px-3 py-1 bg-white backdrop-blur-md rounded-full shadow-xl flex items-center gap-1.5 border-2" style={{ borderColor: accentColor }}>
           <span className="text-xs">{getEmoji(team.branch)}</span>
-          <span className="text-[10px] font-black text-white uppercase tracking-widest">{team.branch}</span>
+          <span className="text-[10px] font-black text-black uppercase tracking-widest">{team.branch}</span>
         </div>
 
         {/* Popularity Indicator */}
-        <div className="absolute top-3 left-3 flex items-center gap-1 px-2 py-0.5 backdrop-blur-md rounded-full border" style={{ backgroundColor: `${accentColor}33`, borderColor: `${accentColor}4d` }}>
-          <Star size={10} style={{ color: accentColor, fill: accentColor }} />
-          <span className="text-[9px] font-bold" style={{ color: accentColor }}>POPÜLER</span>
+        <div className="absolute top-3 left-3 flex items-center gap-1 px-2 py-0.5 backdrop-blur-md rounded-full shadow-lg" style={{ backgroundColor: accentColor }}>
+          <Star size={10} className="text-black fill-black" />
+          <span className="text-[9px] font-black text-black">POPÜLER</span>
         </div>
       </div>
 
@@ -236,19 +236,19 @@ const ClubCard: React.FC<{ team: any; onClick: () => void }> = ({ team, onClick 
           {team.bio || "Şehrin en dinamik takımı! Yeni yetenekler arıyoruz ve her hafta düzenli maçlar yapıyoruz."}
         </p>
 
-        {/* Stats Grid - Prominent Data */}
+        {/* Stats Grid - Prominent Data (Reverse Contrast) */}
         <div className="grid grid-cols-3 gap-2 mb-4">
-          <div className="bg-white/5 border border-white/5 p-2 rounded-xl text-center">
-            <div className="text-sm font-black" style={{ color: accentColor }}>{formatNumber(team.members)}</div>
-            <div className="text-[8px] text-white/40 uppercase font-bold">Üye</div>
+          <div className="bg-white p-2.5 rounded-2xl text-center shadow-lg group-hover:bg-opacity-95 transition-all transform group-hover:scale-105 duration-300">
+            <div className="text-base font-black text-black leading-none mb-1">{formatNumber(team.members)}</div>
+            <div className="text-[9px] text-black/70 uppercase font-black tracking-tighter">Üye</div>
           </div>
-          <div className="bg-white/5 border border-white/5 p-2 rounded-xl text-center">
-            <div className="text-sm font-black" style={{ color: accentColor }}>{formatNumber(team.wins)}</div>
-            <div className="text-[8px] text-white/40 uppercase font-bold">Galibiyet</div>
+          <div className="bg-white p-2.5 rounded-2xl text-center shadow-lg group-hover:bg-opacity-95 transition-all transform group-hover:scale-105 duration-300">
+            <div className="text-base font-black text-black leading-none mb-1">{formatNumber(team.wins)}</div>
+            <div className="text-[9px] text-black/70 uppercase font-black tracking-tighter">Galibiyet</div>
           </div>
-          <div className="bg-white/5 border border-white/5 p-2 rounded-xl text-center">
-            <div className="text-sm font-black" style={{ color: accentColor }}>{formatNumber(team.points)}</div>
-            <div className="text-[8px] text-white/40 uppercase font-bold">Puan</div>
+          <div className="bg-white p-2.5 rounded-2xl text-center shadow-lg group-hover:bg-opacity-95 transition-all transform group-hover:scale-105 duration-300">
+            <div className="text-base font-black text-black leading-none mb-1">{formatNumber(team.points)}</div>
+            <div className="text-[9px] text-black/70 uppercase font-black tracking-tighter">Puan</div>
           </div>
         </div>
 
@@ -284,7 +284,10 @@ const ClubCard: React.FC<{ team: any; onClick: () => void }> = ({ team, onClick 
         <Button 
           variant={isFollowing ? "secondary" : "primary"} 
           size="sm" 
-          className="w-full h-10 text-[10px] font-black uppercase tracking-widest shadow-lg"
+          className={cn(
+            "w-full h-10 text-[10px] font-black uppercase tracking-widest shadow-lg transition-all duration-300",
+            !isFollowing ? "text-black" : "text-white"
+          )}
           style={!isFollowing ? { backgroundColor: accentColor, boxShadow: `0 10px 15px -3px ${accentColor}33` } : {}}
           onClick={handleFollowClick}
         >

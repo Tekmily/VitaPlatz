@@ -19,6 +19,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { X, Camera, Image as ImageIcon, Music, Type, Sticker, Sparkles, Check, ChevronRight, Radio, PlaySquare, PlusSquare } from 'lucide-react';
 import { Button } from '../ui/UI';
 import { useAppContext } from '@/context/AppContext';
+import { useUIStore } from '@/store/useUIStore';
 import { cn } from '@/lib/utils';
 
 /**
@@ -26,7 +27,8 @@ import { cn } from '@/lib/utils';
  * Hikaye oluşturma arayüzü bileşeni.
  */
 export const StoryCreate: React.FC = () => {
-  const { setActiveOverlay, showToast, setActiveTab, pendingStoryMedia, setPendingStoryMedia, accentColor, updateCurrentUser } = useAppContext();
+  const { showToast, pendingStoryMedia, setPendingStoryMedia, accentColor, updateCurrentUser } = useAppContext();
+  const { setActiveOverlay, setActiveTab } = useUIStore();
   const [step, setStep] = useState<'select' | 'edit' | 'preview'>('select');
   const [selectedMedia, setSelectedMedia] = useState<string | null>(null);
   const [selectedBranch, setSelectedBranch] = useState<string>('Football');
@@ -85,9 +87,11 @@ export const StoryCreate: React.FC = () => {
         <div className="w-10" />
       </div>
 
-      <div className="flex-1 relative flex flex-col items-center justify-center p-6">
+      <div className="flex-1 relative flex flex-col items-center p-6 overflow-y-auto no-scrollbar">
+        <div className="flex-1 min-h-[2rem]" />
+        
         {step === 'select' && (
-          <div className="flex flex-col items-center gap-8 w-full max-w-md">
+          <div className="flex flex-col items-center gap-8 w-full max-w-md my-auto relative z-10 shrink-0">
             <div className="grid grid-cols-2 gap-4 w-full">
               <button 
                 onClick={() => fileInputRef.current?.click()}
@@ -120,7 +124,7 @@ export const StoryCreate: React.FC = () => {
         )}
 
         {step === 'edit' && selectedMedia && (
-          <div className="relative w-full max-w-lg aspect-[9/16] rounded-3xl overflow-hidden bg-bg-primary shadow-2xl">
+          <div className="relative w-full max-w-lg aspect-[9/16] rounded-3xl overflow-hidden bg-bg-primary shadow-2xl my-auto z-10 shrink-0">
             <img src={selectedMedia} className="w-full h-full object-cover" alt="Selected" />
             
             {/* Edit Tools */}
@@ -159,7 +163,7 @@ export const StoryCreate: React.FC = () => {
         )}
 
         {step === 'preview' && selectedMedia && (
-          <div className="flex flex-col items-center gap-8 w-full max-w-md">
+          <div className="flex flex-col items-center gap-8 w-full max-w-md my-auto relative z-10 shrink-0 pb-10">
             <div className="relative w-48 aspect-[9/16] rounded-2xl overflow-hidden border-4 border-lime-primary shadow-2xl shadow-lime-primary/20">
               <img src={selectedMedia} className="w-full h-full object-cover" alt="Preview" />
               <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
@@ -178,6 +182,8 @@ export const StoryCreate: React.FC = () => {
             </div>
           </div>
         )}
+        
+        <div className="flex-1 min-h-[2rem]" />
       </div>
     </motion.div>
   );

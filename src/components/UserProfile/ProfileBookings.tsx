@@ -12,17 +12,38 @@ interface ProfileBookingsProps {
 export const ProfileBookings: React.FC<ProfileBookingsProps> = ({ onDiscoverCourts }) => {
   const { bookings, currentUser, accentColor, showToast, cancelBooking, courts } = useAppContext();
   const [cancellingBookingId, setCancellingBookingId] = useState<string | null>(null);
+  const [statusFilter, setStatusFilter] = useState<'all' | 'confirmed' | 'cancelled' | 'pending' | 'suspended'>('all');
 
   const userBookings = bookings
-    .filter(b => b.userId === currentUser.id)
+    .filter(b => b.userId === currentUser.id && (statusFilter === 'all' || b.status === statusFilter))
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
   return (
     <div className="space-y-4 pb-20">
       <h3 className="text-lg font-bold flex items-center gap-2">
         <Calendar size={20} style={{ color: accentColor }} />
-        Aktif Rezervasyonlarım
+        Rezervasyonlarım
       </h3>
+      
+      {/* Filter UI */}
+      <div className="flex gap-2 overflow-x-auto pb-2">
+        {(['all', 'confirmed', 'pending', 'cancelled'] as const).map(status => (
+          <Button
+            key={status}
+            size="xs"
+            className={cn(
+              "capitalize font-black text-[10px]",
+              statusFilter === status 
+                ? "bg-accent-primary text-white" 
+                : "bg-white/5 hover:bg-white/10 text-text-primary/60"
+            )}
+            onClick={() => setStatusFilter(status)}
+          >
+            {status === 'all' ? 'Tümü' : status === 'confirmed' ? 'Onaylı' : status === 'pending' ? 'Bekliyor' : 'İptal'}
+          </Button>
+        ))}
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {userBookings.map(booking => {
           const court = courts.find(c => c.id === booking.courtId);

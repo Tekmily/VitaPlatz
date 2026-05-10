@@ -15,11 +15,12 @@ export const ClubDetailsOverlay: React.FC = () => {
     currentUser, 
     followClub, 
     unfollowClub,
+    requestClubMembership,
+    leaveClubMembership,
     posts
   } = useAppContext();
 
   const [activeTab, setActiveTab] = useState<'info' | 'posts' | 'achievements'>('info');
-  const [isMember, setIsMember] = useState(false);
 
   if (!activeClubId) return null;
 
@@ -27,6 +28,9 @@ export const ClubDetailsOverlay: React.FC = () => {
   if (!club) return null;
 
   const isFollowing = currentUser?.followedClubs?.includes(club.id);
+  const membership = currentUser?.clubMemberships?.find((m: any) => m.clubId === club.id);
+  const isMember = !!membership;
+  const membershipStatus = membership?.status;
 
   const handleFollowClick = () => {
     if (isFollowing) {
@@ -37,7 +41,11 @@ export const ClubDetailsOverlay: React.FC = () => {
   };
 
   const handleJoinClick = () => {
-    setIsMember(!isMember);
+    if (isMember) {
+      leaveClubMembership(club.id);
+    } else {
+      requestClubMembership(club.id);
+    }
   };
 
   // Simulated data for achievements
@@ -107,7 +115,7 @@ export const ClubDetailsOverlay: React.FC = () => {
                 style={!isMember && isFollowing ? { backgroundColor: accentColor } : {}}
               >
                 <Users size={16} className="mr-2" />
-                {isMember ? 'Üyelikten Ayrıl' : 'Kulübe Üye Ol'}
+                {isMember ? (membershipStatus === 'pending' ? 'İstek Gönderildi' : 'Üyelikten Ayrıl') : 'Kulübe Üye Ol'}
               </Button>
             </div>
           </div>

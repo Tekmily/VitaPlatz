@@ -18,14 +18,17 @@ import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, PlaySquare, Radio, PlusSquare, Image, Video, Camera, Mic, Zap, Trophy, Users, Brain } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
+import { useUIStore } from '@/store/useUIStore';
 import { cn } from '@/lib/utils';
+import { isUserManagement } from '@/utils/roleUtils';
 
 /**
  * PURPOSE:
  * İçerik oluşturma menüsü bileşeni.
  */
 export const CreateMenu: React.FC = () => {
-  const { setActiveOverlay, showToast, accentColor } = useAppContext();
+  const { showToast, accentColor, currentUser } = useAppContext();
+  const { setActiveOverlay } = useUIStore();
 
   const options = [
     { 
@@ -66,9 +69,12 @@ export const CreateMenu: React.FC = () => {
       icon: Brain, 
       color: 'bg-lime-primary', 
       desc: 'Yapay zeka ile analiz yap',
-      action: () => setActiveOverlay('ai-scout')
+      action: () => setActiveOverlay('ai-scout'),
+      restricted: true
     }
   ];
+
+  const filteredOptions = options.filter(opt => !opt.restricted || !isUserManagement(currentUser));
 
   return (
     <motion.div
@@ -109,7 +115,7 @@ export const CreateMenu: React.FC = () => {
             <div className="space-y-4">
               <h4 className="text-[10px] font-black text-white/20 uppercase tracking-[0.3em] ml-4">Sosyal Paylaşım</h4>
               <div className="grid grid-cols-1 gap-3 sm:gap-4">
-                {options.filter(o => ['post', 'story'].includes(o.id)).map((opt, idx) => (
+                {filteredOptions.filter(o => ['post', 'story'].includes(o.id)).map((opt, idx) => (
                   <motion.button
                     key={opt.id}
                     initial={{ x: -20, opacity: 0 }}
@@ -136,7 +142,7 @@ export const CreateMenu: React.FC = () => {
             <div className="space-y-4">
               <h4 className="text-[10px] font-black text-white/20 uppercase tracking-[0.3em] ml-4">Video & Canlı</h4>
               <div className="grid grid-cols-1 gap-3 sm:gap-4">
-                {options.filter(o => ['reels', 'live'].includes(o.id)).map((opt, idx) => (
+                {filteredOptions.filter(o => ['reels', 'live', 'ai-scout'].includes(o.id)).map((opt, idx) => (
                   <motion.button
                     key={opt.id}
                     initial={{ x: 20, opacity: 0 }}

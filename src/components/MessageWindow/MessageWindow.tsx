@@ -19,9 +19,11 @@ import { MessageCircle, X, Send, Users, User, Search, MoreVertical, Phone, Video
 import { Button, Avatar, Badge } from '../ui/UI';
 import { cn } from '@/lib/utils';
 import { useAppContext } from '@/context/AppContext';
+import { useUIStore } from '@/store/useUIStore';
 import { motion, AnimatePresence } from 'motion/react';
 import { Message, MessageAction } from '@/types';
 import { TacticBoard } from './TacticBoard';
+import { isUserManagement } from '@/utils/roleUtils';
 
 const CallScreen: React.FC<{ chat: any; onEnd: () => void; isVideo?: boolean }> = ({ chat, onEnd, isVideo }) => {
   const [isMuted, setIsMuted] = useState(false);
@@ -136,7 +138,8 @@ const CallScreen: React.FC<{ chat: any; onEnd: () => void; isVideo?: boolean }> 
 
 
 export const MessageWindow: React.FC = () => {
-  const { activeOverlay, setActiveOverlay, showToast, t, chatList, setChatList } = useAppContext();
+  const { showToast, t, chatList, setChatList } = useAppContext();
+  const { activeOverlay, setActiveOverlay } = useUIStore();
   const [activeTab, setActiveTab] = useState<'all' | 'direct' | 'groups'>('all');
   const [selectedChat, setSelectedChat] = useState<any | null>(null);
 
@@ -245,7 +248,8 @@ export const MessageWindow: React.FC = () => {
 };
 
 const ChatDetail: React.FC<{ chat: any; onBack: () => void }> = ({ chat, onBack }) => {
-  const { activeOverlay, setActiveOverlay, showToast, messages, currentUser, setActiveCourtId, setCourtModalMode, setActiveBookingId, sendMessage, updateMessageAction, createAutomaticMatchGroup, sendChallenge, markMessagesAsRead } = useAppContext();
+  const { showToast, messages, currentUser, setActiveCourtId, setCourtModalMode, setActiveBookingId, sendMessage, updateMessageAction, createAutomaticMatchGroup, sendChallenge, markMessagesAsRead } = useAppContext();
+  const { activeOverlay, setActiveOverlay } = useUIStore();
   const [msg, setMsg] = useState('');
   const [activeCall, setActiveCall] = useState<'voice' | 'video' | null>(null);
   const [showTacticalBoard, setShowTacticalBoard] = useState(false);
@@ -559,41 +563,43 @@ const ChatDetail: React.FC<{ chat: any; onBack: () => void }> = ({ chat, onBack 
       </div>
 
       <div className="p-3 border-t border-text-primary/5 bg-text-primary/5 backdrop-blur-3xl">
-        <div className="flex gap-2 mb-2 overflow-x-auto no-scrollbar pb-1">
-          <button 
-            onClick={() => setShowTacticalBoard(true)}
-            className="shrink-0 px-3 py-1.5 bg-text-primary/5 hover:bg-text-primary/10 rounded-lg text-[8px] font-black uppercase tracking-widest flex items-center gap-1.5 transition-all"
-          >
-            <Layout size={12} /> Taktik
-          </button>
-          <button 
-            onClick={() => sendChallenge(chat.id, '1v1')}
-            className="shrink-0 px-3 py-1.5 bg-text-primary/5 hover:bg-text-primary/10 rounded-lg text-[8px] font-black uppercase tracking-widest flex items-center gap-1.5 transition-all"
-          >
-            <Zap size={12} /> Challenge
-          </button>
-          <button 
-            onClick={() => sendMessage('Maç Daveti: Bugün saat 20:00, Arena 1', currentUser.name, chat.id, { type: 'match-invite', matchId: 'm1', courtId: 'c1', time: '20:00' })}
-            className="shrink-0 px-3 py-1.5 bg-text-primary/5 hover:bg-text-primary/10 rounded-lg text-[8px] font-black uppercase tracking-widest flex items-center gap-1.5 transition-all"
-          >
-            <MapPin size={12} /> Davet
-          </button>
-          <button 
-            onClick={() => sendMessage('MVP Oylaması Başladı!', 'Sistem', chat.id, { 
-              type: 'poll', 
-              pollType: 'mvp', 
-              status: 'active',
-              options: [
-                { userId: '1', name: 'Yusuf', votes: 0 },
-                { userId: '2', name: 'Ali', votes: 0 },
-                { userId: '3', name: 'Sude', votes: 0 }
-              ] 
-            })}
-            className="shrink-0 px-3 py-1.5 bg-text-primary/5 hover:bg-text-primary/10 rounded-lg text-[8px] font-black uppercase tracking-widest flex items-center gap-1.5 transition-all"
-          >
-            <Trophy size={12} /> MVP
-          </button>
-        </div>
+        {!isUserManagement(currentUser) && (
+          <div className="flex gap-2 mb-2 overflow-x-auto no-scrollbar pb-1">
+            <button 
+              onClick={() => setShowTacticalBoard(true)}
+              className="shrink-0 px-3 py-1.5 bg-text-primary/5 hover:bg-text-primary/10 rounded-lg text-[8px] font-black uppercase tracking-widest flex items-center gap-1.5 transition-all"
+            >
+              <Layout size={12} /> Taktik
+            </button>
+            <button 
+              onClick={() => sendChallenge(chat.id, '1v1')}
+              className="shrink-0 px-3 py-1.5 bg-text-primary/5 hover:bg-text-primary/10 rounded-lg text-[8px] font-black uppercase tracking-widest flex items-center gap-1.5 transition-all"
+            >
+              <Zap size={12} /> Challenge
+            </button>
+            <button 
+              onClick={() => sendMessage('Maç Daveti: Bugün saat 20:00, Arena 1', currentUser.name, chat.id, { type: 'match-invite', matchId: 'm1', courtId: 'c1', time: '20:00' })}
+              className="shrink-0 px-3 py-1.5 bg-text-primary/5 hover:bg-text-primary/10 rounded-lg text-[8px] font-black uppercase tracking-widest flex items-center gap-1.5 transition-all"
+            >
+              <MapPin size={12} /> Davet
+            </button>
+            <button 
+              onClick={() => sendMessage('MVP Oylaması Başladı!', 'Sistem', chat.id, { 
+                type: 'poll', 
+                pollType: 'mvp', 
+                status: 'active',
+                options: [
+                  { userId: '1', name: 'Yusuf', votes: 0 },
+                  { userId: '2', name: 'Ali', votes: 0 },
+                  { userId: '3', name: 'Sude', votes: 0 }
+                ] 
+              })}
+              className="shrink-0 px-3 py-1.5 bg-text-primary/5 hover:bg-text-primary/10 rounded-lg text-[8px] font-black uppercase tracking-widest flex items-center gap-1.5 transition-all"
+            >
+              <Trophy size={12} /> MVP
+            </button>
+          </div>
+        )}
 
         <div className="flex items-center gap-2 bg-text-primary/5 border border-text-primary/10 rounded-xl p-1 pl-4 focus-within:border-lime-primary/50 transition-all">
           <input 

@@ -1,7 +1,8 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { X, Copy, MessageCircle, Twitter, Facebook, Mail, Repeat } from 'lucide-react';
+import { X, Copy, MessageCircle, Twitter, Facebook, Mail, Repeat, Camera } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
+import { useUIStore } from '@/store/useUIStore';
 import { Avatar } from '../ui/UI';
 
 const SHARE_OPTIONS = [
@@ -10,6 +11,7 @@ const SHARE_OPTIONS = [
   { id: 'twitter', name: 'Twitter', icon: <Twitter size={24} />, color: 'bg-blue-400' },
   { id: 'facebook', name: 'Facebook', icon: <Facebook size={24} />, color: 'bg-blue-600' },
   { id: 'email', name: 'Email', icon: <Mail size={24} />, color: 'bg-red-500' },
+  { id: 'story', name: 'Hikayene Ekle', icon: <Camera size={24} />, color: 'bg-lime-primary' },
 ];
 
 const RECENT_CONTACTS = [
@@ -20,7 +22,8 @@ const RECENT_CONTACTS = [
 ];
 
 export const ShareSheet: React.FC = () => {
-  const { setActiveSheet, showToast, repostPost, activePostId, setActiveOverlay, accentColor } = useAppContext();
+  const { setActiveSheet, showToast, repostPost, activePostId, accentColor, posts, setPendingStoryMedia } = useAppContext();
+  const { setActiveOverlay } = useUIStore();
 
   const handleRepost = () => {
     if (activePostId) {
@@ -29,6 +32,18 @@ export const ShareSheet: React.FC = () => {
       showToast('Yeniden paylaşım için düzenleme yapabilirsiniz');
     } else {
       showToast('Paylaşılacak gönderi bulunamadı');
+    }
+  };
+
+  const handleShareToStory = () => {
+    const post = posts.find((p: any) => p.id === activePostId);
+    if (post && post.media) {
+      setActiveSheet('none');
+      setPendingStoryMedia(post.media);
+      setActiveOverlay('story-create');
+      showToast('Hikaye düzenleyiciye aktarılıyor...');
+    } else {
+      showToast('Bu gönderi hikayede paylaşılamaz');
     }
   };
 
@@ -90,7 +105,7 @@ export const ShareSheet: React.FC = () => {
                 <span className="text-xs text-center">Yeniden Paylaş</span>
               </button>
               {SHARE_OPTIONS.map(option => (
-                <button key={option.id} className="flex flex-col items-center gap-2" onClick={() => showToast(`${option.name} ile paylaşıldı!`)}>
+                <button key={option.id} className="flex flex-col items-center gap-2" onClick={option.id === 'story' ? handleShareToStory : () => showToast(`${option.name} ile paylaşıldı!`)}>
                   <div className={`w-14 h-14 rounded-full flex items-center justify-center text-text-primary ${option.color} hover:scale-105 transition-transform`}>
                     {option.icon}
                   </div>

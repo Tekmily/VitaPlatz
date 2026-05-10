@@ -32,6 +32,7 @@ import { cn } from '@/lib/utils';
 import { Avatar, Button, Input } from '../ui/UI';
 import { LastMinuteDealsMarquee } from './LastMinuteDealsMarquee';
 import { loadReels, loadLive, loadMatches, loadCourts, loadClubs, loadLeaderboard, loadPayment, loadTournaments } from '@/services/loaders';
+import { isUserManagement } from '@/utils/roleUtils';
 
 /**
  * PURPOSE:
@@ -52,14 +53,14 @@ export const Sidebar: React.FC = () => {
   const { 
     activeTab, setActiveTab, 
     activeOverlay, setActiveOverlay, 
-    openProfile,
-    isSidebarCollapsed, setSidebarCollapsed 
+    closeOverlays,
+    isSidebarCollapsed, setSidebarCollapsed,
+    openProfile
   } = useUIStore();
   
   const showToast = (msg: string) => {}; // Local helper if needed, or get from useSocial
   
-  const adminRoles = ['admin', 'owner', 'superadmin', 'facility_manager', 'event_manager', 'sponsor'];
-  const isAdmin = currentUser && adminRoles.includes(currentUser.role);
+  const isAdmin = isUserManagement(currentUser);
   
   // Professional roles that get the Pro Hub
   const professionalRoles = [
@@ -531,14 +532,14 @@ export const Topbar: React.FC = () => {
     activeTab, setActiveTab, 
     activeOverlay, setActiveOverlay, 
     isSidebarCollapsed, setSidebarCollapsed,
-    isMessageWindowOpen, setIsMessageWindowOpen
+    isMessageWindowOpen, setIsMessageWindowOpen,
+    setActiveMatchId
   } = useUIStore();
   const { chatList, notifications = [] } = useSocial();
   const safeNotifications = Array.isArray(notifications) ? notifications : [];
   const { matches } = useData();
   
   // Local state for message window replaced by Zustand store
-  const setActiveMatchId = (id: string | null) => {};
   
   /**
    * PURPOSE:
@@ -638,7 +639,7 @@ export const Topbar: React.FC = () => {
                 className="flex items-center gap-3 text-[10px] font-bold cursor-pointer transition-colors group"
                 onClick={() => {
                   setActiveTab('matches');
-                  // Set active match would be better via useUIStore
+                  setActiveMatchId(m.id);
                 }}
                 style={{ '--hover-color': accentColor } as any}
               >

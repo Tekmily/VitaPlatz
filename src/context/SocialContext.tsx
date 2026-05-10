@@ -6,6 +6,7 @@ import { useAuth } from './AuthContext';
 import { useData } from './DataContext';
 import { DataRepository } from '@/services/api/repository';
 import { Booking, UserReview, MessageAction, Message, Chat, SportBranch, MateGroup } from '@/types';
+import { MESSAGES as MOCK_MESSAGES, CHATS as MOCK_CHATS, NOTIFICATIONS as MOCK_NOTIFICATIONS } from '@/constants/appData';
 
 interface SocialContextType {
   // Gamification
@@ -21,6 +22,7 @@ interface SocialContextType {
   likePost: (postId: string) => void;
   createPost: (postData: any) => Promise<void>;
   togglePinPost: (postId: string) => void;
+  sharePostToStory: (postId: string) => Promise<void>;
   
   // Follow/Unfollow Entities
   followClub: (clubId: string) => void;
@@ -86,9 +88,9 @@ export const SocialProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const [showInsufficientBalancePrompt, setShowInsufficientBalancePrompt] = useState(false);
   const [bookings, setBookings] = useState<Booking[]>([]);
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [chatList, setChatList] = useState<Chat[]>([]);
-  const [notifications, setNotifications] = useState<any[]>([]);
+  const [messages, setMessages] = useState<Message[]>(MOCK_MESSAGES);
+  const [chatList, setChatList] = useState<Chat[]>(MOCK_CHATS);
+  const [notifications, setNotifications] = useState<any[]>(MOCK_NOTIFICATIONS);
   const [socket, setSocket] = useState<Socket | null>(null);
 
   // INITIALIZATION: Sync with backend
@@ -98,6 +100,18 @@ export const SocialProvider: React.FC<{ children: React.ReactNode }> = ({ childr
        DataRepository.getChats(currentUser.id).then((res: any) => setChatList(res)).catch(console.error);
        DataRepository.getAllBookings().then(setBookings).catch(console.error);
        
+       // INITIALIZE SOCIAL STATE FROM DB
+       DataRepository.getSocialState(currentUser.id).then(state => {
+         setCurrentUser((prev: any) => ({
+           ...prev,
+           following: state.following,
+           followedClubs: state.followedClubs,
+           followedTournaments: state.followedTournaments,
+           followedCourts: state.followedCourts,
+           clubMemberships: state.clubMemberships
+         }));
+       }).catch(console.error);
+
        // Setup WebSocket connection
        const newSocket = io({
          path: '/socket.io',
@@ -152,16 +166,28 @@ export const SocialProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     showToast('Takip bırakıldı');
   }, [currentUser.id, setCurrentUser, showToast]);
 
-  const savePost = useCallback((postId: string) => {
-    const isSaved = currentUser.savedPosts?.includes(postId);
-    if (isSaved) {
-      setCurrentUser((prev: any) => ({ ...prev, savedPosts: prev.savedPosts?.filter((id: string) => id !== postId) }));
-      showToast('Gönderi kaydedilenlerden çıkarıldı');
-    } else {
-      setCurrentUser((prev: any) => ({ ...prev, savedPosts: [...(prev.savedPosts || []), postId] }));
-      showToast('Gönderi kaydedildi');
+  const savePost = useCallback(async (postId: string) => {
+    if (!currentUser.id) return;
+    try {
+      const updatedPost = await DataRepository.savePost(postId, currentUser.id);
+      if (updatedPost) {
+        setPosts(prev => prev.map(p => p.id === postId ? updatedPost : p));
+        
+        // Update current user's saved list
+        const isSaved = currentUser.savedPosts?.includes(postId);
+        setCurrentUser((prev: any) => ({
+          ...prev,
+          savedPosts: isSaved 
+            ? prev.savedPosts?.filter((id: string) => id !== postId)
+            : [...(prev.savedPosts || []), postId]
+        }));
+        
+        showToast(isSaved ? 'Gönderi kaydedilenlerden çıkarıldı' : 'Gönderi kaydedildi');
+      }
+    } catch (err) {
+      console.error("Save failed", err);
     }
-  }, [currentUser.savedPosts, setCurrentUser, showToast]);
+  }, [currentUser.id, currentUser.savedPosts, setPosts, setCurrentUser, showToast]);
 
   const likePost = useCallback(async (postId: string) => {
     if (!currentUser.id) return;
@@ -188,24 +214,38 @@ export const SocialProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
   }, [currentUser.id, setPosts, showToast]);
 
-  const repostPost = useCallback((postId: string) => {
-    setPosts(prev => prev.map(post => {
-      if (post.id === postId) {
-        const isReposted = post.repostedBy.includes(currentUser.id);
-        const newRepostedBy = isReposted 
-          ? post.repostedBy.filter(id => id !== currentUser.id)
-          : [...post.repostedBy, currentUser.id];
-        return { ...post, repostedBy: newRepostedBy, reposts: isReposted ? post.reposts - 1 : post.reposts + 1 };
+  const repostPost = useCallback(async (postId: string) => {
+    if (!currentUser.id) return;
+    try {
+      const updatedPost = await DataRepository.repostPost(postId, currentUser.id);
+      if (updatedPost) {
+        setPosts(prev => prev.map(post => post.id === postId ? updatedPost : post));
+        const isReposted = updatedPost.repostedBy.includes(currentUser.id);
+        showToast(isReposted ? 'Gönderi repost edildi' : 'Repost geri çekildi');
       }
-      return post;
-    }));
-    showToast('Gönderi repost edildi');
+    } catch (err) {
+      console.error("Repost failed", err);
+    }
   }, [currentUser.id, setPosts, showToast]);
 
   const togglePinPost = useCallback((postId: string) => {
     setPosts(prev => prev.map(post => post.id === postId ? { ...post, isPinned: !post.isPinned } : post));
     showToast('Gönderi durumu güncellendi');
   }, [setPosts, showToast]);
+
+  const sharePostToStory = useCallback(async (postId: string) => {
+    if (!currentUser.id) return;
+    try {
+      const updatedPost = await DataRepository.sharePostToStory(postId, currentUser.id);
+      if (updatedPost) {
+        setPosts(prev => prev.map(p => p.id === postId ? updatedPost : p));
+        const isShared = updatedPost.storySharedBy?.includes(currentUser.id);
+        showToast(isShared ? 'Hikayenizde paylaşıldı! 🚀' : 'Hikaye paylaşımı kaldırıldı');
+      }
+    } catch (err) {
+      console.error("Share Story failed", err);
+    }
+  }, [currentUser.id, setPosts, showToast]);
 
   const createMateGroup = useCallback((name: string, branch: SportBranch) => {
     const newGroup: MateGroup = { id: Math.random().toString(36).substring(7), name, branch, userIds: [] };
@@ -222,45 +262,53 @@ export const SocialProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     showToast('Arkadaş gruba eklendi');
   }, [currentUser.mateGroups, updateCurrentUser, showToast]);
 
-  const followClub = useCallback((id: string) => {
+  const followClub = useCallback(async (id: string) => {
+    await DataRepository.socialAction('follow_club', { userId: currentUser.id, clubId: id });
     setCurrentUser((prev: any) => ({ ...prev, followedClubs: [...(prev.followedClubs || []), id] }));
     showToast('Kulüp takip edildi');
-  }, [setCurrentUser, showToast]);
+  }, [currentUser.id, setCurrentUser, showToast]);
 
-  const unfollowClub = useCallback((id: string) => {
+  const unfollowClub = useCallback(async (id: string) => {
+    await DataRepository.socialAction('unfollow_club', { userId: currentUser.id, clubId: id });
     setCurrentUser((prev: any) => ({ ...prev, followedClubs: (prev.followedClubs || []).filter((cid: string) => cid !== id) }));
     showToast('Kulüp takibi bırakıldı');
-  }, [setCurrentUser, showToast]);
+  }, [currentUser.id, setCurrentUser, showToast]);
 
-  const followTournament = useCallback((id: string) => {
+  const followTournament = useCallback(async (id: string) => {
+    await DataRepository.socialAction('follow_tournament', { userId: currentUser.id, tournamentId: id });
     setCurrentUser((prev: any) => ({ ...prev, followedTournaments: [...(prev.followedTournaments || []), id] }));
     showToast('Turnuva takip edildi');
-  }, [setCurrentUser, showToast]);
+  }, [currentUser.id, setCurrentUser, showToast]);
 
-  const unfollowTournament = useCallback((id: string) => {
+  const unfollowTournament = useCallback(async (id: string) => {
+    await DataRepository.socialAction('unfollow_tournament', { userId: currentUser.id, tournamentId: id });
     setCurrentUser((prev: any) => ({ ...prev, followedTournaments: (prev.followedTournaments || []).filter((tid: string) => tid !== id) }));
     showToast('Turnuva takibi bırakıldı');
-  }, [setCurrentUser, showToast]);
+  }, [currentUser.id, setCurrentUser, showToast]);
 
-  const followCourt = useCallback((id: string) => {
+  const followCourt = useCallback(async (id: string) => {
+    await DataRepository.socialAction('follow_court', { userId: currentUser.id, courtId: id });
     setCurrentUser((prev: any) => ({ ...prev, followedCourts: [...(prev.followedCourts || []), id] }));
     showToast('Saha takip edildi');
-  }, [setCurrentUser, showToast]);
+  }, [currentUser.id, setCurrentUser, showToast]);
 
-  const unfollowCourt = useCallback((id: string) => {
+  const unfollowCourt = useCallback(async (id: string) => {
+    await DataRepository.socialAction('unfollow_court', { userId: currentUser.id, courtId: id });
     setCurrentUser((prev: any) => ({ ...prev, followedCourts: (prev.followedCourts || []).filter((cid: string) => cid !== id) }));
     showToast('Saha takibi bırakıldı');
-  }, [setCurrentUser, showToast]);
+  }, [currentUser.id, setCurrentUser, showToast]);
 
-  const requestClubMembership = useCallback((id: string) => {
+  const requestClubMembership = useCallback(async (id: string) => {
+    await DataRepository.socialAction('request_club_membership', { userId: currentUser.id, clubId: id });
     setCurrentUser((prev: any) => ({ ...prev, clubMemberships: [...(prev.clubMemberships || []), { clubId: id, status: 'pending' }] }));
     showToast('Üyelik isteği gönderildi');
-  }, [setCurrentUser, showToast]);
+  }, [currentUser.id, setCurrentUser, showToast]);
 
-  const leaveClubMembership = useCallback((id: string) => {
+  const leaveClubMembership = useCallback(async (id: string) => {
+    await DataRepository.socialAction('leave_club_membership', { userId: currentUser.id, clubId: id });
     setCurrentUser((prev: any) => ({ ...prev, clubMemberships: (prev.clubMemberships || []).filter((m: any) => m.clubId !== id) }));
     showToast('Kulüp üyeliğinden ayrıldınız');
-  }, [setCurrentUser, showToast]);
+  }, [currentUser.id, setCurrentUser, showToast]);
 
   const predictMatch = useCallback((id: string, sa: number, sb: number) => {
     setMatches(prev => prev.map(m => m.id === id ? { ...m, predictions: [...(m.predictions || []), { userId: currentUser.id, teamA: sa, teamB: sb }] } : m));
@@ -409,7 +457,7 @@ export const SocialProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   return (
     <SocialContext.Provider value={{
       addXp, followUser, unfollowUser, savePost, createMateGroup, addMateToGroup,
-      repostPost, likePost, createPost, togglePinPost, followClub, unfollowClub,
+      repostPost, likePost, createPost, togglePinPost, sharePostToStory, followClub, unfollowClub,
       followTournament, unfollowTournament, followCourt, unfollowCourt,
       requestClubMembership, leaveClubMembership, predictMatch,
       addUserReview, deleteUserReview,

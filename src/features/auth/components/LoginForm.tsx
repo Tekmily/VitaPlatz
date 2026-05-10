@@ -217,12 +217,10 @@ export const LoginForm: React.FC<LoginFormProps> = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-5 gap-2">
+      <div className="grid grid-cols-3 gap-2">
         {[
           { id: "google", name: "Google", color: "#EA4335", icon: "G" },
-          { id: "facebook", name: "Facebook", color: "#1877F2", icon: "F" },
           { id: "instagram", name: "Instagram", color: "#E4405F", icon: "I" },
-          { id: "x", name: "X", color: "#000000", icon: "X" },
           { id: "tiktok", name: "TikTok", color: "#000000", icon: "T" },
         ].map((social) => (
           <button
@@ -232,13 +230,12 @@ export const LoginForm: React.FC<LoginFormProps> = ({
               handleOAuthConnect(
                 social.id,
                 async (code) => {
-                  showToast(`${social.name} ile başarılı giriş yapıldı!`);
+                  showToast(`${social.name} ile bağlantı kuruluyor...`);
                   try {
-                    await login(
-                      `mock_${social.id}@example.com`,
-                      "password",
-                    );
-                    showToast(`${social.name} hesabıyla giriş yapıldı.`);
+                    const { authService } = await import('@/services/auth/authService');
+                    const user = await authService.oauthLogin(social.id, code);
+                    await login(user.email);
+                    showToast(`${user.name || social.name} olarak giriş yapıldı.`);
                     onSuccess();
                   } catch (err: any) {
                     showToast(err.message || "Giriş Başarısız.");

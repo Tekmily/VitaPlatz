@@ -97,7 +97,7 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
 
   // Handle quality change
   useEffect(() => {
-    if (playerRef.current) {
+    if (playerRef.current && typeof playerRef.current.getInternalPlayer === 'function') {
       const hls = playerRef.current.getInternalPlayer('hls');
       if (hls) {
         if (quality === 'Auto') {
@@ -274,7 +274,7 @@ export const MediaPlayer: React.FC<MediaPlayerProps> = ({
           onReady={() => {
             setReady(true);
             setError(null);
-            if (playerRef.current) {
+            if (playerRef.current && typeof playerRef.current.getDuration === 'function') {
               setDuration(playerRef.current.getDuration());
             }
           }}

@@ -46,10 +46,13 @@ export const ApiAdapter = {
       likes: normalized.likes || 0,
       comments: normalized.comments?.length || normalized.comments || 0,
       shares: normalized.shares || 0,
-      reposts: normalized.reposts || 0,
+      reposts: normalized.reposts || normalized.shares || 0,
       views: normalized.views || 0,
       likedBy: normalized.likedBy || [],
       repostedBy: normalized.repostedBy || [],
+      storySharedBy: normalized.storySharedBy || [],
+      storyShares: typeof normalized.storyShares === 'object' ? normalized.storyShares : { count: normalized.storyShares || 0, users: [] },
+      saves: normalized.saves || 0,
       originalAuthorId: normalized.originalAuthorId,
       isAd: !!normalized.isAd
     };

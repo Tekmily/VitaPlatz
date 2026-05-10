@@ -2,7 +2,7 @@
 import React, { Suspense, lazy, useEffect } from 'react';
 import { AnimatePresence, MotionConfig } from 'motion/react';
 
-import { AppProvider, useAuth, useData, useUI, useSettings } from '@/context/AppContext';
+import { AppProvider, useAuth, useData, useSettings } from '@/context/AppContext';
 import { useUIStore } from '@/store/useUIStore';
 import { MainLayout } from '@/layout/MainLayout';
 import { SportsHubPage } from '@/pages/SportsHubPage';
@@ -22,6 +22,11 @@ const Feedback = lazy(() => import('@/components/Feedback/Feedback').then(m => (
 const HelpCenter = lazy(() => import('@/components/HelpCenter/HelpCenter').then(m => ({ default: m.HelpCenter })));
 const MessageWindow = lazy(() => import('@/components/MessageWindow/MessageWindow').then(m => ({ default: m.MessageWindow })));
 const MembershipOverlay = lazy(() => import('@/components/Membership/MembershipOverlay').then(m => ({ default: m.MembershipOverlay })));
+const VideoEditorOverlay = lazy(() => import('@/components/VideoEditor/VideoEditor').then(m => ({ default: m.VideoEditor })));
+const CreateMenu = lazy(() => import('@/components/CreateMenu/CreateMenu').then(m => ({ default: m.CreateMenu })));
+const ReelsCreationOverlay = lazy(() => import('@/components/ReelsCreationOverlay/ReelsCreationOverlay').then(m => ({ default: m.ReelsCreationOverlay })));
+const StoryCreate = lazy(() => import('@/components/StoryCreate/StoryCreate').then(m => ({ default: m.StoryCreate })));
+const LiveStreamOverlay = lazy(() => import('@/components/LiveStreamOverlay/LiveStreamOverlay').then(m => ({ default: m.LiveStreamOverlay })));
 
 // Admin Panels (Main screen takeovers)
 const SuperAdminPanel = lazy(() => import('@/components/AdminPanels/SuperAdmin/SuperAdminPanel').then(m => ({ default: m.SuperAdminPanel })));
@@ -57,7 +62,7 @@ const AppContent: React.FC = () => {
     closeOverlays,
     courtModalMode,
     activeTab
-  } = useUI();
+  } = useUIStore();
 
   const isAdmin = currentUser && ['admin', 'owner', 'superadmin', 'facility_manager'].includes(currentUser.role);
 
@@ -99,6 +104,11 @@ const AppContent: React.FC = () => {
         {activeOverlay === 'feedback' && <Suspense fallback={null}><Feedback /></Suspense>}
         {activeOverlay === 'help-center' && <Suspense fallback={null}><HelpCenter /></Suspense>}
         {activeOverlay === 'membership' && <Suspense fallback={null}><MembershipOverlay /></Suspense>}
+        {activeOverlay === 'video-editor' && <Suspense fallback={null}><VideoEditorOverlay onClose={closeOverlays} /></Suspense>}
+        {activeOverlay === 'create-menu' && <Suspense fallback={null}><CreateMenu /></Suspense>}
+        {activeOverlay === 'reels-create' && <Suspense fallback={null}><ReelsCreationOverlay /></Suspense>}
+        {activeOverlay === 'story-create' && <Suspense fallback={null}><StoryCreate /></Suspense>}
+        {activeOverlay === 'live-stream' && <Suspense fallback={null}><LiveStreamOverlay /></Suspense>}
         
         {profileUser && (
           <Suspense fallback={null}>

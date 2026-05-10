@@ -42,7 +42,9 @@ const MOCK_MESSAGES = [
 
 export const Live: React.FC = () => {
   const { users } = useAppContext();
+  const { activeLiveStreamUserId, setActiveLiveStreamUserId } = useUIStore();
   const [activeIndex, setActiveIndex] = useState(0);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const liveUsers = React.useMemo(() => {
     return users.filter(u => u.isLive);
@@ -59,12 +61,29 @@ export const Live: React.FC = () => {
     }));
   }, [liveUsers, users]);
 
+  // Handle direct navigation to a specific live stream from notification
+  useEffect(() => {
+    if (activeLiveStreamUserId && containerRef.current) {
+      const index = liveData.findIndex(item => item.user.id === activeLiveStreamUserId);
+      if (index !== -1) {
+        setActiveIndex(index);
+        containerRef.current.scrollTo({
+          top: index * containerRef.current.clientHeight,
+          behavior: 'smooth'
+        });
+        // Clear it after navigating so it doesn't jump back on re-renders
+        setActiveLiveStreamUserId(null);
+      }
+    }
+  }, [activeLiveStreamUserId, liveData, setActiveLiveStreamUserId]);
+
   // Yüksek performanslı animasyon hesaplamaları için MotionValue
   const scrollY = useMotionValue(0);
   const springScrollY = useSpring(scrollY, { stiffness: 300, damping: 30 });
 
   return (
     <div 
+      ref={containerRef}
       className="h-full w-full bg-black overflow-y-scroll snap-y snap-mandatory no-scrollbar relative"
       onScroll={(e) => {
         const container = e.currentTarget;
@@ -330,10 +349,7 @@ const LiveItem: React.FC<{ live: any; isActive: boolean }> = ({ live, isActive }
             </button>
           </div>
           
-          <Button 
-            variant="glass" 
-            size="icon" 
-            className={cn("shrink-0 transition-colors cut-corner-sm bg-black/60 text-white", liked && "text-red-500")}
+          <Button variant="glass" size="icon" className={cn("shrink-0 transition-colors cut-corner-sm bg-black/60 text-white", liked && "text-red-500")}
             onClick={() => {
               setLiked(true);
               sendReaction('❤️');
@@ -341,9 +357,6 @@ const LiveItem: React.FC<{ live: any; isActive: boolean }> = ({ live, isActive }
             }}
           >
             <Heart size={22} fill={liked ? "currentColor" : "none"} />
-          </Button>
-          <Button variant="glass" size="icon" className="shrink-0 cut-corner-sm bg-black/60 text-white" onClick={() => setActiveSheet('gift')}>
-            <Gift size={22} className="text-yellow-400" />
           </Button>
           <Button variant="glass" size="icon" className="shrink-0 cut-corner-sm bg-black/60 text-white" onClick={() => setActiveSheet('share')}>
             <Share2 size={22} />

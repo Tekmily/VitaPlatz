@@ -18,6 +18,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Radio, Users, MessageSquare, Heart, Share2, Settings, Mic, Camera, Zap, Trophy, ShieldCheck, Music, Sparkles } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
+import { useUIStore } from '@/store/useUIStore';
 import { Button, Avatar } from '../ui/UI';
 import { cn } from '@/lib/utils';
 
@@ -26,7 +27,8 @@ import { cn } from '@/lib/utils';
  * Canlı yayın başlatma ve yönetim modalı.
  */
 export const LiveStreamOverlay: React.FC = () => {
-  const { setActiveOverlay, showToast, currentUser, accentColor, permissions, setActivePermissionRequest, matches, setActiveTab, setActiveMatchId } = useAppContext();
+  const { showToast, currentUser, accentColor, permissions, setActivePermissionRequest, matches } = useAppContext();
+  const { setActiveOverlay, setActiveTab, setActiveMatchId } = useUIStore();
   const [isStarting, setIsStarting] = useState(false);
   const [isLive, setIsLive] = useState(false);
   const [title, setTitle] = useState('');
@@ -149,7 +151,7 @@ export const LiveStreamOverlay: React.FC = () => {
                   key={m.id} 
                   className="flex items-center gap-3 text-[10px] font-bold text-white transition-colors group cursor-pointer"
                   onClick={() => {
-                    setActiveTab(5);
+                    setActiveTab('matches');
                     setActiveMatchId(m.id);
                     setActiveOverlay('none');
                   }}

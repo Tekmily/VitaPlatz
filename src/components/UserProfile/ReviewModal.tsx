@@ -44,16 +44,20 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ targetUserId, targetUs
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[300] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
-    >
+    <div className="fixed inset-0 z-[300] bg-black/60 backdrop-blur-sm overflow-x-hidden overflow-y-auto px-4 flex flex-col items-center">
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        className="fixed inset-0 -z-10"
+        onClick={onClose}
+      />
+      <div className="flex-1 min-h-[2rem]" />
+      
       <motion.div
         initial={{ scale: 0.9, opacity: 0, y: 20 }}
         animate={{ scale: 1, opacity: 1, y: 0 }}
-        className="w-full max-w-md bg-bg-sidebar border border-white/10 rounded-3xl shadow-2xl overflow-hidden"
+        className="w-full max-w-md bg-bg-sidebar border border-white/10 rounded-3xl shadow-2xl overflow-hidden relative z-10 shrink-0"
       >
         <div className="p-6 border-b border-white/5 flex items-center justify-between bg-white/5">
           <div className="flex items-center gap-3">
@@ -145,6 +149,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ targetUserId, targetUs
           </Button>
         </div>
       </motion.div>
-    </motion.div>
+      <div className="flex-1 min-h-[2rem]" />
+    </div>
   );
 };

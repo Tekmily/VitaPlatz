@@ -49,8 +49,8 @@ import { User } from '@/types';
  * Scroll animasyonları state update yerine 'useMotionValue' kullanılarak performanslı hale getirilmiştir.
  */
 export const Reels: React.FC = () => {
-  const { showToast, currentUser, posts, likePost, setActiveSheet, setActivePostId, startReelId, setStartReelId, setActiveOverlay, updatePresence, users } = useAppContext();
-  const { setActiveTab } = useUIStore();
+  const { showToast, currentUser, posts, likePost, updatePresence, users } = useAppContext();
+  const { setActiveSheet, setActivePostId, startReelId, setStartReelId, setActiveOverlay, setActiveTab } = useUIStore();
   const [activeIndex, setActiveIndex] = useState(0);
   const [page, setPage] = useState(1);
   const listRef = useRef<any>(null);
@@ -150,8 +150,13 @@ export const Reels: React.FC = () => {
     const user = (users?.find((u: any) => u.id === reel?.authorId) || users?.[0] || { id: 'unknown', name: 'User', avatar: '', username: 'user', isVerified: false }) as User;
     const isLiked = reel?.likedBy?.includes(currentUser?.id);
     const [isFollowed, setIsFollowed] = useState(false);
+    const [isExpanded, setIsExpanded] = useState(false);
 
     if (!reel) return null;
+
+    // Helper to extract hashtags
+    const hashtags = (reel.content || '').match(/#\w+/g) || [];
+    const description = (reel.content || '').replace(/#\w+/g, '').trim();
 
     return (
       <motion.div 
@@ -167,7 +172,7 @@ export const Reels: React.FC = () => {
       >
         <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-transparent to-black/40 z-20 pointer-events-none" />
         
-        {/* Video Background - Only render if media exists */}
+        {/* Video Background */}
         {reel.media ? (
           <ReelsPlayer 
             url={reel.media || ''} 
@@ -184,26 +189,17 @@ export const Reels: React.FC = () => {
           </div>
         )}
 
-        {/* Double Click Like Area */}
-        <div 
-          className="absolute inset-0 z-30"
-          onDoubleClick={() => {
-            if (!isLiked) likePost(reel.id);
-            showToast("Beğenildi! ❤️");
-          }}
-        />
-        
         {/* Interaction Layer */}
         <motion.div 
           style={{ opacity: interactionOpacity }}
           className="absolute inset-0 z-[100] select-none pointer-events-none"
         >
           {/* Right Sidebar */}
-          <div className="absolute right-4 bottom-28 flex flex-col gap-6 pointer-events-auto">
-            {/* Profile */}
+          <div className="absolute right-3 bottom-32 flex flex-col gap-5 pointer-events-auto z-[150]">
+            {/* User Profile + Follow */}
             <div className="flex flex-col items-center mb-2">
               <div 
-                className="relative cursor-pointer ring-2 ring-white rounded-full transition-transform active:scale-95 group"
+                className="relative cursor-pointer ring-2 ring-white/50 rounded-full transition-transform active:scale-95 group"
                 onClick={(e) => { e.stopPropagation(); setActiveOverlay('profile'); setActivePostId(user.id); }}
               >
                 <Avatar src={user.avatar} size="md" className="border border-black group-hover:border-lime-primary transition-colors" />
@@ -214,117 +210,78 @@ export const Reels: React.FC = () => {
                       setIsFollowed(true);
                       showToast(`${user.username} takip edildi!`);
                     }}
-                    className="absolute -bottom-2 left-1/2 -track-x-1/2 -translate-x-1/2 w-5 h-5 bg-lime-primary rounded-full flex items-center justify-center text-black shadow-xl"
+                    className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-6 h-6 bg-lime-primary rounded-full flex items-center justify-center text-black shadow-xl ring-2 ring-black"
                   >
-                    <Plus size={14} strokeWidth={3} />
+                    <Plus size={16} strokeWidth={3} />
                   </button>
                 )}
               </div>
             </div>
 
-            {/* Like */}
-            <div className="flex flex-col items-center gap-1">
-              <button 
-                onClick={(e) => { e.stopPropagation(); likePost(reel.id); }}
-                className={cn(
-                  "w-14 h-14 rounded-full flex items-center justify-center transition-all bg-black/60 backdrop-blur-2xl border-2 border-white/30 shadow-2xl active:scale-90",
-                  isLiked ? "text-red-500 scale-110 border-red-500/50" : "text-white hover:border-white/60"
-                )}
-              >
-                <Heart size={32} fill={isLiked ? "currentColor" : "none"} strokeWidth={3} />
-              </button>
-              <span className="text-[12px] font-black text-white drop-shadow-[0_2px_8px_rgba(0,0,0,1)] uppercase tracking-tighter">
-                {formatNumber(reel.likes)}
-              </span>
-            </div>
-            
-            {/* Comments */}
-            <div className="flex flex-col items-center gap-1">
-              <button 
-                onClick={(e) => { e.stopPropagation(); setActivePostId(reel.id); setActiveSheet('comments'); }}
-                className="w-14 h-14 rounded-full bg-black/60 backdrop-blur-2xl border-2 border-white/30 flex items-center justify-center text-white hover:bg-white/20 transition-all active:scale-90 shadow-2xl"
-              >
-                <MessageCircle size={32} strokeWidth={2.5} />
-              </button>
-              <span className="text-[12px] font-black text-white drop-shadow-[0_2px_8px_rgba(0,0,0,1)] uppercase tracking-tighter">
-                {formatNumber(reel.comments)}
-              </span>
-            </div>
+            {/* Interactions */}
+            <div className="flex flex-col items-center gap-4">
+              {/* Like */}
+              <div className="flex flex-col items-center gap-1">
+                <button 
+                  onClick={(e) => { e.stopPropagation(); likePost(reel.id); }}
+                  className={cn(
+                    "w-12 h-12 rounded-full flex items-center justify-center transition-all bg-black/40 backdrop-blur-md border border-white/20 active:scale-90",
+                    isLiked ? "text-red-500 border-red-500/50" : "text-white hover:bg-white/20 hover:border-white/40"
+                  )}
+                >
+                  <Heart size={28} fill={isLiked ? "currentColor" : "none"} />
+                </button>
+                <span className="text-[11px] font-bold text-white uppercase drop-shadow-md">{formatNumber(reel.likes)}</span>
+              </div>
+              
+              {/* Comments */}
+              <div className="flex flex-col items-center gap-1">
+                <button 
+                  onClick={(e) => { e.stopPropagation(); setActivePostId(reel.id); setActiveSheet('comments'); }}
+                  className="w-12 h-12 rounded-full bg-black/40 backdrop-blur-md border border-white/20 flex items-center justify-center text-white hover:bg-white/20 hover:border-white/40 active:scale-90"
+                >
+                  <MessageCircle size={28} />
+                </button>
+                <span className="text-[11px] font-bold text-white uppercase drop-shadow-md">{formatNumber(reel.comments)}</span>
+              </div>
 
-            {/* Share */}
-            <div className="flex flex-col items-center gap-1">
-              <button 
-                onClick={(e) => { e.stopPropagation(); setActivePostId(reel.id); setActiveSheet('share'); }}
-                className="w-14 h-14 rounded-full bg-black/60 backdrop-blur-2xl border-2 border-white/30 flex items-center justify-center text-white hover:bg-white/20 transition-all active:scale-90 shadow-2xl"
-              >
-                <Share2 size={30} strokeWidth={2.5} />
-              </button>
-              <span className="text-[12px] font-black text-white drop-shadow-[0_2px_8px_rgba(0,0,0,1)] uppercase tracking-tighter">Paylaş</span>
-            </div>
-
-            {/* Awards */}
-            <div className="flex flex-col items-center gap-1">
-              <button 
-                onClick={(e) => { e.stopPropagation(); setActivePostId(reel.id); setActiveSheet('gift'); }}
-                className="w-12 h-12 rounded-full bg-black/40 backdrop-blur-xl border border-white/20 flex items-center justify-center text-white hover:text-yellow-400 transition-all active:scale-90 shadow-xl"
-              >
-                <Gift size={26} strokeWidth={2} />
-              </button>
-              <span className="text-[11px] font-black text-white drop-shadow-[0_2px_4px_rgba(0,0,0,1)] uppercase tracking-tighter">Hediye</span>
-            </div>
-
-            {/* Music */}
-            <div className="mt-2 group cursor-pointer">
-              <div className="w-12 h-12 rounded-full bg-black/80 border-4 border-white/20 p-1 animate-spin-slow group-hover:border-white/40 transition-colors" style={{ animationDuration: '8s' }}>
-                <div className="w-full h-full rounded-full bg-gradient-to-tr from-lime-primary/40 to-black overflow-hidden flex items-center justify-center">
-                  <Music size={16} className="text-white/60" />
-                </div>
+              {/* Share */}
+              <div className="flex flex-col items-center gap-1">
+                <button 
+                  onClick={(e) => { e.stopPropagation(); setActivePostId(reel.id); setActiveSheet('share'); }}
+                  className="w-12 h-12 rounded-full bg-black/40 backdrop-blur-md border border-white/20 flex items-center justify-center text-white hover:bg-white/20 hover:border-white/40 active:scale-90"
+                >
+                  <Share2 size={28} />
+                </button>
+                <span className="text-[11px] font-bold text-white uppercase drop-shadow-md">Paylaş</span>
               </div>
             </div>
           </div>
 
-          {/* Bottom Content */}
-          <div className="absolute bottom-10 left-4 right-20 space-y-4 pointer-events-auto">
-            <div className="flex items-center gap-3">
-              <div 
-                className="cursor-pointer flex items-center gap-2 group p-1" 
-                onClick={(e) => { e.stopPropagation(); setActiveOverlay('profile'); setActivePostId(user.id); }}
-              >
-                <span className="text-white font-bold text-lg drop-shadow-[0_2px_4px_rgba(0,0,0,1)] group-hover:underline">
-                  @{user.username}
-                </span>
-                {user.isVerified && <Zap size={16} className="text-lime-primary fill-lime-primary" />}
-              </div>
-              <Button 
-                variant="outline" 
-                size="xs" 
-                onClick={(e) => { 
-                  e.stopPropagation(); 
-                  setIsFollowed(!isFollowed);
-                  if(!isFollowed) showToast("Takip edildi!");
-                }}
-                className={cn(
-                  "h-8 px-5 text-[11px] font-black tracking-widest border-white/50 cut-corner transition-all shadow-xl",
-                  isFollowed ? "bg-white text-black border-white" : "bg-black/60 text-white hover:bg-white hover:text-black"
+          {/* Bottom Left Content */}
+          <div className="absolute bottom-6 left-4 right-20 space-y-3 pointer-events-auto">
+            {/* Description + Hashtags */}
+            <div className="bg-black/20 backdrop-blur-md p-3 rounded-xl border border-white/10">
+              <p className="text-white text-sm leading-relaxed font-medium">
+                <span className="font-bold mr-2">@{user.username}</span>
+                {isExpanded ? description : `${description.slice(0, 60)}${description.length > 60 ? '...' : ''}`}
+                {description.length > 60 && (
+                  <button onClick={() => setIsExpanded(!isExpanded)} className="text-white/70 text-xs ml-1 font-bold">
+                    {isExpanded ? 'daha az' : 'daha fazlası'}
+                  </button>
                 )}
-              >
-                {isFollowed ? "TAKİP EDİLİYOR" : "TAKİP ET"}
-              </Button>
+              </p>
+              <div className="flex flex-wrap gap-2 mt-2">
+                {hashtags.map(t => <span key={t} className="text-lime-primary text-xs font-bold">{t}</span>)}
+              </div>
             </div>
             
-            <div className="max-w-[90%] bg-black/20 backdrop-blur-sm p-4 rounded-2xl border border-white/5 shadow-2xl">
-              <p className="text-white text-sm line-clamp-2 leading-relaxed drop-shadow-sm font-semibold">
-                {reel.content}
-              </p>
-              
-              <div className="flex items-center gap-2 text-white/90 text-[10px] mt-4 font-bold tracking-widest uppercase opacity-80">
-                <Music size={12} />
-                <div className="flex overflow-hidden w-40">
-                  <p className="animate-marquee whitespace-nowrap">
-                    Orijinal Ses - {user.name} • Professional Member
-                  </p>
-                </div>
+            {/* Music */}
+            <div className="flex items-center gap-2 bg-black/30 backdrop-blur-md p-2 rounded-full border border-white/10 w-fit max-w-[80%]">
+              <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-lime-primary to-blue-500 animate-spin-slow flex items-center justify-center shrink-0">
+                 <Music size={14} className="text-white" />
               </div>
+              <p className="text-white text-xs font-bold truncate">Orijinal Ses - {user.username}</p>
             </div>
           </div>
         </motion.div>

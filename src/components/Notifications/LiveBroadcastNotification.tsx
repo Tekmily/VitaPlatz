@@ -3,9 +3,11 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Radio, X, ExternalLink, Users } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Avatar, Button } from '../ui/UI';
+import { useUIStore } from '@/store/useUIStore';
 
 export const LiveBroadcastNotification: React.FC = () => {
-  const { setActiveTab, users, accentColor, currentUser } = useAppContext();
+  const { users, accentColor, currentUser } = useAppContext();
+  const { setActiveTab, setActiveLiveStreamUserId } = useUIStore();
   const [liveStream, setLiveStream] = useState<any>(null);
   const [visible, setVisible] = useState(false);
 
@@ -92,7 +94,8 @@ export const LiveBroadcastNotification: React.FC = () => {
                   size="xs" 
                   className="bg-lime-primary text-black font-black italic text-[9px] uppercase tracking-tighter"
                   onClick={() => {
-                    setActiveTab(1); // Go to Live tab
+                    setActiveLiveStreamUserId(liveStream.user.id);
+                    setActiveTab('live'); // Go to Live tab
                     setVisible(false);
                   }}
                 >

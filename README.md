@@ -34,7 +34,6 @@ The project is built with a production-grade Java stack:
 - **Media Optimization:** Added `loading="lazy"` to high-count image render sequences (e.g., `MediaRenderer`). Configured IntersectionObservers for automated `play/pause` video states based strictly on viewport bounds, reducing background CPU overhead.
 - **Map View Architecture:** Replaced synchronous, thread-blocking Leaflet instances in `Courts.tsx` with a lazy-suspended `CourtsMap` component. Used `MarkerClusterGroup` to offload deep DOM tree creations for mass map pins during zoom operations.
 - **Virtualization:** `react-window` and `react-virtualized-auto-sizer` integrations in `Reels` were configured for strict list virtualisation, circumventing huge DOM growths up to 100+ scroll items.
-- *Refer to [TODO_PERFORMANCE.md](TODO_PERFORMANCE.md) for full audit reports and upcoming items.*
 
 ### 1. Navigation System Fix
 - **Menü -> Route -> Component Eşleşmesi:** Ana Navigation menüsündeki tüm ID'ler (Feed, Explore, Reels, Courts vb.) `App.tsx` içindeki `<motion.div>` tab gridi ile sorunsuz şekilde manuel eşleştirildi. Hatalı menü itemları kaydırılarak uygun indekslere alındı (Örn: `Matches` 4 yerine 5).

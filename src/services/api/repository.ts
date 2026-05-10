@@ -1,6 +1,7 @@
 // © Yusuf Tekmil - All Rights Reserved
 import { ApiAdapter } from './adapter';
 import axios from 'axios';
+import { COURTS, USERS, POSTS, MATCHS, TOURNAMENTS, CHATS } from '@/constants/appData';
 
 /**
  * REPOSITORY LAYER - SQL BACKEND INTEGRATION
@@ -8,6 +9,8 @@ import axios from 'axios';
  */
 
 const API_BASE = '/api/v1';
+
+let courtsCache: any = null;
 
 export const DataRepository = {
   
@@ -49,10 +52,10 @@ export const DataRepository = {
       if (response.data && response.data.content) {
         return response.data.content.map((p: any) => ApiAdapter.adaptPost(p));
       }
-      return [];
+      return POSTS;
     } catch (err) {
       console.error("Feed API Error:", err);
-      return [];
+      return POSTS;
     }
   },
 
@@ -72,30 +75,35 @@ export const DataRepository = {
       if (response.data) {
         return response.data.map((u: any) => ApiAdapter.adaptUser(u));
       }
-      return [];
+      return USERS;
     } catch (err) {
       console.error("Users API Error:", err);
-      return [];
+      return USERS;
     }
   },
 
   getCourts: async () => {
+    if (courtsCache) return courtsCache;
     try {
       const response = await axios.get(`${API_BASE}/courts`);
-      return response.data.map((c: any) => ApiAdapter.adaptCourt(c));
+      const courts = response.data.map((c: any) => ApiAdapter.adaptCourt(c));
+      const result = courts.length > 0 ? courts : COURTS;
+      courtsCache = result;
+      return result;
     } catch (err) {
       console.error("Courts API Error:", err);
-      return [];
+      return COURTS;
     }
   },
 
   getMatches: async () => {
     try {
       const response = await axios.get(`${API_BASE}/matches`);
-      return response.data.map((match: any) => ApiAdapter.adaptMatch(match));
+      const matches = response.data.map((match: any) => ApiAdapter.adaptMatch(match));
+      return matches.length > 0 ? matches : MATCHS;
     } catch (err) {
       console.error("Matches API Error:", err);
-      return [];
+      return MATCHS;
     }
   },
 
@@ -129,9 +137,9 @@ export const DataRepository = {
   getChats: async (userId: string) => {
     try {
       const response = await axios.get(`${API_BASE}/chats/${userId}`);
-      return response.data;
+      return response.data.length > 0 ? response.data : CHATS;
     } catch (err) {
-      return [];
+      return CHATS;
     }
   },
 
@@ -150,6 +158,21 @@ export const DataRepository = {
       return response.data;
     } catch (err) {
       return { success: false };
+    }
+  },
+
+  getSocialState: async (userId: string) => {
+    try {
+      const response = await axios.get(`${API_BASE}/social/state/${userId}`);
+      return response.data;
+    } catch (err) {
+      return {
+        following: [],
+        followedClubs: [],
+        followedTournaments: [],
+        followedCourts: [],
+        clubMemberships: []
+      };
     }
   },
 
@@ -175,7 +198,7 @@ export const DataRepository = {
   getBookings: async (userId: string) => {
     try {
       const response = await axios.get(`${API_BASE}/bookings/user/${userId}`);
-      return response.data;
+      return Array.isArray(response.data) ? response.data : [];
     } catch (err) {
       console.error("Get Bookings Error:", err);
       return [];
@@ -185,7 +208,7 @@ export const DataRepository = {
   getAllBookings: async () => {
     try {
       const response = await axios.get(`${API_BASE}/bookings`);
-      return response.data;
+      return Array.isArray(response.data) ? response.data : [];
     } catch (err) {
       console.error("GetAll Bookings Error:", err);
       return [];
@@ -210,6 +233,45 @@ export const DataRepository = {
       return null;
     } catch (err) {
       console.error("Like Error:", err);
+      return null;
+    }
+  },
+
+  savePost: async (postId: string, userId: string) => {
+    try {
+      const response = await axios.post(`${API_BASE}/posts/${postId}/save`, { userId });
+      if (response.data) {
+        return ApiAdapter.adaptPost(response.data);
+      }
+      return null;
+    } catch (err) {
+      console.error("Save Error:", err);
+      return null;
+    }
+  },
+
+  repostPost: async (postId: string, userId: string) => {
+    try {
+      const response = await axios.post(`${API_BASE}/posts/${postId}/repost`, { userId });
+      if (response.data) {
+        return ApiAdapter.adaptPost(response.data);
+      }
+      return null;
+    } catch (err) {
+      console.error("Repost Error:", err);
+      return null;
+    }
+  },
+
+  sharePostToStory: async (postId: string, userId: string) => {
+    try {
+      const response = await axios.post(`${API_BASE}/posts/${postId}/share-story`, { userId });
+      if (response.data) {
+        return ApiAdapter.adaptPost(response.data);
+      }
+      return null;
+    } catch (err) {
+      console.error("Share Story Error:", err);
       return null;
     }
   },
@@ -245,6 +307,18 @@ export const DataRepository = {
         return response.data;
       } catch (err: any) {
         throw new Error(err.response?.data?.error || "Kullanıcı adı kontrol edilemedi.");
+      }
+    },
+
+    oauthConnect: async (provider: string, code: string) => {
+      try {
+        const response = await axios.post(`${API_BASE}/auth/oauth-callback`, { provider, code });
+        return {
+          token: response.data.token,
+          user: ApiAdapter.adaptUser(response.data.user)
+        };
+      } catch (err: any) {
+        throw new Error(err.response?.data?.error || "OAuth girişi başarısız oldu.");
       }
     },
 
