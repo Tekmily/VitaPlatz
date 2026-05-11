@@ -30,3 +30,11 @@ CREATE INDEX IF NOT EXISTS idx_notifications_user_id_unread ON notifications(use
 -- Matches and Tournaments
 CREATE INDEX IF NOT EXISTS idx_matches_organizer_id ON matches(organizer_id);
 CREATE INDEX IF NOT EXISTS idx_tournaments_status ON tournaments(status);
+
+-- Trainers and Lessons
+CREATE INDEX IF NOT EXISTS idx_trainers_user_id ON trainers(user_id);
+CREATE INDEX IF NOT EXISTS idx_lessons_trainer_id ON lessons(trainer_id);
+CREATE INDEX IF NOT EXISTS idx_lessons_student_id ON lessons(student_id);
+CREATE INDEX IF NOT EXISTS idx_lessons_court_id ON lessons(court_id);
+CREATE INDEX IF NOT EXISTS idx_lessons_start_time ON lessons(start_time);
+CREATE INDEX IF NOT EXISTS idx_lessons_status ON lessons(status);

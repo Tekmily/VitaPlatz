@@ -70,6 +70,7 @@ export const DataRepository = {
   },
 
   getUsers: async () => {
+    console.log("DataRepository.getUsers called, DataRepository:", DataRepository);
     try {
       const response = await axios.get(`${API_BASE}/users`);
       if (response.data) {

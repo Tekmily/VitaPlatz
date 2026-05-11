@@ -1,0 +1,118 @@
+  const info = db.prepare(`PRAGMA table_info(${table})`).all() as any[];
+        db.prepare(`ALTER TABLE ${table} ADD COLUMN ${column} ${column === 'streak' || column.startsWith('is') || column === 'views' ? 'INTEGER DEFAULT 0' : 'TEXT'}`).run();
+const stmt = db.prepare('SELECT count(*) as count FROM users');
+    const insertUser = db.prepare(`
+    const insertPost = db.prepare(`
+    const insertClub = db.prepare(`
+    const insertCourt = db.prepare(`
+    const insertMatch = db.prepare(`
+    const insertTournament = db.prepare(`
+        db.prepare('INSERT OR IGNORE INTO posts (id, authorId, content, mediaType) VALUES (?, ?, ?, ?)').run(`p_seed_${i}`, USERS[0].id, `Seed post ${i}`, 'image');
+        db.prepare('INSERT OR IGNORE INTO post_comments (id, post_id, user_id, content) VALUES (?, ?, ?, ?)').run(`c_seed_${i}`, `p_seed_0`, USERS[0].id, `Seed comment ${i}`);
+        db.prepare('INSERT OR IGNORE INTO transactions (id, user_id, amount, description, type) VALUES (?, ?, ?, ?, ?)').run(`tx_seed_${i}`, USERS[0].id, -10 * i, `Test transaction`, 'purchase');
+        db.prepare('INSERT OR IGNORE INTO trainers (id, user_id, experience_years, hourly_rate, specialties) VALUES (?, ?, ?, ?, ?)').run(`tr_seed_${i}`, USERS[0].id, 5, 50, '["Tennis"]');
+        db.prepare('INSERT OR IGNORE INTO lessons (id, trainer_id, student_id, court_id, start_time, end_time, price, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(`l_seed_${i}`, `tr_seed_0`, USERS[0].id, 'c1', '2026-05-09 10:00:00', '2026-05-09 11:00:00', 50, 'PENDING');
+    const posts = db.prepare('SELECT * FROM posts ORDER BY timestamp DESC LIMIT 50').all() as any[];
+      const likedBy = db.prepare('SELECT userId FROM liked_posts WHERE postId = ?').all(p.id) as { userId: string }[];
+      const savedBy = db.prepare('SELECT userId FROM saved_posts WHERE postId = ?').all(p.id) as { userId: string }[];
+      const repostedBy = db.prepare('SELECT userId FROM reposted_posts WHERE postId = ?').all(p.id) as { userId: string }[];
+      const storySharedBy = db.prepare('SELECT userId FROM story_shared_posts WHERE postId = ?').all(p.id) as { userId: string }[];
+    const comments = db.prepare('SELECT * FROM post_comments WHERE post_id = ? ORDER BY created_at ASC').all(req.params.postId);
+    db.prepare('INSERT INTO post_comments (id, post_id, user_id, content) VALUES (?, ?, ?, ?)').run(id, postId, userId, content);
+    db.prepare('UPDATE posts SET comments = comments + 1 WHERE id = ?').run(postId);
+    const comment = db.prepare('SELECT * FROM post_comments WHERE id = ?').get(id);
+    db.prepare('INSERT INTO posts (id, authorId, content, media, mediaType, timestamp) VALUES (?, ?, ?, ?, ?, ?)')
+    const newPost = db.prepare('SELECT * FROM posts WHERE id = ?').get(id) as any;
+      const existing = db.prepare('SELECT 1 FROM liked_posts WHERE userId = ? AND postId = ?').get(userId, postId);
+        db.prepare('DELETE FROM liked_posts WHERE userId = ? AND postId = ?').run(userId, postId);
+        db.prepare('UPDATE posts SET likes = MAX(0, likes - 1) WHERE id = ?').run(postId);
+        db.prepare('INSERT INTO liked_posts (userId, postId) VALUES (?, ?)').run(userId, postId);
+        db.prepare('UPDATE posts SET likes = likes + 1 WHERE id = ?').run(postId);
+      const post = db.prepare('SELECT * FROM posts WHERE id = ?').get(postId) as any;
+        const likedBy = db.prepare('SELECT userId FROM liked_posts WHERE postId = ?').all(postId) as { userId: string }[];
+        const savedBy = db.prepare('SELECT userId FROM saved_posts WHERE postId = ?').all(postId) as { userId: string }[];
+        const repostedBy = db.prepare('SELECT userId FROM reposted_posts WHERE postId = ?').all(postId) as { userId: string }[];
+        const storySharedBy = db.prepare('SELECT userId FROM story_shared_posts WHERE postId = ?').all(postId) as { userId: string }[];
+      const existing = db.prepare('SELECT 1 FROM saved_posts WHERE userId = ? AND postId = ?').get(userId, postId);
+        db.prepare('DELETE FROM saved_posts WHERE userId = ? AND postId = ?').run(userId, postId);
+        db.prepare('UPDATE posts SET saves = MAX(0, saves - 1) WHERE id = ?').run(postId);
+        db.prepare('INSERT INTO saved_posts (userId, postId) VALUES (?, ?)').run(userId, postId);
+        db.prepare('UPDATE posts SET saves = saves + 1 WHERE id = ?').run(postId);
+      const post = db.prepare('SELECT * FROM posts WHERE id = ?').get(postId) as any;
+        const likedBy = db.prepare('SELECT userId FROM liked_posts WHERE postId = ?').all(postId) as { userId: string }[];
+        const savedBy = db.prepare('SELECT userId FROM saved_posts WHERE postId = ?').all(postId) as { userId: string }[];
+        const repostedBy = db.prepare('SELECT userId FROM reposted_posts WHERE postId = ?').all(postId) as { userId: string }[];
+        const storySharedBy = db.prepare('SELECT userId FROM story_shared_posts WHERE postId = ?').all(postId) as { userId: string }[];
+      const existing = db.prepare('SELECT 1 FROM reposted_posts WHERE userId = ? AND postId = ?').get(userId, postId);
+        db.prepare('DELETE FROM reposted_posts WHERE userId = ? AND postId = ?').run(userId, postId);
+        db.prepare('UPDATE posts SET shares = MAX(0, shares - 1) WHERE id = ?').run(postId);
+        db.prepare('INSERT INTO reposted_posts (userId, postId) VALUES (?, ?)').run(userId, postId);
+        db.prepare('UPDATE posts SET shares = shares + 1 WHERE id = ?').run(postId);
+      const post = db.prepare('SELECT * FROM posts WHERE id = ?').get(postId) as any;
+        const likedBy = db.prepare('SELECT userId FROM liked_posts WHERE postId = ?').all(postId) as { userId: string }[];
+        const savedBy = db.prepare('SELECT userId FROM saved_posts WHERE postId = ?').all(postId) as { userId: string }[];
+        const repostedBy = db.prepare('SELECT userId FROM reposted_posts WHERE postId = ?').all(postId) as { userId: string }[];
+        const storySharedBy = db.prepare('SELECT userId FROM story_shared_posts WHERE postId = ?').all(postId) as { userId: string }[];
+      const existing = db.prepare('SELECT 1 FROM story_shared_posts WHERE userId = ? AND postId = ?').get(userId, postId);
+        db.prepare('DELETE FROM story_shared_posts WHERE userId = ? AND postId = ?').run(userId, postId);
+        db.prepare('UPDATE posts SET story_shares = MAX(0, story_shares - 1) WHERE id = ?').run(postId);
+        db.prepare('INSERT INTO story_shared_posts (userId, postId) VALUES (?, ?)').run(userId, postId);
+        db.prepare('UPDATE posts SET story_shares = story_shares + 1 WHERE id = ?').run(postId);
+      const post = db.prepare('SELECT * FROM posts WHERE id = ?').get(postId) as any;
+        const likedBy = db.prepare('SELECT userId FROM liked_posts WHERE postId = ?').all(postId) as { userId: string }[];
+        const savedBy = db.prepare('SELECT userId FROM saved_posts WHERE postId = ?').all(postId) as { userId: string }[];
+        const repostedBy = db.prepare('SELECT userId FROM reposted_posts WHERE postId = ?').all(postId) as { userId: string }[];
+        const storySharedBy = db.prepare('SELECT userId FROM story_shared_posts WHERE postId = ?').all(postId) as { userId: string }[];
+    const users = db.prepare('SELECT * FROM users').all();
+    const user = db.prepare('SELECT * FROM users WHERE id = ?').get(req.params.id) as any;
+    const user = db.prepare('SELECT * FROM users WHERE email = ? OR username = ?').get(identifier, identifier) as any;
+    if (db.prepare('SELECT id FROM users WHERE email = ?').get(email)) return res.status(400).json({ error: "E-posta kullanımda." });
+    db.prepare(`
+    const user = db.prepare('SELECT * FROM users WHERE id = ?').get(id) as any;
+    const user = db.prepare('SELECT id FROM users WHERE username = ?').get(username);
+    let user = db.prepare('SELECT * FROM users WHERE email = ?').get(simulatedEmail) as any;
+      db.prepare(`
+      user = db.prepare('SELECT * FROM users WHERE id = ?').get(id) as any;
+    const user = db.prepare('SELECT id FROM users WHERE email = ? OR username = ?').get(identifier, identifier);
+    const following = db.prepare('SELECT followingId FROM follows WHERE followerId = ?').all(userId) as any[];
+    const followedClubs = db.prepare('SELECT clubId FROM follow_clubs WHERE userId = ?').all(userId) as any[];
+    const followedTournaments = db.prepare('SELECT tournamentId FROM follow_tournaments WHERE userId = ?').all(userId) as any[];
+    const followedCourts = db.prepare('SELECT courtId FROM follow_courts WHERE userId = ?').all(userId) as any[];
+    const clubMemberships = db.prepare('SELECT clubId, status FROM club_members WHERE userId = ?').all(userId) as any[];
+      savedPosts: db.prepare('SELECT postId FROM saved_posts WHERE userId = ?').all(userId).map((s: any) => s.postId)
+          db.prepare('INSERT OR IGNORE INTO follows (followerId, followingId) VALUES (?, ?)').run(followerId, followingId);
+          db.prepare('DELETE FROM follows WHERE followerId = ? AND followingId = ?').run(followerId, followingId);
+          db.prepare('INSERT OR IGNORE INTO follow_clubs (userId, clubId) VALUES (?, ?)').run(userId, clubId);
+          db.prepare('DELETE FROM follow_clubs WHERE userId = ? AND clubId = ?').run(userId, clubId);
+          db.prepare('INSERT OR IGNORE INTO follow_tournaments (userId, tournamentId) VALUES (?, ?)').run(userId, tournamentId);
+          db.prepare('DELETE FROM follow_tournaments WHERE userId = ? AND tournamentId = ?').run(userId, tournamentId);
+          db.prepare('INSERT OR IGNORE INTO follow_courts (userId, courtId) VALUES (?, ?)').run(userId, courtId);
+          db.prepare('DELETE FROM follow_courts WHERE userId = ? AND courtId = ?').run(userId, courtId);
+          db.prepare('INSERT OR REPLACE INTO club_members (userId, clubId, status) VALUES (?, ?, ?)').run(userId, clubId, 'pending');
+          db.prepare('DELETE FROM club_members WHERE userId = ? AND clubId = ?').run(userId, clubId);
+    db.prepare(`UPDATE users SET ${setClause} WHERE id = ?`).run(...values, id);
+    const user = db.prepare('SELECT * FROM users WHERE id = ?').get(id) as any;
+    const chats = db.prepare('SELECT * FROM chats WHERE archived = 0').all() as any[];
+      const messages = db.prepare('SELECT * FROM messages WHERE chatId = ? ORDER BY timestamp DESC LIMIT 50').all(c.id) as any[];
+      const otherUser = db.prepare('SELECT name, avatar FROM users WHERE id = ?').get(otherUserId) as any;
+    db.prepare('UPDATE chats SET archived = 1 WHERE id = ?').run(req.params.id);
+    db.prepare('DELETE FROM messages WHERE chatId = ?').run(req.params.id);
+    db.prepare('DELETE FROM chats WHERE id = ?').run(req.params.id);
+    db.prepare('INSERT INTO chats (id, users) VALUES (?, ?)').run(id, JSON.stringify(users));
+    const newChat = db.prepare('SELECT * FROM chats WHERE id = ?').get(id);
+    db.prepare('INSERT INTO messages (id, chatId, senderId, text, timestamp) VALUES (?, ?, ?, ?, ?)')
+    const chat = db.prepare('SELECT * FROM chats WHERE id = ?').get(chatId) as any;
+    const bookings = db.prepare('SELECT * FROM bookings ORDER BY createdAt DESC').all();
+    const bookings = db.prepare('SELECT * FROM bookings WHERE userId = ? ORDER BY createdAt DESC').all(req.params.userId);
+    db.prepare('INSERT INTO bookings (id, userId, courtId, bookingData, status) VALUES (?, ?, ?, ?, ?)')
+    const lessons = db.prepare('SELECT * FROM lessons').all();
+    db.prepare('INSERT INTO lessons (id, trainer_id, student_id, court_id, start_time, end_time, price, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(id, trainerId, studentId, courtId, startTime, endTime, price, 'PENDING');
+    const trainers = db.prepare('SELECT * FROM trainers').all();
+    db.prepare('INSERT INTO trainers (id, user_id, experience_years, hourly_rate, specialties) VALUES (?, ?, ?, ?, ?)').run(id, userId, experienceYears, hourlyRate, JSON.stringify(specialties));
+    const txs = db.prepare('SELECT * FROM transactions WHERE user_id = ?').all(req.params.userId);
+    const notes = db.prepare('SELECT * FROM notifications WHERE userId = ? ORDER BY createdAt DESC').all(req.params.userId);
+    db.prepare('UPDATE notifications SET isRead = 1 WHERE id = ?').run(req.params.id);
+    const courts = db.prepare('SELECT * FROM courts').all();
+    const clubs = db.prepare('SELECT * FROM clubs').all();
+    const matches = db.prepare('SELECT * FROM matches').all() as any[];
+    const tournaments = db.prepare('SELECT * FROM tournaments').all();

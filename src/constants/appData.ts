@@ -168,7 +168,28 @@ export const USERS: User[] = [
       reviewCount: 8,
       averageRating: 4.2
     }
-  }
+  },
+  ...Array.from({ length: 25 }).map((_, i) => ({
+    id: `mock-user-${i}`,
+    name: `Test User ${i}`,
+    username: `testuser_${i}`,
+    email: `test${i}@vitaplatz.com`,
+    phoneNumber: `+9050000000${i.toString().padStart(2, '0')}`,
+    avatar: `https://i.pravatar.cc/150?u=mock-user-${i}`,
+    location: 'Istanbul, TR',
+    branch: 'Football',
+    level: 'Intermediate',
+    xp: Math.floor(Math.random() * 5000),
+    rank: 'GOLD I' as any,
+    streak: Math.floor(Math.random() * 20),
+    followers: [],
+    following: [],
+    bio: `Random mock user bio ${i}`,
+    VtCoinBalance: Math.floor(Math.random() * 1000),
+    role: 'user' as any,
+    isVerified: i % 5 === 0,
+    hasStory: i % 3 === 0
+  })) as User[]
 ];
 
 export const POSTS: Post[] = [
@@ -210,7 +231,7 @@ export const POSTS: Post[] = [
   },
   ...Array.from({ length: 25 }).map((_, i) => ({
     id: `mock-post-${i}`,
-    authorId: (i % 3 + 1).toString(),
+    authorId: `mock-user-${i}`,
     type: i % 4 === 0 ? 'reel' as any : 'post' as any,
     visibility: 'public' as any,
     content: `Bugün yeni bir rekor kırdım! Spor tutkusu asla bitmez. ${i} #sports #vitaPlatz #antrenman`,

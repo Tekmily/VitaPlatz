@@ -625,7 +625,7 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({
   const getPositionStatus = (
     pos: string,
   ): "available" | "rented" | "pending" | "selected" => {
-    const data = court.positions[pos];
+    const data = court?.positions ? court.positions[pos] : null;
     const isRented = data ? !data.available : false;
 
     if (isRented) return "rented";

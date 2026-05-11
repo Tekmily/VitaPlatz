@@ -320,6 +320,7 @@ export const Reels: React.FC = () => {
         const container = e.currentTarget;
         const index = Math.round(container.scrollTop / container.clientHeight);
         setActiveIndex(index);
+        scrollY.set(container.scrollTop);
         if (index >= reelsToShow.length - 2 && reelsToShow.length < reels.length) {
           setPage(p => p + 1);
         }
@@ -375,6 +376,8 @@ export const Reels: React.FC = () => {
               setActivePostId={setActivePostId}
               setActiveOverlay={setActiveOverlay}
               showToast={showToast}
+              scrollY={springScrollY}
+              height={typeof window !== 'undefined' ? window.innerHeight : 800}
             />
         </div>
       ))}

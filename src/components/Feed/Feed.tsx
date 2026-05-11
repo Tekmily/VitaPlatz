@@ -736,17 +736,6 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
           </div>
         </div>
         <div className="flex items-center gap-1 relative" ref={menuRef}>
-          {post.authorId === currentUser.id && (
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              className={cn("h-8 w-8 transition-colors", post.isPinned ? "" : "text-text-primary/40 hover:text-accent-primary")}
-              style={post.isPinned ? { color: accentColor } : {}}
-              onClick={() => togglePinPost(post.id)}
-            >
-              {post.isPinned ? <PinOff size={18} /> : <Pin size={18} />}
-            </Button>
-          )}
           <Button 
             variant="ghost" 
             size="icon" 

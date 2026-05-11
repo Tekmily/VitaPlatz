@@ -49,7 +49,7 @@ export async function prioritizeCourts(courts: Court[], user: User | null, userL
     });
 
     // Check cache
-    const cached = cache.get(cacheKey);
+    const cached = cache ? cache.get(cacheKey) : undefined;
     if (cached && (Date.now() - cached.timestamp < CACHE_TTL)) {
         return cached.result.map(id => courts.find(c => c.id === id)).filter(Boolean) as Court[];
     }

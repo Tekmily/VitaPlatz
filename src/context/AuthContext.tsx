@@ -34,10 +34,14 @@ const GUEST_USER: User = {
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [authTrigger, setAuthTrigger] = useState(0);
   const [currentUser, setCurrentUser] = useState<User>(() => {
+    if (typeof window === 'undefined') return GUEST_USER;
     const saved = localStorage.getItem('v_user');
     return saved ? JSON.parse(saved) : GUEST_USER;
   });
-  const [isAuthenticated, setIsAuthenticated] = useState(() => !!localStorage.getItem('v_token'));
+  const [isAuthenticated, setIsAuthenticated] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return !!localStorage.getItem('v_token');
+  });
   const [isAppLoading, setIsAppLoading] = useState(false);
 
   const login = useCallback(async (identifier: string, password?: string) => {

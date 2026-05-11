@@ -32,7 +32,7 @@ export const useFeedStore = create<FeedState>((set, get) => ({
   },
 
   updatePost: (postId, updates) => {
-    const { posts } = get();
+    const { posts } = get() || { posts: [] };
     set({
       posts: posts.map(post => 
         post.id === postId ? { ...post, ...updates } : post

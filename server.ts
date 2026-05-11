@@ -14,6 +14,10 @@ import Database from 'better-sqlite3';
 
 // Initialize Database
 const db = new Database('vitaplatz.db');
+if (!db) {
+  console.error("Critical: Could not initialize database!");
+  process.exit(1);
+}
 
 // Create Tables
 db.exec(`
@@ -302,7 +306,8 @@ for (const [table, columns] of Object.entries(tables)) {
 }
 
 // Pre-populate if empty
-const userCount = db.prepare('SELECT count(*) as count FROM users').get() as { count: number };
+const stmt = db.prepare('SELECT count(*) as count FROM users');
+const userCount = stmt ? (stmt.get() as { count: number }) : { count: 0 };
   if (userCount.count === 0) {
   // Import mock data to seed
   import("./src/constants/appData").then(({ USERS, POSTS, CLUBS, COURTS, MATCHS, TOURNAMENTS }) => {
