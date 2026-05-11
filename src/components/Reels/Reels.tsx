@@ -42,6 +42,7 @@ import { useAppContext } from '@/context/AppContext';
 import { useUIStore } from '@/store/useUIStore';
 import { cn, formatNumber } from '@/lib/utils';
 import { User } from '@/types';
+import { SPORT_ROLES } from '@/constants/roles';
 
 /**
  * PURPOSE:
@@ -50,7 +51,7 @@ import { User } from '@/types';
  */
 export const Reels: React.FC = () => {
   const { showToast, currentUser, posts, likePost, updatePresence, users } = useAppContext();
-  const { setActiveSheet, setActivePostId, startReelId, setStartReelId, setActiveOverlay, setActiveTab } = useUIStore();
+  const { setActiveSheet, setActivePostId, startReelId, setStartReelId, setActiveOverlay, setActiveTab, openProfile } = useUIStore();
   const [activeIndex, setActiveIndex] = useState(0);
   const [page, setPage] = useState(1);
   const listRef = useRef<any>(null);
@@ -118,7 +119,7 @@ export const Reels: React.FC = () => {
   }, [setStartReelId]);
 
   // Virtual Row Renderer components
-  const ReelRow = ({ index, reel, style, activeIndex, currentUser, users, likePost, setActiveSheet, setActivePostId, setActiveOverlay, showToast, scrollY, height }: any) => {
+  const ReelRow = ({ index, reel, style, activeIndex, currentUser, users, likePost, setActiveSheet, setActivePostId, setActiveOverlay, showToast, scrollY, height, openProfile }: any) => {
     const itemPosition = index * height;
 
     // Perspective animations
@@ -200,9 +201,14 @@ export const Reels: React.FC = () => {
             <div className="flex flex-col items-center mb-2">
               <div 
                 className="relative cursor-pointer ring-2 ring-white/50 rounded-full transition-transform active:scale-95 group"
-                onClick={(e) => { e.stopPropagation(); setActiveOverlay('profile'); setActivePostId(user.id); }}
+                onClick={(e) => { e.stopPropagation(); openProfile(user.id); }}
               >
-                <Avatar src={user.avatar} size="md" className="border border-black group-hover:border-lime-primary transition-colors" />
+                <Avatar 
+                  src={user.avatar} 
+                  size="md" 
+                  className="border border-black group-hover:border-lime-primary transition-colors" 
+                  sportEmoji={user.branch ? (SPORT_ROLES[user.branch]?.[0]?.emoji || '🏅') : undefined}
+                />
                 {!isFollowed && (
                   <button 
                     onClick={(e) => {
@@ -378,6 +384,7 @@ export const Reels: React.FC = () => {
               showToast={showToast}
               scrollY={springScrollY}
               height={typeof window !== 'undefined' ? window.innerHeight : 800}
+              openProfile={openProfile}
             />
         </div>
       ))}

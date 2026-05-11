@@ -4,6 +4,7 @@ import { useAppContext } from '@/context/AppContext';
 import { ClubLogo } from '../ui/ClubLogo';
 import { Avatar, Button } from '../ui/UI';
 import { cn } from '@/lib/utils';
+import { SPORT_ROLES } from '@/constants/roles';
 
 interface ProfileFollowingProps {
   user: any;
@@ -94,7 +95,11 @@ export const ProfileFollowing: React.FC<ProfileFollowingProps> = ({ user, accent
             style={{ '--accent-color': accentColor } as any}
             onClick={() => setActiveProfileUserId(u.id)}
           >
-            <Avatar src={u.avatar} size="md" />
+            <Avatar 
+              src={u.avatar} 
+              size="md" 
+              sportEmoji={u.branch ? (SPORT_ROLES[u.branch as keyof typeof SPORT_ROLES]?.[0]?.emoji || '🏅') : undefined}
+            />
             <div className="flex-1">
               <h4 className="font-bold text-white truncate">{u.name}</h4>
               <div className="text-[10px] text-white/40 uppercase font-black tracking-widest">@{u.username}</div>

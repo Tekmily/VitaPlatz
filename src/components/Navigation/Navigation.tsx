@@ -487,11 +487,7 @@ export const BottomNav: React.FC = () => {
         <div className="flex items-center gap-2 border-l border-text-sidebar/20 pl-2">
           <button 
             onClick={() => currentUser && openProfile(currentUser.id)}
-            className={cn(
-              "w-[50px] h-[50px] cut-corner border-2 shrink-0 transition-all flex items-center justify-center overflow-hidden hover:scale-110 active:scale-95",
-              activeProfileId === currentUser?.id ? "shadow-lg" : "border-text-sidebar/10"
-            )}
-            style={activeProfileId === currentUser?.id ? { borderColor: accentColor, boxShadow: `0 0 20px ${accentColor}66` } : {}}
+            className="w-[50px] h-[50px] cut-corner border-2 shrink-0 transition-all flex items-center justify-center overflow-hidden hover:scale-110 active:scale-95 border-text-sidebar/10"
           >
             <Avatar src={currentUser?.avatar} size="md" cut={true} />
           </button>

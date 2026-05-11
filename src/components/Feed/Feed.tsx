@@ -699,13 +699,18 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
       </AnimatePresence>
       <div className="p-4 flex items-center justify-between">
         <div className="flex items-center gap-3 cursor-pointer" onClick={handleUserClick}>
-          <Avatar src={user.avatar} size="md" roleEmoji={roleInfo?.emoji} roleName={roleInfo?.name} />
+          <div className="z-[100] bg-transparent">
+            <Avatar 
+              src={user.avatar} 
+              size="md" 
+              roleEmoji={roleInfo?.emoji} 
+              roleName={roleInfo?.name}
+              sportEmoji={user.branch ? (SPORT_ROLES[user.branch]?.[0]?.emoji || '🏅') : undefined}
+            />
+          </div>
           <div>
             <div className="flex items-center gap-1">
               <span className="text-sm text-dynamic-dark">{user.name}</span>
-              <span className="text-[10px] font-bold ml-1 px-1.5 py-0.5 rounded-full" style={{ color: accentColor, backgroundColor: `${accentColor}1a` }}>
-                {SPORT_ROLES[user.branch]?.[0]?.emoji || '🏅'} {user.branch}
-              </span>
               {roleInfo && (
                 <span className="text-[10px] font-bold ml-1 px-1.5 py-0.5 rounded-full" style={{ color: accentColor, backgroundColor: `${accentColor}1a` }}>
                   {roleInfo.emoji} {user.sportRole}
@@ -824,11 +829,13 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
             <div className="p-4 space-y-4 max-h-[300px] overflow-y-auto no-scrollbar">
               {[1, 2, 3, 4].map(i => (
                 <div key={i} className="flex gap-3">
-                  <Avatar src={`https://i.pravatar.cc/150?u=${i + 10}`} size="sm" />
+                  <div className="cursor-pointer" onClick={(e) => { e.stopPropagation(); openProfile('user_' + (i+10)); }}>
+                    <Avatar src={`https://i.pravatar.cc/150?u=${i + 10}`} size="sm" />
+                  </div>
                   <div className="flex-1 space-y-1">
                     <div className="bg-text-primary/5 p-3 rounded-2xl">
                       <div className="flex justify-between items-center mb-1">
-                        <span className="text-[10px] font-bold">Sporcu {i}</span>
+                        <span className="text-[10px] font-bold cursor-pointer hover:underline" onClick={(e) => { e.stopPropagation(); openProfile('user_' + (i+10)); }}>Sporcu {i}</span>
                         <span className="text-[8px] text-text-primary/20">{i}s önce</span>
                       </div>
                       <p className="text-[11px] text-text-primary/80 leading-tight">Harika bir içerik olmuş! Bu motivasyonla devam. 🚀</p>
@@ -874,12 +881,16 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
                 <span className="text-[10px] font-black uppercase tracking-widest text-text-primary/60">Hikayesinde Paylaşanlar</span>
               </div>
               {post.storyShares.users.map(u => (
-                <div key={u.id} className="flex items-center justify-between group">
+                <div key={u.id} className="flex items-center justify-between group cursor-pointer hover:bg-text-primary/5 p-1 rounded transition-colors" onClick={(e) => { e.stopPropagation(); openProfile(u.id); }}>
                   <div className="flex items-center gap-2">
-                    <Avatar src={u.avatar} size="xs" />
+                    <Avatar 
+                      src={u.avatar} 
+                      size="xs" 
+                      sportEmoji={u.branch ? (SPORT_ROLES[u.branch as keyof typeof SPORT_ROLES]?.[0]?.emoji || '🏅') : undefined}
+                    />
                     <span className="text-[10px] font-bold">{u.name}</span>
                   </div>
-                  <Button variant="ghost" size="xs" className="opacity-0 group-hover:opacity-100 h-6 text-[8px] font-bold uppercase tracking-widest" onClick={(e) => { e.stopPropagation(); openProfile(u.id); }}>Profile Git</Button>
+                  <Button variant="ghost" size="xs" className="opacity-0 group-hover:opacity-100 h-6 text-[8px] font-bold uppercase tracking-widest">Profile Git</Button>
                 </div>
               ))}
             </div>
@@ -911,11 +922,16 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
                     initial={{ x: -10, opacity: 0 }}
                     animate={{ x: 0, opacity: 1 }}
                     transition={{ delay: idx * 0.03 }}
-                    className="flex items-center justify-between group p-2 hover:bg-white/5 rounded-xl transition-colors"
+                    className="flex items-center justify-between group p-2 hover:bg-white/5 rounded-xl transition-colors cursor-pointer"
+                    onClick={(e) => { e.stopPropagation(); openProfile(repostUser.id); }}
                   >
                     <div className="flex items-center gap-3">
                       <div className="relative">
-                        <Avatar src={repostUser.avatar} size="sm" />
+                        <Avatar 
+                          src={repostUser.avatar} 
+                          size="sm" 
+                          sportEmoji={repostUser.branch ? (SPORT_ROLES[repostUser.branch]?.[0]?.emoji || '🏅') : undefined}
+                        />
                         <div className="absolute -bottom-1 -right-1 rounded-full p-0.5 border-2 border-black" style={{ backgroundColor: accentColor }}>
                           <Repeat size={8} className="text-black" />
                         </div>

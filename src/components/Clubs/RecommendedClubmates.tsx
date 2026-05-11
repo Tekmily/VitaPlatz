@@ -41,7 +41,7 @@ export const RecommendedClubmates: React.FC = () => {
 
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-4">
-              <div className="relative">
+              <div className="relative transform -translate-y-[30%] z-[100]">
                 <Avatar src={t.avatar} size="lg" className={t.isPerfectDuo ? "ring-2 ring-lime-primary" : ""} />
                 {t.isPerfectDuo && (
                   <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-lime-primary rounded-full flex items-center justify-center border-2 border-bg-card">

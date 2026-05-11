@@ -261,14 +261,19 @@ const LiveItem: React.FC<{ live: any; isActive: boolean }> = ({ live, isActive }
             LIVE
           </div>
           <div className="bg-white/20 backdrop-blur px-3 py-1 cut-corner-sm text-[9px] font-bold text-white flex items-center gap-1">
-             {SPORT_EMOJIS[liveUser.branch as SportBranch] || '🏅'} {liveUser.branch || 'Sports'}
+             {SPORT_EMOJIS[liveUser.branch as SportBranch] || '🏅'}
           </div>
         </div>
 
         <div className="flex flex-col items-end gap-2">
           {/* User Info Pinned to Top Right */}
           <div className="flex items-center gap-2 bg-black/70 backdrop-blur text-white p-1.5 pr-4 cut-corner-sm cursor-pointer shadow-2xl" onClick={() => setActiveProfileUserId(liveUser.id)}>
-            <Avatar src={liveUser.avatar} size="sm" isLive />
+            <Avatar 
+              src={liveUser.avatar} 
+              size="sm" 
+              isLive 
+              sportEmoji={SPORT_EMOJIS[liveUser.branch as SportBranch] || '🏅'}
+            />
             <div className="flex flex-col">
               <span className="text-[10px] font-bold leading-none">{liveUser.name}</span>
               <span className="text-[8px] text-white/80">{live.title}</span>
@@ -286,7 +291,13 @@ const LiveItem: React.FC<{ live: any; isActive: boolean }> = ({ live, isActive }
           <div className="flex items-center gap-3">
             <div className="flex -space-x-2 isolate">
               {currentViewers.map((v, i) => (
-                <Avatar key={v.id} src={v.avatar} size="xs" className="border-2 border-black" />
+                <Avatar 
+                  key={v.id} 
+                  src={v.avatar} 
+                  size="xs" 
+                  className="border-2 border-black" 
+                  sportEmoji={SPORT_EMOJIS[v.branch as SportBranch] || '🏅'}
+                />
               ))}
               <div className="w-8 h-8 rounded-full bg-black/70 border-2 border-white flex items-center justify-center text-[8px] font-black text-white">+1.2K</div>
             </div>

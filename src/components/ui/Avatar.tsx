@@ -3,8 +3,21 @@ import { cn } from '@/lib/utils';
 import { PresenceStatus } from '@/types';
 import { PRESENCE_CONFIG } from '@/utils/constants';
 
-export const Avatar: React.FC<{ src: string; size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'; isLive?: boolean; hasStory?: boolean; className?: string; cut?: boolean; roleEmoji?: string; roleName?: string; style?: React.CSSProperties; presence?: PresenceStatus; loading?: "lazy" | "eager" }> = ({
-  src, size = 'md', isLive, hasStory, className, cut = true, roleEmoji, roleName, style, presence, loading = "lazy"
+export const Avatar: React.FC<{ 
+  src: string; 
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'; 
+  isLive?: boolean; 
+  hasStory?: boolean; 
+  className?: string; 
+  cut?: boolean; 
+  roleEmoji?: string; 
+  roleName?: string; 
+  sportEmoji?: string;
+  style?: React.CSSProperties; 
+  presence?: PresenceStatus; 
+  loading?: "lazy" | "eager" 
+}> = ({
+  src, size = 'md', isLive, hasStory, className, cut = true, roleEmoji, roleName, sportEmoji, style, presence, loading = "lazy"
 }) => {
   const sizes = {
     xs: 'w-9 h-9',
@@ -65,12 +78,21 @@ export const Avatar: React.FC<{ src: string; size?: 'xs' | 'sm' | 'md' | 'lg' | 
           LIVE
         </div>
       )}
-      {roleEmoji && !presenceConfig && (
+      {(roleEmoji || sportEmoji) && !presenceConfig && (
         <div 
-          className="absolute -bottom-1 -right-1 z-20 bg-bg-card border border-primary/30 w-5 h-5 rounded-full flex items-center justify-center shadow-lg"
+          className="absolute -bottom-1 -right-1 z-20 flex items-center gap-0.5"
           title={roleName}
         >
-          <span className="text-[10px] leading-none">{roleEmoji}</span>
+          {roleEmoji && (
+            <div className="bg-bg-card border border-primary/30 w-5 h-5 rounded-full flex items-center justify-center shadow-lg transform -translate-x-1">
+              <span className="text-[10px] leading-none">{roleEmoji}</span>
+            </div>
+          )}
+          {sportEmoji && (
+            <div className="bg-bg-card border border-lime-primary/30 w-5 h-5 rounded-full flex items-center justify-center shadow-lg ring-1 ring-bg-primary">
+              <span className="text-[10px] leading-none">{sportEmoji}</span>
+            </div>
+          )}
         </div>
       )}
     </div>

@@ -613,8 +613,8 @@ export const Courts: React.FC = () => {
               {users.filter(u => u.lookingForMates?.some(lfm => lfm.isEnabled && (selectedSport === 'All' || lfm.branch === selectedSport)))
                 .sort((a, b) => a.location.length - b.location.length)
                 .map(user => (
-                  <div key={user.id} className="central-card group cursor-pointer flex flex-col items-center text-center" onClick={() => setActiveProfileUserId(user.id)}>
-                  <Avatar src={user.avatar} size="lg" className="mb-4" />
+                  <div key={user.id} className="central-card group cursor-pointer flex flex-col items-center text-center pt-8" onClick={() => setActiveProfileUserId(user.id)}>
+                    <Avatar src={user.avatar} size="lg" className="mb-4 transform -translate-y-[30%] z-[100]" />
                   <h3 className="font-bold text-lg">{user.name}</h3>
                   <div className="text-xs text-text-primary/60 mb-2">@{user.username}</div>
                   <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest bg-text-primary/5 px-2 py-1 rounded-lg mb-4">

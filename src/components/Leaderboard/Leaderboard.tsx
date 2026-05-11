@@ -20,13 +20,16 @@ import { Trophy, ChevronRight, MapPin } from 'lucide-react';
 import { Avatar, Button, Badge } from '../ui/UI';
 import { cn } from '@/lib/utils';
 import { useAppContext } from '@/context/AppContext';
+import { useUIStore } from '@/store/useUIStore';
+import { SPORT_ROLES } from '@/constants/roles';
 
 /**
  * PURPOSE:
  * Liderlik tablosu bileşeni.
  */
 export const Leaderboard: React.FC = () => {
-  const { showToast, setActiveProfileUserId, accentColor, tournaments, users, clubs } = useAppContext();
+  const { showToast, accentColor, tournaments, users, clubs } = useAppContext();
+  const { openProfile } = useUIStore();
   const [filter, setFilter] = useState<'xp' | 'wins' | 'streak' | 'tournaments'>('xp');
   const shouldReduceMotion = useReducedMotion();
   const sortedUsers = [...users].sort((a, b) => b.xp - a.xp);
@@ -137,10 +140,15 @@ export const Leaderboard: React.FC = () => {
               
               {/* 2nd */}
               {top3[1] && (
-                <div className="flex flex-col items-center gap-4 cursor-pointer group" onClick={() => setActiveProfileUserId(top3[1].id)}>
-                  <div className="relative">
+                <div className="flex flex-col items-center gap-4 cursor-pointer group" onClick={() => openProfile(top3[1].id)}>
+                  <div className="relative transform -translate-y-[30%] z-[100]">
                     <div className="absolute inset-0 bg-gray-400/20 blur-2xl rounded-full group-hover:bg-gray-400/40 transition-all" />
-                    <Avatar src={top3[1].avatar} size="lg" className="relative z-10" />
+                    <Avatar 
+                      src={top3[1].avatar} 
+                      size="lg" 
+                      className="relative z-[100]" 
+                      sportEmoji={top3[1].branch ? (SPORT_ROLES[top3[1].branch]?.[0]?.emoji || '🏅') : undefined}
+                    />
                     <div className="absolute -top-8 left-1/2 -translate-x-1/2 text-3xl drop-shadow-lg">🥈</div>
                   </div>
                   <div className="w-32 h-36 central-card flex flex-col items-center justify-center group-hover:bg-text-primary/10 transition-all px-2">
@@ -153,10 +161,16 @@ export const Leaderboard: React.FC = () => {
 
               {/* 1st */}
               {top3[0] && (
-                <div className="flex flex-col items-center gap-4 cursor-pointer group scale-110 -translate-y-4" onClick={() => setActiveProfileUserId(top3[0].id)}>
-                  <div className="relative">
+                <div className="flex flex-col items-center gap-4 cursor-pointer group scale-110 -translate-y-4" onClick={() => openProfile(top3[0].id)}>
+                  <div className="relative transform -translate-y-[30%] z-[100]">
                     <div className="absolute inset-0 blur-3xl rounded-full group-hover:bg-lime-primary/40 transition-all opacity-20" style={{ backgroundColor: accentColor }} />
-                    <Avatar src={top3[0].avatar} size="xl" className="relative z-10 shadow-2xl" style={{ boxShadow: `0 0 30px ${accentColor}4d` } as any} />
+                    <Avatar 
+                      src={top3[0].avatar} 
+                      size="xl" 
+                      className="relative z-[100] shadow-2xl" 
+                      style={{ boxShadow: `0 0 30px ${accentColor}4d` } as any} 
+                      sportEmoji={top3[0].branch ? (SPORT_ROLES[top3[0].branch]?.[0]?.emoji || '🏅') : undefined}
+                    />
                     <div className="absolute -top-10 left-1/2 -translate-x-1/2 text-5xl drop-shadow-2xl animate-bounce-slow">👑</div>
                   </div>
                   <div className="w-40 h-48 central-card flex flex-col items-center justify-center group-hover:bg-lime-primary/20 transition-all px-2" style={{ backgroundColor: `${accentColor}1a` }}>
@@ -169,10 +183,15 @@ export const Leaderboard: React.FC = () => {
 
               {/* 3rd */}
               {top3[2] && (
-                <div className="flex flex-col items-center gap-4 cursor-pointer group" onClick={() => setActiveProfileUserId(top3[2].id)}>
-                  <div className="relative">
+                <div className="flex flex-col items-center gap-4 cursor-pointer group" onClick={() => openProfile(top3[2].id)}>
+                  <div className="relative transform -translate-y-[30%] z-[100]">
                     <div className="absolute inset-0 bg-amber-700/20 blur-2xl rounded-full group-hover:bg-amber-700/40 transition-all" />
-                    <Avatar src={top3[2].avatar} size="lg" className="relative z-10" />
+                    <Avatar 
+                      src={top3[2].avatar} 
+                      size="lg" 
+                      className="relative z-[100]" 
+                      sportEmoji={top3[2].branch ? (SPORT_ROLES[top3[2].branch]?.[0]?.emoji || '🏅') : undefined}
+                    />
                     <div className="absolute -top-8 left-1/2 -translate-x-1/2 text-3xl drop-shadow-lg">🥉</div>
                   </div>
                   <div className="w-32 h-32 central-card flex flex-col items-center justify-center group-hover:bg-text-primary/10 transition-all px-2">
@@ -200,12 +219,17 @@ export const Leaderboard: React.FC = () => {
                   viewport={{ once: false, margin: "-10% 0px -10% 0px" }}
                   transition={{ duration: shouldReduceMotion ? 0 : 0.5, type: "spring", bounce: 0.2 }}
                   className="flex flex-col items-center justify-center p-6 central-card group hover:bg-text-primary/10 transition-all cursor-pointer relative overflow-hidden text-center gap-4" 
-                  onClick={() => setActiveProfileUserId(user.id)}
+                  onClick={() => openProfile(user.id)}
                 >
                   <div className="absolute top-3 left-3 text-sm font-black text-text-primary/20 italic">#{i + 4}</div>
                   
-                  <div className="relative mt-2">
-                    <Avatar src={user.avatar} size="lg" className="transition-colors" />
+                  <div className="relative mt-2 transform -translate-y-[30%] z-[100]">
+                    <Avatar 
+                      src={user.avatar} 
+                      size="lg" 
+                      className="transition-colors" 
+                      sportEmoji={user.branch ? (SPORT_ROLES[user.branch]?.[0]?.emoji || '🏅') : undefined}
+                    />
                     {user.isLive && <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-red-500 rounded-full border-2 border-bg-primary animate-pulse" />}
                   </div>
                   

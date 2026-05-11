@@ -1,5 +1,6 @@
 // © Yusuf Tekmil - All Rights Reserved
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import { useUIStore } from '@/store/useUIStore';
 import { OverlayType } from '@/types';
 export type { OverlayType };
 
@@ -66,6 +67,7 @@ interface UIContextType {
 const UIContext = createContext<UIContextType | undefined>(undefined);
 
 export const UIProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { openProfile, closeOverlays: storeCloseOverlays, activeProfileId } = useUIStore();
   const [activeTab, setActiveTab] = useState(0);
   const [activeOverlay, setActiveOverlay] = useState<OverlayType>('none');
   const [activeSheet, setActiveSheet] = useState<SheetType>('none');
@@ -112,11 +114,13 @@ export const UIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
   const setActiveProfileUserId = useCallback((userId: string | null) => {
     setInternalActiveProfileUserId(userId);
     if (userId) {
+      openProfile(userId);
       window.history.pushState({ profileId: userId }, '', `/profile/${userId}`);
     } else {
+      storeCloseOverlays();
       window.history.pushState({}, '', `/`);
     }
-  }, []);
+  }, [openProfile, storeCloseOverlays]);
 
   useEffect(() => {
     const handlePopState = (event: PopStateEvent) => {
@@ -161,7 +165,7 @@ export const UIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
       activeMatchId, setActiveMatchId,
       activeTournamentId, setActiveTournamentId,
       activeBookingId, setActiveBookingId,
-      activeProfileUserId: internalActiveProfileUserId, setActiveProfileUserId,
+      activeProfileUserId: activeProfileId, setActiveProfileUserId,
       activeProfileTab, setActiveProfileTab,
       isSidebarCollapsed, setIsSidebarCollapsed,
       courtViewMode, setCourtViewMode,

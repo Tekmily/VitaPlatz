@@ -232,10 +232,7 @@ export const Notifications: React.FC = () => {
                           <Avatar 
                             src={`https://i.pravatar.cc/150?u=${notif.user || notif.actorId}`} 
                             size="md" 
-                            className={cn(
-                              "ring-2 ring-bg-primary transition-transform group-hover:scale-110",
-                              !notif.isRead && "ring-accent-primary"
-                            )} 
+                            className="group-hover:scale-110" 
                           />
                           <div 
                             className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full flex items-center justify-center border-2 border-bg-primary shadow-xl"

@@ -8,14 +8,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import App from './App.tsx';
 import './index.css';
 
-window.addEventListener('error', (e) => {
-  document.body.innerHTML = `<div style="background: red; color: white; padding: 20px; z-index: 9999; position: absolute; top:0; left:0; right:0; bottom:0; overflow: auto; white-space: pre-wrap; font-family: monospace;"><b>${e.message}</b><br/><br/>${e.error && e.error.stack ? e.error.stack : 'No stack'}</div>`;
-});
-
-window.addEventListener('unhandledrejection', (e) => {
-  document.body.innerHTML = `<div style="background: darkred; color: white; padding: 20px; z-index: 9999; position: absolute; top:0; left:0; right:0; bottom:0; overflow: auto; white-space: pre-wrap; font-family: monospace;"><b>Unhandled Rejection: ${e.reason?.message || e.reason}</b><br/><br/>${e.reason?.stack ? e.reason.stack : 'No stack'}</div>`;
-});
-
 /**
  * APPLICATION ENTRY POINT
  * 

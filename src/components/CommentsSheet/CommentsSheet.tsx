@@ -7,10 +7,13 @@ import { cn, formatNumber } from '@/lib/utils';
 import { censorText } from '@/lib/moderation';
 import { useModerationStore } from '@/features/moderation/store/useModerationStore';
 
+import { useUIStore } from '@/store/useUIStore';
+
 type SortOption = 'newest' | 'most_liked';
 
 export const CommentsSheet: React.FC = () => {
   const { setActiveSheet, currentUser, t, accentColor } = useAppContext();
+  const { openProfile } = useUIStore();
   const { blockedWords, isFilteringEnabled } = useModerationStore();
   const [input, setInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
@@ -189,10 +192,12 @@ export const CommentsSheet: React.FC = () => {
             filteredAndSortedComments.map(comment => (
               <div key={comment.id} className="space-y-4">
                 <div className="flex gap-3">
-                  <Avatar src={`https://i.pravatar.cc/150?u=${comment.user}`} size="sm" />
+                  <div className="cursor-pointer" onClick={(e) => { e.stopPropagation(); openProfile(comment.user); setActiveSheet('none'); }}>
+                    <Avatar src={`https://i.pravatar.cc/150?u=${comment.user}`} size="sm" />
+                  </div>
                   <div className="flex-1">
                     <div className="flex items-baseline gap-2">
-                      <span className="text-dynamic-dark text-sm">{comment.user}</span>
+                      <span className="text-dynamic-dark text-sm cursor-pointer hover:underline" onClick={(e) => { e.stopPropagation(); openProfile(comment.user); setActiveSheet('none'); }}>{comment.user}</span>
                       <span className="text-[10px] text-dynamic-muted">{comment.time}</span>
                     </div>
                     <p className="text-sm text-dynamic-dark mt-1">
@@ -233,10 +238,12 @@ export const CommentsSheet: React.FC = () => {
                     >
                       {comment.replies.map(reply => (
                         <div key={reply.id} className="flex gap-2">
-                          <Avatar src={`https://i.pravatar.cc/150?u=${reply.user}`} size="sm" />
+                          <div className="cursor-pointer" onClick={(e) => { e.stopPropagation(); openProfile(reply.user); setActiveSheet('none'); }}>
+                            <Avatar src={`https://i.pravatar.cc/150?u=${reply.user}`} size="sm" />
+                          </div>
                           <div>
                             <div className="flex items-baseline gap-2">
-                              <span className="font-bold text-xs">{reply.user}</span>
+                              <span className="font-bold text-xs cursor-pointer hover:underline" onClick={(e) => { e.stopPropagation(); openProfile(reply.user); setActiveSheet('none'); }}>{reply.user}</span>
                               <span className="text-[10px] text-text-primary/40">{reply.time}</span>
                             </div>
                             <p className="text-xs text-text-primary/80">

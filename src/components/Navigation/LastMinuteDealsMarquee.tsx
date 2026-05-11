@@ -2,9 +2,11 @@ import React from 'react';
 import { motion } from 'motion/react';
 import { Flame, Clock, MapPin, Users } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
+import { useUIStore } from '@/store/useUIStore';
 
 export const LastMinuteDealsMarquee: React.FC = () => {
-  const { setActiveTab, setActiveCourtId, setCourtModalMode, courts } = useAppContext();
+  const { setActiveCourtId, setCourtModalMode, courts } = useAppContext();
+  const { setActiveTab } = useUIStore();
   
   // Generate some fake deals from courts
   const deals = courts.slice(0, 8).map((court, index) => ({
@@ -30,7 +32,7 @@ export const LastMinuteDealsMarquee: React.FC = () => {
   const allItems = [...deals, ...missingSquads];
 
   const handleItemClick = (courtId: string, type: string) => {
-    setActiveTab(6); // Courts tab is usually 6 based on Sidebar
+    setActiveTab('courts'); // Courts tab is 'courts'
     setActiveCourtId(courtId);
     setCourtModalMode(type === 'deal' ? 'booking' : 'details');
   };
@@ -75,7 +77,7 @@ export const LastMinuteDealsMarquee: React.FC = () => {
             <div className="relative">
               <button className="text-text-primary/50 hover:text-text-primary px-2">...</button>
               <div className="absolute hidden group-hover/item:flex flex-col bg-bg-sidebar border border-border-card rounded-md p-1 shadow-xl z-50">
-                 <button onClick={() => { setCourtModalMode('details'); setActiveCourtId(item.courtId); setActiveTab(6); }} className="text-[10px] text-left hover:text-orange-400 px-2 py-1">Düzenle</button>
+                 <button onClick={() => { setCourtModalMode('details'); setActiveCourtId(item.courtId); setActiveTab('courts'); }} className="text-[10px] text-left hover:text-orange-400 px-2 py-1">Düzenle</button>
                  <button onClick={() => console.log('Sil')} className="text-[10px] text-left hover:text-red-400 px-2 py-1">Sil</button>
               </div>
             </div>

@@ -7,8 +7,11 @@ import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import MarkerClusterGroup from 'react-leaflet-cluster';
 import L from 'leaflet';
 
+import { useUIStore } from '@/store/useUIStore';
+
 export const Tournaments: React.FC = () => {
   const { tournaments, accentColor, t, setActiveTournamentId, showToast } = useAppContext();
+  const { openProfile } = useUIStore();
   const [isMapExpanded, setIsMapExpanded] = useState(false);
 
   // Custom map icon for tournaments
@@ -92,12 +95,13 @@ export const Tournaments: React.FC = () => {
                   <div className="flex items-center gap-1.5">
                     <div className="flex -space-x-2">
                       {Array.from({ length: 3 }).map((_, i) => (
-                        <Avatar 
-                          key={i} 
-                          src={`https://i.pravatar.cc/100?u=${tournament.id}-${i}`} 
-                          size="xs" 
-                          className="border-2 border-bg-card" 
-                        />
+                        <div key={i} className="cursor-pointer" onClick={(e) => { e.stopPropagation(); openProfile(tournament.id + '-' + i); }}>
+                          <Avatar 
+                            src={`https://i.pravatar.cc/100?u=${tournament.id}-${i}`} 
+                            size="xs" 
+                            className="border-2 border-bg-card" 
+                          />
+                        </div>
                       ))}
                     </div>
                     <span className="text-xs font-bold text-text-primary/60">

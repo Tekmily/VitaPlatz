@@ -4,10 +4,12 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { Search, TrendingUp, Grid, Play, Image as ImageIcon, FileText, Send, Heart, MessageCircle, X, Wifi } from 'lucide-react';
 import { Avatar, Button } from '../ui/UI';
+import { useUIStore } from '@/store/useUIStore';
 import { cn, formatNumber } from '@/lib/utils';
 import { useUI, useAuth, useData, useSettings, useSocial } from '@/context/AppContext';
 import { ContentItem } from '@/types';
 import { User } from '@/types/user';
+import { SPORT_ROLES } from '@/constants/roles';
 
 const LiveStreamSlider: React.FC<{ liveUsers: User[] }> = ({ liveUsers }) => {
   if (!liveUsers || liveUsers.length === 0) return null;
@@ -55,6 +57,7 @@ export const Explore: React.FC = () => {
   const { showToast, likePost } = useSocial();
   const { currentUser } = useAuth();
   const { accentColor, t } = useSettings();
+  const { openProfile } = useUIStore();
   
   const [selectedContent, setSelectedContent] = useState<ContentItem | null>(null);
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
@@ -244,7 +247,6 @@ export const Explore: React.FC = () => {
 
                 <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/90 via-black/40 to-transparent flex flex-col justify-end">
                    <h3 className="text-white font-black text-sm uppercase tracking-wider mb-1 drop-shadow-md truncate">{user.name}</h3>
-                   <span className="text-[10px] text-white/50">{user.branch}</span>
                 </div>
               </motion.div>
             );
@@ -291,8 +293,12 @@ export const Explore: React.FC = () => {
               )}
               
               <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/90 via-black/40 to-transparent flex flex-col justify-end">
-                <div className="flex items-center gap-2 mb-2">
-                  <Avatar src={user?.avatar} size="xs" />
+                <div className="flex items-center gap-2 mb-2 cursor-pointer" onClick={(e) => { e.stopPropagation(); if (user) openProfile(user.id); }}>
+                  <Avatar 
+                    src={user?.avatar} 
+                    size="xs" 
+                    sportEmoji={user?.branch ? (SPORT_ROLES[user.branch]?.[0]?.emoji || '🏅') : undefined}
+                  />
                   <span className="text-[10px] font-bold text-white drop-shadow-md truncate">{user?.name}</span>
                 </div>
                 <h3 className="text-white font-black text-sm uppercase tracking-wider mb-2 drop-shadow-md line-clamp-1">{post.hashtags && post.hashtags.length > 0 ? `#${post.hashtags[0]}` : 'Feed'}</h3>
@@ -369,8 +375,12 @@ export const Explore: React.FC = () => {
               <div className="w-full md:w-2/5 h-[50vh] md:h-full flex flex-col bg-bg-primary">
                 <div className="p-4 md:p-6 border-b border-text-primary/10">
                   <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-3">
-                      <Avatar src={userMap[selectedContent.authorId]?.avatar || undefined} size="md" />
+                    <div className="flex items-center gap-3 cursor-pointer hover:opacity-80 transition-opacity" onClick={(e) => { e.stopPropagation(); openProfile(selectedContent.authorId); }}>
+                      <Avatar 
+                        src={userMap[selectedContent.authorId]?.avatar || undefined} 
+                        size="md" 
+                        sportEmoji={userMap[selectedContent.authorId]?.branch ? (SPORT_ROLES[userMap[selectedContent.authorId].branch]?.[0]?.emoji || '🏅') : undefined}
+                      />
                       <div>
                         <div className="font-bold text-sm text-text-primary uppercase tracking-wider">{userMap[selectedContent.authorId]?.name || 'Kullanıcı'}</div>
                         <div className="text-[10px] text-text-primary/60">{new Date(selectedContent.timestamp).toLocaleString()}</div>

@@ -70,26 +70,26 @@
   }
 
   .dark {
-    --bg-primary: #000000; 
-    --text-primary: #FFFFFF;
+    --bg-primary: #020617; 
+    --text-primary: #F8FAFC;
     
-    --bg-sidebar: #1F1F1F; /* Slightly lighter than pitch-black */
-    --text-sidebar: #FFFFFF;
+    --bg-sidebar: #0F172A; 
+    --text-sidebar: #F1F5F9;
     
-    --bg-card: #18181B; /* Solid background */
-    --border-card: #3F3F46; /* Higher contrast border */
+    --bg-card: #1E293B; 
+    --border-card: #334155; 
 
-    --glass-bg: rgba(24, 24, 27, 0.9);
-    --glass-border: rgba(255, 255, 255, 0.3);
+    --glass-bg: rgba(15, 23, 42, 0.85);
+    --glass-border: rgba(255, 255, 255, 0.1);
 
-    --color-red: #FCA5A5;
-    --color-green: #6EE7B7;
-    --color-yellow: #FDE047;
-    --color-blue: #93C5FD;
-    --color-gray: #D1D5DB;
+    --color-red: #F87171;
+    --color-green: #4ADE80;
+    --color-yellow: #FACC15;
+    --color-blue: #60A5FA;
+    --color-gray: #94A3B8;
 
-    --btn-secondary-bg: #3F3F46;
-    --btn-secondary-hover: #52525B;
+    --btn-secondary-bg: #334155;
+    --btn-secondary-hover: #475569;
   }
 
   body {
@@ -169,7 +169,7 @@
     @apply backdrop-blur-3xl bg-bg-sidebar/95 border border-border-card;
   }
   .glass-dark {
-    @apply backdrop-blur-2xl bg-black/40 border border-white/10 cut-corner-sm;
+    @apply backdrop-blur-2xl bg-bg-sidebar/40 border border-white/10 cut-corner-sm;
   }
   .glass-light {
     @apply backdrop-blur-xl bg-white/80 border border-black/5 cut-corner-sm;
@@ -211,7 +211,7 @@
     @apply backdrop-blur-3xl bg-bg-card/40 border border-border-card shadow-2xl cut-corner-sm;
   }
   .glass-blur {
-    @apply backdrop-blur-3xl bg-white/5 dark:bg-black/10 border border-white/10 dark:border-white/5 cut-corner-sm;
+    @apply backdrop-blur-3xl bg-white/5 dark:bg-bg-sidebar/20 border border-white/10 dark:border-white/5 cut-corner-sm;
   }
   .modal-overlay {
     background-color: color-mix(in srgb, var(--bg-card) 10%, rgba(0, 0, 0, 0.7));
@@ -232,7 +232,7 @@
     animation: shimmer 2s infinite linear;
   }
   .skeleton-box {
-    @apply bg-black/5 dark:bg-white/5 cut-corner-sm relative overflow-hidden;
+    @apply bg-text-primary/5 cut-corner-sm relative overflow-hidden;
   }
   .skeleton-box::after {
     content: '';

@@ -261,7 +261,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
       >
       {/* Header Cover */}
         <div className={cn(
-          "relative h-48 shrink-0 group overflow-hidden",
+          "relative h-48 shrink-0 group overflow-hidden z-0",
           isEditing && "cursor-grab active:cursor-grabbing"
         )}>
           <input 
@@ -503,11 +503,11 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto no-scrollbar pb-safe">
+        <div className="flex-1 relative z-10 pb-safe">
           <div className="px-6 pb-6 relative">
             <div className="flex justify-between items-start">
               {/* Avatar Layering using negative top margin */}
-              <div className="relative -mt-16 z-[60] group inline-block">
+              <div className="relative -mt-20 z-[100] group inline-block transform -translate-y-[30%]">
                 <input 
                   type="file" 
                   ref={avatarInputRef} 
@@ -533,6 +533,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                       className="w-32 h-32 border-none shadow-2xl" 
                       roleEmoji={user.role === 'admin' ? '🛡️' : SPORT_ROLES[user.branch as keyof typeof SPORT_ROLES]?.find(r => r.name === user.sportRole)?.emoji}
                       roleName={user.role === 'admin' ? 'Admin' : user.sportRole}
+                      sportEmoji={user.branch ? (SPORT_ROLES[user.branch as keyof typeof SPORT_ROLES]?.[0]?.emoji || '🏅') : undefined}
                     />
                     {isEditing && (
                       <button 

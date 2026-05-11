@@ -6,6 +6,7 @@ import { Avatar } from '../ui/UI';
 import { cn } from '@/lib/utils';
 import { censorText } from '@/lib/moderation';
 import { useModerationStore } from '@/features/moderation/store/useModerationStore';
+import { SPORT_ROLES } from '@/constants/roles';
 
 interface ProfileCommentsProps {
   user: User;
@@ -160,7 +161,12 @@ export const ProfileComments: React.FC<ProfileCommentsProps> = ({ user, accentCo
             className="bg-bg-primary border border-text-primary/10 rounded-2xl p-4 flex flex-col gap-3 group hover:border-text-primary/20 transition-all"
           >
             <div className="flex gap-3">
-              <Avatar src={user.avatar} size="md" className="shrink-0" />
+              <Avatar 
+                src={user.avatar} 
+                size="md" 
+                className="shrink-0" 
+                sportEmoji={user.branch ? (SPORT_ROLES[user.branch as keyof typeof SPORT_ROLES]?.[0]?.emoji || '🏅') : undefined}
+              />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2 mb-1">
                   <div className="flex items-center gap-2 min-w-0">

@@ -26,6 +26,8 @@ import { HighlightCreationModal } from './HighlightCreationModal';
 import { LiveVoiceRoom } from './LiveVoiceRoom';
 import { MatchHeroVoting } from '../MatchHeroVoting/MatchHeroVoting';
 
+import { useUIStore } from '@/store/useUIStore';
+
 interface MatchDetailsProps {
   match: Match;
   onClose: () => void;
@@ -37,6 +39,7 @@ interface MatchDetailsProps {
  */
 export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) => {
   const { showToast, accentColor, requestPermission, permissions, updatePresence } = useAppContext();
+  const { openProfile } = useUIStore();
   const [showHighlightModal, setShowHighlightModal] = React.useState(false);
   const [showVoiceRoom, setShowVoiceRoom] = React.useState(false);
   const [mercenaryRequested, setMercenaryRequested] = React.useState(false);
@@ -360,9 +363,11 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
                   <div key={i} className="logo-style-item space-y-3">
                     <div className="flex justify-between items-start">
                       <div className="flex items-center gap-3">
-                        <Avatar src={`https://i.pravatar.cc/150?u=matchuser${i}`} size="sm" />
+                        <div className="cursor-pointer" onClick={(e) => { e.stopPropagation(); openProfile('matchuser' + i); }}>
+                          <Avatar src={`https://i.pravatar.cc/150?u=matchuser${i}`} size="sm" />
+                        </div>
                         <div>
-                          <div className="text-xs font-bold">Taraftar {i}</div>
+                          <div className="text-xs font-bold cursor-pointer hover:underline" onClick={(e) => { e.stopPropagation(); openProfile('matchuser' + i); }}>Taraftar {i}</div>
                           <div className="text-[10px] text-text-primary/40">{i}s önce</div>
                         </div>
                       </div>

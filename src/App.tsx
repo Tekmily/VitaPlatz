@@ -70,17 +70,72 @@ const AppContent: React.FC = () => {
   const profileUser = React.useMemo(() => {
     if (!activeProfileId && activeOverlay !== 'settings') return null;
     if (activeProfileId === currentUser?.id || (!activeProfileId && activeOverlay === 'settings')) return currentUser;
-    return [...users, ...clubs].find(u => u.id === (activeProfileId || '')) as any;
+    let foundUser = [...users, ...clubs].find(u => u.id === (activeProfileId || ''));
+    if (!foundUser && activeProfileId) {
+      foundUser = {
+        id: activeProfileId,
+        name: activeProfileId,
+        username: activeProfileId.toLowerCase().replace(/\\s+/g, '_'),
+        avatar: `https://i.pravatar.cc/150?u=${activeProfileId}`,
+        branch: 'Football',
+        role: 'user',
+        followers: Math.floor(Math.random() * 1000),
+        following: Math.floor(Math.random() * 500),
+        biography: 'Mock kullanici profili.',
+        location: 'Istanbul, TR',
+        verified: false,
+      } as any;
+    }
+    return foundUser as any;
   }, [activeProfileId, activeOverlay, currentUser, users, clubs]);
 
   const activeMatch = activeMatchId ? matches.find(m => m.id === activeMatchId) : null;
-  const activeCourt = activeCourtId ? courts.find(c => c.id === activeCourtId) : null;
+  let activeCourt = activeCourtId ? courts.find(c => c.id === activeCourtId) : null;
+  if (!activeCourt && activeCourtId === 'ex-1') {
+      activeCourt = {
+      id: 'ex-1',
+      name: 'Örnek Halı Saha (Test)',
+      location: 'Bakırköy, İstanbul',
+      lat: 41.0082,
+      lng: 28.9784,
+      price: 300,
+      currency: 'TRY',
+      rating: 4.8,
+      image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?q=80&w=600&auto=format&fit=crop',
+      occupancy: 2,
+      sport: 'Football',
+      description: 'Harika bir halı saha.',
+      maxPlayers: 14,
+      positions: {}
+    } as any;
+  }
+  if (!activeCourt && activeCourtId === 'ex-2') {
+      activeCourt = {
+      id: 'ex-2',
+      name: 'Örnek Basketbol Sahası (Test)',
+      location: 'Kadıköy, İstanbul',
+      lat: 41.0082,
+      lng: 28.9784,
+      price: 200,
+      currency: 'TRY',
+      rating: 4.5,
+      image: 'https://images.unsplash.com/photo-1504450758481-7338eba7524a?q=80&w=600&auto=format&fit=crop',
+      occupancy: 5,
+      sport: 'Basketball',
+      description: 'Profesyonel parke saha.',
+      maxPlayers: 10,
+      positions: {}
+    } as any;
+  }
 
+
+  const { activeTab: storeActiveTab } = useUIStore();
+  
   // Security & Cleanup Logic
   useEffect(() => {
     if (!isAuthenticated) return;
     closeOverlays();
-  }, [activeTab, isAuthenticated, closeOverlays]);
+  }, [storeActiveTab, isAuthenticated, closeOverlays]);
 
   if (isAuthLoading || isDataLoading) return <LoadingScreen />;
   if (!isAuthenticated) return <AuthPage />;
