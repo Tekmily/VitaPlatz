@@ -250,8 +250,8 @@ export const Reels: React.FC = () => {
                 <button 
                   onClick={(e) => { e.stopPropagation(); likePost(reel.id); }}
                   className={cn(
-                    "w-12 h-12 rounded-full flex items-center justify-center transition-all bg-black/40 backdrop-blur-md border border-white/20 active:scale-90",
-                    isLiked ? "text-rose-500 border-rose-500/50 shadow-[0_0_15px_rgba(244,63,94,0.3)]" : "text-white hover:bg-white/20 hover:border-white/40"
+                    "media-action-btn",
+                    isLiked ? "text-rose-500 border-rose-500/50 shadow-[0_0_15px_rgba(244,63,94,0.3)] bg-rose-500/20" : "text-white hover:bg-white/20 hover:border-white/40"
                   )}
                 >
                   <Activity size={28} className={cn(isLiked && "animate-pulse")} />
@@ -263,7 +263,7 @@ export const Reels: React.FC = () => {
               <div className="flex flex-col items-center gap-1">
                 <button 
                   onClick={(e) => { e.stopPropagation(); setActivePostId(reel.id); setActiveSheet('comments'); }}
-                  className="w-12 h-12 rounded-full bg-black/40 backdrop-blur-md border border-white/20 flex items-center justify-center text-sky-400 hover:bg-sky-400/20 hover:border-sky-400/40 active:scale-90"
+                  className="media-action-btn text-sky-400 hover:bg-sky-400/20 hover:border-sky-400/40"
                 >
                   <MessageCircle size={28} />
                 </button>
@@ -274,7 +274,7 @@ export const Reels: React.FC = () => {
               <div className="flex flex-col items-center gap-1">
                 <button 
                   onClick={(e) => { e.stopPropagation(); showToast(t('gift_feature_coming_soon') || 'Hediye gönderme özelliği yakında!'); }}
-                  className="w-12 h-12 rounded-full bg-black/40 backdrop-blur-md border border-white/20 flex items-center justify-center text-amber-400 hover:bg-amber-400/20 hover:border-amber-400/40 active:scale-90"
+                  className="media-action-btn text-amber-400 hover:bg-amber-400/20 hover:border-amber-400/40"
                 >
                   <Gift size={28} />
                 </button>
@@ -285,7 +285,7 @@ export const Reels: React.FC = () => {
               <div className="flex flex-col items-center gap-1">
                 <button 
                   onClick={(e) => { e.stopPropagation(); setActivePostId(reel.id); setActiveSheet('share'); }}
-                  className="w-12 h-12 rounded-full bg-black/40 backdrop-blur-md border border-white/20 flex items-center justify-center text-emerald-400 hover:bg-emerald-400/20 hover:border-emerald-400/40 active:scale-90"
+                  className="media-action-btn text-emerald-400 hover:bg-emerald-400/20 hover:border-emerald-400/40"
                 >
                   <Share2 size={28} />
                 </button>
@@ -357,7 +357,7 @@ export const Reels: React.FC = () => {
         <div className="pointer-events-auto flex items-center gap-2">
           <Button 
             onClick={() => setActiveTab('feed')}
-            className="bg-black/40 backdrop-blur-lg border border-white/20 text-white hover:bg-white/30 transition-all rounded-full w-10 h-10 flex items-center justify-center shadow-2xl active:scale-90 p-0"
+            className="media-action-btn-sm p-0 border-transparent shadow-none"
           >
             <ArrowLeft size={24} strokeWidth={2.5} />
           </Button>

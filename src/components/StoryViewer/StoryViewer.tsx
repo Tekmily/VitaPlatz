@@ -229,31 +229,42 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({ initialUser, allStorie
         </div>
 
         {/* Interaction Sidebar */}
-        <div className="absolute right-4 bottom-24 z-50 flex flex-col gap-6 items-center">
-          <button 
-            onClick={(e) => { e.stopPropagation(); setLiked(!liked); showToast(liked ? 'Unliked' : 'Liked!'); }} 
-            className="flex flex-col items-center gap-1 group"
-          >
-            <div className={cn("w-12 h-12 cut-corner flex items-center justify-center backdrop-blur-md transition-all", liked ? "bg-red-500 text-white" : "bg-white/10 text-white group-hover:bg-white/20")}>
-              <Heart size={22} fill={liked ? 'currentColor' : 'none'} />
-            </div>
-          </button>
+        <div className="absolute right-3 bottom-32 z-[150] flex flex-col gap-5 items-center pointer-events-auto">
+          {/* Like */}
+          <div className="flex flex-col items-center gap-1">
+            <button 
+              onClick={(e) => { e.stopPropagation(); setLiked(!liked); showToast(liked ? 'Unliked' : 'Liked!'); }} 
+              className={cn(
+                "media-action-btn",
+                liked ? "text-rose-500 border-rose-500/50 shadow-[0_0_15px_rgba(244,63,94,0.3)] bg-rose-500/20" : "text-white hover:bg-white/20 hover:border-white/40"
+              )}
+            >
+              <Heart size={26} fill={liked ? 'currentColor' : 'none'} className={cn(liked && "animate-pulse")} />
+            </button>
+            <span className="text-[10px] font-black text-white uppercase drop-shadow-md">Begeni</span>
+          </div>
           
-          <button 
-            onClick={(e) => { e.stopPropagation(); setActiveSheet('comments'); }} 
-            className="flex flex-col items-center gap-1 group"
-          >
-            <div className="w-12 h-12 cut-corner bg-white/10 backdrop-blur-md flex items-center justify-center text-white group-hover:bg-white/20 transition-all">
-              <MessageCircle size={22} />
-            </div>
-          </button>
+          {/* Comments */}
+          <div className="flex flex-col items-center gap-1">
+            <button 
+              onClick={(e) => { e.stopPropagation(); setActiveSheet('comments'); }} 
+              className="media-action-btn text-sky-400 hover:bg-sky-400/20 hover:border-sky-400/40"
+            >
+              <MessageCircle size={26} />
+            </button>
+            <span className="text-[10px] font-black text-white uppercase drop-shadow-md">Yorum</span>
+          </div>
 
-          <button 
-            className="w-12 h-12 cut-corner bg-lime-primary/20 border border-lime-primary backdrop-blur-md flex items-center justify-center text-lime-primary hover:bg-lime-primary/40 transition-all"
-            onClick={() => showToast('Challenge Sent! 🚀')}
-          >
-            <Zap size={22} />
-          </button>
+          {/* Share/Challenge */}
+          <div className="flex flex-col items-center gap-1">
+            <button 
+              className="media-action-btn text-lime-primary hover:bg-lime-primary/20 hover:border-lime-primary/40"
+              onClick={() => showToast('Challenge Sent! 🚀')}
+            >
+              <Zap size={26} fill="currentColor" />
+            </button>
+            <span className="text-[10px] font-black text-white uppercase drop-shadow-md">Meydan</span>
+          </div>
         </div>
 
         {/* Footer Interaction */}

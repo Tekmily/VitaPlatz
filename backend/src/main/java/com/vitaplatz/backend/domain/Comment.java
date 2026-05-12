@@ -28,9 +28,25 @@ public class Comment {
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;
+    
+    @Column(name = "is_edited", columnDefinition = "boolean default false")
+    private Boolean isEdited = false;
+    
+    @Column(name = "edited_at")
+    private LocalDateTime editedAt;
+    
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "parent_id")
+    private Comment parent;
 
     @PrePersist
     protected void onCreate() {
-        createdAt = LocalDateTime.now();
+        if (createdAt == null) createdAt = LocalDateTime.now();
+    }
+    
+    @PreUpdate
+    protected void onUpdate() {
+        isEdited = true;
+        editedAt = LocalDateTime.now();
     }
 }

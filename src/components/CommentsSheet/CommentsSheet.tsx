@@ -33,6 +33,8 @@ export const CommentsSheet: React.FC = () => {
   const [likedReplies, setLikedReplies] = useState<number[]>([]);
   const [replyingTo, setReplyingTo] = useState<number | null>(null);
   const [replyInput, setReplyInput] = useState('');
+  const [editingCommentId, setEditingCommentId] = useState<number | null>(null);
+  const [editInput, setEditInput] = useState('');
 
   const filteredAndSortedComments = useMemo(() => {
     let result = [...comments];
@@ -81,10 +83,41 @@ export const CommentsSheet: React.FC = () => {
     if (!replyInput.trim()) return;
     setComments(prev => prev.map(c => c.id === commentId ? { 
       ...c, 
-      replies: [...c.replies, { id: Date.now(), user: currentUser?.username || 'user', text: replyInput, time: 'Just now' }] 
+      replies: [...c.replies, { id: Date.now(), user: currentUser?.username || 'user', text: replyInput, time: 'Şimdi' }] 
     } : c));
     setReplyInput('');
     setReplyingTo(null);
+  };
+
+  const startEdit = (id: number, text: string) => {
+    setEditingCommentId(id);
+    setEditInput(text);
+  };
+
+  const handleEditSubmit = (e: React.FormEvent, isReply: boolean = false, parentId?: number) => {
+    e.preventDefault();
+    if (!editInput.trim() || !editingCommentId) return;
+
+    if (isReply && parentId) {
+      setComments(prev => prev.map(c => c.id === parentId ? {
+        ...c,
+        replies: c.replies.map(r => r.id === editingCommentId ? { 
+          ...r, 
+          text: editInput, 
+          isEdited: true, 
+          editedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) 
+        } : r)
+      } : c));
+    } else {
+      setComments(prev => prev.map(c => c.id === editingCommentId ? { 
+        ...c, 
+        text: editInput, 
+        isEdited: true, 
+        editedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) 
+      } : c));
+    }
+    setEditingCommentId(null);
+    setEditInput('');
   };
 
   const handleSend = (e: React.FormEvent) => {
@@ -203,13 +236,38 @@ export const CommentsSheet: React.FC = () => {
                       <span className="text-[10px] text-dynamic-muted">{comment.time}</span>
                     </div>
                     <p className="text-sm text-dynamic-dark mt-1">
-                      {isFilteringEnabled ? censorText(comment.text, blockedWords) : comment.text}
+                      {editingCommentId === comment.id ? (
+                        <form onSubmit={(e) => handleEditSubmit(e)} className="flex gap-2 min-w-full">
+                          <input
+                            type="text"
+                            value={editInput}
+                            onChange={e => setEditInput(e.target.value)}
+                            className="flex-1 bg-text-primary/5 border border-text-primary/10 rounded-full px-3 py-1 text-xs text-text-primary outline-none focus:border-primary"
+                            autoFocus
+                          />
+                          <button type="submit" className="text-primary text-xs font-bold">{t('save') || 'Kaydet'}</button>
+                          <button type="button" onClick={() => setEditingCommentId(null)} className="text-text-primary/40 text-xs font-bold">İptal</button>
+                        </form>
+                      ) : (
+                        <span className="flex flex-col">
+                          <span>{isFilteringEnabled ? censorText(comment.text, blockedWords) : comment.text}</span>
+                          {(comment as any).isEdited && (
+                            <span className="text-[10px] text-text-primary/40 font-medium italic mt-0.5">Düzenlendi {(comment as any).editedAt}</span>
+                          )}
+                        </span>
+                      )}
                     </p>
                     <div className="flex gap-4 mt-2 text-xs text-dynamic-muted font-bold">
-                      {comment.user !== currentUser?.username && (
+                      {comment.user !== currentUser?.username ? (
                         <button onClick={() => setReplyingTo(comment.id)} className="hover:text-text-primary transition-colors flex items-center gap-1">
                           <CornerDownRight size={14} /> {t('reply')}
                         </button>
+                      ) : (
+                        editingCommentId !== comment.id && (
+                          <button onClick={() => startEdit(comment.id, comment.text)} className="hover:text-primary transition-colors flex items-center gap-1">
+                            Düzenle
+                          </button>
+                        )
                       )}
                       <button 
                         onClick={() => handleLikeComment(comment.id)} 
@@ -260,13 +318,38 @@ export const CommentsSheet: React.FC = () => {
                               <span className="text-[10px] text-text-primary/40">{reply.time}</span>
                             </div>
                             <p className="text-xs text-text-primary/80">
-                              {isFilteringEnabled ? censorText(reply.text, blockedWords) : reply.text}
+                              {editingCommentId === reply.id ? (
+                                <form onSubmit={(e) => handleEditSubmit(e, true, comment.id)} className="flex gap-2 min-w-full">
+                                  <input
+                                    type="text"
+                                    value={editInput}
+                                    onChange={e => setEditInput(e.target.value)}
+                                    className="flex-1 bg-text-primary/5 border border-text-primary/10 rounded-full px-3 py-1 text-xs text-text-primary outline-none focus:border-primary"
+                                    autoFocus
+                                  />
+                                  <button type="submit" className="text-primary text-xs font-bold">{t('save') || 'Kaydet'}</button>
+                                  <button type="button" onClick={() => setEditingCommentId(null)} className="text-text-primary/40 text-xs font-bold">İptal</button>
+                                </form>
+                              ) : (
+                                <span className="flex flex-col">
+                                  <span>{isFilteringEnabled ? censorText(reply.text, blockedWords) : reply.text}</span>
+                                  {(reply as any).isEdited && (
+                                    <span className="text-[10px] text-text-primary/40 font-medium italic mt-0.5">Düzenlendi {(reply as any).editedAt}</span>
+                                  )}
+                                </span>
+                              )}
                             </p>
                             <div className="flex gap-3 mt-1 text-[10px] text-text-primary/40 font-bold">
-                              {reply.user !== currentUser?.username && (
+                              {reply.user !== currentUser?.username ? (
                                 <button onClick={() => setReplyingTo(comment.id)} className="hover:text-text-primary flex items-center gap-1">
                                   <CornerDownRight size={12} /> {t('reply')}
                                 </button>
+                              ) : (
+                                editingCommentId !== reply.id && (
+                                  <button onClick={() => startEdit(reply.id, reply.text)} className="hover:text-primary transition-colors flex items-center gap-1">
+                                    Düzenle
+                                  </button>
+                                )
                               )}
                               <button 
                                 onClick={() => handleLikeReply(reply.id)} 
