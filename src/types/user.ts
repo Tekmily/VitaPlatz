@@ -56,6 +56,20 @@ export interface Transaction {
   timestamp: string;
 }
 
+export type VisibilityScope = 'everyone' | 'non_followers' | 'contacts';
+
+export interface UserPrivacySettings {
+  profileVisibility: 'public' | 'private' | 'followers';
+  visibilityScope?: VisibilityScope;
+  showStats: boolean;
+  showReviews: boolean;
+  showFollowers: boolean;
+  showAwards: boolean;
+  showMedia: boolean;
+  showHealth: boolean;
+  showMatches: boolean;
+}
+
 export interface User extends BaseUser {
   email?: string;
   phoneNumber?: string;
@@ -75,6 +89,7 @@ export interface User extends BaseUser {
   appRole?: AppRole;
   panelType?: PanelType;
   selectedBranches?: SportBranch[];
+  privacySettings?: UserPrivacySettings;
   lookingForMates?: { 
     branch: SportBranch; 
     isEnabled: boolean;

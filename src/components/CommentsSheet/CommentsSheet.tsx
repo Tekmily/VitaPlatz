@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Send, Search, Filter, ArrowUpDown, Shield } from 'lucide-react';
+import { X, Send, Search, Filter, ArrowUpDown, Shield, CornerDownRight, Dumbbell } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Avatar } from '../ui/UI';
 import { cn, formatNumber } from '@/lib/utils';
@@ -94,7 +94,7 @@ export const CommentsSheet: React.FC = () => {
       id: Date.now(), 
       user: currentUser?.username || 'user', 
       text: input, 
-      time: 'Just now', 
+      time: 'Şimdi', 
       timestamp: Date.now(),
       likes: 0, 
       replies: [] 
@@ -107,38 +107,39 @@ export const CommentsSheet: React.FC = () => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="modal-overlay"
+      className="modal-overlay z-[200]"
     >
       <motion.div
         initial={{ y: '100%' }}
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
         transition={{ type: "spring", damping: 25, stiffness: 200 }}
-        className="modal-content max-w-md h-[70vh] sm:h-[80vh] bg-bg-sidebar flex flex-col"
+        className="modal-content max-w-lg h-[80vh] bg-bg-sidebar flex flex-col rounded-t-[32px] overflow-hidden border-x border-t border-white/10"
       >
         {/* Handle for mobile */}
-        <div className="w-full flex justify-center pt-3 pb-1 sm:hidden">
+        <div className="w-full flex justify-center pt-4 pb-2 sm:hidden">
           <div className="w-12 h-1.5 bg-text-primary/20 rounded-full" />
         </div>
 
-        <div className="p-4 border-b border-text-primary/10">
+        <div className="p-5 border-b border-text-primary/10">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg text-dynamic-dark">{t('comments')} <span className="text-dynamic-muted text-sm font-normal">({comments.length})</span></h2>
+            <h2 className="text-xl font-black uppercase tracking-tighter text-dynamic-dark">{t('comments') || 'Yorumlar'} <span className="text-dynamic-muted text-sm font-bold ml-2">({comments.length})</span></h2>
             <div className="flex items-center gap-2">
               <button 
                 onClick={() => setShowFilters(!showFilters)}
                 className={cn(
-                  "w-8 h-8 rounded-full flex items-center justify-center transition-all",
-                  showFilters ? "bg-primary text-black" : "bg-text-primary/5 hover:bg-text-primary/10 text-text-primary"
+                  "w-10 h-10 rounded-xl flex items-center justify-center transition-all",
+                  showFilters ? "bg-white text-black" : "bg-white/5 hover:bg-white/10 text-text-primary"
                 )}
+                style={showFilters ? { backgroundColor: accentColor } : {}}
               >
-                <Filter size={16} />
+                <Filter size={18} />
               </button>
               <button 
                 onClick={() => setActiveSheet('none')}
-                className="w-8 h-8 bg-text-primary/5 hover:bg-text-primary/10 rounded-full flex items-center justify-center transition-colors"
+                className="w-10 h-10 bg-white/5 hover:bg-white/10 rounded-xl flex items-center justify-center transition-colors"
               >
-                <X size={18} />
+                <X size={20} />
               </button>
             </div>
           </div>
@@ -151,15 +152,16 @@ export const CommentsSheet: React.FC = () => {
                 exit={{ height: 0, opacity: 0 }}
                 className="overflow-hidden"
               >
-                <div className="space-y-3 pb-4">
+                <div className="space-y-4 pb-4">
                   <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-text-primary/40 size-4" />
+                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-text-primary/40 size-4" />
                     <input 
                       type="text"
                       value={searchQuery}
                       onChange={e => setSearchQuery(e.target.value)}
-                      placeholder={t('search_comments')}
-                      className="w-full bg-text-primary/5 border border-text-primary/10 rounded-xl pl-9 pr-4 py-2 text-xs outline-none focus:border-primary transition-all"
+                      placeholder={t('search_comments') || "Yorumlarda ara..."}
+                      className="w-full bg-white/5 border border-white/10 rounded-2xl pl-10 pr-4 py-3 text-sm outline-none focus:border-accent-primary transition-all font-bold"
+                      style={{ focusBorderColor: accentColor } as any}
                     />
                   </div>
                   <div className="flex items-center gap-2">
@@ -204,8 +206,19 @@ export const CommentsSheet: React.FC = () => {
                       {isFilteringEnabled ? censorText(comment.text, blockedWords) : comment.text}
                     </p>
                     <div className="flex gap-4 mt-2 text-xs text-dynamic-muted font-bold">
-                      <button onClick={() => setReplyingTo(comment.id)} className="hover:text-text-primary transition-colors">{t('reply')}</button>
-                      <button onClick={() => handleLikeComment(comment.id)} className={cn("hover:text-red-500 transition-colors", likedComments.includes(comment.id) && "text-red-500")} title={comment.likes.toString()}>{formatNumber(comment.likes)} {t('likes')}</button>
+                      {comment.user !== currentUser?.username && (
+                        <button onClick={() => setReplyingTo(comment.id)} className="hover:text-text-primary transition-colors flex items-center gap-1">
+                          <CornerDownRight size={14} /> {t('reply')}
+                        </button>
+                      )}
+                      <button 
+                        onClick={() => handleLikeComment(comment.id)} 
+                        className={cn("hover:text-accent-primary transition-colors flex items-center gap-1", likedComments.includes(comment.id) && "text-accent-primary")}
+                        style={likedComments.includes(comment.id) ? { color: accentColor } : {}}
+                      >
+                        <Dumbbell size={14} fill={likedComments.includes(comment.id) ? "currentColor" : "none"} />
+                        {formatNumber(comment.likes)}
+                      </button>
                       {comment.replies.length > 0 && (
                         <button onClick={() => toggleExpand(comment.id)} className="hover:text-primary transition-colors flex items-center gap-1">
                           <div className="w-4 h-[1px] bg-text-primary/20" />
@@ -250,8 +263,19 @@ export const CommentsSheet: React.FC = () => {
                               {isFilteringEnabled ? censorText(reply.text, blockedWords) : reply.text}
                             </p>
                             <div className="flex gap-3 mt-1 text-[10px] text-text-primary/40 font-bold">
-                              <button onClick={() => setReplyingTo(comment.id)} className="hover:text-text-primary">{t('reply')}</button>
-                              <button onClick={() => handleLikeReply(reply.id)} className={cn("hover:text-red-500", likedReplies.includes(reply.id) && "text-red-500")}>{t('like')}</button>
+                              {reply.user !== currentUser?.username && (
+                                <button onClick={() => setReplyingTo(comment.id)} className="hover:text-text-primary flex items-center gap-1">
+                                  <CornerDownRight size={12} /> {t('reply')}
+                                </button>
+                              )}
+                              <button 
+                                onClick={() => handleLikeReply(reply.id)} 
+                                className={cn("hover:text-accent-primary flex items-center gap-1", likedReplies.includes(reply.id) && "text-accent-primary")}
+                                style={likedReplies.includes(reply.id) ? { color: accentColor } : {}}
+                              >
+                                <Dumbbell size={12} fill={likedReplies.includes(reply.id) ? "currentColor" : "none"} />
+                                {t('like')}
+                              </button>
                             </div>
                           </div>
                         </div>

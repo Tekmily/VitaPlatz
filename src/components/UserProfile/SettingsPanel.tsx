@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Moon, Palette, Bell, Lock, MessageSquare, Settings as SettingsIcon, LogOut, Activity, User, Phone, Mail } from 'lucide-react';
+import { Moon, Palette, Bell, Lock, MessageSquare, Settings as SettingsIcon, LogOut, Activity, User, Phone, Mail, Shield } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Button, Toggle, Select, Input } from '../ui/UI';
 import { THEME_COLORS, PRESENCE_CONFIG } from '@/constants';
-import { LanguageCode, PresenceStatus } from '@/types';
+import { LanguageCode, PresenceStatus, VisibilityScope } from '@/types';
 import { cn } from '@/lib/utils';
 import { AccountHistoryModal } from './AccountHistoryModal';
 import { DataRepository } from '@/services/api/repository';
@@ -28,6 +28,7 @@ export const SettingsPanel: React.FC = () => {
 
   const [showColorPicker, setShowColorPicker] = useState(false);
   const [showHistoryModal, setShowHistoryModal] = useState(false);
+  const [privacyModalData, setPrivacyModalData] = useState<{ isOpen: boolean; pendingValue: any } | null>(null);
 
   const [accountEdit, setAccountEdit] = useState({
     email: currentUser.email || '',
@@ -35,6 +36,39 @@ export const SettingsPanel: React.FC = () => {
     username: currentUser.username || ''
   });
   const [isSaving, setIsSaving] = useState(false);
+
+  const handleUpdatePrivacy = async (key: string, value: any, scope?: VisibilityScope) => {
+    try {
+      if (key === 'profileVisibility' && value === 'private' && !scope) {
+        setPrivacyModalData({ isOpen: true, pendingValue: value });
+        return;
+      }
+
+      const newPrivacy = {
+        ...(currentUser.privacySettings || {
+          profileVisibility: 'public',
+          showStats: true,
+          showReviews: true,
+          showFollowers: true,
+          showAwards: true,
+          showMedia: true,
+          showHealth: true,
+          showMatches: true,
+        }),
+        [key]: value,
+        ...(scope ? { visibilityScope: scope } : {})
+      };
+      
+      const updatedUser = await DataRepository.patchUser(currentUser.id, {
+        privacySettings: newPrivacy
+      });
+      updateCurrentUser(updatedUser);
+      setPrivacyModalData(null);
+      showToast('Gizlilik ayarı güncellendi');
+    } catch (err: any) {
+      showToast('Ayar güncellenirken hata oluştu');
+    }
+  };
 
   const handleUpdateAccount = async () => {
     setIsSaving(true);
@@ -197,10 +231,73 @@ export const SettingsPanel: React.FC = () => {
         </div>
       </Section>
 
-      <Section title="Bildirimler" icon={Bell}>
+      <Section title="Canlı Yayın & Bildirimler" icon={Bell}>
         <ToggleRow label="Push Bildirimleri" checked={settings.pushNotifications} onChange={() => updateSetting('pushNotifications', !settings.pushNotifications)} />
         <ToggleRow label="Mesaj Bildirimleri" checked={settings.dmNotifications} onChange={() => updateSetting('dmNotifications', !settings.dmNotifications)} />
         <ToggleRow label="Canlı Yayın Bildirimleri" checked={settings.liveNotifications} onChange={() => updateSetting('liveNotifications', !settings.liveNotifications)} />
+      </Section>
+
+      <Section title="Gizlilik Denetimi" icon={Shield}>
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <label className="text-[10px] font-black uppercase tracking-widest text-text-primary/40 ml-1">Profil Görünürlüğü</label>
+            <div className="grid grid-cols-3 gap-2">
+              {(['public', 'private', 'followers'] as const).map(v => (
+                <button
+                  key={v}
+                  onClick={() => handleUpdatePrivacy('profileVisibility', v)}
+                  className="settings-radio-btn text-[10px] h-9"
+                  data-selected={(currentUser.privacySettings?.profileVisibility || 'public') === v}
+                >
+                  {v === 'public' ? 'Herkes' : v === 'private' ? 'Gizli' : 'Takipçiler'}
+                </button>
+              ))}
+            </div>
+            <p className="text-[9px] text-text-primary/40 ml-1 italic">
+              {currentUser.privacySettings?.profileVisibility === 'private' 
+                ? 'Profilini sadece sen görebilirsin.' 
+                : currentUser.privacySettings?.profileVisibility === 'followers' 
+                ? 'Sadece takipçilerin profil içeriğini görebilir.' 
+                : 'Profilin tüm kullanıcılara açıktır.'}
+            </p>
+          </div>
+
+          <div className="h-px bg-text-primary/10 my-2" />
+
+          <ToggleRow 
+            label="İstatistiklerimi Göster" 
+            description="AI Scout ve oyun metriklerini diğer kullanıcılara açar" 
+            checked={currentUser.privacySettings?.showStats !== false} 
+            onChange={() => handleUpdatePrivacy('showStats', !(currentUser.privacySettings?.showStats !== false))} 
+          />
+          <ToggleRow 
+            label="Değerlendirmelerimi Göster" 
+            description="Aldığın yorum ve puanların görünürlüğü"
+            checked={currentUser.privacySettings?.showReviews !== false} 
+            onChange={() => handleUpdatePrivacy('showReviews', !(currentUser.privacySettings?.showReviews !== false))} 
+          />
+          <ToggleRow 
+            label="Takipçi Listemi Göster" 
+            checked={currentUser.privacySettings?.showFollowers !== false} 
+            onChange={() => handleUpdatePrivacy('showFollowers', !(currentUser.privacySettings?.showFollowers !== false))} 
+          />
+          <ToggleRow 
+            label="Başarılarımı & Kupalarımı Göster" 
+            checked={currentUser.privacySettings?.showAwards !== false} 
+            onChange={() => handleUpdatePrivacy('showAwards', !(currentUser.privacySettings?.showAwards !== false))} 
+          />
+          <ToggleRow 
+            label="Sağlık Verilerimi Göster" 
+            description="Adım sayısı, kalori vb. veriler"
+            checked={currentUser.privacySettings?.showHealth !== false} 
+            onChange={() => handleUpdatePrivacy('showHealth', !(currentUser.privacySettings?.showHealth !== false))} 
+          />
+          <ToggleRow 
+            label="Maç Geçmişimi Göster" 
+            checked={currentUser.privacySettings?.showMatches !== false} 
+            onChange={() => handleUpdatePrivacy('showMatches', !(currentUser.privacySettings?.showMatches !== false))} 
+          />
+        </div>
       </Section>
 
       <Section title="Güvenlik & Hesap Yönetimi" icon={Lock}>
@@ -323,6 +420,61 @@ export const SettingsPanel: React.FC = () => {
           <LogOut size={18} /> {t('logout') || 'Oturumu Kapat'}
         </Button>
       </Section>
+
+      <AnimatePresence>
+        {privacyModalData?.isOpen && (
+          <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+              onClick={() => setPrivacyModalData(null)}
+            />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9, y: 20 }}
+              className="relative w-full max-w-sm bg-bg-card border border-white/10 p-6 cut-corner shadow-2xl"
+            >
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-10 h-10 rounded-full bg-lime-primary/10 flex items-center justify-center text-lime-primary">
+                  <Shield size={20} />
+                </div>
+                <div>
+                  <h3 className="text-sm font-black uppercase tracking-widest italic">HESAP GİZLİLİK KAPSAMI</h3>
+                  <p className="text-[10px] text-text-primary/40 font-bold uppercase tracking-widest mt-0.5">KİMLERDEN GİZLENSİN?</p>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                {[
+                  { id: 'non_followers' as const, title: 'Takip Etmeyenlerden', desc: 'Sadece seni takip edenler profilini görebilir.' },
+                  { id: 'contacts' as const, title: 'Rehberimdekilerden', desc: 'Telefon numaranı rehberine ekleyenlerden gizlenir.' },
+                  { id: 'everyone' as const, title: 'Herkezden (Ghost Mod)', desc: 'Profilini senin dışında kimse göremez.' }
+                ].map(option => (
+                  <button
+                    key={option.id}
+                    onClick={() => handleUpdatePrivacy('profileVisibility', privacyModalData.pendingValue, option.id)}
+                    className="w-full text-left p-4 bg-text-primary/5 hover:bg-text-primary/10 border border-white/5 rounded-xl transition-all group"
+                  >
+                    <div className="font-bold text-xs uppercase tracking-wider mb-1 group-hover:text-lime-primary transition-colors">{option.title}</div>
+                    <div className="text-[10px] text-text-primary/40 font-medium leading-relaxed">{option.desc}</div>
+                  </button>
+                ))}
+              </div>
+
+              <Button 
+                variant="ghost" 
+                className="w-full mt-6 text-[10px] font-black uppercase tracking-widest text-text-primary/40 hover:text-text-primary"
+                onClick={() => setPrivacyModalData(null)}
+              >
+                İPTAL ET
+              </Button>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

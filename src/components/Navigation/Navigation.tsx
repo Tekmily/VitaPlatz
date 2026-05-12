@@ -83,12 +83,12 @@ export const Sidebar: React.FC = () => {
     { icon: PlaySquare, label: t('reels'), id: 'reels', preload: loadReels },
     { icon: Radio, label: t('live'), id: 'live', preload: loadLive },
     { icon: Briefcase, label: 'Pro Hub', id: 'pro-hub', isProOnly: true },
-    { icon: Trophy, label: 'Spor Merkezi', id: 'sports-center' },
-    { icon: Bot, label: 'AI Antrenör', id: 'ai-coach' },
+    { icon: Trophy, label: t('sports_center'), id: 'sports-center' },
+    { icon: Bot, label: t('ai_coach'), id: 'ai-coach' },
     { icon: Trophy, label: t('matches'), id: 'matches', preload: loadMatches },
     { icon: MapPin, label: t('courts'), id: 'courts', preload: loadCourts },
     { icon: Users, label: t('clubs'), id: 'clubs', preload: loadClubs },
-    { icon: MessageSquare, label: 'Fan Hubları', id: 'fan-hubs' },
+    { icon: MessageSquare, label: t('fan_hubs'), id: 'fan-hubs' },
     { icon: BarChart3, label: t('leaderboard'), id: 'leaderboard', preload: loadLeaderboard },
     { icon: CreditCard, label: t('payment'), id: 'payment', preload: loadPayment },
     { icon: Trophy, label: t('tournaments'), id: 'tournaments', preload: loadTournaments },
@@ -291,7 +291,7 @@ export const Sidebar: React.FC = () => {
               className="flex flex-col flex-1 min-w-0"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-bold truncate">{currentUser?.name || 'Kullanıcı'}</span>
+                <span className="text-sm font-bold truncate">{currentUser?.name || t('user')}</span>
               </div>
               <button 
                 onClick={(e) => { e.stopPropagation(); setActiveTab('payment'); }}
@@ -299,7 +299,7 @@ export const Sidebar: React.FC = () => {
                 style={{ color: accentColor }}
               >
                 <CreditCard size={10} />
-                {currentUser?.VtCoinBalance || 0} Sanal Para
+                {currentUser?.VtCoinBalance || 0} {t('virtual_money')}
               </button>
             </motion.div>
           )}
@@ -373,14 +373,14 @@ export const BottomNav: React.FC = () => {
   const navItems = [
     { icon: Home, id: 'feed', label: t('feed') },
     { icon: Search, id: 'explore', label: t('explore') },
-    { icon: (isProfessional ? Briefcase : PlaySquare), id: (isProfessional ? 'pro-hub' : 'reels'), label: (isProfessional ? 'Pro Hub' : t('reels')) },
+    { icon: (isProfessional ? Briefcase : PlaySquare), id: (isProfessional ? 'pro-hub' : 'reels'), label: (isProfessional ? t('pro_hub') : t('reels')) },
     { icon: Radio, id: 'live', label: t('live'), preload: loadLive },
-    { icon: Trophy, id: 'sports-center', label: 'Spor Merkezi' },
-    { icon: Bot, id: 'ai-coach', label: 'AI Antrenör' },
+    { icon: Trophy, id: 'sports-center', label: t('sports_center') },
+    { icon: Bot, id: 'ai-coach', label: t('ai_coach') },
     { icon: Trophy, id: 'matches', label: t('matches'), preload: loadMatches },
     { icon: MapPin, id: 'courts', label: t('courts'), preload: loadCourts },
     { icon: Users, id: 'clubs', label: t('clubs'), preload: loadClubs },
-    { icon: MessageSquare, id: 'fan-hubs', label: 'Fan Hubları' },
+    { icon: MessageSquare, id: 'fan-hubs', label: t('fan_hubs') },
     { icon: BarChart3, id: 'leaderboard', label: t('leaderboard'), preload: loadLeaderboard },
     { icon: CreditCard, id: 'payment', label: t('payment'), preload: loadPayment },
     { icon: Trophy, id: 'tournaments', label: t('tournaments'), preload: loadTournaments },

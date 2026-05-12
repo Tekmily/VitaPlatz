@@ -50,6 +50,8 @@ import {
   Brain,
   Trophy,
   Mic,
+  UserPlus,
+  UserCheck,
 } from "lucide-react";
 import { useAppContext } from "@/context/AppContext";
 import { Court, Booking } from "@/types";
@@ -952,8 +954,8 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({
                   }}
                 >
                   {currentUser?.followedCourts?.includes(court.id)
-                    ? "Takip Ediyorsun"
-                    : "Takip Et"}
+                    ? <UserCheck size={16} />
+                    : <UserPlus size={16} />}
                 </button>
                 <button
                   onClick={() => setIsFavorite(!isFavorite)}

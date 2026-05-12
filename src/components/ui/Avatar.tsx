@@ -15,9 +15,10 @@ export const Avatar: React.FC<{
   sportEmoji?: string;
   style?: React.CSSProperties; 
   presence?: PresenceStatus; 
-  loading?: "lazy" | "eager" 
+  loading?: "lazy" | "eager";
+  onClick?: (e: React.MouseEvent) => void;
 }> = ({
-  src, size = 'md', isLive, hasStory, className, cut = true, roleEmoji, roleName, sportEmoji, style, presence, loading = "lazy"
+  src, size = 'md', isLive, hasStory, className, cut = true, roleEmoji, roleName, sportEmoji, style, presence, loading = "lazy", onClick
 }) => {
   const sizes = {
     xs: 'w-9 h-9',
@@ -30,7 +31,11 @@ export const Avatar: React.FC<{
   const presenceConfig = presence ? PRESENCE_CONFIG[presence] : null;
 
   return (
-    <div className={cn('relative inline-block shrink-0 bg-transparent border-none group', sizes[size], className)} style={style}>
+    <div 
+      onClick={onClick}
+      className={cn('relative inline-block shrink-0 bg-transparent border-none group', sizes[size], className, onClick && "cursor-pointer")} 
+      style={style}
+    >
       {hasStory && (
         <div className={cn("absolute inset-0 -m-1 story-ring p-[2px]", cut ? "cut-corner-sm" : "rounded-full")}>
           <div className={cn("w-full h-full bg-transparent", cut ? "cut-corner-sm" : "rounded-full")} />

@@ -5,8 +5,12 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import java.time.LocalDateTime;
 import java.util.UUID;
+import java.util.List;
+import java.util.Map;
 
 @Data
 @Builder
@@ -38,6 +42,9 @@ public class Tournament {
     private String imageUrl;
 
     private String rules;
+    private String location;
+    private Double lat;
+    private Double lng;
 
     @ManyToOne
     @JoinColumn(name = "organizer_id")
@@ -53,4 +60,14 @@ public class Tournament {
 
     private String prize;
     private String status; // UPCOMING, ONGOING, COMPLETED
+    
+    private String reward;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "teams", columnDefinition = "jsonb")
+    private List<Map<String, Object>> teams;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "matches_data", columnDefinition = "jsonb")
+    private List<Map<String, Object>> matches;
 }

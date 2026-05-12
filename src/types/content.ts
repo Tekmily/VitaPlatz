@@ -52,4 +52,15 @@ export interface ContentItem {
   relevanceScore?: number;
 }
 
+export interface Comment {
+  id: string;
+  authorId: string;
+  text: string;
+  timestamp: string;
+  likes: number;
+  likedBy: string[];
+  replies: Comment[];
+  parentId?: string;
+}
+
 export type Post = ContentItem;

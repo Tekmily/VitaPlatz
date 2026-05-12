@@ -224,16 +224,17 @@ export const ReelsPlayer: React.FC<ReelsPlayerProps> = ({
         )}
       </div>
 
-      {/* Interaction Layers */}
+      {/* Interaction Layers - 50/50 Split */}
       <div className="absolute inset-0 z-[5] flex">
-        <div className="w-[30%] h-full" onClick={handleSideClick} />
-        <div className="w-[40%] h-full" onClick={handleCenterClick} />
         <div 
-          className="w-[30%] h-full" 
+          className="w-1/2 h-full" 
+          onClick={handleCenterClick} 
+        />
+        <div 
+          className="w-1/2 h-full" 
           onPointerDown={handleRightPointerDown}
           onPointerUp={handleRightPointerUp}
           onPointerLeave={handleRightPointerUp}
-          onClick={handleSideClick}
         />
       </div>
 
@@ -262,30 +263,33 @@ export const ReelsPlayer: React.FC<ReelsPlayerProps> = ({
         )}
       </AnimatePresence>
 
-      {/* Top Controls */}
-      <div className="absolute top-6 right-6 z-[40] flex flex-col gap-4">
-        <button 
-          onClick={handleClose}
-          className="w-10 h-10 rounded-full bg-black/40 backdrop-blur-md border border-white/10 flex items-center justify-center text-white hover:bg-black/60 transition-all"
-        >
-          <X size={20} />
-        </button>
-        <button 
-          onClick={handleToggleFullscreen}
-          className="w-10 h-10 rounded-full bg-black/40 backdrop-blur-md border border-white/10 flex items-center justify-center text-white hover:bg-black/60 transition-all"
-        >
-          {isFullscreen ? <Minimize size={20} /> : <Maximize size={20} />}
-        </button>
-        <button 
-          onClick={(e) => {
-            e.stopPropagation();
-            setMuted(!muted);
-          }}
-          className="w-10 h-10 rounded-full bg-black/40 backdrop-blur-md border border-white/10 flex items-center justify-center text-white hover:bg-black/60 transition-all"
-        >
-          {muted ? <VolumeX size={20} /> : <Volume2 size={20} />}
-        </button>
-      </div>
+      {/* Top Controls - Visible on Interaction */}
+      <AnimatePresence>
+        {isUIVisible && !error && (
+          <motion.div 
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 20 }}
+            className="absolute top-6 right-6 z-[40] flex flex-col gap-4"
+          >
+            <button 
+              onClick={handleToggleFullscreen}
+              className="w-10 h-10 rounded-full bg-black/40 backdrop-blur-md border border-white/10 flex items-center justify-center text-white hover:bg-black/60 transition-all shadow-2xl active:scale-90"
+            >
+              {isFullscreen ? <Minimize size={20} /> : <Maximize size={20} />}
+            </button>
+            <button 
+              onClick={(e) => {
+                e.stopPropagation();
+                setMuted(!muted);
+              }}
+              className="w-10 h-10 rounded-full bg-black/40 backdrop-blur-md border border-white/10 flex items-center justify-center text-white hover:bg-black/60 transition-all shadow-2xl active:scale-90"
+            >
+              {muted ? <VolumeX size={20} /> : <Volume2 size={20} />}
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Center Play/Pause Icon */}
       <AnimatePresence>

@@ -26,7 +26,18 @@ import { ClubLogo } from '../ui/ClubLogo';
 import { cn, isVideoUrl, formatNumber } from '@/lib/utils';
 import { censorText } from '@/lib/moderation';
 import { useModerationStore } from '@/features/moderation/store/useModerationStore';
-import { LanguageCode, LANGUAGES, Transaction, MembershipTier } from '@/types';
+import { LanguageCode, LANGUAGES, Transaction, MembershipTier, UserPrivacySettings } from '@/types';
+
+const defaultPrivacySettings: UserPrivacySettings = {
+  profileVisibility: 'public',
+  showStats: true,
+  showReviews: true,
+  showFollowers: true,
+  showAwards: true,
+  showMedia: true,
+  showHealth: true,
+  showMatches: true,
+};
 import { MEMBERSHIP_TIERS } from '@/constants/membership';
 import { AIScoutContent } from '../AIScout/AIScout';
 import { PlatzAdmin } from '../PlatzAdmin/PlatzAdmin';
@@ -151,6 +162,40 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
   // Viewer Role Checks
   const isViewerScout = currentUser.appRole === 'Scout';
   const isTargetAthlete = displayUser.appRole === 'Athlete';
+
+  const userPrivacy = displayUser.privacySettings || defaultPrivacySettings;
+  
+  const getIsContentVisible = () => {
+    if (isOwnProfile) return true;
+    
+    const visibility = userPrivacy.profileVisibility;
+    const scope = userPrivacy.visibilityScope;
+
+    if (visibility === 'public') return true;
+    
+    if (visibility === 'followers') return isFollowing;
+    
+    if (visibility === 'private') {
+      if (scope === 'everyone') return false;
+      if (scope === 'non_followers') return isFollowing;
+      if (scope === 'contacts') {
+        // Mock: Mutual following represents "contacts"
+        const isMutual = isFollowing && (displayUser.following?.includes(currentUser.id));
+        return isMutual;
+      }
+      return false; // Default private is hidden from all non-approved (which we simulate as followers)
+    }
+    
+    return true;
+  };
+
+  const isContentVisible = getIsContentVisible();
+
+  const canSee = (field: keyof UserPrivacySettings) => {
+    if (isOwnProfile) return true;
+    if (!isContentVisible) return false;
+    return userPrivacy[field] !== false;
+  };
 
   useEffect(() => {
     if (initialTab) {
@@ -353,13 +398,13 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-20">
               <div className="bg-black/60 backdrop-blur-md px-4 py-2 rounded-full border border-white/20 text-[10px] font-black uppercase tracking-widest text-white flex items-center gap-2 mb-2">
                 <RefreshCcw size={12} className="animate-spin-slow" />
-                Sürükleyerek Pozisyonu Ayarla
+                {t('position_search')}
               </div>
               <button 
                 className="bg-white text-black px-4 py-1.5 rounded-full font-black text-[10px] uppercase tracking-widest pointer-events-auto hover:bg-gray-200 transition-colors"
                 onClick={() => coverInputRef.current?.click()}
               >
-                Görseli Değiştir
+                {t('change_image')}
               </button>
             </div>
           )}
@@ -382,8 +427,8 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                     variant="primary" 
                     className="w-[30px] h-[30px] p-0 flex items-center justify-center shadow-lg cut-corner-sm" 
                     style={{ backgroundColor: accentColor, boxShadow: `0 4px 10px ${accentColor}44` }}
-                    onClick={() => showToast('Mesajlaşma yakında!')}
-                    title="Mesaj"
+                    onClick={() => showToast(t('messaging_coming_soon') || 'Mesajlaşma yakında!')}
+                    title={t('message')}
                   >
                     <Send size={14} />
                   </Button>
@@ -397,15 +442,9 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                     onClick={handleFollow}
                   >
                     {isFollowing ? (
-                      <>
-                        <UserCheck size={14} className="mr-2" />
-                        Takibi Bırak
-                      </>
+                      <UserCheck size={14} />
                     ) : (
-                      <>
-                        <UserPlus size={14} className="mr-2" />
-                        Takip Et
-                      </>
+                      <UserPlus size={14} />
                     )}
                   </Button>
                   {user.userType === 'club' && (
@@ -424,15 +463,15 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                     >
                       <Users size={14} className="mr-2" />
                       {(currentUser?.clubMemberships?.find((m: any) => m.clubId === user.id)) 
-                        ? (currentUser?.clubMemberships?.find((m: any) => m.clubId === user.id)?.status === 'pending' ? 'İstek Gönderildi' : 'Üyelikten Ayrıl') 
-                        : 'Üye Ol'}
+                        ? (currentUser?.clubMemberships?.find((m: any) => m.clubId === user.id)?.status === 'pending' ? t('request_sent') || 'İstek Gönderildi' : t('leave_club') || 'Üyelikten Ayrıl') 
+                        : t('join_club') || 'Üye Ol'}
                     </Button>
                   )}
                   <Button 
                     variant="primary"
                     className="w-[30px] h-[30px] p-0 flex items-center justify-center shadow-lg cut-corner-sm" 
                     style={{ backgroundColor: accentColor, boxShadow: `0 4px 10px ${accentColor}44` }}
-                    onClick={() => setActiveTab('ai-scout')}
+                    onClick={() => setActiveTab('ai-scout' as any)}
                     title="AI Scout"
                   >
                     <Brain size={14} />
@@ -442,7 +481,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                       variant="primary"
                       className="w-[30px] h-[30px] p-0 flex items-center justify-center shadow-lg cut-corner-sm" 
                       style={{ backgroundColor: accentColor, boxShadow: `0 4px 10px ${accentColor}44` }}
-                      onClick={() => setActiveTab('ai-coach')} 
+                      onClick={() => setActiveTab('ai-coach' as any)} 
                       title="AI Antrenör"
                     >
                       <Target size={14} />
@@ -453,17 +492,17 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                     className="w-[30px] h-[30px] p-0 flex items-center justify-center shadow-lg cut-corner-sm" 
                     style={{ backgroundColor: accentColor, boxShadow: `0 4px 10px ${accentColor}44` }}
                     onClick={() => setShowReviewModal(true)}
-                    title="Değerlendir"
+                    title={t('rate') || 'Değerlendir'}
                   >
                     <Star size={14} />
                   </Button>
-                  {user.lookingForMates && user.lookingForMates.some(l => l.isEnabled) && (
+                  {user.lookingForMates && user.lookingForMates.some((l: any) => l.isEnabled) && (
                     <Button 
                       variant="primary"
                       className="w-[30px] h-[30px] p-0 flex items-center justify-center shadow-lg cut-corner-sm" 
                       style={{ backgroundColor: accentColor, boxShadow: `0 4px 10px ${accentColor}44` }}
-                      onClick={() => showToast('Davet gönderildi!')}
-                      title="Davet Et"
+                      onClick={() => showToast(t('challenge_sent') || 'Davet gönderildi!')}
+                      title={t('send_challenge') || 'Davet Et'}
                     >
                       <Handshake size={14} />
                     </Button>
@@ -553,17 +592,8 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                 </div>
               </div>
 
-              {/* Action Buttons Right Side */}
+              {/* Action Buttons Right Side Area - Removed Profile Edit button from here */}
               <div className="pt-4 flex gap-2 z-10">
-                {user.id === currentUser.id && !isEditing && (
-                  <Button 
-                    variant="glass" 
-                    className="h-9 px-4 cut-corner flex items-center justify-center gap-2 text-black shadow-lg bg-yellow-500 font-black text-[10px] uppercase tracking-widest hover:bg-yellow-400" 
-                    onClick={() => setIsEditing(true)}
-                  >
-                    <Edit2 size={14} /> Profili Düzenle
-                  </Button>
-                )}
               </div>
             </div>
 
@@ -571,18 +601,60 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
             <div className="flex flex-col sm:flex-row justify-between items-start mb-4 gap-6 mt-4">
               <div className="flex flex-col items-start gap-4 flex-1 w-full">
                 <div className="text-left w-full relative">
-                  {isEditing ? (
-                    <div className="space-y-3 max-w-md">
-                      <div className="space-y-1">
-                        <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-1">Ad Soyad</label>
-                        <Input 
-                          value={editData.name}
-                          onChange={e => setEditData({...editData, name: e.target.value})}
-                          className="text-xl font-black italic uppercase h-10"
-                        />
+                  {!isContentVisible && !isOwnProfile ? (
+                    <div className="card-base p-8 text-center flex flex-col items-center justify-center gap-4 bg-black/40 border-lime-primary/20">
+                      <div className="w-16 h-16 bg-lime-primary/10 rounded-full flex items-center justify-center text-accent-primary">
+                        <Lock size={32} />
                       </div>
+                      <div>
+                        <h3 className="text-lg font-black uppercase tracking-widest italic">{t('private_account')}</h3>
+                        <p className="text-[10px] text-white/40 font-black uppercase tracking-widest mt-1">
+                          {t('private_account_desc')}
+                        </p>
+                      </div>
+                      {!isFollowing && (
+                        <Button 
+                          variant="primary" 
+                          className="h-9 w-9 flex items-center justify-center cut-corner font-black text-[10px] uppercase tracking-widest"
+                          style={{ backgroundColor: accentColor }}
+                          onClick={handleFollow}
+                          title={t('follow')}
+                        >
+                          <UserPlus size={16} />
+                        </Button>
+                      )}
+                    </div>
+                  ) : isEditing ? (
+                    <div className="space-y-3 max-w-md w-full">
+                      <div className="flex items-center justify-between gap-4">
+                        <div className="flex-1 space-y-1">
+                          <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-1">{t('name_surname')}</label>
+                          <Input 
+                            value={editData.name}
+                            onChange={e => setEditData({...editData, name: e.target.value})}
+                            className="text-xl font-black italic uppercase h-10"
+                          />
+                        </div>
+                        <div className="flex gap-1 pt-5">
+                          <button 
+                            onClick={handleSave}
+                            className="w-8 h-8 rounded-full bg-green-500 text-white flex items-center justify-center hover:bg-green-600 shadow-lg transition-all"
+                            title={t('save')}
+                          >
+                            <Check size={16} />
+                          </button>
+                          <button 
+                            onClick={handleCancelEditing}
+                            className="w-8 h-8 rounded-full bg-red-500 text-white flex items-center justify-center hover:bg-red-600 shadow-lg transition-all"
+                            title={t('cancel')}
+                          >
+                            <X size={16} />
+                          </button>
+                        </div>
+                      </div>
+                      
                       <div className="space-y-1">
-                        <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-1">Kullanıcı Adı</label>
+                        <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-1">{t('username')}</label>
                         <div className="relative">
                           <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-black text-text-primary/40">@</span>
                           <Input 
@@ -591,10 +663,9 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                             className="pl-7 text-sm font-black h-9 opacity-50 cursor-not-allowed"
                           />
                         </div>
-                        <p className="text-[9px] text-text-primary/40 ml-1 mt-1">Kullanıcı adı değiştirilemez.</p>
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-1">Konum</label>
+                        <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-1">{t('location')}</label>
                         <Input 
                           value={editData.location}
                           onChange={e => setEditData({...editData, location: e.target.value})}
@@ -602,7 +673,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-1">E-posta</label>
+                        <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-1">{t('email')}</label>
                         <Input 
                           value={editData.email}
                           onChange={e => setEditData({...editData, email: e.target.value})}
@@ -611,7 +682,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-1">Telefon Gsm</label>
+                        <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-1">{t('phone_number')}</label>
                         <Input 
                           value={editData.phoneNumber}
                           onChange={e => setEditData({...editData, phoneNumber: e.target.value})}
@@ -619,50 +690,45 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                           type="tel"
                         />
                       </div>
-                      <div className="flex gap-2 pt-2">
-                        <Button 
-                          variant="primary" 
-                          size="sm" 
-                          className="h-8 px-4 cut-corner text-[10px] font-black uppercase tracking-widest bg-green-500 hover:bg-green-600 text-white"
-                          onClick={handleSave}
-                        >
-                          Kaydet
-                        </Button>
-                        <Button 
-                          variant="secondary" 
-                          size="sm" 
-                          className="h-8 px-4 cut-corner text-[10px] font-black uppercase tracking-widest bg-red-500 hover:bg-red-600 text-white"
-                          onClick={handleCancelEditing}
-                        >
-                          İptal
-                        </Button>
-                      </div>
                     </div>
                   ) : (
                     <div className="w-full">
                       <div className="flex items-center justify-between gap-2">
-                        <div className="flex flex-col">
-                          <div className="flex items-center gap-2">
+                        <div className="flex flex-col flex-1">
+                          <div className="flex items-center gap-3">
                             <h2 className="text-3xl font-black tracking-tighter italic uppercase leading-none">
                               {editData.name}
                             </h2>
-                            {user.membershipTier && user.membershipTier !== 'Standart' && (
-                              <motion.div 
-                                whileHover={{ scale: 1.1 }}
-                                className={cn(
-                                  "px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-widest flex items-center gap-1 shadow-lg",
-                                  user.membershipTier === 'Elit' ? "bg-amber-400 text-black shadow-amber-400/20" : "bg-blue-400 text-white shadow-blue-400/20"
-                                )}
-                              >
-                                {user.membershipTier === 'Elit' ? <Crown size={10} /> : <Zap size={10} />}
-                                {user.membershipTier}
-                              </motion.div>
-                            )}
-                            {user.isVerified && (
-                              <div className="w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center text-[10px] text-white shadow-lg shadow-blue-500/20">
-                                ✓
-                              </div>
-                            )}
+                            <div className="flex items-center gap-2">
+                              {user.membershipTier && user.membershipTier !== 'Standart' && (
+                                <motion.div 
+                                  whileHover={{ scale: 1.1 }}
+                                  className={cn(
+                                    "px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-widest flex items-center gap-1 shadow-lg",
+                                    user.membershipTier === 'Elit' ? "bg-amber-400 text-black shadow-amber-400/20" : "bg-blue-400 text-white shadow-blue-400/20"
+                                  )}
+                                >
+                                  {user.membershipTier === 'Elit' ? <Crown size={10} /> : <Zap size={10} />}
+                                  {user.membershipTier}
+                                </motion.div>
+                              )}
+                              {user.isVerified && (
+                                <div className="w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center text-[10px] text-white shadow-lg shadow-blue-500/20">
+                                  ✓
+                                </div>
+                              )}
+                              
+                              {/* Edit Icon Button */}
+                              {user.id === currentUser.id && (
+                                <button
+                                  onClick={() => setIsEditing(true)}
+                                  className="w-8 h-8 rounded-full bg-orange-500/10 border border-orange-500/20 flex items-center justify-center text-orange-500 hover:bg-orange-500/20 hover:border-orange-500/40 transition-all ml-1 shadow-[0_0_10px_rgba(249,115,22,0.1)]"
+                                  title="Profili Düzenle"
+                                >
+                                  <Edit2 size={14} />
+                                </button>
+                              )}
+                            </div>
                           </div>
                           {displayUser.trustScore && (
                             <div className="flex items-center gap-2 mt-2">
@@ -696,25 +762,25 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
             </div>
 
             <div className="mb-6">
-              {isEditing ? (
+              {!isContentVisible && !isOwnProfile ? null : isEditing ? (
                 <div className="space-y-6">
                   <div className="space-y-1">
-                    <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-1">Biyografi</label>
+                    <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-1">{t('bio')}</label>
                     <Textarea 
                       value={editData.bio}
                       onChange={e => setEditData({...editData, bio: e.target.value})}
                       className="h-[120px] text-sm italic leading-relaxed"
-                      placeholder="Kendinizden bahsedin..."
+                      placeholder={t('bio_placeholder') || 'Kendinizden bahsedin...'}
                     />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <div className="space-y-1">
-                      <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-1">Rol Seçimi</label>
+                      <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-1">{t('role_selection')}</label>
                       <Input 
                         value={sportSearch}
                         onChange={e => setSportSearch(e.target.value)}
-                        placeholder="Rol ara..."
+                        placeholder={t('role_search') || 'Rol ara...'}
                         className="mb-2"
                       />
                       <div className="max-h-[200px] overflow-y-auto no-scrollbar border border-text-primary/10 rounded-xl p-2 space-y-1 bg-text-primary/5">
@@ -735,57 +801,144 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                       </div>
                     </div>
 
-                    <div className="space-y-2">
-                      <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-1">Fiziksel / Teknik Detaylar (İsteğe Bağlı)</label>
-                      <div className="bg-text-primary/5 rounded-xl p-3 space-y-3">
-                        {Object.entries(editData.extraDetails || {}).map(([key, value]) => (
-                          <div key={key} className="flex gap-2 items-center">
-                            <Input 
-                              value={key}
-                              placeholder="Örn: Boy"
-                              className="w-1/3 text-xs"
+                    <div className="space-y-4">
+                      <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-1">{t('physical_technical_details')}</label>
+                      
+                      <div className="bg-text-primary/5 rounded-2xl p-4 space-y-4 border border-white/5">
+                        {/* Standard Athlete Metrics */}
+                        <div className="grid grid-cols-2 gap-3">
+                          <div className="space-y-1">
+                            <span className="text-[9px] font-black text-text-primary/30 uppercase tracking-tighter">{t('physical_metric')}</span>
+                            <Select 
+                              value="height" // Logic to track current selected generic key
                               onChange={(e) => {
-                                const newDetails = { ...editData.extraDetails };
-                                const val = newDetails[key];
-                                delete newDetails[key];
-                                newDetails[e.target.value] = val;
-                                setEditData({...editData, extraDetails: newDetails});
+                                // Logic to change metric type if needed
                               }}
-                            />
-                            <Input 
-                              value={String(value)}
-                              placeholder="1.85m"
-                              className="flex-1 text-xs"
-                              onChange={(e) => {
-                                setEditData({
-                                  ...editData, 
-                                  extraDetails: { ...editData.extraDetails, [key]: e.target.value }
-                                });
-                              }}
-                            />
-                            <button 
-                              onClick={() => {
-                                const newDetails = { ...editData.extraDetails };
-                                delete newDetails[key];
-                                setEditData({...editData, extraDetails: newDetails});
-                              }}
-                              className="text-red-500 p-2 hover:bg-red-500/10 rounded-lg transition-colors"
+                              className="text-[10px]"
                             >
-                              <Trash2 size={14} />
-                            </button>
+                              <option value="height">📏 {t('height')}</option>
+                              <option value="weight">⚖️ {t('weight')}</option>
+                              <option value="age">🎂 {t('age')}</option>
+                              <option value="blood_type">🩸 {t('blood_type')}</option>
+                              <option value="dominant_foot">👣 {t('dominant_foot')}</option>
+                              <option value="dominant_hand">✍️ {t('dominant_hand')}</option>
+                              <option value="stamina">🫁 {t('stamina')}</option>
+                              <option value="speed">⚡ {t('speed')}</option>
+                              <option value="strength">💪 {t('strength')}</option>
+                              <option value="technique">🪄 {t('technique')}</option>
+                            </Select>
                           </div>
-                        ))}
+                          <div className="space-y-1">
+                            <span className="text-[9px] font-black text-text-primary/30 uppercase tracking-tighter">{t('value')}</span>
+                            <Input 
+                              placeholder="..."
+                              value={editData.extraDetails?.['Boy'] || ''}
+                              onChange={(e) => setEditData({...editData, extraDetails: { ...editData.extraDetails, 'Boy': e.target.value }})}
+                              className="h-9 text-xs font-bold"
+                            />
+                          </div>
+                        </div>
+
+                        {/* Professional Sports Interests Multi-Select */}
+                        <div className="space-y-2">
+                          <span className="text-[9px] font-black text-text-primary/30 uppercase tracking-tighter">{t('interested_sport_fields')}</span>
+                          <div className="flex flex-wrap gap-1.5 p-2 bg-black/20 rounded-xl border border-white/5 min-h-[44px]">
+                            {(editData.extraDetails?.['İlgi Alanları'] || '').split(',').filter(Boolean).map(interest => {
+                              const s = SPORTS_DATA.find(sd => sd.name === interest.trim());
+                              return (
+                                <div key={interest} className="flex items-center gap-1.5 bg-lime-primary text-black px-2 py-1 rounded-lg text-[10px] font-black group transition-all hover:pr-1" style={{ backgroundColor: accentColor }}>
+                                  <span>{s?.emoji || '🏅'}</span>
+                                  <span>{interest.trim()}</span>
+                                  <button 
+                                    onClick={() => {
+                                      const current = (editData.extraDetails?.['İlgi Alanları'] || '').split(',').filter(Boolean).map((i: string) => i.trim());
+                                      const updated = current.filter((i: string) => i !== interest.trim()).join(', ');
+                                      setEditData({
+                                        ...editData,
+                                        extraDetails: { ...editData.extraDetails, 'İlgi Alanları': updated }
+                                      });
+                                    }}
+                                    className="w-4 h-4 rounded-full bg-black/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                                  >
+                                    <X size={10} />
+                                  </button>
+                                </div>
+                              );
+                            })}
+                            <select 
+                              className="bg-transparent border-none outline-none text-[10px] font-bold flex-1 cursor-pointer min-w-[100px] text-white/40 focus:text-white"
+                              onChange={(e) => {
+                                const selectedSportArr = (editData.extraDetails?.['İlgi Alanları'] || '').split(',').filter(Boolean).map((i: string) => i.trim());
+                                if (e.target.value && !selectedSportArr.includes(e.target.value)) {
+                                  const updated = [...selectedSportArr, e.target.value].join(', ');
+                                  setEditData({
+                                    ...editData,
+                                    extraDetails: { ...editData.extraDetails, 'İlgi Alanları': updated }
+                                  });
+                                }
+                                e.target.value = '';
+                              }}
+                            >
+                              <option value="" className="bg-bg-sidebar">{t('add_sport')}</option>
+                              {SPORTS_DATA.map(s => (
+                                <option key={s.id} value={s.name} className="bg-bg-sidebar">{s.emoji} {s.name}</option>
+                              ))}
+                            </select>
+                          </div>
+                        </div>
+
+                        {/* Custom Details List */}
+                        <div className="space-y-2 pt-2 border-t border-white/5">
+                          {Object.entries(editData.extraDetails || {}).filter(([k]) => !['Boy', 'İlgi Alanları'].includes(k)).map(([key, value]) => (
+                            <div key={key} className="flex gap-2 items-center animate-in fade-in slide-in-from-left-2">
+                              <Input 
+                                value={key}
+                                placeholder="Özellik"
+                                className="w-1/3 text-[10px] h-8 font-bold"
+                                onChange={(e) => {
+                                  const newDetails = { ...editData.extraDetails };
+                                  const val = newDetails[key];
+                                  delete newDetails[key];
+                                  newDetails[e.target.value] = val;
+                                  setEditData({...editData, extraDetails: newDetails});
+                                }}
+                              />
+                              <Input 
+                                value={String(value)}
+                                placeholder="Değer"
+                                className="flex-1 text-[10px] h-8"
+                                onChange={(e) => {
+                                  setEditData({
+                                    ...editData, 
+                                    extraDetails: { ...editData.extraDetails, [key]: e.target.value }
+                                  });
+                                }}
+                              />
+                              <button 
+                                onClick={() => {
+                                  const newDetails = { ...editData.extraDetails };
+                                  delete newDetails[key];
+                                  setEditData({...editData, extraDetails: newDetails});
+                                }}
+                                className="text-red-500/40 hover:text-red-500 p-2 hover:bg-red-500/10 rounded-lg transition-all"
+                              >
+                                <Trash2 size={12} />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                        
                         <Button 
                           variant="secondary"
-                          className="w-full text-xs py-2 border-dashed border-2 border-text-primary/20 bg-transparent text-text-primary/60 hover:text-text-primary hover:border-text-primary/40"
+                          className="w-full text-[9px] font-black uppercase tracking-widest py-2 border-dashed border bg-transparent text-text-primary/40 hover:text-text-primary hover:border-text-primary/30 transition-all rounded-xl"
                           onClick={() => {
                             setEditData({
                               ...editData,
-                              extraDetails: { ...editData.extraDetails, [`Yeni Özellik ${Object.keys(editData.extraDetails||{}).length + 1}`]: "" }
+                              extraDetails: { ...editData.extraDetails, [t('new_feature') || `Yeni Özellik`]: "" }
                             });
                           }}
                         >
-                          + Yeni Özellik Ekle
+                          {t('add_special_detail')}
                         </Button>
                       </div>
                     </div>
@@ -794,8 +947,8 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                   <div className="space-y-3">
                     <div className="flex items-center justify-between p-3 rounded-xl border" style={{ backgroundColor: `${accentColor}1a`, borderColor: `${accentColor}33` }}>
                       <div>
-                        <div className="text-xs font-bold text-text-primary">Saha Arkadaşı Arama</div>
-                        <div className="text-[10px] text-text-primary/40">Hangi sporlarda takım arkadaşı aradığınızı seçin.</div>
+                        <div className="text-xs font-bold text-text-primary">{t('mate_search')}</div>
+                        <div className="text-[10px] text-text-primary/40">{t('mate_search_desc')}</div>
                       </div>
                     </div>
                     
@@ -833,14 +986,14 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                 <>
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-text-primary/40 font-bold uppercase tracking-widest mt-4">
                     <span className="flex items-center gap-1.5 bg-text-primary/5 px-2 py-1 rounded-lg"><MapPin size={12} style={{ color: accentColor }} /> {editData.location}</span>
-                    <span className="flex items-center gap-1.5 bg-text-primary/5 px-2 py-1 rounded-lg"><Calendar size={12} style={{ color: accentColor }} /> Joined 2023</span>
-                    {user.lookingForMates && user.lookingForMates.some(l => l.isEnabled) && (
+                    <span className="flex items-center gap-1.5 bg-text-primary/5 px-2 py-1 rounded-lg"><Calendar size={12} style={{ color: accentColor }} /> {t('joined')} 2023</span>
+                    {user.lookingForMates && user.lookingForMates.some((l: any) => l.isEnabled) && (
                       <div className="flex flex-wrap gap-2">
-                        {user.lookingForMates.filter(l => l.isEnabled).map(l => {
+                        {user.lookingForMates.filter((l: any) => l.isEnabled).map((l: any) => {
                           const sport = SPORTS_DATA.find(s => s.id === l.branch);
                           return (
                             <span key={l.branch} className="flex items-center gap-1.5 px-2 py-1 rounded-lg border" style={{ backgroundColor: `${accentColor}1a`, color: accentColor, borderColor: `${accentColor}33` }}>
-                              <UserPlus size={12} /> {sport?.emoji} {sport?.name} Arkadaşı Arıyor
+                              <UserPlus size={12} /> {sport?.emoji} {sport?.name} {t('looking_for_mate') || 'Arkadaşı Arıyor'}
                             </span>
                           );
                         })}
@@ -865,38 +1018,40 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                     {/* Role Specific Details */}
                     {user.sportRole && (
                       <div className="mt-4 pl-2 space-y-4">
-                        <TrophyCabinet />
+                        {canSee('showAwards') && <TrophyCabinet />}
                         
                         {/* Conquered Courts */}
-                        <div className="space-y-2">
-                          <div className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest">
-                            Fethettiği Sahalar
+                        {canSee('showMatches') && (
+                          <div className="space-y-2">
+                            <div className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest">
+                              {t('conquered_courts') || 'Fethettiği Sahalar'}
+                            </div>
+                            <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2">
+                              {[
+                                { name: 'Arena Park', location: 'Kadıköy', icon: '🏟️' },
+                                { name: 'City Pitch', location: 'Beşiktaş', icon: '⚽' }
+                              ].map(court => (
+                                <div key={court.name} className="shrink-0 bg-white/5 border border-white/10 rounded-xl p-3 flex items-center gap-3 group hover:border-accent transition-all" style={{ '--accent-color': accentColor } as any}>
+                                  <div className="w-10 h-10 rounded-lg flex items-center justify-center text-xl group-hover:scale-110 transition-transform" style={{ backgroundColor: `${accentColor}1a` }}>
+                                    {court.icon}
+                                  </div>
+                                  <div>
+                                    <div className="text-[10px] font-black uppercase tracking-tight">{court.name}</div>
+                                    <div className="text-[8px] text-text-primary/40 font-bold uppercase">{court.location}</div>
+                                  </div>
+                                  <div className="ml-2">
+                                    <Trophy size={14} className="drop-shadow-lg" style={{ color: accentColor, filter: `drop-shadow(0 0 8px ${accentColor}66)` }} />
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
                           </div>
-                          <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2">
-                            {[
-                              { name: 'Arena Park', location: 'Kadıköy', icon: '🏟️' },
-                              { name: 'City Pitch', location: 'Beşiktaş', icon: '⚽' }
-                            ].map(court => (
-                              <div key={court.name} className="shrink-0 bg-white/5 border border-white/10 rounded-xl p-3 flex items-center gap-3 group hover:border-accent transition-all" style={{ '--accent-color': accentColor } as any}>
-                                <div className="w-10 h-10 rounded-lg flex items-center justify-center text-xl group-hover:scale-110 transition-transform" style={{ backgroundColor: `${accentColor}1a` }}>
-                                  {court.icon}
-                                </div>
-                                <div>
-                                  <div className="text-[10px] font-black uppercase tracking-tight">{court.name}</div>
-                                  <div className="text-[8px] text-text-primary/40 font-bold uppercase">{court.location}</div>
-                                </div>
-                                <div className="ml-2">
-                                  <Trophy size={14} className="drop-shadow-lg" style={{ color: accentColor, filter: `drop-shadow(0 0 8px ${accentColor}66)` }} />
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
+                        )}
 
-                        {user.extraDetails && Object.keys(user.extraDetails).length > 0 && (
+                        {canSee('showStats') && user.extraDetails && Object.keys(user.extraDetails).length > 0 && (
                           <>
                             <div className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest mt-6 mb-2">
-                              {user.sportRole} Metrikleri
+                              {user.sportRole} {t('metrics') || 'Metrikleri'}
                             </div>
                             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                               {Object.entries(user.extraDetails).map(([key, value]) => (
@@ -916,134 +1071,146 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
             </div>
 
             {/* Follow/Following Info */}
-            {!isEditing && (
+            {!isEditing && canSee('showFollowers') && (
               <div className="flex items-center gap-8 mb-8">
                 <div 
                   className="flex flex-col items-center cursor-pointer group"
                   onClick={() => setFollowModalType('followers')}
                 >
                   <span className="text-2xl font-black transition-colors" style={{ color: followModalType === 'followers' ? accentColor : undefined }}>{formatNumber(displayFollowers.length)}</span>
-                  <span className="text-[10px] text-text-primary/40 uppercase tracking-widest group-hover:text-text-primary transition-colors">Takipçi</span>
+                  <span className="text-[10px] text-text-primary/40 uppercase tracking-widest group-hover:text-text-primary transition-colors">{t('followers')}</span>
                 </div>
                 <div 
                   className="flex flex-col items-center cursor-pointer group"
                   onClick={() => setFollowModalType('following')}
                 >
                   <span className="text-2xl font-black transition-colors" style={{ color: followModalType === 'following' ? accentColor : undefined }}>{formatNumber(displayFollowing.length)}</span>
-                  <span className="text-[10px] text-text-primary/40 uppercase tracking-widest group-hover:text-text-primary transition-colors">Takip</span>
+                  <span className="text-[10px] text-text-primary/40 uppercase tracking-widest group-hover:text-text-primary transition-colors">{t('following')}</span>
                 </div>
               </div>
             )}
 
             {/* Tabs */}
-            <div className="flex border-b border-text-primary/10 mb-4 overflow-x-auto no-scrollbar">
-              <button 
-                className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'posts' ? "border-current" : "border-transparent text-text-primary/40")}
-                style={activeTab === 'posts' ? { color: accentColor, borderColor: accentColor } : {}}
-                onClick={() => { setActiveTab('posts'); setActiveProfileTab('posts'); }}
-              >
-                {t('posts')}
-              </button>
-              {isOwnProfile && (
+            {isContentVisible && (
+              <div className="flex border-b border-text-primary/10 mb-4 overflow-x-auto no-scrollbar">
                 <button 
-                  className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'mates' ? "border-current" : "border-transparent text-text-primary/40")}
-                  style={activeTab === 'mates' ? { color: accentColor, borderColor: accentColor } : {}}
-                  onClick={() => { setActiveTab('mates'); setActiveProfileTab('mates'); }}
+                  className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'posts' ? "border-current" : "border-transparent text-text-primary/40")}
+                  style={activeTab === 'posts' ? { color: accentColor, borderColor: accentColor } : {}}
+                  onClick={() => { setActiveTab('posts'); setActiveProfileTab('posts'); }}
                 >
-                  Saha Arkadaşlarım
+                  {t('posts')}
                 </button>
-              )}
-              {isOwnProfile && (
+                {isOwnProfile && (
+                  <button 
+                    className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'mates' ? "border-current" : "border-transparent text-text-primary/40")}
+                    style={activeTab === 'mates' ? { color: accentColor, borderColor: accentColor } : {}}
+                    onClick={() => { setActiveTab('mates'); setActiveProfileTab('mates'); }}
+                  >
+                    {t('my_mates') || 'Saha Arkadaşlarım'}
+                  </button>
+                )}
+                {isOwnProfile && (
+                  <button 
+                    className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'bookings' ? "border-current" : "border-transparent text-text-primary/40")}
+                    style={activeTab === 'bookings' ? { color: accentColor, borderColor: accentColor } : {}}
+                    onClick={() => { setActiveTab('bookings'); setActiveProfileTab('bookings'); }}
+                  >
+                    {t('my_bookings') || 'Rezervasyonlarım'}
+                  </button>
+                )}
                 <button 
-                  className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'bookings' ? "border-current" : "border-transparent text-text-primary/40")}
-                  style={activeTab === 'bookings' ? { color: accentColor, borderColor: accentColor } : {}}
-                  onClick={() => { setActiveTab('bookings'); setActiveProfileTab('bookings'); }}
+                  className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'followed-clubs' ? "border-current" : "border-transparent text-text-primary/40")}
+                  style={activeTab === 'followed-clubs' ? { color: accentColor, borderColor: accentColor } : {}}
+                  onClick={() => { setActiveTab('followed-clubs'); setActiveProfileTab('followed-clubs' as any); }}
                 >
-                  Rezervasyonlarım
+                  {t('following')}
                 </button>
-              )}
-              <button 
-                className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'followed-clubs' ? "border-current" : "border-transparent text-text-primary/40")}
-                style={activeTab === 'followed-clubs' ? { color: accentColor, borderColor: accentColor } : {}}
-                onClick={() => { setActiveTab('followed-clubs'); setActiveProfileTab('followed-clubs' as any); }}
-              >
-                Takip Edilenler
-              </button>
-              <button 
-                className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'saved' ? "border-current" : "border-transparent text-text-primary/40")}
-                style={activeTab === 'saved' ? { color: accentColor, borderColor: accentColor } : {}}
-                onClick={() => { setActiveTab('saved'); setActiveProfileTab('saved'); }}
-              >
-                Kaydedilenler
-              </button>
-              <button 
-                className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'ai-scout' ? "border-current" : "border-transparent text-text-primary/40")}
-                style={activeTab === 'ai-scout' ? { color: accentColor, borderColor: accentColor } : {}}
-                onClick={() => { setActiveTab('ai-scout'); setActiveProfileTab('ai-scout'); }}
-              >
-                AI Scout Analizi
-              </button>
-              <button 
-                className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'health' ? "border-current" : "border-transparent text-text-primary/40")}
-                style={activeTab === 'health' ? { color: accentColor, borderColor: accentColor } : {}}
-                onClick={() => { setActiveTab('health'); setActiveProfileTab('health'); }}
-              >
-                Sağlık & Performans
-              </button>
-              <button 
-                className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'reviews' ? "border-current" : "border-transparent text-text-primary/40")}
-                style={activeTab === 'reviews' ? { color: accentColor, borderColor: accentColor } : {}}
-                onClick={() => { setActiveTab('reviews'); setActiveProfileTab('reviews' as any); }}
-              >
-                Değerlendirmeler
-              </button>
-              <button 
-                className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'comments' ? "border-current" : "border-transparent text-text-primary/40")}
-                style={activeTab === 'comments' ? { color: accentColor, borderColor: accentColor } : {}}
-                onClick={() => { setActiveTab('comments'); setActiveProfileTab('comments' as any); }}
-              >
-                Yorumlar
-              </button>
-              {isViewerScout && isTargetAthlete && !isOwnProfile && (
+                {canSee('showMedia') && (
+                  <button 
+                    className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'saved' ? "border-current" : "border-transparent text-text-primary/40")}
+                    style={activeTab === 'saved' ? { color: accentColor, borderColor: accentColor } : {}}
+                    onClick={() => { setActiveTab('saved'); setActiveProfileTab('saved'); }}
+                  >
+                    {t('saved')}
+                  </button>
+                )}
+                {canSee('showStats') && (
+                  <button 
+                    className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'ai-scout' ? "border-current" : "border-transparent text-text-primary/40")}
+                    style={activeTab === 'ai-scout' ? { color: accentColor, borderColor: accentColor } : {}}
+                    onClick={() => { setActiveTab('ai-scout'); setActiveProfileTab('ai-scout'); }}
+                  >
+                    {t('ai_scout_analysis') || 'AI Scout Analizi'}
+                  </button>
+                )}
+                {canSee('showHealth') && (
+                  <button 
+                    className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'health' ? "border-current" : "border-transparent text-text-primary/40")}
+                    style={activeTab === 'health' ? { color: accentColor, borderColor: accentColor } : {}}
+                    onClick={() => { setActiveTab('health'); setActiveProfileTab('health'); }}
+                  >
+                    Sağlık & Performans
+                  </button>
+                )}
+                {canSee('showReviews') && (
+                  <button 
+                    className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'reviews' ? "border-current" : "border-transparent text-text-primary/40")}
+                    style={activeTab === 'reviews' ? { color: accentColor, borderColor: accentColor } : {}}
+                    onClick={() => { setActiveTab('reviews'); setActiveProfileTab('reviews' as any); }}
+                  >
+                    Değerlendirmeler
+                  </button>
+                )}
                 <button 
-                  className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'scout-analysis' ? "border-current" : "border-transparent text-text-primary/40")}
-                  style={activeTab === 'scout-analysis' ? { color: accentColor, borderColor: accentColor } : {}}
-                  onClick={() => { setActiveTab('scout-analysis' as any); }}
+                  className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'comments' ? "border-current" : "border-transparent text-text-primary/40")}
+                  style={activeTab === 'comments' ? { color: accentColor, borderColor: accentColor } : {}}
+                  onClick={() => { setActiveTab('comments'); setActiveProfileTab('comments' as any); }}
                 >
-                  Yetenek Analizi
+                  Yorumlar
                 </button>
-              )}
-              {isOwnProfile && (
-                <>
-                  {isManagementVisible && (
+                {isViewerScout && isTargetAthlete && !isOwnProfile && (
+                  <button 
+                    className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'scout-analysis' ? "border-current" : "border-transparent text-text-primary/40")}
+                    style={activeTab === 'scout-analysis' ? { color: accentColor, borderColor: accentColor } : {}}
+                    onClick={() => { setActiveTab('scout-analysis' as any); }}
+                  >
+                    Yetenek Analizi
+                  </button>
+                )}
+                {isOwnProfile && (
+                  <>
+                    {isManagementVisible && (
+                      <button 
+                        className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'admin' ? "border-current" : "border-transparent text-text-primary/40")}
+                        style={activeTab === 'admin' ? { color: accentColor, borderColor: accentColor } : {}}
+                        onClick={() => { setActiveTab('admin'); setActiveProfileTab('admin'); }}
+                      >
+                        Saha Sahibi Paneli
+                      </button>
+                    )}
                     <button 
-                      className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'admin' ? "border-current" : "border-transparent text-text-primary/40")}
-                      style={activeTab === 'admin' ? { color: accentColor, borderColor: accentColor } : {}}
-                      onClick={() => { setActiveTab('admin'); setActiveProfileTab('admin'); }}
+                      className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'matchmaker' ? "border-current" : "border-transparent text-text-primary/40")}
+                      style={activeTab === 'matchmaker' ? { color: accentColor, borderColor: accentColor } : {}}
+                      onClick={() => { setActiveTab('matchmaker' as any); }}
                     >
-                      Saha Sahibi Paneli
+                      Sanal Eşleştirici
                     </button>
-                  )}
-                  <button 
-                    className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'matchmaker' ? "border-current" : "border-transparent text-text-primary/40")}
-                    style={activeTab === 'matchmaker' ? { color: accentColor, borderColor: accentColor } : {}}
-                    onClick={() => { setActiveTab('matchmaker' as any); }}
-                  >
-                    Sanal Eşleştirici
-                  </button>
-                  <button 
-                    className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'settings' ? "border-current" : "border-transparent text-text-primary/40")}
-                    style={activeTab === 'settings' ? { color: accentColor, borderColor: accentColor } : {}}
-                    onClick={() => { setActiveTab('settings'); setActiveProfileTab('settings'); }}
-                  >
-                    {t('settings')}
-                  </button>
-                </>
-              )}
-            </div>
+                    <button 
+                      className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'settings' ? "border-current" : "border-transparent text-text-primary/40")}
+                      style={activeTab === 'settings' ? { color: accentColor, borderColor: accentColor } : {}}
+                      onClick={() => { setActiveTab('settings'); setActiveProfileTab('settings'); }}
+                    >
+                      {t('settings')}
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
 
             {/* Content */}
-            {activeTab === 'card' ? (
+            {!isContentVisible ? (
+              !isOwnProfile && <div className="py-20 text-center text-text-primary/20 italic font-black uppercase tracking-widest text-[10px]">İçeriği görmek için takip etmelisin.</div>
+            ) : activeTab === 'card' ? (
               <div className="pb-20">
                 <PlayerCard user={displayUser} />
               </div>
@@ -1283,12 +1450,13 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                       <Button 
                         variant="outline" 
                         size="sm" 
-                        className="text-[10px] font-bold px-4 py-1.5 transition-colors hover:text-black"
+                        className="h-8 w-8 flex items-center justify-center transition-colors p-0 rounded-full"
                         style={{ borderColor: `${accentColor}4d`, color: accentColor }}
                         onMouseEnter={(e) => e.currentTarget.style.backgroundColor = accentColor}
                         onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                        title="Takip Et"
                       >
-                        Takip Et
+                        <UserPlus size={14} />
                       </Button>
                     </div>
                   );
@@ -1306,7 +1474,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                       variant="outline" 
                       size="sm" 
                       className={cn(
-                        "text-[10px] font-bold px-4 py-1.5 transition-colors",
+                        "h-8 w-8 flex items-center justify-center transition-colors p-0 rounded-full",
                         currentUser.following?.includes(followUser.id) 
                           ? "border-text-primary/20 text-text-primary/60 hover:bg-red-500/10 hover:text-red-500 hover:border-red-500/30" 
                           : "hover:text-black"
@@ -1314,8 +1482,9 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                       style={!currentUser.following?.includes(followUser.id) ? { borderColor: `${accentColor}4d`, color: accentColor } : {}}
                       onMouseEnter={(e) => { if (!currentUser.following?.includes(followUser.id)) e.currentTarget.style.backgroundColor = accentColor; }}
                       onMouseLeave={(e) => { if (!currentUser.following?.includes(followUser.id)) e.currentTarget.style.backgroundColor = 'transparent'; }}
+                      title={currentUser.following?.includes(followUser.id) ? 'Takip Ediliyor' : 'Takip Et'}
                     >
-                      {currentUser.following?.includes(followUser.id) ? 'Takip Ediliyor' : 'Takip Et'}
+                      {currentUser.following?.includes(followUser.id) ? <UserCheck size={14} /> : <UserPlus size={14} />}
                     </Button>
                   </div>
                 );

@@ -7,18 +7,19 @@ import { Avatar, Button } from '../ui/UI';
 import { useUIStore } from '@/store/useUIStore';
 import { cn, formatNumber } from '@/lib/utils';
 import { useUI, useAuth, useData, useSettings, useSocial } from '@/context/AppContext';
-import { ContentItem } from '@/types';
+import { ContentItem, UserPrivacySettings } from '@/types';
 import { User } from '@/types/user';
 import { SPORT_ROLES } from '@/constants/roles';
 
 const LiveStreamSlider: React.FC<{ liveUsers: User[] }> = ({ liveUsers }) => {
+  const { t } = useSettings();
   if (!liveUsers || liveUsers.length === 0) return null;
 
   return (
     <div className="mb-8">
       <div className="flex items-center gap-2 mb-4 px-4">
         <Wifi size={16} className="text-red-500" />
-        <h2 className="text-sm font-black uppercase tracking-widest text-text-primary">Canlı Yayınlar</h2>
+        <h2 className="text-sm font-black uppercase tracking-widest text-text-primary">{t('live_streams') || 'Canlı Yayınlar'}</h2>
       </div>
       <div className="flex gap-3 overflow-x-auto no-scrollbar px-4" style={{ touchAction: 'pan-x' }}>
         {liveUsers.map(user => (
@@ -69,7 +70,32 @@ export const Explore: React.FC = () => {
   // Explore Algorithm: Recency, Engagement, Hashtag Relevance
   const exploreFeed = useMemo(() => {
     const postScores = (posts || [])
-      .filter(p => p.visibility === 'public')
+      .filter(p => {
+        const author = userMap[p.authorId];
+        if (!author) return p.visibility === 'public';
+
+        // Check author privacy
+        if (author.id === currentUser?.id) return true;
+        const privacy = (author.privacySettings || { profileVisibility: 'public' }) as UserPrivacySettings;
+        
+        // If profile is hidden from everyone or non-followers, hide from Explore
+        if (privacy.profileVisibility === 'private') {
+           if (privacy.visibilityScope === 'everyone') return false;
+           const isFollowing = currentUser?.following?.includes(author.id);
+           if (privacy.visibilityScope === 'non_followers' && !isFollowing) return false;
+           if (privacy.visibilityScope === 'contacts') {
+             const isMutual = isFollowing && (author as any).following?.includes(currentUser.id);
+             if (!isMutual) return false;
+           }
+        }
+        
+        if (privacy.profileVisibility === 'followers') {
+           const isFollowing = currentUser?.following?.includes(author.id);
+           if (!isFollowing) return false;
+        }
+
+        return p.visibility === 'public';
+      })
       .map(post => {
         // Pre-calculate score once
         const ageHours = (Date.now() - new Date(post.timestamp).getTime()) / 3600000;
@@ -178,7 +204,7 @@ export const Explore: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-2">
           <TrendingUp size={16} className="text-lime-primary" />
-          <h2 className="text-sm font-black uppercase tracking-widest text-text-primary">Gündemdekiler</h2>
+          <h2 className="text-sm font-black uppercase tracking-widest text-text-primary">{t('agenda') || 'Gündemdekiler'}</h2>
         </div>
         <div className="flex bg-black/5 p-1 cut-corner">
           <button 
@@ -191,21 +217,21 @@ export const Explore: React.FC = () => {
           <button 
             onClick={() => setContentType('video')}
             className={cn("p-2 transition-all hover:bg-black/5", contentType === 'video' && "bg-bg-primary shadow-sm text-lime-primary")}
-            title="Video"
+            title={t('video') || 'Video'}
           >
             <Play size={16} />
           </button>
           <button 
             onClick={() => setContentType('photo')}
             className={cn("p-2 transition-all hover:bg-black/5", contentType === 'photo' && "bg-bg-primary shadow-sm text-lime-primary")}
-            title="Fotoğraf"
+            title={t('photo') || 'Fotoğraf'}
           >
             <ImageIcon size={16} />
           </button>
           <button 
             onClick={() => setContentType('text')}
             className={cn("p-2 transition-all hover:bg-black/5", contentType === 'text' && "bg-bg-primary shadow-sm text-lime-primary")}
-            title="Metin"
+            title={t('text') || 'Metin'}
           >
             <FileText size={16} />
           </button>
@@ -297,7 +323,7 @@ export const Explore: React.FC = () => {
                   <Avatar 
                     src={user?.avatar} 
                     size="xs" 
-                    sportEmoji={user?.branch ? (SPORT_ROLES[user.branch]?.[0]?.emoji || '🏅') : undefined}
+                    sportEmoji={(user as any)?.branch ? (SPORT_ROLES[(user as any).branch as keyof typeof SPORT_ROLES]?.[0]?.emoji || '🏅') : undefined}
                   />
                   <span className="text-[10px] font-bold text-white drop-shadow-md truncate">{user?.name}</span>
                 </div>
@@ -323,12 +349,12 @@ export const Explore: React.FC = () => {
           <div className="inline-flex items-center justify-center w-20 h-20 bg-lime-primary/10 rounded-full mb-6">
             <Search size={40} className="text-lime-primary opacity-50" />
           </div>
-          <h3 className="text-xl font-black uppercase tracking-widest text-text-primary mb-2">İçerik Bulunamadı</h3>
+          <h3 className="text-xl font-black uppercase tracking-widest text-text-primary mb-2">{t('content_not_found') || 'İçerik Bulunamadı'}</h3>
           <p className="text-text-primary/60 max-w-md mx-auto">
-            Seçtiğiniz filtrelere uygun içerik bulunmuyor. Lütfen farklı etiketler deneyin.
+            {t('content_not_found_desc') || 'Seçtiğiniz filtrelere uygun içerik bulunmuyor. Lütfen farklı etiketler deneyin.'}
           </p>
           <Button variant="outline" className="mt-8" onClick={() => { setSelectedTag(null); setContentType('all'); }}>
-            Filtreleri Temizle
+            {t('clear_filters') || 'Filtreleri Temizle'}
           </Button>
         </div>
       )}
@@ -415,7 +441,13 @@ export const Explore: React.FC = () => {
                     onSubmit={(e) => {
                       e.preventDefault();
                       if (commentText.trim()) {
-                        showToast('Yorum başarıyla gönderildi (Demo)');
+                        showToast(t('comment_success') || 'Yorum başarıyla gönderildi!');
+                        if (selectedContent) {
+                          setSelectedContent({
+                            ...selectedContent,
+                            comments: (selectedContent.comments || 0) + 1
+                          });
+                        }
                         setCommentText('');
                       }
                     }}
@@ -423,8 +455,8 @@ export const Explore: React.FC = () => {
                   >
                     <input 
                       type="text" 
-                      placeholder="Bir yorum yaz..." 
-                      className="bg-transparent border-none outline-none text-sm w-full text-text-primary"
+                      placeholder={t('write_comment') || t('add_comment') || "Bir yorum yaz..."} 
+                      className="bg-transparent border-none outline-none text-sm w-full text-text-primary font-medium"
                       value={commentText}
                       onChange={(e) => setCommentText(e.target.value)}
                     />

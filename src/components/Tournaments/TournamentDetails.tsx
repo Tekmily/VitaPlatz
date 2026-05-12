@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Calendar, MapPin, Trophy, Users, Info, ChevronRight, Share2, Star } from 'lucide-react';
+import { X, Calendar, MapPin, Trophy, Users, Info, ChevronRight, Share2, Star, UserPlus, UserCheck } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Badge, Button, Avatar } from '../ui/UI';
 
@@ -53,7 +53,11 @@ export const TournamentDetails: React.FC = () => {
                     borderColor: currentUser?.followedTournaments?.includes(tournament.id) ? 'rgba(255,255,255,0.2)' : accentColor
                   }}
                 >
-                  {currentUser?.followedTournaments?.includes(tournament.id) ? 'Takip Ediyorsun' : 'Takip Et'}
+                  {currentUser?.followedTournaments?.includes(tournament.id) ? (
+                    <UserCheck size={18} />
+                  ) : (
+                    <UserPlus size={18} />
+                  )}
                 </button>
               </div>
 

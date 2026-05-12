@@ -33,12 +33,13 @@ import {
   Activity,
   Plus,
   ChevronLeft,
+  ArrowLeft,
   Gift,
   Star
 } from 'lucide-react';
 import { ReelsPlayer } from '../MediaPlayer/ReelsPlayer';
 import { Avatar, Button } from '../ui/UI';
-import { useAppContext } from '@/context/AppContext';
+import { useAppContext, useSettings } from '@/context/AppContext';
 import { useUIStore } from '@/store/useUIStore';
 import { cn, formatNumber } from '@/lib/utils';
 import { User } from '@/types';
@@ -52,6 +53,7 @@ import { SPORT_ROLES } from '@/constants/roles';
 export const Reels: React.FC = () => {
   const { showToast, currentUser, posts, likePost, updatePresence, users } = useAppContext();
   const { setActiveSheet, setActivePostId, startReelId, setStartReelId, setActiveOverlay, setActiveTab, openProfile } = useUIStore();
+  const { t, accentColor } = useSettings();
   const [activeIndex, setActiveIndex] = useState(0);
   const [page, setPage] = useState(1);
   const listRef = useRef<any>(null);
@@ -99,15 +101,27 @@ export const Reels: React.FC = () => {
     return filteredAndSorted;
   }, [posts, startReelId]);
 
-  const [reelsTab, setReelsTab] = useState<'foryou' | 'following'>('foryou');
+  const [reelsTab, setReelsTab] = useState<'foryou' | 'following' | 'explore'>('foryou');
 
   // Filter based on tab
   const reelsToShow = React.useMemo(() => {
     let filtered = reels;
     if (reelsTab === 'following') {
-       // Assuming reel has an 'authorId' and app has 'following' list
-       // For now, simple mock filter
-       filtered = reels.filter(r => Math.random() > 0.5); 
+       // Filter for following (mock)
+       filtered = reels.filter(r => Math.random() > 0.4); 
+    } else if (reelsTab === 'explore') {
+       // Explore: Priority by timestamp and location (mocking location priority)
+       filtered = [...reels].sort((a, b) => {
+          // Priority 1: Newest first
+          const timeA = new Date(a.timestamp || 0).getTime();
+          const timeB = new Date(b.timestamp || 0).getTime();
+          if (timeA !== timeB) return timeB - timeA;
+          
+          // Priority 2: Location priority
+          if (a.eventDetails?.location && !b.eventDetails?.location) return -1;
+          if (!a.eventDetails?.location && b.eventDetails?.location) return 1;
+          return 0;
+       });
     }
     return filtered.slice(0, page * 10);
   }, [reels, page, reelsTab]);
@@ -148,9 +162,10 @@ export const Reels: React.FC = () => {
     );
     const filter = useMotionTemplate`blur(${blurTransform}px)`;
 
-    const user = (users?.find((u: any) => u.id === reel?.authorId) || users?.[0] || { id: 'unknown', name: 'User', avatar: '', username: 'user', isVerified: false }) as User;
+    const user = (users?.find((u: any) => u.id === reel?.authorId) || users?.[0] || { id: 'unknown', name: 'User', avatar: '', username: 'user', isVerified: false, followers: [], following: [] }) as User;
     const isLiked = reel?.likedBy?.includes(currentUser?.id);
-    const [isFollowed, setIsFollowed] = useState(false);
+    const followsMe = currentUser?.followers?.includes(user.id);
+    const [isFollowed, setIsFollowed] = useState(currentUser?.following?.includes(user.id));
     const [isExpanded, setIsExpanded] = useState(false);
 
     if (!reel) return null;
@@ -216,9 +231,13 @@ export const Reels: React.FC = () => {
                       setIsFollowed(true);
                       showToast(`${user.username} takip edildi!`);
                     }}
-                    className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-6 h-6 bg-lime-primary rounded-full flex items-center justify-center text-black shadow-xl ring-2 ring-black"
+                    className="absolute -bottom-2 left-1/2 -translate-x-1/2 min-w-[32px] h-8 bg-lime-primary rounded-full flex items-center justify-center text-black shadow-xl ring-4 ring-black hover:scale-105 transition-transform px-2"
                   >
-                    <Plus size={16} strokeWidth={3} />
+                    {followsMe ? (
+                      <UserPlus size={20} strokeWidth={4} />
+                    ) : (
+                      <Plus size={20} strokeWidth={4} />
+                    )}
                   </button>
                 )}
               </div>
@@ -226,40 +245,51 @@ export const Reels: React.FC = () => {
 
             {/* Interactions */}
             <div className="flex flex-col items-center gap-4">
-              {/* Like */}
+              {/* Like (Sporcu İkonu) */}
               <div className="flex flex-col items-center gap-1">
                 <button 
                   onClick={(e) => { e.stopPropagation(); likePost(reel.id); }}
                   className={cn(
                     "w-12 h-12 rounded-full flex items-center justify-center transition-all bg-black/40 backdrop-blur-md border border-white/20 active:scale-90",
-                    isLiked ? "text-red-500 border-red-500/50" : "text-white hover:bg-white/20 hover:border-white/40"
+                    isLiked ? "text-rose-500 border-rose-500/50 shadow-[0_0_15px_rgba(244,63,94,0.3)]" : "text-white hover:bg-white/20 hover:border-white/40"
                   )}
                 >
-                  <Heart size={28} fill={isLiked ? "currentColor" : "none"} />
+                  <Activity size={28} className={cn(isLiked && "animate-pulse")} />
                 </button>
-                <span className="text-[11px] font-bold text-white uppercase drop-shadow-md">{formatNumber(reel.likes)}</span>
+                <span className="text-[10px] font-black text-white uppercase drop-shadow-md">{formatNumber(reel.likes)}</span>
               </div>
               
               {/* Comments */}
               <div className="flex flex-col items-center gap-1">
                 <button 
                   onClick={(e) => { e.stopPropagation(); setActivePostId(reel.id); setActiveSheet('comments'); }}
-                  className="w-12 h-12 rounded-full bg-black/40 backdrop-blur-md border border-white/20 flex items-center justify-center text-white hover:bg-white/20 hover:border-white/40 active:scale-90"
+                  className="w-12 h-12 rounded-full bg-black/40 backdrop-blur-md border border-white/20 flex items-center justify-center text-sky-400 hover:bg-sky-400/20 hover:border-sky-400/40 active:scale-90"
                 >
                   <MessageCircle size={28} />
                 </button>
-                <span className="text-[11px] font-bold text-white uppercase drop-shadow-md">{formatNumber(reel.comments)}</span>
+                <span className="text-[10px] font-black text-white uppercase drop-shadow-md">{formatNumber(reel.comments)}</span>
+              </div>
+
+              {/* Gift */}
+              <div className="flex flex-col items-center gap-1">
+                <button 
+                  onClick={(e) => { e.stopPropagation(); showToast(t('gift_feature_coming_soon') || 'Hediye gönderme özelliği yakında!'); }}
+                  className="w-12 h-12 rounded-full bg-black/40 backdrop-blur-md border border-white/20 flex items-center justify-center text-amber-400 hover:bg-amber-400/20 hover:border-amber-400/40 active:scale-90"
+                >
+                  <Gift size={28} />
+                </button>
+                <span className="text-[10px] font-black text-white uppercase drop-shadow-md">{t('gift') || 'Hediye'}</span>
               </div>
 
               {/* Share */}
               <div className="flex flex-col items-center gap-1">
                 <button 
                   onClick={(e) => { e.stopPropagation(); setActivePostId(reel.id); setActiveSheet('share'); }}
-                  className="w-12 h-12 rounded-full bg-black/40 backdrop-blur-md border border-white/20 flex items-center justify-center text-white hover:bg-white/20 hover:border-white/40 active:scale-90"
+                  className="w-12 h-12 rounded-full bg-black/40 backdrop-blur-md border border-white/20 flex items-center justify-center text-emerald-400 hover:bg-emerald-400/20 hover:border-emerald-400/40 active:scale-90"
                 >
                   <Share2 size={28} />
                 </button>
-                <span className="text-[11px] font-bold text-white uppercase drop-shadow-md">Paylaş</span>
+                <span className="text-[10px] font-black text-white uppercase drop-shadow-md">{t('share') || 'Paylaş'}</span>
               </div>
             </div>
           </div>
@@ -273,7 +303,7 @@ export const Reels: React.FC = () => {
                 {isExpanded ? description : `${description.slice(0, 60)}${description.length > 60 ? '...' : ''}`}
                 {description.length > 60 && (
                   <button onClick={() => setIsExpanded(!isExpanded)} className="text-white/70 text-xs ml-1 font-bold">
-                    {isExpanded ? 'daha az' : 'daha fazlası'}
+                    {isExpanded ? (t('less') || 'daha az') : (t('more') || 'daha fazlası')}
                   </button>
                 )}
               </p>
@@ -320,74 +350,87 @@ export const Reels: React.FC = () => {
   };
 
   return (
-    <div 
-      className="h-full w-full bg-black overflow-y-scroll snap-y snap-mandatory no-scrollbar relative"
-      onScroll={(e) => {
-        const container = e.currentTarget;
-        const index = Math.round(container.scrollTop / container.clientHeight);
-        setActiveIndex(index);
-        scrollY.set(container.scrollTop);
-        if (index >= reelsToShow.length - 2 && reelsToShow.length < reels.length) {
-          setPage(p => p + 1);
-        }
-      }}
-    >
-      {/* Back to Home Button */}
-      <div className="absolute top-6 left-6 z-[100]">
-        <Button 
-          onClick={() => setActiveTab('feed')}
-          className="bg-black/40 backdrop-blur-md border border-white/10 text-white hover:bg-white/20 transition-all rounded-full p-2 shadow-2xl"
-        >
-          <ChevronLeft size={24} />
-        </Button>
+    <div className="h-full w-full bg-black relative overflow-hidden">
+      {/* Persistent Header - Fixed to Viewport */}
+      <div className="absolute top-0 left-0 right-0 z-[100] p-4 flex items-center justify-between pointer-events-none">
+        {/* Back Button - Fixed Position */}
+        <div className="pointer-events-auto flex items-center gap-2">
+          <Button 
+            onClick={() => setActiveTab('feed')}
+            className="bg-black/40 backdrop-blur-lg border border-white/20 text-white hover:bg-white/30 transition-all rounded-full w-10 h-10 flex items-center justify-center shadow-2xl active:scale-90 p-0"
+          >
+            <ArrowLeft size={24} strokeWidth={2.5} />
+          </Button>
+        </div>
+
+        {/* Central Navigation Tabs */}
+        <div className="flex items-center gap-1.5 bg-black/40 backdrop-blur-2xl px-2 py-1.5 rounded-full border border-white/10 pointer-events-auto shadow-2xl">
+          <button 
+            onClick={() => setReelsTab('following')}
+            className={cn(
+              "px-4 py-1.5 rounded-full text-[11px] font-black uppercase tracking-widest transition-all", 
+              reelsTab === 'following' ? "bg-white text-black shadow-lg" : "text-white/60 hover:text-white"
+            )}
+          >
+            {t('following') || 'Takip Edilenler'}
+          </button>
+          <button 
+            onClick={() => setReelsTab('foryou')}
+            className={cn(
+              "px-4 py-1.5 rounded-full text-[11px] font-black uppercase tracking-widest transition-all", 
+              reelsTab === 'foryou' ? "bg-white text-black shadow-lg" : "text-white/60 hover:text-white"
+            )}
+          >
+            {t('for_you') || 'Sizin İçin'}
+          </button>
+          <button 
+            onClick={() => setReelsTab('explore')}
+            className={cn(
+              "px-4 py-1.5 rounded-full text-[11px] font-black uppercase tracking-widest transition-all flex items-center gap-1.5", 
+              reelsTab === 'explore' ? "bg-white text-black shadow-lg" : "text-white/60 hover:text-white"
+            )}
+          >
+            <Zap size={12} className={cn("fill-current", reelsTab === 'explore' ? "text-black" : "text-white/60")} />
+            <span>{t('explore') || 'Keşfet'}</span>
+          </button>
+        </div>
+
+        {/* Empty Right Spacer */}
+        <div className="w-12 h-12" />
       </div>
 
-      {/* Tabs and Right Actions */}
-      <div className="absolute top-6 left-1/2 -translate-x-1/2 z-[100] flex items-center gap-4 bg-black/20 backdrop-blur-sm px-4 py-2 rounded-full border border-white/10">
-        <button 
-          onClick={() => setReelsTab('following')}
-          className={cn("text-sm font-bold transition-colors", reelsTab === 'following' ? "text-white" : "text-white/50")}
-        >
-          Takip Edilenler
-        </button>
-        <div className="w-px bg-white/20 h-4" />
-        <button 
-          onClick={() => setReelsTab('foryou')}
-          className={cn("text-sm font-bold transition-colors", reelsTab === 'foryou' ? "text-white" : "text-white/50")}
-        >
-          Sizin İçin
-        </button>
-        <div className="w-px bg-white/20 h-4" />
-        <button className="text-white/50 hover:text-white">
-            <Zap size={18} />
-        </button>
+      <div 
+        className="h-full w-full bg-black overflow-y-scroll snap-y snap-mandatory no-scrollbar relative"
+        onScroll={(e) => {
+          const container = e.currentTarget;
+          const index = Math.round(container.scrollTop / container.clientHeight);
+          setActiveIndex(index);
+          scrollY.set(container.scrollTop);
+          if (index >= reelsToShow.length - 2 && reelsToShow.length < reels.length) {
+            setPage(p => p + 1);
+          }
+        }}
+      >
+        {reelsToShow.map((reel, index) => (
+          <div key={reel.id} className="h-full w-full snap-start relative">
+              <ReelRow 
+                index={index}
+                reel={reel}
+                activeIndex={activeIndex}
+                currentUser={currentUser}
+                users={users}
+                likePost={likePost}
+                setActiveSheet={setActiveSheet}
+                setActivePostId={setActivePostId}
+                setActiveOverlay={setActiveOverlay}
+                showToast={showToast}
+                scrollY={springScrollY}
+                height={typeof window !== 'undefined' ? window.innerHeight : 800}
+                openProfile={openProfile}
+              />
+          </div>
+        ))}
       </div>
-      
-      <div className="absolute top-6 right-6 z-[100] flex gap-2">
-         <Button className="rounded-full bg-black/40 backdrop-blur-md border border-white/10 text-white p-2">
-             <Plus size={20} />
-         </Button>
-      </div>
-      
-      {reelsToShow.map((reel, index) => (
-        <div key={reel.id} className="h-full w-full snap-start relative">
-            <ReelRow 
-              index={index}
-              reel={reel}
-              activeIndex={activeIndex}
-              currentUser={currentUser}
-              users={users}
-              likePost={likePost}
-              setActiveSheet={setActiveSheet}
-              setActivePostId={setActivePostId}
-              setActiveOverlay={setActiveOverlay}
-              showToast={showToast}
-              scrollY={springScrollY}
-              height={typeof window !== 'undefined' ? window.innerHeight : 800}
-              openProfile={openProfile}
-            />
-        </div>
-      ))}
     </div>
   );
 };

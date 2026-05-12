@@ -17,14 +17,14 @@
  */
 import React, { useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
-import { Dumbbell, MessageCircle, Share2, Bookmark, MoreHorizontal, PlusSquare, Gift, UserPlus, UserCheck, Eye, Activity, Brain, Flame, Zap, Target, Trophy, History, Repeat, Pin, PinOff, Sparkles, Bell, Send, Plus, MapPin, Clock, Play } from 'lucide-react';
-import { Post, User } from '@/types';
+import { Dumbbell, MessageCircle, Bookmark, MoreHorizontal, PlusSquare, Gift, UserPlus, UserCheck, Eye, Activity, Brain, Flame, Target, Trophy, History, Repeat, Pin, PinOff, Sparkles, Bell, Send, Plus, MapPin, Clock, Play } from 'lucide-react';
+import { Post, User, UserPrivacySettings } from '@/types';
 import { SPORT_ROLES } from '@/constants/roles';
 import { Avatar, Button } from '../ui/UI';
 import { StoryViewer } from '../StoryViewer/StoryViewer';
-import { StoryShareOverlay } from '../StoryShareOverlay/StoryShareOverlay';
 import { MediaPlayer } from '../MediaPlayer/MediaPlayer';
 import { MediaRenderer } from './MediaRenderer';
+import { PostComments } from './PostComments';
 import { cn, isVideoUrl, formatNumber } from '@/lib/utils';
 import { FeedSkeleton } from './FeedSkeleton';
 import { censorText } from '@/lib/moderation';
@@ -55,10 +55,31 @@ export const Feed: React.FC = () => {
   const { currentUser } = useAuth();
   const { t, accentColor } = useSettings();
 
+  const [feedTab, setFeedTab] = React.useState<'foryou' | 'following'>('foryou');
   const [selectedStoryUser, setSelectedStoryUser] = React.useState<any | null>(null);
   const stories = React.useMemo(() => {
     let rawStories = (users || []).filter(u => u.hasStory || u.isLive);
     
+    // Filter by privacy settings
+    rawStories = rawStories.filter(u => {
+      if (u.id === currentUser?.id) return true;
+      const privacy = (u.privacySettings || { profileVisibility: 'public' }) as UserPrivacySettings;
+      const visibility = privacy.profileVisibility;
+      const scope = privacy.visibilityScope;
+      const isFollowing = currentUser?.following?.includes(u.id);
+      const isMutual = isFollowing && (u as any).following?.includes(currentUser.id);
+
+      if (visibility === 'public') return true;
+      if (visibility === 'followers') return isFollowing;
+      if (visibility === 'private') {
+        if (scope === 'everyone') return false;
+        if (scope === 'non_followers') return isFollowing;
+        if (scope === 'contacts') return isMutual;
+        return false;
+      }
+      return true;
+    });
+
     return rawStories.sort((a, b) => {
       const aFollowed = (currentUser?.following || []).includes(a.id) || (currentUser?.followedClubs || []).includes(a.id);
       const bFollowed = (currentUser?.following || []).includes(b.id) || (currentUser?.followedClubs || []).includes(b.id);
@@ -117,8 +138,14 @@ export const Feed: React.FC = () => {
 
   const { mainFeed, pureReels } = React.useMemo(() => {
     if (!sortedPosts) return { mainFeed: [], pureReels: [] };
-    const purePosts: Post[] = sortedPosts.filter(p => !p.type || ['post', 'longVideo', 'image', 'video', 'photo', 'text'].includes(p.type));
-    const pureReelsList = sortedPosts.filter(p => p.type === 'reel');
+    
+    let filteredPosts = sortedPosts;
+    if (feedTab === 'following') {
+      filteredPosts = sortedPosts.filter(p => currentUser?.following?.includes(p.authorId) || p.authorId === currentUser?.id);
+    }
+
+    const purePosts: Post[] = filteredPosts.filter(p => !p.type || ['post', 'longVideo', 'image', 'video', 'photo', 'text'].includes(p.type));
+    const pureReelsList = filteredPosts.filter(p => p.type === 'reel');
     
     // Inject Reels horizontal sections (10 reels at a time) into the main feed!
     const augmentedFeed: any[] = [];
@@ -143,7 +170,7 @@ export const Feed: React.FC = () => {
     }
 
     return { mainFeed: augmentedFeed, pureReels: pureReelsList };
-  }, [sortedPosts]);
+  }, [sortedPosts, feedTab, currentUser]);
 
   const feedToShow = React.useMemo(() => mainFeed.slice(0, feedPage * itemsPerPage), [mainFeed, feedPage, itemsPerPage]);
 
@@ -176,6 +203,34 @@ export const Feed: React.FC = () => {
         )}
       </AnimatePresence>
 
+      {/* Persistent Tabs Section */}
+      <div className="w-full border-b border-white/5 bg-background/60 backdrop-blur-xl flex px-4 items-center justify-center gap-6 py-4 sticky top-0 z-30">
+        <button 
+          onClick={() => setFeedTab('foryou')}
+          className={cn(
+            "text-xs font-black uppercase tracking-[0.2em] transition-all relative",
+            feedTab === 'foryou' ? "text-text-primary" : "text-text-primary/40 hover:text-text-primary/60"
+          )}
+        >
+          {t('for_you') || 'Sizin İçin'}
+          {feedTab === 'foryou' && (
+            <motion.div layoutId="feed-tab-indicator" className="absolute -bottom-2 left-0 right-0 h-1 rounded-full" style={{ backgroundColor: accentColor }} />
+          )}
+        </button>
+        <button 
+          onClick={() => setFeedTab('following')}
+          className={cn(
+            "text-xs font-black uppercase tracking-[0.2em] transition-all relative",
+            feedTab === 'following' ? "text-text-primary" : "text-text-primary/40 hover:text-text-primary/60"
+          )}
+        >
+          {t('following') || 'Takip Edilenler'}
+          {feedTab === 'following' && (
+            <motion.div layoutId="feed-tab-indicator" className="absolute -bottom-2 left-0 right-0 h-1 rounded-full" style={{ backgroundColor: accentColor }} />
+          )}
+        </button>
+      </div>
+
       {/* Stories & Live Section */}
       <div className="w-full border-b border-white/5 bg-background/40 flex-shrink-0">
         <div 
@@ -205,7 +260,7 @@ export const Feed: React.FC = () => {
                 <Plus size={20} style={{ color: accentColor }} className="group-hover:scale-110 transition-all" />
               </div>
             </div>
-            <span className="text-[10px] font-bold text-white/40 uppercase tracking-widest">Senin</span>
+            <span className="text-[10px] font-bold text-white/40 uppercase tracking-widest">{t('yours') || 'Senin'}</span>
           </motion.div>
 
           {/* Live Users - Featured Style */}
@@ -320,7 +375,7 @@ export const Feed: React.FC = () => {
                 {post.type === 'reels-carousel' ? (
                   <div className="w-full py-4 border border-white/5 bg-background/20 rounded-2xl mb-4">
                     <div className="px-4 mb-2 flex items-center justify-between">
-                      <h3 className="text-xs font-black uppercase tracking-widest text-white/60">Reels Akışı</h3>
+                      <h3 className="text-xs font-black uppercase tracking-widest text-white/60">{t('reels_feed') || 'Reels Akışı'}</h3>
                     </div>
                     <div className="flex overflow-x-auto no-scrollbar px-2 gap-3">
                        {post.reels.map((reel: any) => (
@@ -375,12 +430,12 @@ export const Feed: React.FC = () => {
           <div className="h-full w-full flex flex-col items-center justify-center text-text-primary/40 gap-4 py-20">
             <Activity size={48} className="opacity-20 animate-pulse" />
             <div className="text-center">
-              <p className="text-sm font-bold uppercase tracking-widest">Henüz gönderi yok</p>
-              <p className="text-xs opacity-60 mt-1">Akış şu an boş görünüyor.</p>
+              <p className="text-sm font-bold uppercase tracking-widest">{t('no_posts_yet') || 'Henüz gönderi yok'}</p>
+              <p className="text-xs opacity-60 mt-1">{t('feed_empty_desc') || 'Akış şu an boş görünüyor.'}</p>
               <p className="text-[10px] opacity-40 mt-4">Debug: {posts?.length || 0} posts found in context</p>
             </div>
             <Button variant="outline" size="sm" onClick={() => fetchFeed()} className="mt-4">
-              Akışı Yenile
+              {t('refresh_feed') || 'Akışı Yenile'}
             </Button>
           </div>
         )}
@@ -414,23 +469,20 @@ export const Feed: React.FC = () => {
  * yeniden render edilmesiyle güncellenmesini sağlar.
  */
 const PostInteractionBar = React.memo(({ 
-  liked, reposted, sharedStory, fired, onLike, onComment, onShareStory, onRepost, onFire,
-  likeCount, commentCount, repostCount, fireCount, storyShareCount
+  liked, reposted, fired, onLike, onComment, onRepost, onFire,
+  likeCount, commentCount, repostCount, fireCount
 }: { 
   liked: boolean; 
   reposted: boolean;
-  sharedStory: boolean;
   fired?: boolean;
   onLike: () => void; 
   onComment: () => void; 
-  onShareStory: () => void; 
   onRepost: () => void;
   onFire?: () => void;
   likeCount: number;
   commentCount: number;
   repostCount: number;
   fireCount: number;
-  storyShareCount: number;
 }) => {
   const { t, accentColor } = useSettings();
   
@@ -446,7 +498,7 @@ const PostInteractionBar = React.memo(({
              )}
              style={liked ? { color: accentColor } : {}}
            >
-             <Dumbbell size={18} fill={liked ? accentColor : "none"} strokeWidth={2} className={cn(liked && "drop-shadow-[0_0_8px_rgba(var(--accent-rgb),0.5)]")} />
+             <Activity size={18} className={cn(liked && "drop-shadow-[0_0_8px_rgba(var(--accent-rgb),0.5)] animate-pulse")} />
              <span className={cn("text-[11px] font-black", liked && "text-accent-primary")}>{formatNumber(likeCount)}</span>
            </button>
 
@@ -488,20 +540,6 @@ const PostInteractionBar = React.memo(({
                <span className={cn("text-[11px] font-black", fired && "text-orange-500")}>{formatNumber(fireCount)}</span>
              </button>
            )}
-
-           {/* Share Story */}
-           <button 
-             onClick={onShareStory}
-             title={t('share_story')}
-             className={cn(
-               "group flex items-center gap-1.5 transition-all shrink-0 p-1 rounded-lg", 
-               sharedStory ? "text-orange-500 scale-105 bg-orange-500/10" : "text-text-primary/60 hover:text-orange-400 hover:bg-orange-500/5"
-             )}
-             style={sharedStory ? { color: '#f97316' } : {}}
-           >
-             <Zap size={18} fill={sharedStory ? "currentColor" : "none"} className={cn(sharedStory && "drop-shadow-[0_0_8px_rgba(249,115,22,0.5)]")} />
-             <span className={cn("text-[11px] font-black", sharedStory && "text-orange-500")}>{formatNumber(storyShareCount)}</span>
-           </button>
       </div>
   );
 });
@@ -512,8 +550,7 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
   const { 
     showToast,
     followUser, unfollowUser, savePost, 
-    repostPost, likePost, togglePinPost,
-    sharePostToStory
+    repostPost, likePost, togglePinPost
   } = useSocial();
 
   const { currentUser } = useAuth();
@@ -538,9 +575,7 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
   );
   const [isCommentsExpanded, setIsCommentsExpanded] = React.useState(false);
   const [isSharesExpanded, setIsSharesExpanded] = React.useState(false);
-  const [isStorySharesExpanded, setIsStorySharesExpanded] = React.useState(false);
   const [isRepostsExpanded, setIsRepostsExpanded] = React.useState(false);
-  const [showStoryShare, setShowStoryShare] = React.useState(false);
   
   /**
    * PURPOSE:
@@ -555,10 +590,10 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
   }, [post.id]);
 
   const isFollowing = currentUser?.following?.includes(user.id);
+  const followsMe = currentUser?.followers?.includes(user.id);
   const initialIsSaved = currentUser?.savedPosts?.includes(post.id);
   const initialLiked = post.likedBy?.includes(currentUser?.id || '');
   const initialIsReposted = post.repostedBy?.includes(currentUser?.id || '');
-  const initialIsSharedToStory = post.storySharedBy?.includes(currentUser?.id || '');
 
   const [isLiked, setIsLiked] = React.useState(!!initialLiked);
   const [likeCount, setLikeCount] = React.useState(post.likes || 0);
@@ -566,10 +601,8 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
   const [isReposted, setIsReposted] = React.useState(!!initialIsReposted);
   const [repostCount, setRepostCount] = React.useState(post.reposts || 0);
 
+  const [commentCount, setCommentCount] = React.useState(post.comments || 0);
   const [isPinned, setIsPinned] = React.useState(!!post.isPinned);
-
-  const [isSharedToStory, setIsSharedToStory] = React.useState(!!initialIsSharedToStory);
-  const [storyShareCount, setStoryShareCount] = React.useState(post.storyShares?.count || 0);
 
   const [isFired, setIsFired] = React.useState(false);
   const [fireCount, setFireCount] = React.useState(fireCountBase);
@@ -580,10 +613,9 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
     setLikeCount(post.likes || 0);
     setIsReposted(!!initialIsReposted);
     setRepostCount(post.reposts || 0);
+    setCommentCount(post.comments || 0);
     setIsPinned(!!post.isPinned);
-    setIsSharedToStory(!!initialIsSharedToStory);
-    setStoryShareCount(post.storyShares?.count || 0);
-  }, [post.id, initialLiked, post.likes, initialIsReposted, post.reposts, post.isPinned, initialIsSharedToStory, post.storyShares?.count]);
+  }, [post.id, initialLiked, post.likes, initialIsReposted, post.reposts, post.isPinned, post.comments]);
 
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
   const menuRef = React.useRef<HTMLDivElement>(null);
@@ -635,37 +667,6 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
     repostPost(post.id);
   };
 
-  /**
-   * PURPOSE:
-   * Handles sharing the post media to the user's story.
-   */
-  const handleShareToStory = () => {
-    if (isSharedToStory) {
-        // Toggle off
-        setIsSharedToStory(false);
-        setStoryShareCount(prev => Math.max(0, prev - 1));
-        sharePostToStory(post.id);
-        return;
-    }
-
-    if (!post.media) {
-      showToast('Bu gönderide paylaşılacak medya bulunamadı.');
-      return;
-    }
-
-    const isSuitable = post.type === 'reel' || Math.random() > 0.5;
-
-    if (isSuitable) {
-      setIsSharedToStory(true);
-      setStoryShareCount(prev => prev + 1);
-      sharePostToStory(post.id);
-    } else {
-      setPendingStoryMedia(post.media);
-      setActiveOverlay('story-create');
-      showToast('Format uygun değil, lütfen düzenleyin.');
-    }
-  };
-
   const handleLike = () => {
       setIsLiked(!isLiked);
       setLikeCount(prev => isLiked ? prev - 1 : prev + 1);
@@ -686,17 +687,6 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
 
   return (
     <div className="logo-style-card !p-0 overflow-hidden">
-      {post.isRepost && post.originalAuthorId && (
-        <div className="px-4 pt-3 pb-1 flex items-center gap-2 text-text-primary/40">
-          <Repeat size={14} />
-          <span className="text-[10px] font-bold">
-            {userMap[post.originalAuthorId]?.name || 'Unknown User'} tarafından paylaşılan gönderiyi yeniden paylaştı
-          </span>
-        </div>
-      )}
-      <AnimatePresence>
-        {showStoryShare && <StoryShareOverlay onClose={() => setShowStoryShare(false)} />}
-      </AnimatePresence>
       <div className="p-4 flex items-center justify-between">
         <div className="flex items-center gap-3 cursor-pointer" onClick={handleUserClick}>
           <div className="z-[100] bg-transparent">
@@ -728,12 +718,16 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
                    variant="glass"
                    size="xs"
                    className={cn(
-                     "ml-2 h-7 w-7 p-0 flex items-center justify-center transition-all",
-                     isFollowing ? "bg-accent-primary/10 border-accent-primary/20" : "text-text-primary/40 hover:text-text-primary"
+                     "ml-2 h-7 px-2 flex items-center justify-center transition-all gap-1.5",
+                     isFollowing ? "bg-accent-primary/10 border-accent-primary/20" : "bg-lime-primary text-black hover:scale-105"
                    )}
                    style={isFollowing ? { color: accentColor } : {}}
                 >
-                  {isFollowing ? <UserCheck size={14} /> : <UserPlus size={14} />}
+                  {isFollowing ? (
+                    <UserCheck size={14} />
+                  ) : (
+                    <UserPlus size={14} />
+                  )}
                 </Button>
               )}
             </div>
@@ -756,26 +750,26 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
                   onClick={() => handleAction('edit')} 
                   className="w-full text-left text-[11px] font-black uppercase tracking-widest text-black hover:bg-black hover:text-white p-2.5 rounded-xl transition-all flex items-center justify-between gap-2"
                 >
-                  Düzenle <Plus size={14} />
+                  {t('edit') || 'Düzenle'} <Plus size={14} />
                 </button>
                 <div className="h-px bg-black/10 my-0.5" />
                 <button 
                   onClick={() => handleAction('report')} 
                   className="w-full text-left text-[11px] font-black uppercase tracking-widest text-black hover:bg-red-500 hover:text-white p-2.5 rounded-xl transition-all flex items-center justify-between gap-2"
                 >
-                  Bildir <Bell size={14} />
+                  {t('report') || 'Bildir'} <Bell size={14} />
                 </button>
                 <button 
                   onClick={() => handleAction('pin')} 
                   className="w-full text-left text-[11px] font-black uppercase tracking-widest text-black hover:bg-black hover:text-white p-2.5 rounded-xl transition-all flex items-center justify-between gap-2"
                 >
-                  {isPinned ? 'Sabitlendi' : 'Sabitle'} <Pin size={14} fill={isPinned ? "currentColor" : "none"} />
+                  {isPinned ? (t('pinned') || 'Sabitlendi') : (t('pin') || 'Sabitle')} <Pin size={14} fill={isPinned ? "currentColor" : "none"} />
                 </button>
                 <button 
                   onClick={() => handleAction('delete')} 
                   className="w-full text-left text-[11px] font-black uppercase tracking-widest text-red-600 hover:bg-red-600 hover:text-white p-2.5 rounded-xl transition-all flex items-center justify-between gap-2"
                 >
-                  Sil <PinOff size={14} />
+                  {t('delete') || 'Sil'} <PinOff size={14} />
                 </button>
             </div>
           )}
@@ -798,21 +792,18 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
       <PostInteractionBar 
         liked={isLiked}
         reposted={isReposted}
-        sharedStory={isSharedToStory}
         fired={isFired}
         onLike={handleLike}
         onComment={() => setIsCommentsExpanded(!isCommentsExpanded)}
-        onShareStory={handleShareToStory}
         onRepost={handleRepost}
         onFire={() => {
           setIsFired(!isFired);
           setFireCount(prev => isFired ? prev - 1 : prev + 1);
         }}
         likeCount={likeCount}
-        commentCount={post.comments}
+        commentCount={commentCount}
         repostCount={repostCount}
         fireCount={fireCount}
-        storyShareCount={storyShareCount}
       />
 
 
@@ -826,74 +817,7 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
             className="overflow-hidden bg-text-primary/5 border-y border-text-primary/5"
             data-swipe-ignore="true"
           >
-            <div className="p-4 space-y-4 max-h-[300px] overflow-y-auto no-scrollbar">
-              {[1, 2, 3, 4].map(i => (
-                <div key={i} className="flex gap-3">
-                  <div className="cursor-pointer" onClick={(e) => { e.stopPropagation(); openProfile('user_' + (i+10)); }}>
-                    <Avatar src={`https://i.pravatar.cc/150?u=${i + 10}`} size="sm" />
-                  </div>
-                  <div className="flex-1 space-y-1">
-                    <div className="bg-text-primary/5 p-3 rounded-2xl">
-                      <div className="flex justify-between items-center mb-1">
-                        <span className="text-[10px] font-bold cursor-pointer hover:underline" onClick={(e) => { e.stopPropagation(); openProfile('user_' + (i+10)); }}>Sporcu {i}</span>
-                        <span className="text-[8px] text-text-primary/20">{i}s önce</span>
-                      </div>
-                      <p className="text-[11px] text-text-primary/80 leading-tight">Harika bir içerik olmuş! Bu motivasyonla devam. 🚀</p>
-                    </div>
-                    <div className="flex items-center gap-4 px-2">
-                      <button className="btn-base text-[9px] font-bold text-text-primary/40 hover:text-text-primary flex items-center gap-1" style={{ color: 'inherit' }}>
-                        <Dumbbell size={10} /> {t('like')}
-                      </button>
-                      <button className="btn-base text-[9px] font-bold text-text-primary/40 hover:text-text-primary">
-                        {t('reply')}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ))}
-              <Button 
-                variant="secondary"
-                size="sm"
-                className="w-full text-[10px] font-bold cut-corner-sm border border-transparent hover:border-text-primary/10"
-                style={{ color: accentColor, backgroundColor: `${accentColor}1a` }}
-                onClick={() => setActiveSheet('comments')}
-              >
-                {t('view_all_comments')}
-              </Button>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Expandable Story Shares */}
-      <AnimatePresence>
-        {isStorySharesExpanded && post.storyShares && post.storyShares.users.length > 0 && (
-          <motion.div 
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            className="overflow-hidden bg-text-primary/5 border-y border-text-primary/5"
-            data-swipe-ignore="true"
-          >
-            <div className="p-4 space-y-3 max-h-[200px] overflow-y-auto no-scrollbar">
-              <div className="flex items-center gap-2 mb-2">
-                <PlusSquare size={12} className="text-text-primary/60" />
-                <span className="text-[10px] font-black uppercase tracking-widest text-text-primary/60">Hikayesinde Paylaşanlar</span>
-              </div>
-              {post.storyShares.users.map(u => (
-                <div key={u.id} className="flex items-center justify-between group cursor-pointer hover:bg-text-primary/5 p-1 rounded transition-colors" onClick={(e) => { e.stopPropagation(); openProfile(u.id); }}>
-                  <div className="flex items-center gap-2">
-                    <Avatar 
-                      src={u.avatar} 
-                      size="xs" 
-                      sportEmoji={u.branch ? (SPORT_ROLES[u.branch as keyof typeof SPORT_ROLES]?.[0]?.emoji || '🏅') : undefined}
-                    />
-                    <span className="text-[10px] font-bold">{u.name}</span>
-                  </div>
-                  <Button variant="ghost" size="xs" className="opacity-0 group-hover:opacity-100 h-6 text-[8px] font-bold uppercase tracking-widest">Profile Git</Button>
-                </div>
-              ))}
-            </div>
+            <PostComments post={post} onCommentAdded={() => setCommentCount(prev => prev + 1)} />
           </motion.div>
         )}
       </AnimatePresence>
@@ -911,7 +835,7 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
             <div className="p-4 space-y-3 max-h-[200px] overflow-y-auto no-scrollbar">
               <div className="flex items-center gap-2 mb-2">
                 <Repeat size={12} className="text-text-primary/60" />
-                <span className="text-[10px] font-black uppercase tracking-widest text-text-primary/60">Yeniden Paylaşanlar</span>
+                <span className="text-[10px] font-black uppercase tracking-widest text-text-primary/60">{t('reposted_by') || 'Yeniden Paylaşanlar'}</span>
               </div>
               {post.repostedBy.map((userId, idx) => {
                 const repostUser = userMap[userId];
@@ -948,7 +872,7 @@ const PostCard: React.FC<{ post: Post }> = React.memo(({ post }) => {
                       style={{ '--hover-bg': accentColor } as any}
                       onClick={(e) => { e.stopPropagation(); openProfile(repostUser.id); }}
                     >
-                      Profile Git
+                      {t('go_to_profile') || 'Profile Git'}
                     </Button>
                   </motion.div>
                 );
