@@ -6,6 +6,7 @@ import { Badge, Button, Avatar } from '../ui/UI';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import MarkerClusterGroup from 'react-leaflet-cluster';
 import L from 'leaflet';
+import { CreateTournamentOverlay } from './CreateTournamentOverlay';
 
 import { useUIStore } from '@/store/useUIStore';
 
@@ -13,6 +14,7 @@ export const Tournaments: React.FC = () => {
   const { tournaments, accentColor, t, setActiveTournamentId, showToast } = useAppContext();
   const { openProfile } = useUIStore();
   const [isMapExpanded, setIsMapExpanded] = useState(false);
+  const [showCreateOverlay, setShowCreateOverlay] = useState(false);
 
   // Custom map icon for tournaments
   const createTournamentIcon = (color: string) => L.divIcon({
@@ -37,13 +39,15 @@ export const Tournaments: React.FC = () => {
           <p className="text-text-primary/60">Bölgenizdeki en rekabetçi turnuvalara katılın ve ödülleri kazanın.</p>
         </div>
         <Button 
-          onClick={() => showToast('Turnuva oluşturma özelliği yakında eklenecek!')}
+          onClick={() => setShowCreateOverlay(true)}
           className="cut-corner font-bold px-6 py-3 shadow-lg hover:brightness-110 transition-all text-black"
           style={{ backgroundColor: accentColor }}
         >
           {t('create')} Turnuva
         </Button>
       </div>
+
+      <CreateTournamentOverlay isOpen={showCreateOverlay} onClose={() => setShowCreateOverlay(false)} />
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {tournaments.map((tournament) => (

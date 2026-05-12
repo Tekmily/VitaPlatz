@@ -13,6 +13,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class TournamentService {
     private final TournamentRepository repository;
+    private final com.vitaplatz.backend.repository.UserRepository userRepository;
 
     @Transactional(readOnly = true)
     public List<Tournament> findAll() {
@@ -30,7 +31,18 @@ public class TournamentService {
     }
 
     @Transactional
-    public void delete(UUID id) {
-        repository.deleteById(id);
+    public void registerForTournament(UUID tournamentId, UUID userId) {
+        Tournament tournament = repository.findById(tournamentId)
+            .orElseThrow(() -> new RuntimeException("Tournament not found"));
+        
+        if (tournament.getParticipants().size() >= tournament.getMaxParticipants()) {
+            throw new RuntimeException("Tournament is full");
+        }
+        
+        com.vitaplatz.backend.domain.User user = userRepository.findById(userId)
+            .orElseThrow(() -> new RuntimeException("User not found"));
+
+        tournament.getParticipants().add(user);
+        repository.save(tournament);
     }
 }

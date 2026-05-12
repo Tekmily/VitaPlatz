@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/tournaments")
@@ -28,6 +29,13 @@ public class TournamentController {
     @PostMapping
     public ResponseEntity<Tournament> createTournament(@RequestBody Tournament tournament) {
         return ResponseEntity.ok(service.save(tournament));
+    }
+
+    @PostMapping("/{id}/register")
+    public ResponseEntity<String> register(@PathVariable UUID id, @RequestBody Map<String, String> request) {
+        UUID userId = UUID.fromString(request.get("userId"));
+        service.registerForTournament(id, userId);
+        return ResponseEntity.ok("Successfully registered for the tournament.");
     }
 
     @DeleteMapping("/{id}")

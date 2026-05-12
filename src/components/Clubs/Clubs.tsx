@@ -37,6 +37,9 @@ export const Clubs: React.FC = () => {
   const { accentColor, t } = useSettings();
   const { showToast } = useSocial();
   const { openProfile, setActiveClubId } = useUIStore();
+  const { currentUser } = useAuth();
+
+  const canCreateClub = currentUser?.role === 'admin' || currentUser?.role === 'owner' || currentUser?.appRole === 'ClubManager';
 
   useEffect(() => {
     if (clubs.length === 0 && !loading) {
@@ -74,7 +77,9 @@ export const Clubs: React.FC = () => {
     <div className="w-full py-4 space-y-6">
       <div className="flex items-center justify-between px-4 md:px-8">
         <h2 className="font-display text-3xl tracking-wider uppercase">Kulüpler</h2>
-        <Button variant="primary" size="sm" onClick={() => showToast('Kulüp oluşturma yakında!')}>Kulüp Oluştur</Button>
+        {canCreateClub && (
+          <Button variant="primary" size="sm" onClick={() => showToast('Kulüp oluşturma yakında!')}>Kulüp Oluştur</Button>
+        )}
       </div>
 
       {/* Sport Filter */}

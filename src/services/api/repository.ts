@@ -108,6 +108,16 @@ export const DataRepository = {
     }
   },
 
+  registerForTournament: async (tournamentId: string, userId: string) => {
+    try {
+      const response = await axios.post(`${API_BASE}/tournaments/${tournamentId}/register`, { userId });
+      return response.data;
+    } catch (err: any) {
+      console.error("Tournament Registration Error:", err);
+      throw new Error(err.response?.data?.error || "Turnuvaya kayıt başarısız oldu.");
+    }
+  },
+
   getTournaments: async () => {
     try {
       const response = await axios.get(`${API_BASE}/tournaments`);
