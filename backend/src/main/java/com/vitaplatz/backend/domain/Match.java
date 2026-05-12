@@ -32,6 +32,15 @@ public class Match {
     @Column(name = "current_participants")
     private Integer currentPlayers;
 
+    @Column(name = "team_a_score")
+    private Integer teamAScore;
+
+    @Column(name = "team_b_score")
+    private Integer teamBScore;
+
+    private String minute;
+    private String status;
+
     @ManyToOne
     @JoinColumn(name = "court_id")
     private Court court;
