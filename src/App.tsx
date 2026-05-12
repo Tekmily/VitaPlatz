@@ -3,6 +3,7 @@ import React, { Suspense, lazy, useEffect } from 'react';
 import { AnimatePresence, MotionConfig } from 'motion/react';
 
 import { AppProvider, useAuth, useData, useSettings } from '@/context/AppContext';
+import { SocketProvider } from '@/context/SocketContext';
 import { useUIStore } from '@/store/useUIStore';
 import { MainLayout } from '@/layout/MainLayout';
 import { SportsHubPage } from '@/pages/SportsHubPage';
@@ -210,7 +211,9 @@ export default function App() {
   return (
     <MotionConfig transition={{ type: "spring", stiffness: 300, damping: 30 }}>
       <AppProvider>
-        <AppContent />
+        <SocketProvider>
+          <AppContent />
+        </SocketProvider>
       </AppProvider>
     </MotionConfig>
   );

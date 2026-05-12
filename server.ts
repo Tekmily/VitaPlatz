@@ -1076,7 +1076,33 @@ async function startServer() {
     res.json(clubs);
   });
 
+  app.post(`${API_V1}/matches/:id/score`, (req, res) => {
+    const { teamA_score, teamB_score, minute, status } = req.body;
+    const matchId = req.params.id;
+
+    try {
+      db.prepare('UPDATE matches SET teamA_score = ?, teamB_score = ?, minute = ?, status = ? WHERE id = ?')
+        .run(teamA_score, teamB_score, minute, status, matchId);
+      
+      const updatedMatch = db.prepare('SELECT * FROM matches WHERE id = ?').get(matchId) as any;
+      
+      // Emit the score update to users subscribed to this match
+      io.to(`match_${matchId}`).emit("score_update", {
+        matchId,
+        teamA_score,
+        teamB_score,
+        minute,
+        status
+      });
+
+      res.json(updatedMatch);
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
   app.get(`${API_V1}/matches`, (req, res) => {
+
     const matches = db.prepare('SELECT * FROM matches').all() as any[];
     res.json(matches.map(m => ({
       id: m.id,

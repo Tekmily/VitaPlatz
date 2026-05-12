@@ -203,34 +203,6 @@ export const Feed: React.FC = () => {
         )}
       </AnimatePresence>
 
-      {/* Persistent Tabs Section */}
-      <div className="w-full border-b border-white/5 bg-background/60 backdrop-blur-xl flex px-4 items-center justify-center gap-6 py-4 sticky top-0 z-30">
-        <button 
-          onClick={() => setFeedTab('foryou')}
-          className={cn(
-            "text-xs font-black uppercase tracking-[0.2em] transition-all relative",
-            feedTab === 'foryou' ? "text-text-primary" : "text-text-primary/40 hover:text-text-primary/60"
-          )}
-        >
-          {t('for_you') || 'Sizin İçin'}
-          {feedTab === 'foryou' && (
-            <motion.div layoutId="feed-tab-indicator" className="absolute -bottom-2 left-0 right-0 h-1 rounded-full" style={{ backgroundColor: accentColor }} />
-          )}
-        </button>
-        <button 
-          onClick={() => setFeedTab('following')}
-          className={cn(
-            "text-xs font-black uppercase tracking-[0.2em] transition-all relative",
-            feedTab === 'following' ? "text-text-primary" : "text-text-primary/40 hover:text-text-primary/60"
-          )}
-        >
-          {t('following') || 'Takip Edilenler'}
-          {feedTab === 'following' && (
-            <motion.div layoutId="feed-tab-indicator" className="absolute -bottom-2 left-0 right-0 h-1 rounded-full" style={{ backgroundColor: accentColor }} />
-          )}
-        </button>
-      </div>
-
       {/* Stories & Live Section */}
       <div className="w-full border-b border-white/5 bg-background/40 flex-shrink-0">
         <div 
@@ -240,6 +212,7 @@ export const Feed: React.FC = () => {
             WebkitMaskImage: 'linear-gradient(to right, transparent, black 20px, black calc(100% - 20px), transparent)'
           }}
         >
+          {/* ... stories content remains same ... */}
           {/* Create Story Button */}
           <motion.div 
             className="flex flex-col items-center gap-2 shrink-0 ml-2"
@@ -351,6 +324,35 @@ export const Feed: React.FC = () => {
           })}
         </div>
       </div>
+
+      {/* Persistent Tabs Section */}
+      <div className="w-full border-b border-white/5 bg-background/60 backdrop-blur-xl flex px-4 items-center justify-center gap-6 py-4 sticky top-0 z-30">
+        <button 
+          onClick={() => setFeedTab('foryou')}
+          className={cn(
+            "text-xs font-black uppercase tracking-[0.2em] transition-all relative",
+            feedTab === 'foryou' ? "text-text-primary" : "text-text-primary/40 hover:text-text-primary/60"
+          )}
+        >
+          {t('for_you') || 'Sizin İçin'}
+          {feedTab === 'foryou' && (
+            <motion.div layoutId="feed-tab-indicator" className="absolute -bottom-2 left-0 right-0 h-1 rounded-full" style={{ backgroundColor: accentColor }} />
+          )}
+        </button>
+        <button 
+          onClick={() => setFeedTab('following')}
+          className={cn(
+            "text-xs font-black uppercase tracking-[0.2em] transition-all relative",
+            feedTab === 'following' ? "text-text-primary" : "text-text-primary/40 hover:text-text-primary/60"
+          )}
+        >
+          {t('following') || 'Takip Edilenler'}
+          {feedTab === 'following' && (
+            <motion.div layoutId="feed-tab-indicator" className="absolute -bottom-2 left-0 right-0 h-1 rounded-full" style={{ backgroundColor: accentColor }} />
+          )}
+        </button>
+      </div>
+
 
       {/* Posts */}
       <div 

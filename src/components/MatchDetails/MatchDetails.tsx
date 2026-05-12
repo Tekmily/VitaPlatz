@@ -27,6 +27,7 @@ import { LiveVoiceRoom } from './LiveVoiceRoom';
 import { MatchHeroVoting } from '../MatchHeroVoting/MatchHeroVoting';
 
 import { useUIStore } from '@/store/useUIStore';
+import { useSocket } from '@/context/SocketContext';
 
 interface MatchDetailsProps {
   match: Match;
@@ -39,7 +40,30 @@ interface MatchDetailsProps {
  */
 export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) => {
   const { showToast, accentColor, requestPermission, permissions, updatePresence } = useAppContext();
+  const socket = useSocket();
+  const [localMatch, setLocalMatch] = React.useState(match);
   const { openProfile } = useUIStore();
+  
+  React.useEffect(() => {
+    if (!socket) return;
+    
+    socket.emit('join', `match_${match.id}`);
+    
+    socket.on('score_update', (data: any) => {
+      setLocalMatch(prev => ({
+        ...prev,
+        teamA_score: data.teamA_score,
+        teamB_score: data.teamB_score,
+        minute: data.minute,
+        status: data.status
+      }));
+    });
+    
+    return () => {
+      socket.off('score_update');
+    };
+  }, [socket, match.id]);
+
   const [showHighlightModal, setShowHighlightModal] = React.useState(false);
   const [showVoiceRoom, setShowVoiceRoom] = React.useState(false);
   const [mercenaryRequested, setMercenaryRequested] = React.useState(false);
@@ -49,10 +73,10 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
     return () => updatePresence('online');
   }, [updatePresence]);
 
-  const isUpcoming = match.status === 'upcoming';
-  const isFinished = match.status === 'finished';
-  const isLive = match.status === 'live';
-  const isTeamSport = ['Football', 'Basketball', 'Volleyball', 'Cricket', 'Rugby', 'American Football'].includes(match.sport);
+  const isUpcoming = localMatch.status === 'upcoming';
+  const isFinished = localMatch.status === 'finished';
+  const isLive = localMatch.status === 'live';
+  const isTeamSport = ['Football', 'Basketball', 'Volleyball', 'Cricket', 'Rugby', 'American Football'].includes(localMatch.sport);
 
   const handleMercenaryRequest = () => {
     setMercenaryRequested(true);
@@ -127,33 +151,32 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
             <div className="absolute inset-0 bg-gradient-to-br from-black/60 via-transparent to-black/60" />
             
             <div className="relative flex items-center justify-between gap-4">
-              {/* Team A */}
-              <div className="flex flex-col items-center gap-4 w-1/3 group cursor-pointer">
+                <div className="flex flex-col items-center gap-4 w-1/3 group cursor-pointer">
                 <div className="relative">
                   <div className="absolute inset-0 blur-2xl rounded-full transition-all group-hover:opacity-100 opacity-50" style={{ backgroundColor: accentColor }} />
                   <div className="relative w-20 h-20 sm:w-24 sm:h-24 bg-white/5 backdrop-blur-xl rounded-full flex items-center justify-center text-4xl sm:text-5xl border border-white/10 shadow-xl transform group-hover:scale-110 transition-all">
-                    {match.teamA.logo}
+                    {localMatch.teamA.logo}
                   </div>
                 </div>
-                <span className="font-bold text-center text-sm sm:text-base tracking-tight">{match.teamA.name}</span>
+                <span className="font-bold text-center text-sm sm:text-base tracking-tight">{localMatch.teamA.name}</span>
               </div>
 
               {/* Score & Time */}
               <div className="flex flex-col items-center justify-center w-1/3">
                 <div className="flex items-center gap-3 mb-2">
                   <div className="text-5xl sm:text-6xl font-display font-black tracking-tighter text-text-primary drop-shadow-2xl">
-                    {match.teamA.score}
+                    {localMatch.teamA.score}
                   </div>
                   <div className="text-2xl font-bold text-text-primary/20">-</div>
                   <div className="text-5xl sm:text-6xl font-display font-black tracking-tighter text-text-primary drop-shadow-2xl">
-                    {match.teamB.score}
+                    {localMatch.teamB.score}
                   </div>
                 </div>
                 
                 {isLive ? (
                   <div className="px-4 py-1.5 bg-red-500/20 border border-red-500/30 rounded-full flex items-center gap-2">
                     <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse shadow-[0_0_8px_rgba(239,68,68,0.8)]" />
-                    <span className="text-xs font-black text-red-500 tracking-widest">{match.minute}'</span>
+                    <span className="text-xs font-black text-red-500 tracking-widest">{localMatch.minute}'</span>
                   </div>
                 ) : isFinished ? (
                   <div className="px-4 py-1.5 border rounded-full" style={{ backgroundColor: `${accentColor}33`, borderColor: `${accentColor}4d` }}>
@@ -171,10 +194,10 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
                 <div className="relative">
                   <div className="absolute inset-0 bg-blue-500/20 blur-2xl rounded-full group-hover:bg-blue-500/40 transition-all" />
                   <div className="relative w-20 h-20 sm:w-24 sm:h-24 bg-white/5 backdrop-blur-xl rounded-full flex items-center justify-center text-4xl sm:text-5xl border border-white/10 shadow-xl transform group-hover:scale-110 transition-all">
-                    {match.teamB.logo}
+                    {localMatch.teamB.logo}
                   </div>
                 </div>
-                <span className="font-bold text-center text-sm sm:text-base tracking-tight">{match.teamB.name}</span>
+                <span className="font-bold text-center text-sm sm:text-base tracking-tight">{localMatch.teamB.name}</span>
               </div>
             </div>
 
