@@ -91,14 +91,51 @@ export const PostComments: React.FC<PostCommentsProps> = ({ post, onCommentAdded
     setReplyTo(null);
   };
 
+  const handleEditComment = (commentId: string, newText: string, parentId?: string) => {
+    if (parentId) {
+      setComments(prev => prev.map(c => {
+        if (c.id === parentId) {
+          return {
+            ...c,
+            replies: c.replies.map(r => r.id === commentId ? { 
+              ...r, 
+              text: newText, 
+              isEdited: true, 
+              editedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) 
+            } : r)
+          };
+        }
+        return c;
+      }));
+    } else {
+      setComments(prev => prev.map(c => 
+        c.id === commentId ? { 
+          ...c, 
+          text: newText, 
+          isEdited: true, 
+          editedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) 
+        } : c
+      ));
+    }
+  };
+
   const CommentItem = ({ comment, isReply = false }: { comment: Comment, isReply?: boolean }) => {
     const author = userMap[comment.authorId];
     const [isLiked, setIsLiked] = useState(false);
     const [likesCount, setLikesCount] = useState(comment.likes);
+    const [isEditing, setIsEditing] = useState(false);
+    const [editVal, setEditVal] = useState(comment.text);
 
     const handleLike = () => {
       setIsLiked(!isLiked);
       setLikesCount(prev => isLiked ? prev - 1 : prev + 1);
+    };
+
+    const submitEdit = (e: React.FormEvent) => {
+      e.preventDefault();
+      if (!editVal.trim()) return;
+      handleEditComment(comment.id, editVal, comment.parentId);
+      setIsEditing(false);
     };
 
     if (!author) return null;
@@ -119,9 +156,28 @@ export const PostComments: React.FC<PostCommentsProps> = ({ post, onCommentAdded
             </div>
             
             <div className="relative">
-              <p className="text-[11px] text-text-primary/70 leading-relaxed bg-white/5 p-3 rounded-2xl rounded-tl-none border border-white/5 italic font-bold">
-                {comment.text}
-              </p>
+              {isEditing ? (
+                <form onSubmit={submitEdit} className="flex gap-2">
+                  <input
+                    type="text"
+                    value={editVal}
+                    onChange={e => setEditVal(e.target.value)}
+                    className="flex-1 bg-white/5 border border-white/10 rounded-full px-3 py-1.5 text-xs text-text-primary outline-none focus:border-accent-primary"
+                    autoFocus
+                  />
+                  <button type="submit" className="text-[9px] font-black uppercase text-accent-primary tracking-widest">{t('save') || 'Kaydet'}</button>
+                  <button type="button" onClick={() => { setIsEditing(false); setEditVal(comment.text); }} className="text-[9px] font-black uppercase text-text-primary/40 tracking-widest hover:text-text-primary">İptal</button>
+                </form>
+              ) : (
+                <p className="text-[11px] text-text-primary/70 leading-relaxed bg-white/5 p-3 rounded-2xl rounded-tl-none border border-white/5 italic font-bold flex flex-col">
+                  <span>{comment.text}</span>
+                  {(comment as any).isEdited && (
+                    <span className="text-[9px] text-text-primary/40 font-medium mt-1">
+                      Düzenlendi {(comment as any).editedAt}
+                    </span>
+                  )}
+                </p>
+              )}
               
               <div className="flex items-center gap-4 mt-1.5 px-2">
                 <button 
@@ -135,7 +191,7 @@ export const PostComments: React.FC<PostCommentsProps> = ({ post, onCommentAdded
                   <Dumbbell size={12} fill={isLiked ? "currentColor" : "none"} />
                   {formatNumber(likesCount)}
                 </button>
-                {currentUser?.id !== comment.authorId && (
+                {currentUser?.id !== comment.authorId ? (
                   <button 
                     onClick={() => {
                       setReplyTo({ id: comment.parentId || comment.id, name: author.name });
@@ -145,6 +201,15 @@ export const PostComments: React.FC<PostCommentsProps> = ({ post, onCommentAdded
                   >
                     <CornerDownRight size={10} /> {t('reply')}
                   </button>
+                ) : (
+                  !isEditing && (
+                    <button 
+                      onClick={() => setIsEditing(true)}
+                      className="text-[9px] font-black uppercase tracking-widest text-text-primary/40 hover:text-accent-primary flex items-center gap-1"
+                    >
+                      Düzenle
+                    </button>
+                  )
                 )}
               </div>
             </div>

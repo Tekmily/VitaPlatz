@@ -295,10 +295,10 @@ export const LiveStreamOverlay: React.FC = () => {
                     className="bg-transparent border-none outline-none text-sm text-white w-full placeholder:text-white/20"
                   />
                 </div>
-                <button className="w-12 h-12 bg-red-500 rounded-full flex items-center justify-center text-white shadow-lg active:scale-90 transition-transform">
+                <button className="media-action-btn bg-red-500 text-white shadow-lg border-transparent">
                   <Heart size={24} fill="currentColor" />
                 </button>
-                <button className="w-12 h-12 bg-white/10 backdrop-blur-xl rounded-full flex items-center justify-center text-white active:scale-90 transition-transform">
+                <button className="media-action-btn">
                   <Share2 size={24} />
                 </button>
               </div>

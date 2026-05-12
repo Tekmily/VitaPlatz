@@ -61,6 +61,8 @@ export interface Comment {
   likedBy: string[];
   replies: Comment[];
   parentId?: string;
+  isEdited?: boolean;
+  editedAt?: string;
 }
 
 export type Post = ContentItem;
