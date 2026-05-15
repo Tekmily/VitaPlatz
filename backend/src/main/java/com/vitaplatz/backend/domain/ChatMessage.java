@@ -24,6 +24,10 @@ public class ChatMessage {
     @JoinColumn(name = "receiver_id")
     private User receiver;
 
+    @ManyToOne
+    @JoinColumn(name = "club_id")
+    private Club club;
+
     private String content;
 
     @Column(name = "is_read")

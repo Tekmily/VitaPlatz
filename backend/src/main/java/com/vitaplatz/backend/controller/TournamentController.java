@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/tournaments")
@@ -36,6 +37,11 @@ public class TournamentController {
         UUID userId = UUID.fromString(request.get("userId"));
         service.registerForTournament(id, userId);
         return ResponseEntity.ok("Successfully registered for the tournament.");
+    }
+
+    @PostMapping("/{id}/schedule")
+    public ResponseEntity<Tournament> generateSchedule(@PathVariable UUID id) {
+        return ResponseEntity.ok(service.generateSchedule(id));
     }
 
     @DeleteMapping("/{id}")

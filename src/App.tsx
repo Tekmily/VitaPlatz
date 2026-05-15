@@ -29,6 +29,7 @@ const ReelsCreationOverlay = lazy(() => import('@/components/ReelsCreationOverla
 const StoryCreate = lazy(() => import('@/components/StoryCreate/StoryCreate').then(m => ({ default: m.StoryCreate })));
 const LiveStreamOverlay = lazy(() => import('@/components/LiveStreamOverlay/LiveStreamOverlay').then(m => ({ default: m.LiveStreamOverlay })));
 const ClubDetailsOverlay = lazy(() => import('@/components/ClubDetailsOverlay/ClubDetailsOverlay').then(m => ({ default: m.ClubDetailsOverlay })));
+const ClubChatOverlay = lazy(() => import('@/components/Clubs/ClubChatOverlay').then(m => ({ default: m.ClubChatOverlay })));
 
 // Admin Panels (Main screen takeovers)
 const SuperAdminPanel = lazy(() => import('@/components/AdminPanels/SuperAdmin/SuperAdminPanel').then(m => ({ default: m.SuperAdminPanel })));
@@ -61,6 +62,7 @@ const AppContent: React.FC = () => {
     activeMatchId,
     activeCourtId,
     activeTournamentId,
+    activeClubId,
     closeOverlays,
     courtModalMode,
     activeTab
@@ -167,6 +169,7 @@ const AppContent: React.FC = () => {
         {activeOverlay === 'story-create' && <Suspense fallback={null}><StoryCreate /></Suspense>}
         {activeOverlay === 'live-stream' && <Suspense fallback={null}><LiveStreamOverlay /></Suspense>}
         {activeOverlay === 'club-details' && <Suspense fallback={null}><ClubDetailsOverlay /></Suspense>}
+        {activeOverlay === 'club-chat' && <Suspense fallback={null}><ClubChatOverlay clubId={activeClubId || ''} /></Suspense>}
         
         {profileUser && (
           <Suspense fallback={null}>

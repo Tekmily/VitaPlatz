@@ -41,6 +41,10 @@ public class Match {
     private String minute;
     private String status;
 
+    private String city;
+    private Double latitude;
+    private Double longitude;
+
     @ManyToOne
     @JoinColumn(name = "court_id")
     private Court court;

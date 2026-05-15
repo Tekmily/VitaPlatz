@@ -24,6 +24,11 @@ public class MatchService {
         return repository.findById(id);
     }
 
+    @Transactional(readOnly = true)
+    public List<Match> findByCity(String city) {
+        return repository.findByCity(city);
+    }
+
     @Transactional
     public Match save(Match match) {
         return repository.save(match);

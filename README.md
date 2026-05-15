@@ -7,11 +7,11 @@
 ## Backend Architecture (May 2026)
 The project is built with a production-grade Java stack:
 - **Folder Structure**:
-    - `/backend`: Java 21 + Spring Boot + Maven
+    - `/backend`: Java 26 + Spring Boot + Maven
     - `/backend/src/main/resources/db/migration`: PostgreSQL Migrations (Flyway)
     - `/src`: React Frontend (Vite)
 - **Tech Stack**:
-    - **Language**: Java 21
+    - **Language**: Java 26
     - **Framework**: Spring Boot 3.4.0
     - **Security**: Spring Security + JWT (Stateless)
     - **Database**: PostgreSQL (Standardized Schema)
@@ -22,7 +22,7 @@ The project is built with a production-grade Java stack:
 ## Technical Audit & Refactor Summary (Current Session)
 
 ### 1. Backend Migration (Java & PostgreSQL)
-- **Spring Boot Transition:** Fully migrated the backend logic to Java 21.
+- **Spring Boot Transition:** Fully migrated the backend logic to Java 26.
 - **Decommissioned SQLite:** Removed `better-sqlite3` and deleted the local `app.db`.
 - **Removed Firebase:** Completely stripped Firebase dependencies and configuration.
 - **Java Controllers Alignment:** Synchronized `DataRepository` to strictly use the Java Spring Boot API endpoints (`/api/v1`).

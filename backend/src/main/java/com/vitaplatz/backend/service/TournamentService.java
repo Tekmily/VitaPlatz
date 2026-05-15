@@ -45,4 +45,33 @@ public class TournamentService {
         tournament.getParticipants().add(user);
         repository.save(tournament);
     }
+
+    @Transactional
+    public Tournament generateSchedule(UUID tournamentId) {
+        Tournament tournament = repository.findById(tournamentId)
+            .orElseThrow(() -> new RuntimeException("Tournament not found"));
+            
+        List<com.vitaplatz.backend.domain.User> listP = new java.util.ArrayList<>(tournament.getParticipants());
+        if (listP.size() < 2) throw new RuntimeException("Not enough participants for a schedule");
+        
+        List<java.util.Map<String, Object>> schedule = new java.util.ArrayList<>();
+        for (int i = 0; i < listP.size(); i++) {
+            for (int j = i + 1; j < listP.size(); j++) {
+                java.util.Map<String, Object> match = new java.util.HashMap<>();
+                match.put("id", UUID.randomUUID().toString());
+                match.put("home", listP.get(i).getUsername());
+                match.put("away", listP.get(j).getUsername());
+                match.put("status", "SCHEDULED");
+                match.put("timestamp", java.time.LocalDateTime.now().plusDays(1 + i + j).toString());
+                schedule.add(match);
+            }
+        }
+        tournament.setMatches(schedule);
+        return repository.save(tournament);
+    }
+
+    @Transactional
+    public void delete(UUID id) {
+        repository.deleteById(id);
+    }
 }

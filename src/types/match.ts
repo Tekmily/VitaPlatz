@@ -11,6 +11,9 @@ export interface Match {
   image?: string;
   channel?: string;
   predictions?: { userId: string; teamA: number; teamB: number }[];
+  city?: string;
+  latitude?: number;
+  longitude?: number;
 }
 
 export interface Tournament {

@@ -2,6 +2,7 @@ import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Calendar, MapPin, Trophy, Users, Info, ChevronRight, Share2, Star, UserPlus, UserCheck } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
+import { TournamentMatches } from './TournamentMatches';
 import { Badge, Button, Avatar } from '../ui/UI';
 
 export const TournamentDetails: React.FC = () => {
@@ -116,6 +117,8 @@ export const TournamentDetails: React.FC = () => {
                       {tournament.organizer} tarafından düzenlenen bu prestijli etkinlikte, kazanan takım {tournament.reward} büyük ödülünün sahibi olacak.
                     </p>
                   </div>
+
+                  <TournamentMatches tournamentId={tournament.id} />
 
                   {tournament.ranking && (
                     <div className="space-y-4 pt-4 border-t border-text-primary/10">

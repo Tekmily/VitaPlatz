@@ -18,6 +18,11 @@ public class ChatService {
         return repository.findConversation(u1, u2);
     }
 
+    @Transactional(readOnly = true)
+    public List<ChatMessage> getClubMessages(UUID clubId) {
+        return repository.findByClubIdOrderByCreatedAtAsc(clubId);
+    }
+
     @Transactional
     public ChatMessage sendMessage(ChatMessage message) {
         return repository.save(message);

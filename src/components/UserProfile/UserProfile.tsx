@@ -209,7 +209,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
 
   const handleSave = async () => {
     try {
-      const response = await fetch(`http://localhost:3000/api/v1/users/${user.id}`, {
+      const response = await fetch(`/api/v1/users/${user.id}`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json'

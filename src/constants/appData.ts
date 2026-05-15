@@ -189,7 +189,40 @@ export const USERS: User[] = [
     role: 'user' as any,
     isVerified: i % 5 === 0,
     hasStory: i % 3 === 0
-  })) as User[]
+  })) as User[],
+  {
+    id: 'u0000000-0000-0000-0000-000000000002',
+    name: 'Mehmet Kaya',
+    username: 'mehmetkaya',
+    email: 'mehmet.k@example.com',
+    phoneNumber: '+905001234568',
+    avatar: 'https://i.pravatar.cc/150?u=a2',
+    location: 'Ankara, TR',
+    branch: 'Basketball',
+    level: 'Advanced',
+    xp: 8000,
+    rank: 'DIAMOND' as any,
+    streak: 12,
+    followers: [],
+    following: [],
+    bio: 'Basketbol tutkunu. Ankara içi maçlara açığım.',
+    isVerified: true,
+    hasStory: false,
+    lookingForMates: [],
+    VtCoinBalance: 2000,
+    role: 'user' as any,
+    sportRole: 'Forvet',
+    extraDetails: {
+      'Boy': '192cm',
+      'Pozisyon': 'SF'
+    },
+    trustScore: {
+      score: 88,
+      badge: 'Güvenilir Kullanıcı',
+      reviewCount: 15,
+      averageRating: 4.5
+    }
+  }
 ];
 
 export const POSTS: Post[] = [

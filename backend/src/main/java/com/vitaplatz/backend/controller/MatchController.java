@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/matches")
@@ -23,6 +24,11 @@ public class MatchController {
         return service.findById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/city/{city}")
+    public ResponseEntity<List<Match>> getMatchesByCity(@PathVariable String city) {
+        return ResponseEntity.ok(service.findByCity(city));
     }
 
     @PostMapping

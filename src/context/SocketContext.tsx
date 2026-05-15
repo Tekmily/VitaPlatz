@@ -7,7 +7,7 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [socket, setSocket] = useState<Socket | null>(null);
 
   useEffect(() => {
-    const s = io(import.meta.env.VITE_API_URL || 'http://localhost:3000');
+    const s = io(import.meta.env.VITE_API_URL || undefined);
     setSocket(s);
     return () => { s.close(); };
   }, []);

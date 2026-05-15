@@ -17,7 +17,8 @@ export const ClubDetailsOverlay: React.FC = () => {
     unfollowClub,
     requestClubMembership,
     leaveClubMembership,
-    posts
+    posts,
+    setActiveOverlay
   } = useAppContext();
 
   const [activeTab, setActiveTab] = useState<'info' | 'posts' | 'achievements'>('info');
@@ -99,6 +100,14 @@ export const ClubDetailsOverlay: React.FC = () => {
               className="border-4 border-bg-secondary bg-bg-secondary w-24 h-24 shadow-2xl"
             />
             <div className="flex items-center gap-2 mb-2">
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={() => setActiveOverlay('club-chat')}
+              >
+                <Users size={16} className="mr-2" />
+                Sohbeti Aç
+              </Button>
               <Button 
                 variant={isFollowing ? 'secondary' : 'primary'} 
                 size="sm"

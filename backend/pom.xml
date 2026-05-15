@@ -14,7 +14,7 @@
     <name>backend</name>
     <description>Vitaplatz Backend with Spring Boot</description>
     <properties>
-        <java.version>21</java.version>
+        <java.version>26</java.version>
     </properties>
     <dependencies>
         <dependency>
