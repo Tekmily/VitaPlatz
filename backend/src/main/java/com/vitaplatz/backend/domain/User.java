@@ -43,6 +43,9 @@ public class User implements UserDetails {
     
     @Column(name = "preferred_sport")
     private String preferredSport;
+
+    @Column(name = "sport_role")
+    private String sportRole;
     
     private String bio;
 

@@ -20,11 +20,11 @@ public class TeammateService {
     private final TeammateRequestRepository requestRepository;
 
     @Transactional(readOnly = true)
-    public List<User> findTeammates(String branch, String level, Double userLat, Double userLon) {
+    public List<User> findTeammates(String branch, String level, String role, Double userLat, Double userLon) {
         if (userLat != null && userLon != null) {
-            return userRepository.findTeammatesSortedByDistance(branch, level, userLat, userLon, LocalDateTime.now());
+            return userRepository.findTeammatesSortedByDistance(branch, level, role, userLat, userLon, LocalDateTime.now());
         }
-        return userRepository.findTeammatesByBranchAndLevelSortedByActivity(branch, level, LocalDateTime.now());
+        return userRepository.findTeammatesByBranchAndLevelSortedByActivity(branch, level, role, LocalDateTime.now());
     }
 
     @Transactional

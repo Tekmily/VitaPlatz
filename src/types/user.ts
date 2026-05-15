@@ -114,6 +114,7 @@ export interface User extends BaseUser {
   isLive?: boolean;
   viewerCount?: number;
   sportRole?: string;
+  preferredSport?: SportBranch;
   accountRole?: string;
   extraDetails?: Record<string, string>;
   transactions?: Transaction[];

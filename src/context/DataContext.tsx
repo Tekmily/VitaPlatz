@@ -138,15 +138,18 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [hydrateMedia, authUser]);
 
+  const hasInitializedRef = React.useRef(false);
+
   const initData = useCallback(async (userId: string = 'guest') => {
     // Avoid double-loading or loop
-    if (users.length > 0 && userId !== 'guest') {
+    if (hasInitializedRef.current && userId !== 'guest') {
       return;
     }
     
     setIsAppLoading(true);
     try {
       const isGuest = userId === 'guest';
+      hasInitializedRef.current = !isGuest;
       
       const [rawUsers, rawClubs, rawCourts, rawMatches, rawTournaments, rawPosts] = await Promise.all([
         !isGuest ? DataRepository.getUsers().catch(() => []) : Promise.resolve([]),
@@ -172,17 +175,14 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } finally {
       setIsAppLoading(false);
     }
-  }, [hydrateMedia, users.length]);
+  }, [hydrateMedia]);
 
   useEffect(() => {
     if (!isAuthLoading) {
-      if (isAuthenticated && authUser && authUser.id !== '0') {
-        initData(authUser.id);
-      } else {
-        initData('guest');
-      }
+      const userId = (isAuthenticated && authUser && authUser.id !== '0') ? authUser.id : 'guest';
+      initData(userId);
     }
-  }, [initData, isAuthenticated, authUser, isAuthLoading]);
+  }, [initData, isAuthenticated, authUser?.id, isAuthLoading]);
 
   return (
     <DataContext.Provider value={{

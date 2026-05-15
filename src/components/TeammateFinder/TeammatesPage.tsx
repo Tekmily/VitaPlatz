@@ -5,6 +5,7 @@ import { Search, UserPlus, Users, MapPin, Handshake } from 'lucide-react';
 import { useAuth, useData, useSettings, useSocial, useUI } from '@/context/AppContext';
 import { Button, Avatar, Input } from '../ui/UI';
 import { SPORTS_DATA } from '@/constants';
+import { SPORT_ROLES } from '@/constants/roles';
 import { cn } from '@/lib/utils';
 
 const MOCK_TEAMMATES = [
@@ -59,6 +60,7 @@ export const TeammatesPage: React.FC = () => {
   const { setActiveProfileUserId } = useUI();
   
   const [selectedSport, setSelectedSport] = useState<string>('All');
+  const [selectedRole, setSelectedRole] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState('');
   const [teammates, setTeammates] = useState<any[]>([]);
   const [useDistanceSort, setUseDistanceSort] = useState(false);
@@ -67,6 +69,9 @@ export const TeammatesPage: React.FC = () => {
       const fetchTeammates = async () => {
           try {
              let url = `/api/v1/teammates?branch=${selectedSport}`;
+             if (selectedRole) {
+                 url += `&role=${selectedRole}`;
+             }
              if (useDistanceSort && currentUser?.latitude && currentUser?.longitude) {
                  url += `&lat=${currentUser.latitude}&lon=${currentUser.longitude}`;
              }
@@ -77,7 +82,7 @@ export const TeammatesPage: React.FC = () => {
           }
       };
       fetchTeammates();
-  }, [selectedSport, useDistanceSort, currentUser]);
+  }, [selectedSport, selectedRole, useDistanceSort, currentUser]);
 
   const sendRequest = async (receiverId: string, type: 'INVITE' | 'GROUP_ADD') => {
       if(!currentUser) return;
@@ -92,12 +97,17 @@ export const TeammatesPage: React.FC = () => {
   const filteredTeammates = useMemo(() => {
     const listToFilter = teammates.length > 0 ? teammates : MOCK_TEAMMATES;
     return Array.isArray(listToFilter) ? listToFilter.filter(u => {
-        if (selectedSport !== 'All' && u.branch !== selectedSport && !u.lookingForMates?.some((l: any) => l.branch === selectedSport)) return false;
+        // Filter by sport (branch or preferredSport)
+        if (selectedSport !== 'All' && u.branch !== selectedSport && u.preferredSport !== selectedSport && !u.lookingForMates?.some((l: any) => l.branch === selectedSport)) return false;
+        
+        // Filter by role
+        if (selectedRole && u.sportRole !== selectedRole) return false;
+
         if (searchQuery.trim() === '') return true;
         const q = searchQuery.toLowerCase();
         return u.name?.toLowerCase().includes(q) || u.username?.toLowerCase().includes(q);
     }) : [];
-  }, [teammates, searchQuery, selectedSport]);
+  }, [teammates, searchQuery, selectedSport, selectedRole]);
 
   return (
     <div className="w-full py-4 px-4 md:px-8 space-y-6 relative">
@@ -130,11 +140,11 @@ export const TeammatesPage: React.FC = () => {
            </Button>
         </div>
         
-        <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2 w-full md:w-auto" data-swipe-ignore="true">
+        <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2 w-full" data-swipe-ignore="true">
           <Button 
             variant={selectedSport === 'All' ? 'primary' : 'secondary'}
             size="xs"
-            onClick={() => setSelectedSport('All')}
+            onClick={() => { setSelectedSport('All'); setSelectedRole(''); }}
             className="shrink-0 px-4"
           >
             Tümü
@@ -144,18 +154,44 @@ export const TeammatesPage: React.FC = () => {
               key={sport.id}
               variant={selectedSport === sport.id ? 'primary' : 'secondary'}
               size="xs"
-              onClick={() => setSelectedSport(sport.id)}
+              onClick={() => { setSelectedSport(sport.id); setSelectedRole(''); }}
               className="shrink-0 px-4"
             >
               {sport.name}
             </Button>
           ))}
         </div>
+
+        {selectedSport !== 'All' && SPORT_ROLES[selectedSport as keyof typeof SPORT_ROLES] && (
+          <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2 w-full">
+            <Button 
+              variant={selectedRole === '' ? 'primary' : 'secondary'}
+              size="xs"
+              onClick={() => setSelectedRole('')}
+              className="shrink-0 px-4 text-[10px]"
+            >
+              Tüm Roller
+            </Button>
+            {SPORT_ROLES[selectedSport as keyof typeof SPORT_ROLES].map(role => (
+              <Button 
+                key={role.name}
+                variant={selectedRole === role.name ? 'primary' : 'secondary'}
+                size="xs"
+                onClick={() => setSelectedRole(role.name)}
+                className="shrink-0 px-4 text-[10px]"
+              >
+                {role.emoji} {role.name}
+              </Button>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         {filteredTeammates.map((user, index) => {
           const isActivelyLooking = user.lookingForMates?.some(lfm => lfm.isEnabled && (selectedSport === 'All' || lfm.branch === selectedSport));
+          const currentSport = user.preferredSport || user.branch || selectedSport || 'Sporcu';
+          const sportEmoji = SPORTS_DATA.find(s => s.id === (user.preferredSport || user.branch))?.emoji || '🏅';
           
           return (
             <motion.div
@@ -172,35 +208,53 @@ export const TeammatesPage: React.FC = () => {
             >
               {isActivelyLooking && (
                 <div 
-                  className="absolute top-0 right-0 text-[10px] font-black uppercase tracking-widest px-3 py-1 cut-tr z-10 text-black"
+                  className="absolute top-0 right-0 text-[10px] font-black uppercase tracking-widest px-3 py-1 cut-tr z-10 text-black shadow-lg"
                   style={{ backgroundColor: accentColor }}
                 >
                   Aktif Arayışta
                 </div>
               )}
               
-              <Avatar 
-                src={user.avatar} 
-                size="lg" 
-                className="mb-4 transform group-hover:scale-105 transition-transform" 
-              />
-              <h3 className="font-bold text-lg">{user.name}</h3>
-              <div className="text-xs text-text-primary/60 mb-2">@{user.username}</div>
+              <div className="relative mb-4">
+                <Avatar 
+                  src={user.avatar} 
+                  size="lg" 
+                  className="transform group-hover:scale-105 transition-all duration-300 shadow-xl" 
+                />
+                {user.sportRole && (
+                  <div 
+                    className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-bg-sidebar border-2 flex items-center justify-center text-sm shadow-lg transform group-hover:rotate-12 transition-transform"
+                    style={{ borderColor: accentColor }}
+                    title={user.sportRole}
+                  >
+                    {SPORT_ROLES[user.branch as keyof typeof SPORT_ROLES]?.find(r => r.name === user.sportRole)?.emoji || '🏅'}
+                  </div>
+                )}
+              </div>
+              
+              <h3 className="font-black text-lg tracking-tight uppercase italic">{user.name}</h3>
+              <div className="text-[10px] font-black text-text-primary/40 mb-2 uppercase tracking-[0.2em]">@{user.username}</div>
               
               {user.location && (
-                <div className="flex items-center gap-1 text-[10px] font-bold text-text-primary/50 uppercase tracking-widest mb-3">
-                  <MapPin size={12} /> {user.location}
+                <div className="flex items-center gap-1 text-[9px] font-black text-text-primary/30 uppercase tracking-widest mb-3">
+                  <MapPin size={10} style={{ color: accentColor }} /> {user.location}
                 </div>
               )}
               
               <div className="flex flex-wrap items-center justify-center gap-2 mb-4">
-                {user.brandRole && (
-                  <span className="text-[10px] font-bold uppercase tracking-widest bg-yellow-500/20 text-yellow-600 px-2 py-0.5 rounded">
-                    {user.brandRole}
+                <span 
+                  className="text-[9px] font-black uppercase tracking-widest px-2 py-1 rounded-lg border shadow-sm transition-colors"
+                  style={{ backgroundColor: `${accentColor}11`, color: accentColor, borderColor: `${accentColor}33` }}
+                >
+                  {sportEmoji} {currentSport}
+                </span>
+                {user.sportRole && (
+                  <span className="text-[9px] font-black uppercase tracking-widest bg-text-primary/5 text-text-primary/60 px-2 py-1 rounded-lg border border-text-primary/10">
+                    {user.sportRole}
                   </span>
                 )}
-                <span className="text-[10px] font-bold uppercase tracking-widest bg-text-primary/10 px-2 py-0.5 rounded">
-                  {user.branch || selectedSport || 'Sporcu'} • {user.level || 'Orta'}
+                <span className="text-[9px] font-black uppercase tracking-widest bg-text-primary/5 text-text-primary/40 px-2 py-1 rounded-lg">
+                  {user.level || 'Orta'}
                 </span>
               </div>
               

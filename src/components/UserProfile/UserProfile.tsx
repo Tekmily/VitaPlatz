@@ -26,7 +26,7 @@ import { ClubLogo } from '../ui/ClubLogo';
 import { cn, isVideoUrl, formatNumber } from '@/lib/utils';
 import { censorText } from '@/lib/moderation';
 import { useModerationStore } from '@/features/moderation/store/useModerationStore';
-import { LanguageCode, LANGUAGES, Transaction, MembershipTier, UserPrivacySettings } from '@/types';
+import { LanguageCode, LANGUAGES, Transaction, MembershipTier, UserPrivacySettings, SportBranch } from '@/types';
 import { FollowRequestsModal } from './FollowRequestsModal';
 
 const defaultPrivacySettings: UserPrivacySettings = {
@@ -143,6 +143,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
     coverPosition: user.coverPosition || { x: 50, y: 50 },
     extraDetails: user.extraDetails,
     sportRole: user.sportRole,
+    preferredSport: user.preferredSport,
     branch: user.branch,
     lookingForMates: user.lookingForMates || [],
     email: user.email || '',
@@ -248,6 +249,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
       coverPosition: user.coverPosition || { x: 50, y: 50 },
       extraDetails: user.extraDetails,
       sportRole: user.sportRole,
+      preferredSport: user.preferredSport,
       branch: user.branch,
       lookingForMates: user.lookingForMates || [],
       email: user.email || '',
@@ -824,6 +826,21 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                           </div>
                         ))}
                       </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-[10px] font-black text-text-primary/40 uppercase tracking-widest ml-1">Tercih Edilen Spor</label>
+                      <select 
+                        value={editData.preferredSport || ''}
+                        onChange={e => setEditData({...editData, preferredSport: e.target.value as SportBranch})}
+                        className="w-full bg-text-primary/5 border border-text-primary/10 rounded-xl p-3 text-xs outline-none focus:border-current transition-colors h-10"
+                        style={{ focusColor: accentColor } as any}
+                      >
+                        <option value="" className="bg-bg-sidebar">Seçiniz</option>
+                        {SPORTS_DATA.map(s => (
+                          <option key={s.id} value={s.id} className="bg-bg-sidebar">{s.emoji} {s.name}</option>
+                        ))}
+                      </select>
                     </div>
 
                     <div className="space-y-4">

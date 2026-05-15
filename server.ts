@@ -72,6 +72,7 @@ db.exec(`
     hasStory INTEGER DEFAULT 0,
     isLive INTEGER DEFAULT 0,
     sportRole TEXT,
+    preferredSport TEXT,
     accountRole TEXT,
     extraDetails TEXT,
     trustScore TEXT,
@@ -335,7 +336,7 @@ db.exec(`
 
 // Migration for existing databases
 const tables = {
-  users: ['branch', 'level', 'rank', 'streak', 'isVerified', 'hasStory', 'isLive', 'sportRole', 'accountRole', 'extraDetails', 'trustScore', 'lookingForMates', 'mateGroups', 'healthData'],
+  users: ['branch', 'level', 'rank', 'streak', 'isVerified', 'hasStory', 'isLive', 'sportRole', 'preferredSport', 'accountRole', 'extraDetails', 'trustScore', 'lookingForMates', 'mateGroups', 'healthData'],
   posts: ['type', 'visibility', 'views', 'story_shares', 'saves'],
   matches: ['city', 'latitude', 'longitude']
 };

@@ -20,9 +20,10 @@ public class TeammateController {
     public ResponseEntity<List<User>> findTeammates(
             @RequestParam(required = false, defaultValue = "All") String branch,
             @RequestParam(required = false, defaultValue = "Orta") String level,
+            @RequestParam(required = false) String role,
             @RequestParam(required = false) Double lat,
             @RequestParam(required = false) Double lon) {
-        return ResponseEntity.ok(teammateService.findTeammates(branch, level, lat, lon));
+        return ResponseEntity.ok(teammateService.findTeammates(branch, level, role, lat, lon));
     }
 
     @PostMapping("/{userId}/status")
