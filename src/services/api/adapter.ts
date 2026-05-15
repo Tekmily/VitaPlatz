@@ -60,13 +60,40 @@ export const ApiAdapter = {
 
   adaptUser: (raw: any): User => {
     const normalized = ApiAdapter.toCamelCase(raw);
+    
+    // Map teammate preferences to lookingForMates array for frontend compatibility
+    let lookingForMates: any[] = [];
+    if (normalized.teammatePreferences && Array.isArray(normalized.teammatePreferences)) {
+      lookingForMates = normalized.teammatePreferences.map((pref: any) => ({
+        branch: pref.branchId || pref.sport,
+        isEnabled: pref.searchingForTeammates !== false
+      }));
+    } else if (normalized.preferredSport) {
+        // Fallback for simple single-sport preference
+        lookingForMates = [{
+           branch: normalized.preferredSport,
+           isEnabled: normalized.searchingForTeammates !== false 
+        }];
+    }
+
     return {
       ...normalized,
       id: normalized.id,
       email: normalized.email,
       username: normalized.username || normalized.name || 'Anonymous',
       profileImage: normalized.profileImage || normalized.avatarUrl,
-      VtCoinBalance: normalized.vtcoinBalance || 0
+      VtCoinBalance: normalized.vtcoinBalance || 0,
+      lookingForMates: lookingForMates,
+      privacySettings: {
+        profileVisibility: normalized.isPrivate ? 'private' : 'public',
+        showStats: true,
+        showReviews: true,
+        showFollowers: true,
+        showAwards: true,
+        showMedia: true,
+        showHealth: true,
+        showMatches: true,
+      }
     };
   },
 
@@ -94,12 +121,13 @@ export const ApiAdapter = {
     };
   },
 
-  adaptClub: (raw: any): Club => {
+  adaptClub: (raw: any): any => {
     const normalized = ApiAdapter.toCamelCase(raw);
     return {
       ...normalized,
       id: normalized.id,
       name: normalized.name,
+      userType: 'club', // Inject userType so UserProfile handles it correctly
       memberCount: normalized.memberCount || 0
     };
   },

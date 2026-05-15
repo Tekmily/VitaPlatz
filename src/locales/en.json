@@ -91,6 +91,7 @@
   "language": "Language",
   "notifications": "Notifications",
   "push_notifications": "Push Notifications",
+  "turn_on_notifications": "Turn on Notifications",
   "message_notifications": "Message Notifications",
   "live_notifications": "Live Stream Notifications",
   "privacy": "Privacy",
@@ -124,5 +125,10 @@
   "club_manager": "Club Manager",
   "facility_manager": "Facility Manager",
   "event_manager": "Event Manager",
-  "sponsor": "Sponsor"
+  "sponsor": "Sponsor",
+  "accept": "Accept",
+  "decline": "Decline",
+  "new": "New",
+  "no_data": "No content to show",
+  "no_notifications": "You don't have any notifications yet"
 }

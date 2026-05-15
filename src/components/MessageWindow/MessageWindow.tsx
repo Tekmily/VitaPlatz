@@ -343,7 +343,7 @@ const ChatDetail: React.FC<{ chat: any; onBack: () => void }> = ({ chat, onBack 
             <div className="absolute right-0 top-full mt-2 hidden group-hover:flex flex-col bg-bg-card border border-border-card rounded-xl p-1 shadow-2xl z-50 min-w-[120px]">
               <button 
                 onClick={async () => {
-                  await fetch(`http://localhost:3000/api/v1/chats/${chat.id}/archive`, { method: 'PATCH' });
+                  await fetch(`/api/v1/chats/${chat.id}/archive`, { method: 'PATCH' });
                   showToast('Sohbet arşivlendi');
                   onBack();
                 }}
@@ -352,7 +352,7 @@ const ChatDetail: React.FC<{ chat: any; onBack: () => void }> = ({ chat, onBack 
               <button 
                 onClick={async () => {
                   if (confirm('Bu sohbeti tamamen silmek istediğinize emin misiniz?')) {
-                    await fetch(`http://localhost:3000/api/v1/chats/${chat.id}`, { method: 'DELETE' });
+                    await fetch(`/api/v1/chats/${chat.id}`, { method: 'DELETE' });
                     showToast('Sohbet silindi');
                     onBack();
                   }

@@ -476,21 +476,10 @@ async function startServer() {
   const API_V1 = "/api/v1";
 
   // ========== POSTS ==========
-  app.get(`${API_V1}/posts`, (req, res) => {
-    const posts = db.prepare('SELECT * FROM posts ORDER BY timestamp DESC LIMIT 50').all() as any[];
-    posts.forEach(p => {
-      const likedBy = db.prepare('SELECT userId FROM liked_posts WHERE postId = ?').all(p.id) as { userId: string }[];
-      p.likedBy = likedBy.map(l => l.userId);
-
-      const savedBy = db.prepare('SELECT userId FROM saved_posts WHERE postId = ?').all(p.id) as { userId: string }[];
-      p.savedBy = savedBy.map(s => s.userId);
-
-      const repostedBy = db.prepare('SELECT userId FROM reposted_posts WHERE postId = ?').all(p.id) as { userId: string }[];
-      p.repostedBy = repostedBy.map(r => r.userId);
-
-      const storySharedBy = db.prepare('SELECT userId FROM story_shared_posts WHERE postId = ?').all(p.id) as { userId: string }[];
-      p.storySharedBy = storySharedBy.map(s => s.userId);
-    });
+  app.get(`${API_V1}/posts/feed`, (req, res) => {
+    // Only get normal posts, reels, polls in the feed
+    const posts = db.prepare(`SELECT * FROM posts WHERE type IN ('post', 'reel', 'poll', 'card') ORDER BY timestamp DESC LIMIT 50`).all() as any[];
+    posts.forEach(p => attachPostMetrics(p));
     res.json({
       content: posts,
       totalElements: posts.length,
@@ -499,6 +488,42 @@ async function startServer() {
       number: 0
     });
   });
+
+  app.get(`${API_V1}/posts/stories`, (req, res) => {
+    // Fetch active stories (we could filter by expiresAt if we had it, for now just type='story' in last 24 hours conceptually, we'll just filter by type='story' for simplicity or add timestamp check)
+    // using timestamp since we didn't add expiresAt to SQLite schema initially
+    const yesterday = new Date();
+    yesterday.setHours(yesterday.getHours() - 24);
+    const posts = db.prepare(`SELECT * FROM posts WHERE type = 'story' AND timestamp > ? ORDER BY timestamp ASC`).all(yesterday.toISOString()) as any[];
+    posts.forEach(p => attachPostMetrics(p));
+    res.json(posts);
+  });
+
+  app.get(`${API_V1}/posts`, (req, res) => {
+    const posts = db.prepare('SELECT * FROM posts ORDER BY timestamp DESC LIMIT 50').all() as any[];
+    posts.forEach(p => attachPostMetrics(p));
+    res.json({
+      content: posts,
+      totalElements: posts.length,
+      totalPages: 1,
+      size: 50,
+      number: 0
+    });
+  });
+
+  function attachPostMetrics(p: any) {
+    const likedBy = db.prepare('SELECT userId FROM liked_posts WHERE postId = ?').all(p.id) as { userId: string }[];
+    p.likedBy = likedBy.map(l => l.userId);
+
+    const savedBy = db.prepare('SELECT userId FROM saved_posts WHERE postId = ?').all(p.id) as { userId: string }[];
+    p.savedBy = savedBy.map(s => s.userId);
+
+    const repostedBy = db.prepare('SELECT userId FROM reposted_posts WHERE postId = ?').all(p.id) as { userId: string }[];
+    p.repostedBy = repostedBy.map(r => r.userId);
+
+    const storySharedBy = db.prepare('SELECT userId FROM story_shared_posts WHERE postId = ?').all(p.id) as { userId: string }[];
+    p.storySharedBy = storySharedBy.map(s => s.userId);
+  }
 
   app.get(`${API_V1}/posts/:postId/comments`, (req, res) => {
     const comments = db.prepare('SELECT * FROM post_comments WHERE post_id = ? ORDER BY created_at ASC').all(req.params.postId);
@@ -519,17 +544,18 @@ async function startServer() {
   });
 
   app.post(`${API_V1}/posts`, (req, res) => {
-    const { authorId, content, media, mediaType } = req.body;
+    const { authorId, content, media, mediaType, type, visibility } = req.body;
     const id = `p-${Date.now()}`;
     const timestamp = new Date().toISOString();
-    db.prepare('INSERT INTO posts (id, authorId, content, media, mediaType, timestamp) VALUES (?, ?, ?, ?, ?, ?)')
-      .run(id, authorId, content, media || '', mediaType || 'image', timestamp);
+    db.prepare('INSERT INTO posts (id, authorId, content, media, mediaType, type, visibility, timestamp) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      .run(id, authorId, content, media || '', mediaType || 'image', type || 'post', visibility || 'public', timestamp);
     
     const newPost = db.prepare('SELECT * FROM posts WHERE id = ?').get(id) as any;
     if (newPost) {
       newPost.likedBy = [];
       newPost.savedBy = [];
       newPost.repostedBy = [];
+      newPost.storySharedBy = [];
     }
     res.status(201).json(newPost);
   });

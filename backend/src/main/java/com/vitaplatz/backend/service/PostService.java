@@ -28,6 +28,16 @@ public class PostService {
     public org.springframework.data.domain.Page<Post> findAll(org.springframework.data.domain.Pageable pageable) {
         return repository.findAllByOrderByCreatedAtDesc(pageable);
     }
+    
+    @Transactional(readOnly = true)
+    public org.springframework.data.domain.Page<Post> getFeedPosts(org.springframework.data.domain.Pageable pageable) {
+        return repository.findFeedPosts(pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Post> getActiveStories() {
+        return repository.findActiveStories(LocalDateTime.now());
+    }
 
     @Transactional
     public Post create(Post post) {

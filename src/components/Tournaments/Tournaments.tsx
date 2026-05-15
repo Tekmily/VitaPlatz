@@ -7,6 +7,7 @@ import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import MarkerClusterGroup from 'react-leaflet-cluster';
 import L from 'leaflet';
 import { CreateTournamentOverlay } from './CreateTournamentOverlay';
+import { TournamentCalendar } from './TournamentCalendar';
 
 import { useUIStore } from '@/store/useUIStore';
 
@@ -48,6 +49,8 @@ export const Tournaments: React.FC = () => {
       </div>
 
       <CreateTournamentOverlay isOpen={showCreateOverlay} onClose={() => setShowCreateOverlay(false)} />
+
+      <TournamentCalendar tournaments={tournaments} />
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {tournaments.map((tournament) => (

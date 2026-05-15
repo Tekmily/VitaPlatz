@@ -27,7 +27,7 @@ import { cn } from '@/lib/utils';
  * Hikaye oluşturma arayüzü bileşeni.
  */
 export const StoryCreate: React.FC = () => {
-  const { showToast, pendingStoryMedia, setPendingStoryMedia, accentColor, updateCurrentUser } = useAppContext();
+  const { showToast, pendingStoryMedia, setPendingStoryMedia, accentColor, updateCurrentUser, createPost } = useAppContext();
   const { setActiveOverlay, setActiveTab } = useUIStore();
   const [step, setStep] = useState<'select' | 'edit' | 'preview'>('select');
   const [selectedMedia, setSelectedMedia] = useState<string | null>(null);
@@ -63,9 +63,23 @@ export const StoryCreate: React.FC = () => {
     }
   };
 
-  const handlePublish = () => {
+  const handlePublish = async () => {
     updateCurrentUser({ hasStory: true });
-    showToast('Hikayeniz paylaşıldı!');
+    showToast('Hikayeniz yükleniyor...');
+    try {
+      await createPost({
+        type: 'story',
+        visibility: 'public',
+        content: `My new story for ${selectedBranch} ${branchEmojis[selectedBranch]}`,
+        media: selectedMedia || undefined,
+        mediaType: selectedMedia && selectedMedia.endsWith('.mp4') ? 'video' : 'image',
+        hashtags: [selectedBranch.toLowerCase(), 'story']
+      });
+      showToast('Hikayeniz başarıyla paylaşıldı!');
+    } catch (e) {
+      console.error(e);
+      showToast('Hikaye paylaşılırken bir hata oluştu.');
+    }
     setActiveOverlay('none');
   };
 

@@ -32,6 +32,24 @@ export const SPORTS_DATA = [
   { id: 'Volleyball', name: 'Voleybol', emoji: '🏐', image: 'https://images.unsplash.com/photo-1592656094267-764a45160876?auto=format&fit=crop&w=800&q=80' },
 ];
 
+export const SPORT_MAPPING: Record<string, string> = {
+  'Football': 'Football',
+  'Halı Saha': 'Football',
+  'Futbol': 'Football',
+  'Basketball': 'Basketball',
+  'Basketbol': 'Basketball',
+  'Volleyball': 'Volleyball',
+  'Voleybol': 'Volleyball',
+  'Tennis': 'Tennis',
+  'Tenis': 'Tennis',
+  'Padel': 'Tennis',
+  'Boxing': 'Fitness',
+  'Fitness': 'Fitness',
+  'Gym': 'Fitness',
+};
+
+
+
 import { PresenceStatus } from './types';
 
 /**

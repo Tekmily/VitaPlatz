@@ -48,9 +48,49 @@ export const Matches: React.FC = () => {
     }
   }, [fetchMatches, matches.length, loading]);
 
-  const selectedMatch = activeMatchId ? matches.find(m => m.id === activeMatchId) : null;
+  const mockMatches = [
+    {
+      id: "mock-1",
+      status: "live",
+      sport: "Football",
+      teamA: { name: "Kartallar", score: 2, logo: "🦅" },
+      teamB: { name: "Aslanlar", score: 1, logo: "🦁" },
+      minute: 75,
+      timestamp: "Bugün 18:00",
+      channel: "Spor Smart"
+    },
+    {
+      id: "mock-2",
+      status: "live",
+      sport: "Basketball",
+      teamA: { name: "Dev Adamlar", score: 85, logo: "🏀" },
+      teamB: { name: "Yıldızlar", score: 82, logo: "⭐" },
+      minute: 38,
+      timestamp: "Bugün 19:30"
+    },
+    {
+      id: "mock-3",
+      status: "upcoming",
+      sport: "Tennis",
+      teamA: { name: "Djokovic M.", score: 0, logo: "🎾" },
+      teamB: { name: "Alcaraz C.", score: 0, logo: "🎾" },
+      timestamp: "Yarın 15:00",
+      channel: "Eurosport"
+    },
+    {
+      id: "mock-4",
+      status: "finished",
+      sport: "Volleyball",
+      teamA: { name: "File Sultanları", score: 3, logo: "👑" },
+      teamB: { name: "Kuzeyin Kızları", score: 1, logo: "❄️" },
+      timestamp: "Dün 20:00"
+    }
+  ];
 
-  const filteredMatches = matches.filter(m => {
+  const sourceMatches = matches.length > 0 ? matches : mockMatches;
+  const selectedMatch = activeMatchId ? sourceMatches.find(m => m.id === activeMatchId) : null;
+
+  const filteredMatches = sourceMatches.filter(m => {
     const statusMatch = filter === 'all' || m.status === filter;
     const sportMatch = selectedSport === 'All' || m.sport === selectedSport;
     return statusMatch && sportMatch;
@@ -120,7 +160,7 @@ export const Matches: React.FC = () => {
         >
           Tümü
         </Button>
-        {sportsData.filter(s => matches.some(m => m.sport === s.id)).map(sport => (
+        {sportsData.filter(s => sourceMatches.some(m => m.sport === s.id)).map(sport => (
           <Button 
             key={sport.id}
             variant={selectedSport === sport.id ? 'primary' : 'secondary'}
@@ -156,7 +196,7 @@ export const Matches: React.FC = () => {
       {typeof document !== 'undefined' && createPortal(
         <AnimatePresence>
           {selectedMatch && (
-            <MatchDetails match={selectedMatch} onClose={() => setActiveMatchId(null)} />
+            <MatchDetails match={selectedMatch as any} onClose={() => setActiveMatchId(null)} />
           )}
         </AnimatePresence>,
         document.body

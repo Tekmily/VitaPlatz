@@ -48,7 +48,7 @@ export const DataRepository = {
 
   getFeed: async (userId: string) => {
     try {
-      const response = await axios.get(`${API_BASE}/posts?size=50`);
+      const response = await axios.get(`${API_BASE}/posts/feed?size=50`);
       if (response.data && response.data.content) {
         return response.data.content.map((p: any) => ApiAdapter.adaptPost(p));
       }
@@ -56,6 +56,19 @@ export const DataRepository = {
     } catch (err) {
       console.error("Feed API Error:", err);
       return POSTS;
+    }
+  },
+
+  getStories: async () => {
+    try {
+      const response = await axios.get(`${API_BASE}/posts/stories`);
+      if (response.data) {
+        return response.data.map((p: any) => ApiAdapter.adaptPost(p));
+      }
+      return [];
+    } catch (err) {
+      console.error("Stories API Error:", err);
+      return [];
     }
   },
 

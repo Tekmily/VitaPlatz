@@ -27,4 +27,7 @@ public class Club {
     private String logoUrl;
     
     private Double rating;
+
+    @Column(name = "is_private", nullable = false)
+    private boolean isPrivate = false;
 }

@@ -28,6 +28,7 @@ const CreateMenu = lazy(() => import('@/components/CreateMenu/CreateMenu').then(
 const ReelsCreationOverlay = lazy(() => import('@/components/ReelsCreationOverlay/ReelsCreationOverlay').then(m => ({ default: m.ReelsCreationOverlay })));
 const StoryCreate = lazy(() => import('@/components/StoryCreate/StoryCreate').then(m => ({ default: m.StoryCreate })));
 const LiveStreamOverlay = lazy(() => import('@/components/LiveStreamOverlay/LiveStreamOverlay').then(m => ({ default: m.LiveStreamOverlay })));
+const ClubDetailsOverlay = lazy(() => import('@/components/ClubDetailsOverlay/ClubDetailsOverlay').then(m => ({ default: m.ClubDetailsOverlay })));
 
 // Admin Panels (Main screen takeovers)
 const SuperAdminPanel = lazy(() => import('@/components/AdminPanels/SuperAdmin/SuperAdminPanel').then(m => ({ default: m.SuperAdminPanel })));
@@ -165,6 +166,7 @@ const AppContent: React.FC = () => {
         {activeOverlay === 'reels-create' && <Suspense fallback={null}><ReelsCreationOverlay /></Suspense>}
         {activeOverlay === 'story-create' && <Suspense fallback={null}><StoryCreate /></Suspense>}
         {activeOverlay === 'live-stream' && <Suspense fallback={null}><LiveStreamOverlay /></Suspense>}
+        {activeOverlay === 'club-details' && <Suspense fallback={null}><ClubDetailsOverlay /></Suspense>}
         
         {profileUser && (
           <Suspense fallback={null}>

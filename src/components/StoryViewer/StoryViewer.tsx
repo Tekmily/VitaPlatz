@@ -21,6 +21,7 @@ import { X, ChevronLeft, ChevronRight, Heart, MessageCircle, Send, Gift, MoreVer
 import { Avatar, Button } from '../ui/UI';
 import { useAppContext } from '@/context/AppContext';
 import { cn, formatNumber } from '@/lib/utils';
+import { useFeedStore } from '@/features/feed/store/useFeedStore';
 
 interface StoryViewerProps {
   initialUser: any;
@@ -34,33 +35,50 @@ interface StoryViewerProps {
  */
 export const StoryViewer: React.FC<StoryViewerProps> = ({ initialUser, allStoriesUsers, onClose }) => {
   const { showToast, setActiveSheet, getImage } = useAppContext();
+  const { posts } = useFeedStore();
   const [progress, setProgress] = useState(0);
   const [currentUserIndex, setCurrentUserIndex] = useState(allStoriesUsers.findIndex(u => u.id === initialUser.id));
   const [currentStoryIndex, setCurrentStoryIndex] = useState(0);
   const [liked, setLiked] = useState(false);
-  const [storyUrls, setStoryUrls] = useState<string[]>([]);
+  const [storyUrls, setStoryUrls] = useState<{id: any, type: 'video'|'image', url: string}[]>([]);
 
   const user = allStoriesUsers[currentUserIndex];
 
   useEffect(() => {
     const fetchStories = async () => {
-      // Rastgele hikayeler için hem resim hem de video seçimi yap
-      const urls = await Promise.all([
-        getImage(`${user.branch} action`),
-        Math.random() > 0.5 ? 'https://www.w3schools.com/html/mov_bbb.mp4' : getImage(`${user.branch} stadium`),
-        getImage(`${user.branch} training`)
-      ]);
-      setStoryUrls(urls.filter((url): url is string => url !== null));
+      // Get real custom created stories from feed for this user
+      import('@/services/api/repository').then(async (m) => {
+          const allStories = await m.DataRepository.getStories();
+          const userStories = allStories.filter((p: any) => p.authorId === user.id && p.media);
+          
+          if (userStories.length > 0) {
+              setStoryUrls(userStories.map((p: any, i: number) => ({
+                  id: p.id || i,
+                  type: p.mediaType === 'video' ? 'video' : 'image',
+                  url: p.media!
+              })));
+              return;
+          }
+          
+          // Fallback to random images as mock data
+          const urls = await Promise.all([
+            getImage(`${user.branch} action`),
+            Math.random() > 0.5 ? 'https://www.w3schools.com/html/mov_bbb.mp4' : getImage(`${user.branch} stadium`),
+            getImage(`${user.branch} training`)
+          ]);
+          const validUrls = urls.filter((url): url is string => url !== null);
+          setStoryUrls(validUrls.map((url, i) => ({ id: i, type: url.includes('.mp4') ? 'video' : 'image', url })));
+      });
     };
     fetchStories();
   }, [user.id, user.branch, getImage]);
 
   const stories = storyUrls.length > 0 
-    ? storyUrls.map((url, i) => ({ id: i, type: (url as string).includes('.mp4') ? 'video' : 'image', url }))
+    ? storyUrls
     : [
-        { id: 1, type: 'image', url: `https://picsum.photos/seed/${user.username}1/1080/1920` },
-        { id: 2, type: 'video', url: `https://www.w3schools.com/html/mov_bbb.mp4` },
-        { id: 3, type: 'image', url: `https://picsum.photos/seed/${user.username}3/1080/1920` },
+        { id: 1, type: 'image' as const, url: `https://picsum.photos/seed/${user.username}1/1080/1920` },
+        { id: 2, type: 'video' as const, url: `https://www.w3schools.com/html/mov_bbb.mp4` },
+        { id: 3, type: 'image' as const, url: `https://picsum.photos/seed/${user.username}3/1080/1920` },
       ];
 
   const duration = 5000; // 5 seconds per story

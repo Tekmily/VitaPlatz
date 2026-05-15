@@ -36,7 +36,7 @@ export const Clubs: React.FC = () => {
   const shouldReduceMotion = useReducedMotion();
   const { accentColor, t } = useSettings();
   const { showToast } = useSocial();
-  const { openProfile, setActiveClubId } = useUIStore();
+  const { openProfile, setActiveClubId, setActiveOverlay } = useUIStore();
   const { currentUser } = useAuth();
 
   const canCreateClub = currentUser?.role === 'admin' || currentUser?.role === 'owner' || currentUser?.appRole === 'ClubManager';
@@ -46,6 +46,15 @@ export const Clubs: React.FC = () => {
       fetchClubs();
     }
   }, [fetchClubs, clubs.length, loading]);
+
+  const mockClubs = [
+    { id: "mock-club-1", name: "Anadolu Aslanları", branch: "Football", location: "Kadıköy, İstanbul", members: 1250, wins: 45, points: 142, isVerified: true, bio: "Amatör ligin efsanesi.", logo: "🦁" },
+    { id: "mock-club-2", name: "Potanın Devleri", branch: "Basketball", location: "Beşiktaş, İstanbul", members: 850, wins: 32, points: 98, isVerified: true, bio: "Her hafta düzenli turnuva düzenliyoruz.", logo: "🏀" },
+    { id: "mock-club-3", name: "File Sultanları", branch: "Volleyball", location: "Şişli, İstanbul", members: 420, wins: 28, points: 84, isVerified: false, bio: "Voleybol tutkunları burada buluşuyor.", logo: "🏐" },
+    { id: "mock-club-4", name: "Kortun Kralları", branch: "Tennis", location: "Sarıyer, İstanbul", members: 210, wins: 15, points: 45, isVerified: false, bio: "Ödüllü tenis kulübü.", logo: "🎾" },
+  ];
+
+  const sourceClubs = clubs.length > 0 ? clubs : mockClubs;
 
   if (loading && clubs.length === 0) {
     return (
@@ -61,17 +70,9 @@ export const Clubs: React.FC = () => {
     );
   }
 
-  /**
-   * PURPOSE:
-   * Filters the list of clubs based on the selected sport branch.
-   * 
-   * HOW:
-   * - If 'All' is selected, returns all clubs.
-   * - Otherwise, filters clubs where `branch` matches `selectedSport`.
-   */
   const filteredTeams = selectedSport === 'All' 
-    ? clubs 
-    : clubs.filter(t => t.branch === selectedSport);
+    ? sourceClubs 
+    : sourceClubs.filter(t => t.branch === selectedSport);
 
   return (
     <div className="w-full py-4 space-y-6">
@@ -92,7 +93,7 @@ export const Clubs: React.FC = () => {
         >
           Tümü
         </Button>
-        {SPORTS_DATA.filter(s => clubs.some(t => t.branch === s.id)).map(sport => (
+        {SPORTS_DATA.filter(s => sourceClubs.some(t => t.branch === s.id)).map(sport => (
           <Button 
             key={sport.id}
             variant={selectedSport === sport.id ? 'primary' : 'secondary'}
@@ -120,7 +121,7 @@ export const Clubs: React.FC = () => {
             viewport={{ once: false, margin: "-10% 0px -10% 0px" }}
             transition={{ duration: shouldReduceMotion ? 0 : 0.5, type: "spring", bounce: 0.2 }}
           >
-            <ClubCard team={team} onClick={() => setActiveClubId(team.id)} />
+            <ClubCard team={team} onClick={() => { setActiveClubId(team.id); setActiveOverlay('club-details'); }} />
           </motion.div>
         ))}
       </div>

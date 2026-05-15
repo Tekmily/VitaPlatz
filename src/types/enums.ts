@@ -94,4 +94,4 @@ export const LANGUAGES: { code: LanguageCode; name: string; flag: string }[] = [
 
 export type MembershipTier = 'Standart' | 'Profesyonel' | 'Elit';
 
-export type OverlayType = 'none' | 'profile' | 'inbox' | 'chat' | 'edit-profile' | 'userlist' | 'ai-scout' | 'newpost' | 'notifs' | 'settings' | 'messaging' | 'admin-refunds' | 'admin-payments' | 'admin-expenses' | 'admin-ads' | 'admin-reviews' | 'admin-transfer' | 'story-create' | 'reels-create' | 'live-stream' | 'create-menu' | 'feedback' | 'team-profile' | 'help-center' | 'membership' | 'video-editor';
+export type OverlayType = 'none' | 'profile' | 'inbox' | 'chat' | 'edit-profile' | 'userlist' | 'ai-scout' | 'newpost' | 'notifs' | 'settings' | 'messaging' | 'admin-refunds' | 'admin-payments' | 'admin-expenses' | 'admin-ads' | 'admin-reviews' | 'admin-transfer' | 'story-create' | 'reels-create' | 'live-stream' | 'create-menu' | 'feedback' | 'team-profile' | 'help-center' | 'membership' | 'video-editor' | 'club-details';

@@ -19,7 +19,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { MapPin, Star, Calendar, Clock, ChevronRight, Map as MapIcon, List, Navigation, Globe, ExternalLink, ChevronDown, ChevronUp, UserPlus, Users, Handshake, Zap, AlertCircle } from 'lucide-react';
 import { Court, SportBranch } from '@/types';
-import { SPORTS_DATA } from '@/constants';
+import { SPORTS_DATA, SPORT_MAPPING } from '@/constants';
 import { Button, Avatar, ContentLoader } from '../ui/UI';
 import { formatCurrency, cn } from '@/lib/utils';
 import { Input } from '../ui/UI';
@@ -176,7 +176,8 @@ export const Courts: React.FC = () => {
     const timer = setTimeout(async () => {
         const uniqueCourts = Array.from(new Map(courts.map(c => [c.id, c])).values());
         const courtsToPrioritize = uniqueCourts.filter(c => {
-            const sportMatch = selectedSport === 'All' || c.sport === selectedSport;
+            const normalizedSport = SPORT_MAPPING[c.sport] || c.sport;
+            const sportMatch = selectedSport === 'All' || normalizedSport === selectedSport;
             let lookingMatch = true;
             if (lookingForPlayers) {
                 const positions = Object.values(c.positions || {}) as any[];
@@ -198,9 +199,10 @@ export const Courts: React.FC = () => {
     let searchMatch = true;
     if (searchQuery.trim() !== '') {
       const q = searchQuery.toLowerCase();
+      const normalizedSport = SPORT_MAPPING[c.sport] || c.sport;
       searchMatch = c.name.toLowerCase().includes(q) || 
                     c.location.toLowerCase().includes(q) || 
-                    c.sport.toLowerCase().includes(q);
+                    normalizedSport.toLowerCase().includes(q);
     }
     return searchMatch;
   });

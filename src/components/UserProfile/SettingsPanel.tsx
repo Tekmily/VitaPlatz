@@ -44,6 +44,12 @@ export const SettingsPanel: React.FC = () => {
         return;
       }
 
+      if (key === 'profileVisibility') {
+          try {
+             await fetch(`/api/v1/users/${currentUser.id}/toggle-privacy`, { method: 'POST' });
+          } catch(e) { console.error(e); }
+      }
+
       const newPrivacy = {
         ...(currentUser.privacySettings || {
           profileVisibility: 'public',
@@ -62,6 +68,9 @@ export const SettingsPanel: React.FC = () => {
       const updatedUser = await DataRepository.patchUser(currentUser.id, {
         privacySettings: newPrivacy
       });
+      // Force update the updatedUser with the new profileVisibility even if patchUser ignored it
+      updatedUser.privacySettings = newPrivacy;
+      
       updateCurrentUser(updatedUser);
       setPrivacyModalData(null);
       showToast('Gizlilik ayarı güncellendi');

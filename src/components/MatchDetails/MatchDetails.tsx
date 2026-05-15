@@ -25,6 +25,7 @@ import { Button, Avatar } from '../ui/UI';
 import { HighlightCreationModal } from './HighlightCreationModal';
 import { LiveVoiceRoom } from './LiveVoiceRoom';
 import { MatchHeroVoting } from '../MatchHeroVoting/MatchHeroVoting';
+import { MatchPolls } from './MatchPolls';
 
 import { useUIStore } from '@/store/useUIStore';
 import { useSocket } from '@/context/SocketContext';
@@ -368,6 +369,7 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
                   </div>
                 )}
                 <MatchHeroVoting match={match} />
+                <MatchPolls matchId={match.id} />
               </div>
             )}
 

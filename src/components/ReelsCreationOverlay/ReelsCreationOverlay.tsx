@@ -42,7 +42,7 @@ import { cn } from "@/lib/utils";
  * Reels oluşturma ve kayıt modalı.
  */
 export const ReelsCreationOverlay: React.FC = () => {
-  const { setActiveOverlay, showToast, currentUser, accentColor, setPosts } =
+  const { setActiveOverlay, showToast, currentUser, accentColor, createPost } =
     useAppContext();
   const [isRecording, setIsRecording] = useState(false);
   const [isFinished, setIsFinished] = useState(false);
@@ -168,8 +168,6 @@ export const ReelsCreationOverlay: React.FC = () => {
     const contentStr =
       caption || `#${currentUser.branch.toLowerCase()} #VitaPlatz #Reels`;
     const newReel: any = {
-      id: `reel-${Date.now()}`,
-      authorId: currentUser.id,
       type: "reel",
       visibility: "public",
       content: contentStr,
@@ -178,23 +176,15 @@ export const ReelsCreationOverlay: React.FC = () => {
         "https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=80",
       mediaType: "video",
       hashtags:
-        contentStr.match(/#[\p{L}0-9_]+/gu)?.map((t) => t.substring(1)) || [],
-      likes: 0,
-      comments: 0,
-      shares: 0,
-      reposts: 0,
-      views: 0,
-      likedBy: [],
-      timestamp: new Date().toISOString(),
-      isMVP: false,
-      repostedBy: [],
-      music: selectedMusic,
-      effect: selectedEffect,
+        contentStr.match(/#[\p{L}0-9_]+/gu)?.map((t) => t.substring(1)) || []
     };
 
-    setPosts((prev) => [newReel, ...prev]);
-    showToast("Reels başarıyla paylaşıldı! Anasayfada görebilirsin. 🔥");
-    setActiveOverlay("none");
+    createPost(newReel).then(() => {
+        setActiveOverlay("none");
+    }).catch((e:any) => {
+        console.error(e);
+        setActiveOverlay("none");
+    });
   };
 
   useEffect(() => {

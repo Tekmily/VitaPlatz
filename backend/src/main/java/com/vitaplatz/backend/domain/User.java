@@ -55,6 +55,27 @@ public class User implements UserDetails {
     @Column(name = "vtcoin_balance")
     private Double vtcoinBalance;
 
+    @Column(name = "is_private", nullable = false)
+    private boolean isPrivate = false;
+
+    @Column(name = "searching_for_teammates")
+    private boolean searchingForTeammates = false;
+
+    @Column(name = "searching_until")
+    private java.time.LocalDateTime searchingUntil;
+
+    @Column(name = "latitude")
+    private Double latitude;
+
+    @Column(name = "longitude")
+    private Double longitude;
+
+    @Column(name = "last_active_at")
+    private java.time.LocalDateTime lastActiveAt = java.time.LocalDateTime.now();
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private java.util.List<TeammatePreference> teammatePreferences;
+
     @ManyToMany
     @JoinTable(
         name = "user_followers",

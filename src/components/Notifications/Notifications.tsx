@@ -155,7 +155,7 @@ export const Notifications: React.FC = () => {
               className="w-full text-xs font-black uppercase text-yellow-500 border-yellow-500/20"
               onClick={() => requestPermission('notifications')}
             >
-              Bildirimleri Aç
+              {t('turn_on_notifications')}
             </Button>
           </div>
         )}
@@ -189,7 +189,7 @@ export const Notifications: React.FC = () => {
               <div className="w-16 h-16 rounded-full border-2 border-dashed border-current flex items-center justify-center">
                 <Activity size={32} />
               </div>
-              <p className="text-sm font-bold uppercase tracking-widest">{t('no_data')}</p>
+              <p className="text-sm font-bold uppercase tracking-widest">{t('no_notifications')}</p>
             </div>
           ) : (
             filteredGroups.map(([type, group]) => (
@@ -255,7 +255,7 @@ export const Notifications: React.FC = () => {
                                 className="text-[8px] px-1 py-0 h-3 leading-none rounded-sm uppercase font-black"
                                 style={{ backgroundColor: accentColor, color: '#000' }}
                               >
-                                yeni
+                                {t('new') || 'YENİ'}
                               </Badge>
                             )}
                           </div>
@@ -263,8 +263,8 @@ export const Notifications: React.FC = () => {
 
                         {notif.type === 'friend_request' && !notif.isRead && (
                           <div className="mt-3 flex gap-2 w-full">
-                            <Button size="xs" className="flex-1 h-7 text-[9px]">Kabul Et</Button>
-                            <Button size="xs" variant="ghost" className="flex-1 h-7 text-[9px]">Reddet</Button>
+                            <Button size="xs" className="flex-1 h-7 text-[9px]">{t('accept') || 'Kabul Et'}</Button>
+                            <Button size="xs" variant="ghost" className="flex-1 h-7 text-[9px]">{t('decline') || 'Reddet'}</Button>
                           </div>
                         )}
                       </motion.div>

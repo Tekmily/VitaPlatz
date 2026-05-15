@@ -404,42 +404,29 @@ export const MESSAGES: Message[] = [
 ];
 
 export const NOTIFICATIONS = [
-  {
-    id: 'n-1',
-    type: 'like',
-    title: 'Yeni Beğeni',
-    message: 'Ali Öztürk son gönderini beğendi.',
-    time: '2d',
-    isRead: false,
-    actorId: '2'
-  },
-  {
-    id: 'n-2',
-    type: 'friend_request',
-    title: 'Arkadaşlık İsteği',
-    message: 'Sude Kaya sana arkadaşlık isteği gönderdi.',
-    time: '1s',
-    isRead: false,
-    actorId: '3'
-  },
-  {
-    id: 'n-3',
-    type: 'match_invite',
-    title: 'Maç Daveti',
-    message: 'Atatürk Olimpiyat Stadı\'ndaki maçın kadrosuna eklendin.',
-    time: '3s',
-    isRead: true,
-    actorId: 'system'
-  },
-  {
-    id: 'n-4',
-    type: 'system',
-    title: 'Seviye Atladın!',
-    message: 'Tebrikler! Elite seviyesine ulaştın. 500 VtCoin kazandın.',
-    time: '5s',
-    isRead: true,
-    actorId: 'system'
-  }
+  ...Array.from({ length: 25 }).map((_, i) => {
+    const types = ['like', 'comment', 'friend_request', 'match_invite', 'system'];
+    const type = types[i % types.length];
+    const isSystem = type === 'system';
+    return {
+      id: `n-${i}`,
+      type: type,
+      title: type === 'like' ? 'Yeni Beğeni' : 
+             type === 'comment' ? 'Yeni Yorum' : 
+             type === 'friend_request' ? 'Arkadaşlık İsteği' : 
+             type === 'match_invite' ? 'Maç Daveti' : 'Sistem Bildirimi',
+      message: `${type === 'like' ? 'Bir gönderini beğendiler.' : 
+                 type === 'comment' ? 'Gönderine yorum yaptılar.' : 
+                 type === 'friend_request' ? 'Sana bir arkadaşlık isteği geldi.' :
+                 type === 'match_invite' ? 'Yeni bir maça davet edildin!' : 
+                 'Sistemden yeni bir duyuru var.'}`,
+      time: `${i + 1}m`,
+      isRead: i > 5,
+      actorId: isSystem ? 'system' : `mock-user-${i % 20}`,
+      postId: (type === 'like' || type === 'comment') ? `mock-post-${i % 25}` : undefined,
+      matchId: type === 'match_invite' ? 'm1' : undefined
+    };
+  })
 ];
 
 export const TRANSACTIONS = [

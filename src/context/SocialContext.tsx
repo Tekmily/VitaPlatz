@@ -112,6 +112,14 @@ export const SocialProvider: React.FC<{ children: React.ReactNode }> = ({ childr
          }));
        }).catch(console.error);
 
+       axios.get(`/api/v1/users/${currentUser.id}/sent-requests`).then((res) => {
+           const targetIds = Array.isArray(res.data) ? res.data.map((req: any) => req.target?.id).filter(Boolean) : [];
+           setCurrentUser((prev: any) => ({
+               ...prev,
+               pendingFollowing: targetIds
+           }));
+       }).catch(console.error);
+
        // Setup WebSocket connection
        const newSocket = io({
          path: '/socket.io',
@@ -153,17 +161,38 @@ export const SocialProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setCurrentUser((prev: any) => ({ ...prev, xp: (prev.xp || 0) + amount }));
   }, [setCurrentUser]);
 
-  const followUser = useCallback((userId: string) => {
+  const followUser = useCallback(async (userId: string) => {
     if (userId === currentUser.id) return;
-    DataRepository.socialAction('follow_user', { followerId: currentUser.id, followingId: userId });
-    setCurrentUser((prev: any) => ({ ...prev, following: [...prev.following, userId] }));
-    showToast('Kullanıcı takip edildi');
+    try {
+      const response = await axios.post(`/api/v1/users/${currentUser.id}/follow/${userId}`);
+      if (response.data === "Follow request sent") {
+         showToast('Takip isteği gönderildi');
+         setCurrentUser((prev: any) => ({ ...prev, pendingFollowing: [...(prev.pendingFollowing || []), userId] }));
+      } else if (response.data === "Request already exists") {
+         showToast('Zaten takip isteği gönderildi');
+      } else {
+         setCurrentUser((prev: any) => ({ ...prev, following: [...prev.following, userId] }));
+         showToast('Kullanıcı takip edildi');
+      }
+    } catch(e) {
+      console.error(e);
+      showToast('Takip işlemi başarısız oldu');
+    }
   }, [currentUser.id, setCurrentUser, showToast]);
 
-  const unfollowUser = useCallback((userId: string) => {
-    DataRepository.socialAction('unfollow_user', { followerId: currentUser.id, followingId: userId });
-    setCurrentUser((prev: any) => ({ ...prev, following: prev.following.filter((id: string) => id !== userId) }));
-    showToast('Takip bırakıldı');
+  const unfollowUser = useCallback(async (userId: string) => {
+    try {
+      await axios.post(`/api/v1/users/${currentUser.id}/unfollow/${userId}`);
+      setCurrentUser((prev: any) => ({ 
+          ...prev, 
+          following: prev.following.filter((id: string) => id !== userId),
+          pendingFollowing: (prev.pendingFollowing || []).filter((id: string) => id !== userId)
+      }));
+      showToast('Takip bırakıldı');
+    } catch(e) {
+      console.error(e);
+      showToast('İşlem başarısız oldu');
+    }
   }, [currentUser.id, setCurrentUser, showToast]);
 
   const savePost = useCallback(async (postId: string) => {
@@ -263,15 +292,28 @@ export const SocialProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, [currentUser.mateGroups, updateCurrentUser, showToast]);
 
   const followClub = useCallback(async (id: string) => {
-    await DataRepository.socialAction('follow_club', { userId: currentUser.id, clubId: id });
-    setCurrentUser((prev: any) => ({ ...prev, followedClubs: [...(prev.followedClubs || []), id] }));
-    showToast('Kulüp takip edildi');
+    try {
+      const response = await axios.post(`/api/v1/users/${currentUser.id}/follow/${id}`);
+      if (response.data === "Follow request sent") {
+         showToast('Kulüp takip isteği gönderildi');
+         setCurrentUser((prev: any) => ({ ...prev, pendingFollowing: [...(prev.pendingFollowing || []), id] }));
+      } else {
+         setCurrentUser((prev: any) => ({ ...prev, followedClubs: [...(prev.followedClubs || []), id] }));
+         showToast('Kulüp takip edildi');
+      }
+    } catch(e) { console.error(e); }
   }, [currentUser.id, setCurrentUser, showToast]);
 
   const unfollowClub = useCallback(async (id: string) => {
-    await DataRepository.socialAction('unfollow_club', { userId: currentUser.id, clubId: id });
-    setCurrentUser((prev: any) => ({ ...prev, followedClubs: (prev.followedClubs || []).filter((cid: string) => cid !== id) }));
-    showToast('Kulüp takibi bırakıldı');
+    try {
+      await axios.post(`/api/v1/users/${currentUser.id}/unfollow/${id}`);
+      setCurrentUser((prev: any) => ({ 
+         ...prev, 
+         followedClubs: (prev.followedClubs || []).filter((cid: string) => cid !== id),
+         pendingFollowing: (prev.pendingFollowing || []).filter((cid: string) => cid !== id)
+      }));
+      showToast('Kulüp takibi bırakıldı');
+    } catch(e) { console.error(e); }
   }, [currentUser.id, setCurrentUser, showToast]);
 
   const followTournament = useCallback(async (id: string) => {
@@ -299,15 +341,24 @@ export const SocialProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, [currentUser.id, setCurrentUser, showToast]);
 
   const requestClubMembership = useCallback(async (id: string) => {
-    await DataRepository.socialAction('request_club_membership', { userId: currentUser.id, clubId: id });
-    setCurrentUser((prev: any) => ({ ...prev, clubMemberships: [...(prev.clubMemberships || []), { clubId: id, status: 'pending' }] }));
-    showToast('Üyelik isteği gönderildi');
+    try {
+      const response = await axios.post(`/api/v1/clubs/${id}/memberships/${currentUser.id}`);
+      if (response.data === "Membership request sent") {
+        setCurrentUser((prev: any) => ({ ...prev, clubMemberships: [...(prev.clubMemberships || []), { clubId: id, status: 'pending' }] }));
+        showToast('Üyelik isteği gönderildi');
+      } else {
+        setCurrentUser((prev: any) => ({ ...prev, clubMemberships: [...(prev.clubMemberships || []), { clubId: id, status: 'joined' }] }));
+        showToast('Kulübe başarıyla katıldınız');
+      }
+    } catch(e) { console.error(e); showToast('İşlem başarısız'); }
   }, [currentUser.id, setCurrentUser, showToast]);
 
   const leaveClubMembership = useCallback(async (id: string) => {
-    await DataRepository.socialAction('leave_club_membership', { userId: currentUser.id, clubId: id });
-    setCurrentUser((prev: any) => ({ ...prev, clubMemberships: (prev.clubMemberships || []).filter((m: any) => m.clubId !== id) }));
-    showToast('Kulüp üyeliğinden ayrıldınız');
+    try {
+      await axios.post(`/api/v1/clubs/${id}/memberships/${currentUser.id}/leave`);
+      setCurrentUser((prev: any) => ({ ...prev, clubMemberships: (prev.clubMemberships || []).filter((m: any) => m.clubId !== id) }));
+      showToast('Kulüp üyeliğinden veya istekten ayrıldınız');
+    } catch(e) { console.error(e); }
   }, [currentUser.id, setCurrentUser, showToast]);
 
   const predictMatch = useCallback((id: string, sa: number, sb: number) => {

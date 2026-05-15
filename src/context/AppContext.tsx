@@ -40,19 +40,7 @@ export const useAppContext = () => {
     ...settings,
     ...ui,
     ...data,
-    ...social,
-    
-    // Translation helper (moved from individual settings)
-    t: (key: string) => {
-        // Simple translation mock
-        const translations: any = {
-            'booking_success': 'Rezervasyon başarıyla oluşturuldu!',
-            'booking_error_conflict': 'pozisyonu zaten dolu.',
-            'court': 'Saha',
-            'courts': 'Sahalar'
-        };
-        return translations[key] || key;
-    }
+    ...social
   };
 };
 

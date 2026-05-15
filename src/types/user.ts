@@ -15,11 +15,14 @@ export interface BaseUser {
   cover?: string;
   coverPosition?: { x: number; y: number };
   location: string;
+  latitude?: number;
+  longitude?: number;
   bio: string;
   userType?: UserType;
   isVerified?: boolean;
   followers: string[];
   following: string[];
+  pendingFollowing?: string[];
   createdAt?: string;
   presence?: PresenceStatus;
 }

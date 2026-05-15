@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/clubs")
@@ -23,6 +24,18 @@ public class ClubController {
         return service.findById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PostMapping("/{clubId}/memberships/{userId}")
+    public ResponseEntity<String> requestMembership(@PathVariable UUID clubId, @PathVariable UUID userId) {
+        String result = service.requestMembership(clubId, userId);
+        return ResponseEntity.ok(result);
+    }
+    
+    @PostMapping("/{clubId}/memberships/{userId}/leave")
+    public ResponseEntity<Void> leaveMembership(@PathVariable UUID clubId, @PathVariable UUID userId) {
+        service.leaveMembership(clubId, userId);
+        return ResponseEntity.ok().build();
     }
 
     @PostMapping

@@ -103,11 +103,13 @@ export async function prioritizeCourts(courts: Court[], user: User | null, userL
         // Reorder
         return prioritizedIds.map(id => courts.find(c => c.id === id)).filter(Boolean) as Court[];
     } catch (error: any) {
-        console.error('AI prioritization error:', error);
+        const errorString = JSON.stringify(error) + (error?.message || '');
         
         // Specifically handle quota exceeded
-        if (error?.message?.includes('429') || error?.message?.includes('RESOURCE_EXHAUSTED')) {
-            console.warn('AI Quota exceeded. Using local heuristic fallback.');
+        if (errorString.includes('429') || errorString.includes('RESOURCE_EXHAUSTED') || error?.status === 429) {
+            console.warn('AI Demand/Quota exceeded. Using local heuristic fallback for prioritization.');
+        } else {
+            console.error('AI prioritization error:', error);
         }
 
         return localHeuristicPrioritization(courts, user, userLocation);

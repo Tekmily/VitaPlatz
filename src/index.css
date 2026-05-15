@@ -29,23 +29,23 @@
 
 @layer base {
     :root {
-    --bg-primary: #FFFFFF; /* High contrast clean white */
-    --text-primary: #0A0A0A; /* Extremely dark for maximum legibility */
+    --bg-primary: #F7F5F0;     /* Warm, eye-friendly off-white / beige */
+    --text-primary: #1C1917;   /* Stone 900 - softer than pure black */
     
-    --bg-sidebar: #F8FAFC; 
-    --text-sidebar: #0F172A;
+    --bg-sidebar: #EBE5D9;     /* Slightly darker, creative warm shade */
+    --text-sidebar: #292524;
     
-    --bg-card: #FFFFFF; 
-    --border-card: #E5E7EB; 
+    --bg-card: #FCFBFA;        /* Very slightly lighter card bg for depth */
+    --border-card: #E4DFD3;    /* Warm subtle border */
 
-    --glass-bg: rgba(255, 255, 255, 0.9);
-    --glass-border: rgba(0, 0, 0, 0.3);
+    --glass-bg: rgba(252, 251, 250, 0.85);
+    --glass-border: rgba(0, 0, 0, 0.08);
 
     --color-red: #B91C1C;
     --color-green: #15803D;
     --color-yellow: #A16207;
     --color-blue: #1D4ED8;
-    --color-gray: #374151;
+    --color-gray: #44403C;     /* Warm gray tone */
 
     --cut-size: 8px;
     --cut-size-sm: 8px;
@@ -55,9 +55,9 @@
     --btn-primary-text: #FFFFFF;
     --btn-primary-hover: var(--color-primary-dark);
     
-    --btn-secondary-bg: #E5E7EB;
+    --btn-secondary-bg: #E7E5E4;
     --btn-secondary-text: var(--text-primary);
-    --btn-secondary-hover: #D1D5DB;
+    --btn-secondary-hover: #D6D3D1;
     
     --btn-outline-border: var(--color-primary);
     --btn-outline-text: var(--color-primary);

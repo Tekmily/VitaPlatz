@@ -21,6 +21,7 @@ const FanHubs = lazy(() => import('@/components/Clubs/FanHubs').then(m => ({ def
 const Leaderboard = lazy(() => import('@/components/Leaderboard/Leaderboard').then(m => ({ default: m.Leaderboard })));
 const Payment = lazy(() => import('@/components/Payment/Payment').then(m => ({ default: m.Payment })));
 const ProHub = lazy(() => import('@/components/ProHub/ProHub').then(m => ({ default: m.ProHub })));
+const TeammatesPage = lazy(() => import('@/components/TeammateFinder/TeammatesPage').then(m => ({ default: m.TeammatesPage })));
 
 // Admin Panels
 const PlatzAdminRefunds = lazy(() => import('@/components/PlatzAdmin/PlatzAdminRefunds').then(m => ({ default: m.PlatzAdminRefunds })));
@@ -49,7 +50,7 @@ export const SportsHubPage: React.FC = () => {
     const baseTabs = [
       'feed', 'explore', 'reels', 'live', 'sports-center', 'ai-coach',
       'matches', 'courts', 'clubs', 'fan-hubs', 'leaderboard', 
-      'payment', 'tournaments', 'pro-hub'
+      'payment', 'tournaments', 'pro-hub', 'teammates'
     ];
     if (isAdmin) {
       return [...baseTabs, 'refunds', 'transfer', 'expenses', 'ads', 'reviews'];
@@ -134,6 +135,11 @@ export const SportsHubPage: React.FC = () => {
         {/* Tab 12: Pro Hub */}
         <div className="min-w-full h-full overflow-y-auto no-scrollbar">
           <Suspense fallback={<LoadingFallback />}><ProHub /></Suspense>
+        </div>
+
+        {/* Tab 13: Teammates */}
+        <div className="min-w-full h-full overflow-y-auto no-scrollbar">
+          <Suspense fallback={<LoadingFallback />}><TeammatesPage /></Suspense>
         </div>
 
         {isAdmin && (

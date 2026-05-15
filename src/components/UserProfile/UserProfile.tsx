@@ -27,6 +27,7 @@ import { cn, isVideoUrl, formatNumber } from '@/lib/utils';
 import { censorText } from '@/lib/moderation';
 import { useModerationStore } from '@/features/moderation/store/useModerationStore';
 import { LanguageCode, LANGUAGES, Transaction, MembershipTier, UserPrivacySettings } from '@/types';
+import { FollowRequestsModal } from './FollowRequestsModal';
 
 const defaultPrivacySettings: UserPrivacySettings = {
   profileVisibility: 'public',
@@ -76,6 +77,8 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
     currentUser, 
     followUser, 
     unfollowUser, 
+    followClub,
+    unfollowClub,
     requestClubMembership,
     leaveClubMembership,
     t, 
@@ -150,8 +153,10 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
   const [showColorPicker, setShowColorPicker] = React.useState(false);
   const [showHistoryModal, setShowHistoryModal] = React.useState(false);
   const [showReviewModal, setShowReviewModal] = React.useState(false);
+  const [showFollowRequestsModal, setShowFollowRequestsModal] = React.useState(false);
 
   const isFollowing = currentUser?.following?.includes(user?.id);
+  const isPending = currentUser?.pendingFollowing?.includes(user?.id);
   const isOwnProfile = currentUser?.id === user?.id;
   const displayUser = isOwnProfile ? currentUser : user;
   const displayFollowers = displayUser?.followers || [];
@@ -179,11 +184,10 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
       if (scope === 'everyone') return false;
       if (scope === 'non_followers') return isFollowing;
       if (scope === 'contacts') {
-        // Mock: Mutual following represents "contacts"
         const isMutual = isFollowing && (displayUser.following?.includes(currentUser.id));
         return isMutual;
       }
-      return false; // Default private is hidden from all non-approved (which we simulate as followers)
+      return isFollowing; // Default private is hidden from all non-approved (which we simulate as followers)
     }
     
     return true;
@@ -255,20 +259,24 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
   /**
    * PURPOSE:
    * Takip et/Takipten çık eylemini yönetir.
-   * 
-   * HOW:
-   * - `isFollowing` state'ine göre `followUser` veya `unfollowUser` çağrılır.
-   * - Kendi profili değilse, görüntülenen kullanıcının takipçi sayısını anlık günceller.
    */
   const handleFollow = () => {
-    if (isFollowing) {
-      unfollowUser(displayUser.id);
-      if (!isOwnProfile) {
+    if (isFollowing || isPending) {
+      if (displayUser.userType === 'club') {
+        unfollowClub(displayUser.id);
+      } else {
+        unfollowUser(displayUser.id);
+      }
+      if (!isOwnProfile && isFollowing) {
         setUser(prev => ({ ...prev, followers: prev.followers.filter(id => id !== currentUser.id) }));
       }
     } else {
-      followUser(displayUser.id);
-      if (!isOwnProfile) {
+      if (displayUser.userType === 'club') {
+        followClub(displayUser.id);
+      } else {
+        followUser(displayUser.id);
+      }
+      if (!isOwnProfile && displayUser.privacySettings?.profileVisibility === 'public') {
         setUser(prev => ({ ...prev, followers: [...prev.followers, currentUser.id] }));
       }
     }
@@ -436,13 +444,16 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                     variant={isFollowing ? "secondary" : "primary"}
                     className={cn(
                       "h-8 px-4 flex items-center justify-center shadow-lg cut-corner font-black text-[10px] uppercase tracking-widest", 
-                      isFollowing ? "bg-red-500/20 text-red-500 border-red-500/30" : ""
+                      isFollowing ? "bg-red-500/20 text-red-500 border-red-500/30" : 
+                      isPending ? "bg-yellow-500/20 text-yellow-500 border-yellow-500/30" : ""
                     )} 
-                    style={!isFollowing ? { backgroundColor: accentColor, boxShadow: `0 4px 10px ${accentColor}44` } : {}}
+                    style={(!isFollowing && !isPending) ? { backgroundColor: accentColor, boxShadow: `0 4px 10px ${accentColor}44` } : {}}
                     onClick={handleFollow}
                   >
                     {isFollowing ? (
                       <UserCheck size={14} />
+                    ) : isPending ? (
+                      <Clock size={14} />
                     ) : (
                       <UserPlus size={14} />
                     )}
@@ -615,12 +626,15 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                       {!isFollowing && (
                         <Button 
                           variant="primary" 
-                          className="h-9 w-9 flex items-center justify-center cut-corner font-black text-[10px] uppercase tracking-widest"
-                          style={{ backgroundColor: accentColor }}
+                          className={cn(
+                            "h-9 w-9 flex items-center justify-center cut-corner font-black text-[10px] uppercase tracking-widest",
+                            isPending ? "bg-yellow-500/20 text-yellow-500 border-yellow-500/30" : ""
+                          )}
+                          style={!isPending ? { backgroundColor: accentColor } : {}}
                           onClick={handleFollow}
-                          title={t('follow')}
+                          title={isPending ? 'İstek Gönderildi' : t('follow')}
                         >
-                          <UserPlus size={16} />
+                          {isPending ? <Clock size={16} /> : <UserPlus size={16} />}
                         </Button>
                       )}
                     </div>
@@ -720,13 +734,24 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                               
                               {/* Edit Icon Button */}
                               {user.id === currentUser.id && (
-                                <button
-                                  onClick={() => setIsEditing(true)}
-                                  className="w-8 h-8 rounded-full bg-orange-500/10 border border-orange-500/20 flex items-center justify-center text-orange-500 hover:bg-orange-500/20 hover:border-orange-500/40 transition-all ml-1 shadow-[0_0_10px_rgba(249,115,22,0.1)]"
-                                  title="Profili Düzenle"
-                                >
-                                  <Edit2 size={14} />
-                                </button>
+                                <div className="flex items-center">
+                                  {user.privacySettings?.profileVisibility === 'private' && (
+                                    <button
+                                      onClick={() => setShowFollowRequestsModal(true)}
+                                      className="w-8 h-8 rounded-full bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-500 hover:bg-blue-500/20 hover:border-blue-500/40 transition-all ml-1 shadow-[0_0_10px_rgba(59,130,246,0.1)]"
+                                      title="Takip İstekleri"
+                                    >
+                                      <Bell size={14} />
+                                    </button>
+                                  )}
+                                  <button
+                                    onClick={() => setIsEditing(true)}
+                                    className="w-8 h-8 rounded-full bg-orange-500/10 border border-orange-500/20 flex items-center justify-center text-orange-500 hover:bg-orange-500/20 hover:border-orange-500/40 transition-all ml-1 shadow-[0_0_10px_rgba(249,115,22,0.1)]"
+                                    title="Profili Düzenle"
+                                  >
+                                    <Edit2 size={14} />
+                                  </button>
+                                </div>
                               )}
                             </div>
                           </div>
@@ -1550,6 +1575,9 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
           targetUserName={displayUser.name}
           onClose={() => setShowReviewModal(false)}
         />
+      )}
+      {showFollowRequestsModal && (
+         <FollowRequestsModal onClose={() => setShowFollowRequestsModal(false)} />
       )}
     </motion.div>
     </>

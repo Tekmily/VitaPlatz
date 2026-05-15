@@ -8,7 +8,7 @@ import { ApiAdapter } from '@/services/api/adapter';
 export const FeedService = {
   getFeed: async (): Promise<Post[]> => {
     try {
-      const response = await axios.get('/api/v1/posts?size=50');
+      const response = await axios.get('/api/v1/posts/feed?size=50');
       if (response.data && response.data.content) {
         return response.data.content.map((p: any) => ApiAdapter.adaptPost(p));
       }

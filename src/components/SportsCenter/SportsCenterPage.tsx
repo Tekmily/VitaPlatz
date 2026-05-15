@@ -7,10 +7,25 @@ import { format } from "date-fns";
 export const SportsCenterPage: React.FC = () => {
   const { matches, tournaments } = useData();
 
-  const liveMatches = matches.filter(
+  // Create mock matches if there is no data
+  const dMatches = matches.length > 0 ? matches : [
+    { id: "mock-match-1", status: "live", teamA: { name: "Kartallar", score: 2 }, teamB: { name: "Aslanlar", score: 1 }, timestamp: new Date().toISOString() },
+    { id: "mock-match-2", status: "live", teamA: { name: "Fenerbahçe", score: 0 }, teamB: { name: "Beşiktaş", score: 0 }, timestamp: new Date().toISOString() },
+    { id: "mock-match-3", status: "upcoming", teamA: { name: "Şahinler", score: 0 }, teamB: { name: "Kurtlar", score: 0 }, timestamp: new Date(Date.now() + 86400000).toISOString() },
+    { id: "mock-match-4", status: "upcoming", teamA: { name: "Anadolu Efes", score: 0 }, teamB: { name: "Pınar Karşıyaka", score: 0 }, timestamp: new Date(Date.now() + 172800000).toISOString() },
+  ];
+
+  // Create mock tournaments if there is no data
+  const dTournaments = tournaments.length > 0 ? tournaments : [
+    { id: "mock-tourn-1", name: "Bahar Kupası Futbol Turnuvası", startDate: new Date(Date.now() + 259200000).toISOString(), sport: "Football" },
+    { id: "mock-tourn-2", name: "Şehirlerarası Basketbol Ligi", startDate: new Date(Date.now() + 864000000).toISOString(), sport: "Basketball" },
+    { id: "mock-tourn-3", name: "Yaz Tenis Şampiyonası", startDate: new Date(Date.now() + 1209600000).toISOString(), sport: "Tennis" },
+  ];
+
+  const liveMatches = dMatches.filter(
     (m) => m.status === "live",
   );
-  const upcomingMatches = matches
+  const upcomingMatches = dMatches
     .filter((m) => m.status !== "live")
     .slice(0, 4);
 
@@ -24,7 +39,7 @@ export const SportsCenterPage: React.FC = () => {
           <Star size={20} className="text-red-500 animate-pulse" /> Canlı
           Karşılaşmalar
         </h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 px-6 md:px-6">
           {liveMatches.length > 0 ? (
             liveMatches.map((m) => (
               <Card
@@ -60,8 +75,8 @@ export const SportsCenterPage: React.FC = () => {
           <Trophy size={20} className="text-[var(--accent-color)]" /> Yaklaşan
           Turnuvalar
         </h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {tournaments.slice(0, 4).map((t) => (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 px-6 md:px-6">
+          {dTournaments.slice(0, 4).map((t) => (
             <Card
               key={t.id}
               className="p-4 bg-bg-secondary border-border-primary/10 flex flex-col justify-between"
@@ -91,7 +106,7 @@ export const SportsCenterPage: React.FC = () => {
           <Zap size={20} className="text-[var(--accent-color)]" /> Diğer
           Karşılaşmalar
         </h2>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 px-6 md:px-6">
           {upcomingMatches.map((m) => (
             <Card
               key={m.id}

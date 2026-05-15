@@ -21,6 +21,16 @@ public class PostController {
         return ResponseEntity.ok(service.findAll(pageable));
     }
 
+    @GetMapping("/feed")
+    public ResponseEntity<org.springframework.data.domain.Page<Post>> getFeedPosts(org.springframework.data.domain.Pageable pageable) {
+        return ResponseEntity.ok(service.getFeedPosts(pageable));
+    }
+
+    @GetMapping("/stories")
+    public ResponseEntity<List<Post>> getActiveStories() {
+        return ResponseEntity.ok(service.getActiveStories());
+    }
+
     @PostMapping
     public ResponseEntity<Post> createPost(@RequestBody Post post) {
         return ResponseEntity.ok(service.create(post));

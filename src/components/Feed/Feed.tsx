@@ -57,8 +57,25 @@ export const Feed: React.FC = () => {
 
   const [feedTab, setFeedTab] = React.useState<'foryou' | 'following'>('foryou');
   const [selectedStoryUser, setSelectedStoryUser] = React.useState<any | null>(null);
+  
+  const [activeStoryPosts, setActiveStoryPosts] = React.useState<Post[]>([]);
+
+  useEffect(() => {
+    import('@/services/api/repository').then((m) => {
+      m.DataRepository.getStories().then((storyData) => {
+        if (storyData && Array.isArray(storyData)) {
+          setActiveStoryPosts(storyData);
+        }
+      });
+    });
+  }, []);
+
   const stories = React.useMemo(() => {
-    let rawStories = (users || []).filter(u => u.hasStory || u.isLive);
+    let rawStories = (users || []).filter(u => {
+      if (u.hasStory || u.isLive) return true;
+      const userStories = activeStoryPosts.filter(p => p.authorId === u.id);
+      return userStories.length > 0;
+    });
     
     // Filter by privacy settings
     rawStories = rawStories.filter(u => {
