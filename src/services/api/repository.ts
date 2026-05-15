@@ -300,6 +300,36 @@ export const DataRepository = {
     }
   },
 
+  getMatchComments: async (matchId: string) => {
+    try {
+      const response = await axios.get(`${API_BASE}/matches/${matchId}/comments`);
+      return response.data;
+    } catch (err) {
+      console.error("Get Match Comments Error:", err);
+      return [];
+    }
+  },
+
+  addMatchComment: async (matchId: string, userId: string, content: string) => {
+    try {
+      const response = await axios.post(`${API_BASE}/matches/${matchId}/comments`, { userId, content });
+      return response.data;
+    } catch (err) {
+      console.error("Add Match Comment Error:", err);
+      return null;
+    }
+  },
+
+  deleteMatchComment: async (commentId: string, userId: string) => {
+    try {
+      await axios.delete(`${API_BASE}/matches/comments/${commentId}?userId=${userId}`);
+      return true;
+    } catch (err) {
+      console.error("Delete Match Comment Error:", err);
+      return false;
+    }
+  },
+
   auth: {
     login: async (identifier: string, password?: string) => {
       try {

@@ -29,6 +29,7 @@ import { MatchPolls } from './MatchPolls';
 
 import { useUIStore } from '@/store/useUIStore';
 import { useSocket } from '@/context/SocketContext';
+import { DataRepository } from '@/services/api/repository';
 
 interface MatchDetailsProps {
   match: Match;
@@ -40,10 +41,44 @@ interface MatchDetailsProps {
  * Maç detayları modal bileşeni.
  */
 export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) => {
-  const { showToast, accentColor, requestPermission, permissions, updatePresence } = useAppContext();
+  const { showToast, accentColor, requestPermission, permissions, updatePresence, currentUser } = useAppContext();
   const socket = useSocket();
   const [localMatch, setLocalMatch] = React.useState(match);
   const { openProfile } = useUIStore();
+  
+  const [comments, setComments] = React.useState<any[]>([]);
+  const [commentText, setCommentText] = React.useState('');
+  const [isLoadingComments, setIsLoadingComments] = React.useState(true);
+
+  React.useEffect(() => {
+    const fetchComments = async () => {
+      setIsLoadingComments(true);
+      const data = await DataRepository.getMatchComments(match.id);
+      setComments(data);
+      setIsLoadingComments(false);
+    };
+    fetchComments();
+  }, [match.id]);
+
+  const handleSendComment = async () => {
+    if (!commentText.trim() || !currentUser) return;
+    
+    const newComment = await DataRepository.addMatchComment(match.id, currentUser.id, commentText);
+    if (newComment) {
+      setComments(prev => [newComment, ...prev]);
+      setCommentText('');
+      showToast('Yorumunuz paylaşıldı! 💬');
+    }
+  };
+
+  const handleDeleteComment = async (commentId: string) => {
+    if (!currentUser) return;
+    const success = await DataRepository.deleteMatchComment(commentId, currentUser.id);
+    if (success) {
+      setComments(prev => prev.filter(c => c.id !== commentId));
+      showToast('Yorum silindi.');
+    }
+  };
   
   React.useEffect(() => {
     if (!socket) return;
@@ -380,47 +415,70 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
                   <MessageSquare size={18} style={{ color: accentColor }} />
                   Yorumlar
                 </h3>
-                <span className="text-xs font-bold text-text-primary/40">{formatNumber(12)} Yorum</span>
+                <span className="text-xs font-bold text-text-primary/40">{formatNumber(comments.length)} Yorum</span>
               </div>
               
               <div className="space-y-4 max-h-[400px] overflow-y-auto no-scrollbar pr-2">
-                {[1, 2, 3].map(i => (
-                  <div key={i} className="logo-style-item space-y-3">
-                    <div className="flex justify-between items-start">
-                      <div className="flex items-center gap-3">
-                        <div className="cursor-pointer" onClick={(e) => { e.stopPropagation(); openProfile('matchuser' + i); }}>
-                          <Avatar src={`https://i.pravatar.cc/150?u=matchuser${i}`} size="sm" />
-                        </div>
-                        <div>
-                          <div className="text-xs font-bold cursor-pointer hover:underline" onClick={(e) => { e.stopPropagation(); openProfile('matchuser' + i); }}>Taraftar {i}</div>
-                          <div className="text-[10px] text-text-primary/40">{i}s önce</div>
-                        </div>
-                      </div>
-                      <button className="text-text-primary/20 hover:text-red-500 transition-colors">
-                        <Heart size={14} />
-                      </button>
-                    </div>
-                    <p className="text-xs text-text-primary/80 leading-relaxed">
-                      {i === 1 ? "Müthiş bir maç oluyor! İkinci yarıda tempo daha da artacaktır." : 
-                       i === 2 ? "Hakem kararları biraz tartışmalı ama oyun kalitesi yüksek." : 
-                       "NeonPitch Arena atmosferi her zamanki gibi harika! 🏟️🔥"}
-                    </p>
-                    <div className="flex items-center gap-4 pt-2 border-t border-text-primary/5">
-                      <button className="text-[10px] font-bold text-text-primary/40 transition-colors hover:text-accent" style={{ '--accent-color': accentColor } as any}>Beğen</button>
-                      <button className="text-[10px] font-bold text-text-primary/40 transition-colors hover:text-accent" style={{ '--accent-color': accentColor } as any}>Yanıtla</button>
-                    </div>
+                {isLoadingComments ? (
+                  <div className="flex flex-col items-center justify-center py-10 gap-3 opacity-20">
+                     <Activity size={32} className="animate-spin" />
+                     <span className="text-xs font-bold uppercase tracking-widest">Yorumlar Yükleniyor...</span>
                   </div>
-                ))}
+                ) : comments.length === 0 ? (
+                  <div className="text-center py-10 opacity-40">
+                    <MessageSquare size={32} className="mx-auto mb-2 opacity-20" />
+                    <p className="text-xs font-bold">Henüz yorum yapılmamış. İlk yorumu sen yap!</p>
+                  </div>
+                ) : (
+                  comments.map((comment) => (
+                    <div key={comment.id} className="logo-style-item space-y-3">
+                      <div className="flex justify-between items-start">
+                        <div className="flex items-center gap-3">
+                          <div className="cursor-pointer" onClick={(e) => { e.stopPropagation(); openProfile(comment.user.id); }}>
+                            <Avatar src={comment.user.avatar} size="sm" />
+                          </div>
+                          <div>
+                            <div className="text-xs font-bold cursor-pointer hover:underline" onClick={(e) => { e.stopPropagation(); openProfile(comment.user.id); }}>{comment.user.name}</div>
+                            <div className="text-[10px] text-text-primary/40">
+                              {new Date(comment.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            </div>
+                          </div>
+                        </div>
+                        {currentUser?.id === comment.user.id && (
+                          <button 
+                            onClick={() => handleDeleteComment(comment.id)}
+                            className="text-text-primary/20 hover:text-red-500 transition-colors"
+                          >
+                            <X size={14} />
+                          </button>
+                        )}
+                      </div>
+                      <p className="text-xs text-text-primary/80 leading-relaxed">
+                        {comment.content}
+                      </p>
+                    </div>
+                  ))
+                )}
               </div>
 
               <div className="relative mt-4">
                 <input 
                   type="text" 
+                  value={commentText}
+                  onChange={(e) => setCommentText(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && handleSendComment()}
                   placeholder="Maç hakkında yorum yap..."
                   className="w-full bg-text-primary/5 border border-text-primary/10 rounded-2xl px-4 py-3 text-sm outline-none transition-all"
                   style={{ '--focus-border': accentColor } as any}
                 />
-                <button className="absolute right-3 top-1/2 -translate-y-1/2 font-bold text-xs uppercase tracking-widest" style={{ color: accentColor }}>Gönder</button>
+                <button 
+                  onClick={handleSendComment}
+                  disabled={!commentText.trim()}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 font-bold text-xs uppercase tracking-widest disabled:opacity-20" 
+                  style={{ color: accentColor }}
+                >
+                  Gönder
+                </button>
               </div>
             </div>
           </div>

@@ -313,6 +313,16 @@ db.exec(`
     FOREIGN KEY(targetId) REFERENCES users(id)
   );
 
+  CREATE TABLE IF NOT EXISTS match_comments (
+    id TEXT PRIMARY KEY,
+    matchId TEXT NOT NULL,
+    userId TEXT NOT NULL,
+    content TEXT NOT NULL,
+    createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(matchId) REFERENCES matches(id),
+    FOREIGN KEY(userId) REFERENCES users(id)
+  );
+
   CREATE TABLE IF NOT EXISTS club_members (
     userId TEXT,
     clubId TEXT,
@@ -1360,6 +1370,75 @@ async function startServer() {
   app.get(`${API_V1}/tournaments`, (req, res) => {
     const tournaments = db.prepare('SELECT * FROM tournaments').all();
     res.json(tournaments);
+  });
+
+  // ========== MATCH COMMENTS ==========
+  app.get(`${API_V1}/matches/:matchId/comments`, (req, res) => {
+    const { matchId } = req.params;
+    const comments = db.prepare(`
+      SELECT mc.*, u.name, u.username, u.avatar
+      FROM match_comments mc
+      JOIN users u ON mc.userId = u.id
+      WHERE mc.matchId = ?
+      ORDER BY mc.createdAt DESC
+    `).all(matchId) as any[];
+    
+    res.json(comments.map(c => ({
+      id: c.id,
+      matchId: c.matchId,
+      content: c.content,
+      createdAt: c.createdAt,
+      user: {
+        id: c.userId,
+        name: c.name,
+        username: c.username,
+        avatar: c.avatar
+      }
+    })));
+  });
+
+  app.post(`${API_V1}/matches/:matchId/comments`, (req, res) => {
+    const { matchId } = req.params;
+    const { userId, content } = req.body;
+    const id = `mc_${Date.now()}`;
+    
+    try {
+      db.prepare('INSERT INTO match_comments (id, matchId, userId, content) VALUES (?, ?, ?, ?)').run(id, matchId, userId, content);
+      
+      const comment = db.prepare(`
+        SELECT mc.*, u.name, u.username, u.avatar
+        FROM match_comments mc
+        JOIN users u ON mc.userId = u.id
+        WHERE mc.id = ?
+      `).get(id) as any;
+      
+      res.json({
+        id: comment.id,
+        matchId: comment.matchId,
+        content: comment.content,
+        createdAt: comment.createdAt,
+        user: {
+          id: comment.userId,
+          name: comment.name,
+          username: comment.username,
+          avatar: comment.avatar
+        }
+      });
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  app.delete(`${API_V1}/matches/comments/:id`, (req, res) => {
+    const { id } = req.params;
+    const { userId } = req.query;
+    
+    const comment = db.prepare('SELECT userId FROM match_comments WHERE id = ?').get(id) as any;
+    if (!comment) return res.status(404).json({ error: "Comment not found" });
+    if (comment.userId !== userId) return res.status(403).json({ error: "Unauthorized" });
+    
+    db.prepare('DELETE FROM match_comments WHERE id = ?').run(id);
+    res.json({ success: true });
   });
 
   // Vite middleware
