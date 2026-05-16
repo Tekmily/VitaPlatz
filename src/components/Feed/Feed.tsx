@@ -54,7 +54,23 @@ export const Feed: React.FC = () => {
   const { t, accentColor } = useSettings();
 
   const [feedTab, setFeedTab] = React.useState<'foryou' | 'following'>('foryou');
+  const [followingPosts, setFollowingPosts] = React.useState<Post[]>([]);
+  const [isFollowingLoading, setIsFollowingLoading] = React.useState(false);
   const [selectedStoryUser, setSelectedStoryUser] = React.useState<any | null>(null);
+
+  useEffect(() => {
+    if (feedTab === 'following' && currentUser) {
+      setIsFollowingLoading(true);
+      import('@/services/api/repository').then(m => {
+        m.DataRepository.getFollowingPosts(currentUser.id)
+          .then(data => {
+            setFollowingPosts(data.content);
+          })
+          .catch(err => console.error(err))
+          .finally(() => setIsFollowingLoading(false));
+      });
+    }
+  }, [feedTab, currentUser?.id]);
   
   const [activeStoryPosts, setActiveStoryPosts] = React.useState<Post[]>([]);
 
@@ -150,11 +166,9 @@ export const Feed: React.FC = () => {
   }, [posts, currentUser, currentUser?.following, currentUser?.followedClubs]);
 
   const { mainFeed, pureReels } = React.useMemo(() => {
-    if (!sortedPosts) return { mainFeed: [], pureReels: [] };
-    
     let filteredPosts = sortedPosts;
     if (feedTab === 'following') {
-      filteredPosts = sortedPosts.filter(p => currentUser?.following?.includes(p.authorId) || p.authorId === currentUser?.id);
+      filteredPosts = followingPosts;
     }
 
     const purePosts: Post[] = filteredPosts.filter(p => !p.type || ['post', 'longVideo', 'image', 'video', 'photo', 'text', 'poll', 'card'].includes(p.type));
@@ -375,7 +389,12 @@ export const Feed: React.FC = () => {
           WebkitMaskImage: 'linear-gradient(to bottom, transparent, black 20px, black calc(100% - 20px), transparent)'
         }}
       >
-        {feedToShow.length > 0 ? (
+        {isFollowingLoading ? (
+          <div className="w-full py-20 flex flex-col items-center justify-center gap-4">
+             <Activity className="animate-spin text-accent-primary opacity-50" size={32} />
+             <p className="text-xs font-black uppercase tracking-widest text-white/40">Takip edilenler yükleniyor...</p>
+          </div>
+        ) : feedToShow.length > 0 ? (
           <div className="columns-1 md:columns-2 gap-4 w-full px-2 py-4 space-y-4">
             {feedToShow.filter(Boolean).map((post) => (
               <motion.div 

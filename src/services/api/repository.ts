@@ -59,6 +59,19 @@ export const DataRepository = {
     }
   },
 
+  getFollowingPosts: async (userId: string) => {
+    try {
+      const response = await axios.get(`${API_BASE}/posts/following/${userId}`);
+      return {
+        ...response.data,
+        content: response.data.content.map((p: any) => ApiAdapter.adaptPost(p))
+      };
+    } catch (err: any) {
+      console.error("Get Following Posts Error:", err);
+      throw new Error(err.response?.data?.error || "Takip edilen içerikler yüklenemedi.");
+    }
+  },
+
   getStories: async () => {
     try {
       const response = await axios.get(`${API_BASE}/posts/stories`);

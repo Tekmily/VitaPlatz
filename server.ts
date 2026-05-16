@@ -318,6 +318,13 @@ db.exec(`
     FOREIGN KEY(clubId) REFERENCES clubs(id)
   );
 
+  CREATE TABLE IF NOT EXISTS user_fan_teams (
+    userId TEXT,
+    teamId TEXT,
+    PRIMARY KEY(userId, teamId),
+    FOREIGN KEY(userId) REFERENCES users(id)
+  );
+
   CREATE TABLE IF NOT EXISTS club_messages (
     id TEXT PRIMARY KEY,
     club_id TEXT NOT NULL,
@@ -553,6 +560,53 @@ async function startServer() {
   const API_V1 = "/api/v1";
 
   // ========== POSTS ==========
+  // ========== POSTS FEED ALGORITHM ==========
+  app.get(`${API_V1}/posts/following/:userId`, (req, res) => {
+    const { userId } = req.params;
+    try {
+      // 1. Takip edilen kullanıcıları al
+      const followingUsers = db.prepare('SELECT followingId FROM follows WHERE followerId = ?').all(userId) as any[];
+      const userIds = followingUsers.map(f => f.followingId);
+      userIds.push(userId); // Kendi gönderilerini de görsün
+
+      // 2. Takip edilen kulüpleri al
+      const followedClubs = db.prepare('SELECT clubId FROM follow_clubs WHERE userId = ?').all(userId) as any[];
+      const clubIds = followedClubs.map(c => c.clubId);
+
+      // 3. Taraftarı olunan takımları al (Fan Teams)
+      const fanTeams = db.prepare('SELECT teamId FROM user_fan_teams WHERE userId = ?').all(userId) as any[];
+      const fanTeamIds = fanTeams.map(t => t.teamId);
+
+      // Gönderileri getir (Takip edilen kişiler, kulüpler veya favori takımlar tarafından paylaşılanlar)
+      const allAuthorIds = [...userIds, ...clubIds, ...fanTeamIds];
+      const placeholders = allAuthorIds.map(() => '?').join(',');
+      
+      if (allAuthorIds.length === 0) {
+        return res.json({ content: [], totalElements: 0, totalPages: 0, size: 50, number: 0 });
+      }
+
+      const query = `
+        SELECT * FROM posts 
+        WHERE authorId IN (${placeholders})
+        ORDER BY timestamp DESC 
+        LIMIT 50
+      `;
+
+      const posts = db.prepare(query).all(...allAuthorIds) as any[];
+      posts.forEach(p => attachPostMetrics(p));
+
+      res.json({
+        content: posts,
+        totalElements: posts.length,
+        totalPages: 1,
+        size: 50,
+        number: 0
+      });
+    } catch (e) {
+      handleError(e, res);
+    }
+  });
+
   app.get(`${API_V1}/posts/feed`, (req, res) => {
     try {
       // Only get normal posts, reels, polls in the feed
@@ -1694,5 +1748,57 @@ async function startServer() {
     console.log(`🚀 SQL Backend running on http://localhost:${PORT}`);
   });
 }
+
+  // SEED EXTENDED TEST DATA
+  const extendedPosts = [
+    { id: 'p-test-1', authorId: 'u0000000-0000-0000-0000-000000000002', content: 'Bugünkü antrenman harikaydı, formumuz yerinde! 💪', media: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=800&auto=format&fit=crop', type: 'post' },
+    { id: 'p-test-2', authorId: 'c-1', content: 'Akademi seçmelerimiz bu hafta sonu başlıyor. Geleceğin yıldızları buraya!', media: 'https://images.unsplash.com/photo-1526676037777-05a232554f77?q=80&w=800&auto=format&fit=crop', type: 'post' },
+    { id: 'r-test-1', authorId: 'u0000000-0000-0000-0000-000000000002', content: 'Maç sonu üçlük şov! 🏀🔥', media: 'https://assets.mixkit.co/videos/preview/mixkit-basketball-player-making-a-slam-dunk-2454-large.mp4', mediaType: 'video', type: 'reel' },
+    { id: 'p-test-3', authorId: 'c-3', content: 'Tenis akademimizde yeni dönem kayıtları başladı.', media: 'https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?q=80&w=800&auto=format&fit=crop', type: 'post' },
+    { id: 'r-test-2', authorId: 'c-2', content: 'Antrenman rutinimizden kısa bir kesit. Sert çalış, akıllı oyna!', media: 'https://assets.mixkit.co/videos/preview/mixkit-man-training-on-a-punching-bag-41364-large.mp4', mediaType: 'video', type: 'reel' }
+  ];
+
+  extendedPosts.forEach(p => {
+    try {
+      db.prepare('INSERT OR IGNORE INTO posts (id, authorId, content, media, mediaType, type, timestamp) VALUES (?, ?, ?, ?, ?, ?, ?)')
+        .run(p.id, p.authorId, p.content, p.media || '', p.mediaType || 'image', p.type || 'post', new Date().toISOString());
+    } catch (e) {}
+  });
+
+  // SEED COMMENTS
+  const testComments = [
+    { id: 'tc1', post_id: 'cp1', user_id: 'u0000000-0000-0000-0000-000000000002', content: 'Harika görünüyor! Sabırsızlıkla bekliyoruz.' },
+    { id: 'tc2', post_id: 'cp3', user_id: 'u0000000-0000-0000-0000-000000000001', content: 'Muhteşem bir galibiyet serisi 👏👏' },
+    { id: 'tc3', post_id: 'r-test-1', user_id: 'c-2', content: 'Teknik kusursuz!' }
+  ];
+
+  testComments.forEach(c => {
+    try {
+      db.prepare('INSERT OR IGNORE INTO post_comments (id, post_id, user_id, content) VALUES (?, ?, ?, ?)').run(c.id, c.post_id, c.user_id, c.content);
+    } catch (e) {}
+  });
+
+  // SEED CLUB POSTS
+  const clubPosts = [
+    { id: 'cp1', authorId: 'c-1', content: 'Kulübümüzün yeni antrenman tesisleri kullanıma açıldı! 🏟️', media: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?q=80&w=800&auto=format&fit=crop', type: 'post' },
+    { id: 'cp2', authorId: 'c-1', content: 'Cumartesi günü yapılacak turnuvaya tüm üyelerimizi bekliyoruz. 🏆', type: 'post' },
+    { id: 'cp3', authorId: 'c-2', content: 'Basketbol takımımız namağlup serisine devam ediyor! 🏀🔥', media: 'https://images.unsplash.com/photo-1504450758481-7338eba7524a?q=80&w=800&auto=format&fit=crop', type: 'post' },
+    { id: 'cp4', authorId: 'c-3', content: 'Tenis kortlarımız için online rezervasyon sistemi aktif. 🎾', type: 'post' }
+  ];
+
+  clubPosts.forEach(p => {
+    try {
+      db.prepare('INSERT OR IGNORE INTO posts (id, authorId, content, media, type) VALUES (?, ?, ?, ?, ?)').run(p.id, p.authorId, p.content, p.media || '', p.type);
+    } catch (e) {}
+  });
+
+  // MAKE USER FOLLOW A CLUB AND TEAM BY DEFAULT FOR TEST
+  try {
+    const demoUser = 'u0000000-0000-0000-0000-000000000001';
+    db.prepare('INSERT OR IGNORE INTO follow_clubs (userId, clubId) VALUES (?, ?)').run(demoUser, 'c-1');
+    db.prepare('INSERT OR IGNORE INTO follow_clubs (userId, clubId) VALUES (?, ?)').run(demoUser, 'c-3');
+    db.prepare('INSERT OR IGNORE INTO user_fan_teams (userId, teamId) VALUES (?, ?)').run(demoUser, 'c-2'); 
+    db.prepare('INSERT OR IGNORE INTO follows (followerId, followingId) VALUES (?, ?)').run(demoUser, 'u0000000-0000-0000-0000-000000000002');
+  } catch (e) {}
 
 startServer();
