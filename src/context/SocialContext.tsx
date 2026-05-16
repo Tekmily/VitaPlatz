@@ -76,6 +76,8 @@ interface SocialContextType {
 
 const SocialContext = createContext<SocialContextType | undefined>(undefined);
 
+import { useFeedStore } from '@/features/feed/store/useFeedStore';
+
 export const SocialProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { currentUser, setCurrentUser, updateCurrentUser } = useAuth();
   const { posts, setPosts, courts, setMatches } = useData();
@@ -236,6 +238,7 @@ export const SocialProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       const newPost = await DataRepository.createPost({ ...postData, authorId: currentUser.id });
       if (newPost) {
         setPosts(prev => [newPost, ...prev]);
+        useFeedStore.getState().addPost(newPost);
         showToast('Gönderi paylaşıldı! 🚀');
       }
     } catch (err) {

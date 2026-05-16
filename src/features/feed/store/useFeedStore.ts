@@ -12,6 +12,7 @@ interface FeedState {
   setPosts: (posts: Post[]) => void;
   fetchFeed: () => Promise<void>;
   updatePost: (postId: string, updates: Partial<Post>) => void;
+  addPost: (post: Post) => void;
 }
 
 export const useFeedStore = create<FeedState>((set, get) => ({
@@ -38,5 +39,10 @@ export const useFeedStore = create<FeedState>((set, get) => ({
         post.id === postId ? { ...post, ...updates } : post
       )
     });
+  },
+
+  addPost: (post) => {
+    const { posts } = get() || { posts: [] };
+    set({ posts: [post, ...posts] });
   }
 }));

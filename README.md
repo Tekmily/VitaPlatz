@@ -1,92 +1,69 @@
-# VitaPlatz - Comprehensive Sports Social Network
+# VitaPlatz - Kapsamlı Spor ve Sosyal Ağ Platformu
 
-© Yusuf Tekmil - All Rights Reserved.
-
----
-
-## Backend Architecture (May 2026)
-The project is built with a production-grade Java stack:
-- **Folder Structure**:
-    - `/backend`: Java 26 + Spring Boot + Maven
-    - `/backend/src/main/resources/db/migration`: PostgreSQL Migrations (Flyway)
-    - `/src`: React Frontend (Vite)
-- **Tech Stack**:
-    - **Language**: Java 26
-    - **Framework**: Spring Boot 3.4.0
-    - **Security**: Spring Security + JWT (Stateless)
-    - **Database**: PostgreSQL (Standardized Schema)
-- **Status**: SQLite and Firebase have been fully decommissioned. The app now communicates via the `/api/v1/` contract.
+© Yusuf Tekmil - Tüm Hakları Saklıdır.
 
 ---
 
-## Technical Audit & Refactor Summary (Current Session)
-
-### 1. Backend Migration (Java & PostgreSQL)
-- **Spring Boot Transition:** Fully migrated the backend logic to Java 26.
-- **Decommissioned SQLite:** Removed `better-sqlite3` and deleted the local `app.db`.
-- **Removed Firebase:** Completely stripped Firebase dependencies and configuration.
-- **Java Controllers Alignment:** Synchronized `DataRepository` to strictly use the Java Spring Boot API endpoints (`/api/v1`).
-- **Preview Mediator:** Implemented a lightweight Node.js mediator to maintain UI preview functionality within the shell environment.
-
-### 2. Performance Optimization Audit
-- **Re-renders & Lazy Loading:** Extensively applied `React.lazy` across `ReelsPage`, `MapPage`, `AdminPanel` and heavily isolated component trees to drastically reduce TTI (Time to Interactive).
-- **GPU Animations:** Minimized layout shifting by stripping complex CSS `filter: blur` calls in `framer-motion` rendering layers. Standardized usage of `opacity` and `transform` via `once: true`.
-- **Media Optimization:** Added `loading="lazy"` to high-count image render sequences (e.g., `MediaRenderer`). Configured IntersectionObservers for automated `play/pause` video states based strictly on viewport bounds, reducing background CPU overhead.
-- **Map View Architecture:** Replaced synchronous, thread-blocking Leaflet instances in `Courts.tsx` with a lazy-suspended `CourtsMap` component. Used `MarkerClusterGroup` to offload deep DOM tree creations for mass map pins during zoom operations.
-- **Virtualization:** `react-window` and `react-virtualized-auto-sizer` integrations in `Reels` were configured for strict list virtualisation, circumventing huge DOM growths up to 100+ scroll items.
-
-### 1. Navigation System Fix
-- **Menü -> Route -> Component Eşleşmesi:** Ana Navigation menüsündeki tüm ID'ler (Feed, Explore, Reels, Courts vb.) `App.tsx` içindeki `<motion.div>` tab gridi ile sorunsuz şekilde manuel eşleştirildi. Hatalı menü itemları kaydırılarak uygun indekslere alındı (Örn: `Matches` 4 yerine 5).
-- **Yapılan Düzeltmeler:** `Sidebar.tsx` ve `BottomNav.tsx` componentleri taranarak `menuItems` objeleri `AppContent`'e uyumlu id numaraları ile düzenlendi. Live Ticker tıklandığında yanlış ekrana giden `setActiveTab(4)` referansları düzeltildi ve `setActiveTab(5)` yapıldı. Profile -> Payment sekmesinde yer alan tıkla hatalı açılan liderlik tablosu ID 10 ile düzeltildi.
-- **Yanlış Mapping Örnekleri:** "Courts" tıklandığında "Matches" verisinin, "Clubs" açıkken "Courts" haritalarının render edilmesi grid dizi kaymasından dolayı tamamen arayüzsel (UI level) bir hataydı, `AppProvider`'a ait hookların yanlış okunmasından kaynaklı değildi.
-- **Çözüm Yaklaşımı:** Her iki dosyaya ait indeks sayıları doğrudan analiz edilip `[]` dizi eşleşmeleri 1:1 şekilde senkronize edildi.
-
-### 2. Refactored Auth & Data Synchronization
-- **Problem:** Automatic errors were detected immediately after login due to race conditions between `AuthContext` and `DataContext`.
-- **Solution:** 
-  - Introduced `authTrigger` in `AuthContext` to signal data providers when authentication state changes.
-  - Refactored `DataContext` to re-fetch and re-hydrate all global data (Feed, courts, matches) specifically for the logged-in `userId`.
-  - Fixed logic in `AppContent` that was using stale or hardcoded demo data instead of context-aware state.
-
-### 2. Architecture & Performance
-- **Circular Dependency Fix:** Moved all dynamic component loaders to `src/services/loaders.ts`. This breaks the circular dependency between `App.tsx` and `Navigation.tsx`, resolving potential timing issues with integrity checks.
-- **Unified Data Source:** Standardized all components (Feed, Sidebar, BottomNav, Profile) to consume data exclusively from `DataContext` and `AuthContext`, removing direct imports of `DEMO_USERS` or `DEMO_CLUBS` inside rendering logic.
-- **Improved Media Hydration:** Enhanced `hydrateMedia` with better error handling and fallback mechanisms for unsynchronized user lists.
-
-### 3. Application License & About Screen
-- **License Backend:** Implemented `licenseBackend.ts` to simulate a secure license authority.
-- **Adapters:** Added `adaptLicense` to the adapter layer for data normalization.
-- **UI Integration:** Created a dedicated "About & License" section in `Settings.tsx` to display ownership and versioning data for Yusuf Tekmil.
-
-### 4. Production Audit & Clean Code
-- **Performance:** Optimized `DataContext` hydration by standardizing the initialization flow.
-- **Robustness:** Added defensive checks in `AuthContext` and `DataContext` to handle `localStorage` corruption and rapid auth state transitions.
-- **Consistency:** Removed all remaining direct `DEMO_...` imports from main components (`App.tsx`, `UserProfile.tsx`, `Auth.tsx`), ensuring they only speak to the Repository/Context layers.
-- **Integrity:** Added missing license headers to all newly created or refactored files.
-
-### 6. File-by-File Change Log (Latest)
-
-| File | Changes | Purpose |
-| :--- | :--- | :--- |
-| `src/backend/apiBackend.ts` | **New File**. Complete API implementation. | Decoupling mock data transition. |
-| `src/services/api/repository.ts` | Refactored for all data access with optional real-backend flag. | Scalable data layer. |
-| `src/services/api/adapter.ts` | Normalizes legacy/app data to application schemas. | Backend-agnostic components. |
-| `src/backend/licenseBackend.ts` | Complete licensing and status. | Security and Auditing. |
-| `src/context/DataContext.tsx` | Hydrates state via `DataRepository`. | Backend-ready state. |
-| `src/services/api/repository.ts" | **Complete.** Centralized Data Access Layer. | Scalable backend readiness. |
-| `src/services/api/adapter.ts" | **Complete.** Normalizes all backend data to types. | Backend-agnostic frontend. |
-| `src/config/envResolver.ts" | **NEW.** Secure env access. | Backend-ready security. |
-| `src/config/appSecrets.ts" | **NEW.** Structured secrets. | Backend-ready security. |
-| `src/backend/apiBackend.ts" | **Complete.** All data endpoints implemented. | Backend-ready persistence. |
+## Proje Hakkında
+**VitaPlatz**, sporcuları, antrenörleri, spor kulüplerini ve sporseverleri tek bir çatı altında toplayan; yapay zeka (AI) destekli oyuncu analizi, algoritmik takım arkadaşı bulma (Matchmaker) sistemi ve gelişmiş rezervasyon modüllerini içinde barındıran tam donanımlı bir **Sosyal Ağ ve Spor Yönetimi** platformudur. Kapsamlı sosyal akış özellikleri (Reels, Story, Canlı Yayın) ile sporun enerjisini dijital dünyaya taşır.
 
 ---
 
-## Directory Structure Revamped
-- `/src/types/`: Sub-indexed type definitions.
-- `/src/context/`: Modularized providers with cross-dependency handling.
-- `/src/services/`: Media, API bridges and centralized preloaders.
-- `/src/core/`: Security and content distribution pipelines.
-- `/src/constants/`: Centralized demo data and configuration.
+## 🛠 Temel Özellikler Modülleri
 
-© 2026 Yusuf Tekmil. All Rights Reserved.
+### 1. Sosyal Akış ve Etkileşim (Feed & Social Engagement)
+- **Kapsamlı Gönderi Türleri:** Metin, Fotoğraf, Video, Reels, Hikaye (Story) ve Anket (Poll) oluşturma desteği. 
+- **Oluşturulan İçeriklerin Dağıtımı:** Yeni bir içerik (Örn. NewPostOverlay üzerinden) oluşturulduğunda **eşzamanlı olarak** sosyal akışa (FeedStore), kullanıcının takipçilerine ve "Keşfet" (Explore) bölümlerine yansır. Hikayeler birleştirilerek en üst menüde toplanır.
+- **Kullanıcı Etkileşimi:** Beğenme (Like), Yorum yapma (Comment), İleri düzey gönderi paylaşımı (Story Share), Repost ve İçerik kaydetme.
+- **Canlı Yayın & Hikayeler:** Gerçek zamanlı canlı yayın arayüzü (LiveStreamOverlay) ve geçici / süreli içerik gösterimi (StoryViewer).
+
+### 2. Yapay Zeka Destekli Oyuncu Gelişimi (AI Scout & Coach)
+- **AI Coach (Virtual Coach):** Kullanıcılara antrenman tavsiyeleri, istatistiklerine dayalı iyileştirme adımları sunan yapay zeka spor koçu.
+- **AI Scout & Analiz:** Oyuncunun temel performans verilerini (Score, Rating, Geçmiş Maçlar) inceleyip "Scout Card" sistemiyle profesyonel bir oyuncu profillemesi ve pazar analizi çıkaran altyapı.
+
+### 3. Matchmaker: Algoritmik Takım Arkadaşı ve Rakip Eşleştirme
+- **Puanlama Algoritması:** `matchmaking.ts` dosyasında yer alan `calculateMatchScore` mekaniği sayesinde, kullanıcıların:
+  1. Tercih Ettiği Spor Branşları (Örn. Tenis, Futbol),
+  2. Oyun İçi Mevkileri / Rolleri (Futbolda Forvet arayana Kaleci veya Defans önerme gibi tamamlayıcı eşleştirmeler),
+  3. Beceri Seviyesi (Level Matching) birbirleriyle çapraz analiz edilerek 1 ile 100 arasında bir **Match Score** hesaplanır. En yüksek puana sahip potansiyel eşleşmeler sistem tarafından önerilir.
+
+### 4. Saha Rezervasyonları ve Kulüp Yönetimi (Courts, Facilities & Clubs)
+- **Harita ve Kort Keşfi (Courts Map):** Yakındaki spor tesislerini ve boş sahaları harita (Map) üzerinde konumlarına (Geolocation) göre filtreleme ve listeleme.
+- **Saha Kiralama (Booking):** Anlık olarak tarih ve saat bazlı boş alanların rezerve edilmesi sistemi.
+- **Kulüp Paneli (Club Admin Panel):** Kulüp sahiplerinin maçlık saha organizasyonlarını, tesislerini, üye profillerini (Membership Tiers) ve kulüp kimyasını (Club Chemistry) yönettikleri gelişmiş modül. 
+
+### 5. Rekabet: Maçlar ve Turnuvalar (Competitions)
+- **Maç İlanı ve Takım Davetleri:** Herkese açık (Public) veya gizli (Private) maç organizasyonu kurma. Maç ilanlarına davet gönderme veya davetlere katılma (Match Join Requests).
+- **Turnuva Ağacı (Tournament Bracket):** Kulüplerin/organizatörlerin turnuva yönetimi için maç ağaçlarını oluşturup, takoz puanlama sistemini takip edebildiği ekranlar.
+- **Maçın Yıldızı (Match Hero):** Oynanan maçların ardından oyuncular puanlanır ve oylama (MatchHeroVoting) yoluyla sahanın en değerli kullanıcısı belirlenir. 
+
+### 6. Cüzdan, Ödeme ve Abonelik (Wallet, Payment & Subscriptions)
+- Kulüp üyeliği, Saha/Eğitmen (Trainer) rezervasyonları gibi ücretli işlemler için dahili **Wallet (Cüzdan)** entegrasyonu. (Örn: Yetkisiz işlemler için InsufficientBalanceModal tetiklenmesi). Hesaba ait ödemeler, pro abonelik yükseltmeleri desteklenir.
+
+---
+
+## 🏗 Mimari Yapı ve Teknik Detaylar
+
+### Frontend Algoritması ve State Management 
+Projenin önyüzü (Frontend) güncel **Vite + React (TypeScript)** kullanılarak donatılmıştır. Optimizasyon odaklıdır:
+- **State Mimari (Zustand & Context API):** 
+  En tepeden (AppContent) Auth ve Veri (`DataContext`) bağlamları sarmalanır. Daha sonra sosyal etkileşim (`SocialContext`) ve bileşen tabanlı storelar aracılığıyla (Örn. `useFeedStore`, `useMatchStore`) state takibi hızlı bir şekilde lokalize edilir. Bu, büyük verilerin performansı sarsmadan eş zamanlı render edilmesini sağlar.
+- **Virtualization & Lazy Loading:** Yüksek DOM maliyeti getiren video / Reels listeleri ve haritalar `React.lazy`, list virtualization (React-Window) kullanılarak modülerleştirilmiş, kullanıcı deneyimi akıcı hale getirilmiştir. Pürüzsüz animasyon geçişleri için `Framer Motion` entegredir.
+
+### Backend ve Veri Yapısı (Java Spring Boot 3.4 & PostgreSQL)
+*Güncelleme Durumu: Node.js/SQLite mock yapısı profesyonel kullanıma geçirilmiştir.*
+- **Rest API İskeleti:** Tüm platform veri alışverişleri `/api/v1` sözleşmeleriyle standartlaştırılmıştır.
+- **Modüler Spring Boot `Service` Katmanları:** 
+  `/backend/src/main/java/com/vitaplatz/backend/service/` altında bulunan (örn: AuthService, MatchService, TeammateService vs.) servis katmanları, controller üzerinden gelen talepleri algoritmik süzgeçten geçirip DB (PostgreSQL) üzerinden CRUD yapar.
+- **Güvenlik Standardı:** JWT tabanlı doğrulama sistemi; Admin, Kulüp Yöneticisi ve Standart kullanıcı rollerine göre ayrılmış (Role-Based Access Control) uç nokta erişimleri.
+
+---
+
+## 🚀 Özet Akış Şeması Örneği: (İçerik Paylaşımı Algoritması)
+1. Kullanıcı `NewPostOverlay.tsx` üzerinden bir fotoğraf, video veya reels seçer.
+2. `createPost` fonksiyonu asenkron yapıda `DataRepository`'ye (ve ardından backend'e) gönderiyi iletir.
+3. Backend gönderi türünü (`type='story', 'post', 'reel'`) belirleyip kaydederken, ön yüz `useFeedStore.getState().addPost()` ile **gerçek zamanlı (optimistic update)** olarak kullanıcıyı bekletmeden Post'u listeye ekler.
+4. `Feed.tsx` veya `Stories.tsx`'te bulunan listeler anında güncellenir. Eğer gönderi tipi Story ise, algoritmamız tüm eski hikâyeler ile yeni atılanları çakıştırıp (Map kullanarak), aynı kullanıcının tek bir hikaye çemberinde görünmesini (StoryViewer entegrasyonu) sağlar.
+
+© 2026 Yusuf Tekmil. Tüm Hakları Saklıdır.
 

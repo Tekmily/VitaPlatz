@@ -71,9 +71,16 @@ export const Feed: React.FC = () => {
   }, []);
 
   const stories = React.useMemo(() => {
+    // Merge server stories and any newly created local stories
+    const localStories = posts.filter(p => p.type === 'story');
+    const allStoryMap = new Map();
+    activeStoryPosts.forEach(p => allStoryMap.set(p.id, p));
+    localStories.forEach(p => allStoryMap.set(p.id, p));
+    const mergedStoryPosts = Array.from(allStoryMap.values());
+
     let rawStories = (users || []).filter(u => {
       if (u.hasStory || u.isLive) return true;
-      const userStories = activeStoryPosts.filter(p => p.authorId === u.id);
+      const userStories = mergedStoryPosts.filter(p => p.authorId === u.id);
       return userStories.length > 0;
     });
     
@@ -133,15 +140,6 @@ export const Feed: React.FC = () => {
       currentUser.following || [], 
       currentUser.followedClubs || []
     );
-
-    // Ensure variety in authors: Rotate authors for demonstration if authorId is consistent
-    const availableUsers = users.filter(u => u.id !== currentUser.id);
-    if (availableUsers.length > 0) {
-      feed = feed.map((post, i) => ({
-        ...post,
-        authorId: availableUsers[i % availableUsers.length].id
-      }));
-    }
 
     // Keep the pins functionally active
     return feed.sort((a: Post, b: Post) => {

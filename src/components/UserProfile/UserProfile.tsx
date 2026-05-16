@@ -28,6 +28,7 @@ import { censorText } from '@/lib/moderation';
 import { useModerationStore } from '@/features/moderation/store/useModerationStore';
 import { LanguageCode, LANGUAGES, Transaction, MembershipTier, UserPrivacySettings, SportBranch } from '@/types';
 import { FollowRequestsModal } from './FollowRequestsModal';
+import { getSuggestedMatches } from '@/lib/matchmaking';
 
 const defaultPrivacySettings: UserPrivacySettings = {
   profileVisibility: 'public',
@@ -1320,16 +1321,17 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                        <span className="text-[8px] font-mono text-lime-primary">SYNETH-ACTIVE</span>
                     </div>
                     <div className="flex gap-4 overflow-x-auto no-scrollbar pb-2">
-                      {users.slice(0, 5).map(u => (
+                      {getSuggestedMatches(currentUser as any, users as any, 10).map(u => (
                         <div key={u.id} className="shrink-0 flex flex-col items-center gap-2 group cursor-pointer" onClick={() => showToast(`${u.name} ile eşleşme isteği gönderildi.`)}>
                           <div className="relative">
                             <div className="absolute -inset-1 bg-lime-primary/20 rounded-full blur opacity-0 group-hover:opacity-100 transition-opacity" />
                             <img src={u.avatar} className="w-12 h-12 rounded-full border-2 border-white/10 relative z-10" />
                             <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-lime-primary rounded-full flex items-center justify-center text-[8px] font-black text-black z-20">
-                              {Math.floor(Math.random() * 20) + 80}%
+                              {u.matchScore}%
                             </div>
                           </div>
                           <span className="text-[9px] font-black uppercase tracking-tight truncate w-16 text-center">{u.name.split(' ')[0]}</span>
+                          <span className="text-[7px] text-lime-primary/60 font-bold uppercase truncate w-16 text-center">{u.matchReason}</span>
                         </div>
                       ))}
                     </div>

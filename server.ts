@@ -1442,6 +1442,48 @@ async function startServer() {
     res.json({ success: true });
   });
 
+  // ========== TEAMMATES ==========
+  app.get(`${API_V1}/teammates`, (req, res) => {
+    const { branch, role, level } = req.query;
+    
+    let query = 'SELECT * FROM users WHERE 1=1';
+    const params: any[] = [];
+    
+    if (branch && branch !== 'All') {
+      query += ' AND (branch = ? OR preferredSport = ?)';
+      params.push(branch, branch);
+    }
+    
+    if (role && role !== '') {
+      query += ' AND sportRole = ?';
+      params.push(role);
+    }
+    
+    if (level && level !== 'All') {
+      query += ' AND level = ?';
+      params.push(level);
+    }
+    
+    try {
+      const results = db.prepare(query).all(...params);
+      res.json(results.map(u => adaptUser(u)));
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  app.post(`${API_V1}/teammates/:receiverId/request`, (req, res) => {
+    const { senderId, type } = req.query;
+    const receiverId = req.params.receiverId;
+    
+    // Simulate sending a notification
+    const id = `n_${Date.now()}`;
+    db.prepare('INSERT INTO notifications (id, userId, type, message) VALUES (?, ?, ?, ?)')
+      .run(id, receiverId, 'teammate_request', `Sana bir ${type === 'INVITE' ? 'davet' : 'gruba ekleme isteği'} gönderildi.`);
+      
+    res.json({ success: true });
+  });
+
   // Vite middleware
   if (process.env.NODE_ENV !== "production") {
     const vite = await createViteServer({ server: { middlewareMode: true }, appType: "spa" });
