@@ -10,7 +10,6 @@ import bcrypt from "bcryptjs";
 import http from "http";
 import { Server as SocketIOServer } from "socket.io";
 import Stripe from 'stripe';
-import { Pool } from 'pg';
 import Database from 'better-sqlite3';
 
 // Initialize Database
@@ -20,30 +19,16 @@ if (!db) {
   process.exit(1);
 }
 
-// Initialize PostgreSQL Pool
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/vitaplatz',
-});
+// Merkezi Hata İşleyici
+const handleError = (e: any, res: express.Response) => {
+  console.error("💥 Sunucu Hatası:", e);
+  res.status(500).json({ error: "Sistemsel bir hata ile karşılaştık, lütfen tekrar deneyin." });
+};
 
-// Initialize PostgreSQL Tables
-pool.query(`
-  CREATE TABLE IF NOT EXISTS club_messages (
-    id SERIAL PRIMARY KEY,
-    club_id TEXT NOT NULL,
-    user_id TEXT NOT NULL,
-    text TEXT NOT NULL,
-    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-  );
-  CREATE TABLE IF NOT EXISTS tournament_matches (
-    id SERIAL PRIMARY KEY,
-    tournament_id TEXT NOT NULL,
-    team1 TEXT NOT NULL,
-    team2 TEXT NOT NULL,
-    match_time TIMESTAMP,
-    court_id TEXT,
-    status TEXT DEFAULT 'scheduled'
-  );
-`).then(() => console.log("PostgreSQL schema initialized")).catch(console.error);
+// Initialize PostgreSQL Pool - Disabled
+// const pool = null;
+// 
+// // PostgreSQL tables setup removed
 
 // Create Tables
 db.exec(`
@@ -332,6 +317,24 @@ db.exec(`
     FOREIGN KEY(userId) REFERENCES users(id),
     FOREIGN KEY(clubId) REFERENCES clubs(id)
   );
+
+  CREATE TABLE IF NOT EXISTS club_messages (
+    id TEXT PRIMARY KEY,
+    club_id TEXT NOT NULL,
+    user_id TEXT NOT NULL,
+    text TEXT NOT NULL,
+    timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
+  );
+
+  CREATE TABLE IF NOT EXISTS tournament_matches (
+    id TEXT PRIMARY KEY,
+    tournament_id TEXT NOT NULL,
+    team1 TEXT NOT NULL,
+    team2 TEXT NOT NULL,
+    match_time DATETIME,
+    court_id TEXT,
+    status TEXT DEFAULT 'scheduled'
+  );
 `);
 
 // Migration for existing databases
@@ -551,38 +554,50 @@ async function startServer() {
 
   // ========== POSTS ==========
   app.get(`${API_V1}/posts/feed`, (req, res) => {
-    // Only get normal posts, reels, polls in the feed
-    const posts = db.prepare(`SELECT * FROM posts WHERE type IN ('post', 'reel', 'poll', 'card') ORDER BY timestamp DESC LIMIT 50`).all() as any[];
-    posts.forEach(p => attachPostMetrics(p));
-    res.json({
-      content: posts,
-      totalElements: posts.length,
-      totalPages: 1,
-      size: 50,
-      number: 0
-    });
+    try {
+      // Only get normal posts, reels, polls in the feed
+      const posts = db.prepare(`SELECT * FROM posts WHERE type IN ('post', 'reel', 'poll', 'card') ORDER BY timestamp DESC LIMIT 50`).all() as any[];
+      posts.forEach(p => attachPostMetrics(p));
+      res.json({
+        content: posts,
+        totalElements: posts.length,
+        totalPages: 1,
+        size: 50,
+        number: 0
+      });
+    } catch (e) {
+      handleError(e, res);
+    }
   });
 
   app.get(`${API_V1}/posts/stories`, (req, res) => {
-    // Fetch active stories (we could filter by expiresAt if we had it, for now just type='story' in last 24 hours conceptually, we'll just filter by type='story' for simplicity or add timestamp check)
-    // using timestamp since we didn't add expiresAt to SQLite schema initially
-    const yesterday = new Date();
-    yesterday.setHours(yesterday.getHours() - 24);
-    const posts = db.prepare(`SELECT * FROM posts WHERE type = 'story' AND timestamp > ? ORDER BY timestamp ASC`).all(yesterday.toISOString()) as any[];
-    posts.forEach(p => attachPostMetrics(p));
-    res.json(posts);
+    try {
+      // Fetch active stories (we could filter by expiresAt if we had it, for now just type='story' in last 24 hours conceptually, we'll just filter by type='story' for simplicity or add timestamp check)
+      // using timestamp since we didn't add expiresAt to SQLite schema initially
+      const yesterday = new Date();
+      yesterday.setHours(yesterday.getHours() - 24);
+      const posts = db.prepare(`SELECT * FROM posts WHERE type = 'story' AND timestamp > ? ORDER BY timestamp ASC`).all(yesterday.toISOString()) as any[];
+      posts.forEach(p => attachPostMetrics(p));
+      res.json(posts);
+    } catch (e) {
+      handleError(e, res);
+    }
   });
 
   app.get(`${API_V1}/posts`, (req, res) => {
-    const posts = db.prepare('SELECT * FROM posts ORDER BY timestamp DESC LIMIT 50').all() as any[];
-    posts.forEach(p => attachPostMetrics(p));
-    res.json({
-      content: posts,
-      totalElements: posts.length,
-      totalPages: 1,
-      size: 50,
-      number: 0
-    });
+    try {
+      const posts = db.prepare('SELECT * FROM posts ORDER BY timestamp DESC LIMIT 50').all() as any[];
+      posts.forEach(p => attachPostMetrics(p));
+      res.json({
+        content: posts,
+        totalElements: posts.length,
+        totalPages: 1,
+        size: 50,
+        number: 0
+      });
+    } catch (e) {
+      handleError(e, res);
+    }
   });
 
   function attachPostMetrics(p: any) {
@@ -600,38 +615,50 @@ async function startServer() {
   }
 
   app.get(`${API_V1}/posts/:postId/comments`, (req, res) => {
-    const comments = db.prepare('SELECT * FROM post_comments WHERE post_id = ? ORDER BY created_at ASC').all(req.params.postId);
-    res.json(comments);
+    try {
+      const comments = db.prepare('SELECT * FROM post_comments WHERE post_id = ? ORDER BY created_at ASC').all(req.params.postId);
+      res.json(comments);
+    } catch (e) {
+      handleError(e, res);
+    }
   });
 
   app.post(`${API_V1}/posts/:postId/comments`, (req, res) => {
-    const { userId, content } = req.body;
-    const postId = req.params.postId;
-    const id = `c_${Date.now()}`;
-    db.prepare('INSERT INTO post_comments (id, post_id, user_id, content) VALUES (?, ?, ?, ?)').run(id, postId, userId, content);
-    
-    // Increment comment count in posts table
-    db.prepare('UPDATE posts SET comments = comments + 1 WHERE id = ?').run(postId);
-    
-    const comment = db.prepare('SELECT * FROM post_comments WHERE id = ?').get(id);
-    res.status(201).json(comment);
+    try {
+      const { userId, content } = req.body;
+      const postId = req.params.postId;
+      const id = `c_${Date.now()}`;
+      db.prepare('INSERT INTO post_comments (id, post_id, user_id, content) VALUES (?, ?, ?, ?)').run(id, postId, userId, content);
+      
+      // Increment comment count in posts table
+      db.prepare('UPDATE posts SET comments = comments + 1 WHERE id = ?').run(postId);
+      
+      const comment = db.prepare('SELECT * FROM post_comments WHERE id = ?').get(id);
+      res.status(201).json(comment);
+    } catch (e) {
+      handleError(e, res);
+    }
   });
 
   app.post(`${API_V1}/posts`, (req, res) => {
-    const { authorId, content, media, mediaType, type, visibility } = req.body;
-    const id = `p-${Date.now()}`;
-    const timestamp = new Date().toISOString();
-    db.prepare('INSERT INTO posts (id, authorId, content, media, mediaType, type, visibility, timestamp) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-      .run(id, authorId, content, media || '', mediaType || 'image', type || 'post', visibility || 'public', timestamp);
-    
-    const newPost = db.prepare('SELECT * FROM posts WHERE id = ?').get(id) as any;
-    if (newPost) {
-      newPost.likedBy = [];
-      newPost.savedBy = [];
-      newPost.repostedBy = [];
-      newPost.storySharedBy = [];
+    try {
+      const { authorId, content, media, mediaType, type, visibility } = req.body;
+      const id = `p-${Date.now()}`;
+      const timestamp = new Date().toISOString();
+      db.prepare('INSERT INTO posts (id, authorId, content, media, mediaType, type, visibility, timestamp) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+        .run(id, authorId, content, media || '', mediaType || 'image', type || 'post', visibility || 'public', timestamp);
+      
+      const newPost = db.prepare('SELECT * FROM posts WHERE id = ?').get(id) as any;
+      if (newPost) {
+        newPost.likedBy = [];
+        newPost.savedBy = [];
+        newPost.repostedBy = [];
+        newPost.storySharedBy = [];
+      }
+      res.status(201).json(newPost);
+    } catch (e) {
+      handleError(e, res);
     }
-    res.status(201).json(newPost);
   });
 
   app.post(`${API_V1}/posts/:id/like`, (req, res) => {
@@ -639,6 +666,12 @@ async function startServer() {
     const postId = req.params.id;
     
     try {
+      const userExists = db.prepare('SELECT 1 FROM users WHERE id = ?').get(userId);
+      if (!userExists) return res.status(404).json({ error: 'User not found' });
+      
+      const postExists = db.prepare('SELECT 1 FROM posts WHERE id = ?').get(postId);
+      if (!postExists) return res.status(404).json({ error: 'Post not found' });
+
       const existing = db.prepare('SELECT 1 FROM liked_posts WHERE userId = ? AND postId = ?').get(userId, postId);
       
       if (existing) {
@@ -665,7 +698,7 @@ async function startServer() {
       }
       res.json(post);
     } catch (e: any) {
-      res.status(500).json({ error: e.message });
+      handleError(e, res);
     }
   });
 
@@ -674,6 +707,12 @@ async function startServer() {
     const postId = req.params.id;
     
     try {
+      const userExists = db.prepare('SELECT 1 FROM users WHERE id = ?').get(userId);
+      if (!userExists) return res.status(404).json({ error: 'User not found' });
+      
+      const postExists = db.prepare('SELECT 1 FROM posts WHERE id = ?').get(postId);
+      if (!postExists) return res.status(404).json({ error: 'Post not found' });
+
       const existing = db.prepare('SELECT 1 FROM saved_posts WHERE userId = ? AND postId = ?').get(userId, postId);
       
       if (existing) {
@@ -700,7 +739,7 @@ async function startServer() {
       }
       res.json(post);
     } catch (e: any) {
-      res.status(500).json({ error: e.message });
+      handleError(e, res);
     }
   });
 
@@ -709,6 +748,12 @@ async function startServer() {
     const postId = req.params.id;
     
     try {
+      const userExists = db.prepare('SELECT 1 FROM users WHERE id = ?').get(userId);
+      if (!userExists) return res.status(404).json({ error: 'User not found' });
+      
+      const postExists = db.prepare('SELECT 1 FROM posts WHERE id = ?').get(postId);
+      if (!postExists) return res.status(404).json({ error: 'Post not found' });
+
       const existing = db.prepare('SELECT 1 FROM reposted_posts WHERE userId = ? AND postId = ?').get(userId, postId);
       
       if (existing) {
@@ -735,7 +780,7 @@ async function startServer() {
       }
       res.json(post);
     } catch (e: any) {
-      res.status(500).json({ error: e.message });
+      handleError(e, res);
     }
   });
 
@@ -744,6 +789,12 @@ async function startServer() {
     const postId = req.params.id;
     
     try {
+      const userExists = db.prepare('SELECT 1 FROM users WHERE id = ?').get(userId);
+      if (!userExists) return res.status(404).json({ error: 'User not found' });
+      
+      const postExists = db.prepare('SELECT 1 FROM posts WHERE id = ?').get(postId);
+      if (!postExists) return res.status(404).json({ error: 'Post not found' });
+
       const existing = db.prepare('SELECT 1 FROM story_shared_posts WHERE userId = ? AND postId = ?').get(userId, postId);
       
       if (existing) {
@@ -770,7 +821,7 @@ async function startServer() {
       }
       res.json(post);
     } catch (e: any) {
-      res.status(500).json({ error: e.message });
+      handleError(e, res);
     }
   });
 
@@ -803,51 +854,71 @@ async function startServer() {
   };
 
   app.get(`${API_V1}/users`, (req, res) => {
-    const users = db.prepare('SELECT * FROM users').all();
-    res.json(users.map(u => adaptUser(u)));
+    try {
+      const users = db.prepare('SELECT * FROM users').all();
+      res.json(users.map(u => adaptUser(u)));
+    } catch (e) {
+      handleError(e, res);
+    }
   });
 
   app.get(`${API_V1}/users/:id`, (req, res) => {
-    const user = db.prepare('SELECT * FROM users WHERE id = ?').get(req.params.id) as any;
-    if (!user) return res.status(404).json({ error: "User not found" });
-    res.json(adaptUser(user));
+    try {
+      const user = db.prepare('SELECT * FROM users WHERE id = ?').get(req.params.id) as any;
+      if (!user) return res.status(404).json({ error: "Kullanıcı bulunamadı." });
+      res.json(adaptUser(user));
+    } catch (e) {
+      handleError(e, res);
+    }
   });
 
   app.post(`${API_V1}/auth/login`, async (req, res) => {
-    const { identifier, password } = req.body;
-    const user = db.prepare('SELECT * FROM users WHERE email = ? OR username = ?').get(identifier, identifier) as any;
-    
-    if (!user) return res.status(401).json({ error: "Geçersiz şifre veya kullanıcı adı." });
+    try {
+      const { identifier, password } = req.body;
+      const user = db.prepare('SELECT * FROM users WHERE email = ? OR username = ?').get(identifier, identifier) as any;
+      
+      if (!user) return res.status(401).json({ error: "Geçersiz şifre veya kullanıcı adı." });
 
-    const isMatch = (password === user.password) || (user.password.startsWith('$') && await bcrypt.compare(password, user.password));
-    if (!isMatch) return res.status(401).json({ error: "Geçersiz şifre veya kullanıcı adı." });
+      const isMatch = (password === user.password) || (user.password.startsWith('$') && await bcrypt.compare(password, user.password));
+      if (!isMatch) return res.status(401).json({ error: "Geçersiz şifre veya kullanıcı adı." });
 
-    res.json({ token: "jwt_" + Date.now(), user: adaptUser(user) });
+      res.json({ token: "jwt_" + Date.now(), user: adaptUser(user) });
+    } catch (e) {
+      handleError(e, res);
+    }
   });
 
   app.post(`${API_V1}/auth/register`, async (req, res) => {
-    const { name, username, email, phoneNumber, password, membershipTier } = req.body;
-    
-    // Simple validation
-    if (db.prepare('SELECT id FROM users WHERE email = ?').get(email)) return res.status(400).json({ error: "E-posta kullanımda." });
-    
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(password, salt);
-    const id = `u_${Date.now()}`;
-    
-    db.prepare(`
-      INSERT INTO users (id, name, username, email, phoneNumber, password, avatar, role, membershipTier)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(id, name, username, email, phoneNumber, hashedPassword, `https://i.pravatar.cc/150?u=${id}`, 'Athlete', membershipTier || 'Standart');
+    try {
+      const { name, username, email, phoneNumber, password, membershipTier } = req.body;
+      
+      // Simple validation
+      if (db.prepare('SELECT id FROM users WHERE email = ?').get(email)) return res.status(400).json({ error: "E-posta kullanımda." });
+      
+      const salt = await bcrypt.genSalt(10);
+      const hashedPassword = await bcrypt.hash(password, salt);
+      const id = `u_${Date.now()}`;
+      
+      db.prepare(`
+        INSERT INTO users (id, name, username, email, phoneNumber, password, avatar, role, membershipTier)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `).run(id, name, username, email, phoneNumber, hashedPassword, `https://i.pravatar.cc/150?u=${id}`, 'Athlete', membershipTier || 'Standart');
 
-    const user = db.prepare('SELECT * FROM users WHERE id = ?').get(id) as any;
-    res.status(201).json({ token: "jwt_" + Date.now(), user: adaptUser(user) });
+      const user = db.prepare('SELECT * FROM users WHERE id = ?').get(id) as any;
+      res.status(201).json({ token: "jwt_" + Date.now(), user: adaptUser(user) });
+    } catch (e) {
+      handleError(e, res);
+    }
   });
 
   app.post(`${API_V1}/auth/check-username`, (req, res) => {
-    const { username } = req.body;
-    const user = db.prepare('SELECT id FROM users WHERE username = ?').get(username);
-    res.json({ available: !user });
+    try {
+      const { username } = req.body;
+      const user = db.prepare('SELECT id FROM users WHERE username = ?').get(username);
+      res.json({ available: !user });
+    } catch (e) {
+      handleError(e, res);
+    }
   });
 
   app.get(`${API_V1}/auth/:provider/url`, (req, res) => {
@@ -925,43 +996,51 @@ async function startServer() {
 
   // ========== FOLLOW REQUESTS ==========
   app.get(`${API_V1}/users/:id/follow-requests`, (req, res) => {
-    const targetId = req.params.id;
-    const requests = db.prepare(`
-      SELECT fr.id, fr.requesterId, fr.targetId, fr.status, u.name, u.username, u.avatar 
-      FROM follow_requests fr
-      JOIN users u ON fr.requesterId = u.id
-      WHERE fr.targetId = ? AND fr.status = 'pending'
-    `).all(targetId) as any[];
-    
-    res.json(requests.map(r => ({
-      id: r.id,
-      requester: {
-        id: r.requesterId,
-        name: r.name,
-        username: r.username,
-        avatarUrl: r.avatar
-      }
-    })));
+    try {
+      const targetId = req.params.id;
+      const requests = db.prepare(`
+        SELECT fr.id, fr.requesterId, fr.targetId, fr.status, u.name, u.username, u.avatar 
+        FROM follow_requests fr
+        JOIN users u ON fr.requesterId = u.id
+        WHERE fr.targetId = ? AND fr.status = 'pending'
+      `).all(targetId) as any[];
+      
+      res.json(requests.map(r => ({
+        id: r.id,
+        requester: {
+          id: r.requesterId,
+          name: r.name,
+          username: r.username,
+          avatarUrl: r.avatar
+        }
+      })));
+    } catch (e) {
+      handleError(e, res);
+    }
   });
 
   app.get(`${API_V1}/users/:id/sent-requests`, (req, res) => {
-    const requesterId = req.params.id;
-    const requests = db.prepare(`
-      SELECT fr.id, fr.targetId, u.name, u.username, u.avatar 
-      FROM follow_requests fr
-      JOIN users u ON fr.targetId = u.id
-      WHERE fr.requesterId = ? AND fr.status = 'pending'
-    `).all(requesterId) as any[];
-    
-    res.json(requests.map(r => ({
-      id: r.id,
-      target: {
-        id: r.targetId,
-        name: r.name,
-        username: r.username,
-        avatarUrl: r.avatar
-      }
-    })));
+    try {
+      const requesterId = req.params.id;
+      const requests = db.prepare(`
+        SELECT fr.id, fr.targetId, u.name, u.username, u.avatar 
+        FROM follow_requests fr
+        JOIN users u ON fr.targetId = u.id
+        WHERE fr.requesterId = ? AND fr.status = 'pending'
+      `).all(requesterId) as any[];
+      
+      res.json(requests.map(r => ({
+        id: r.id,
+        target: {
+          id: r.targetId,
+          name: r.name,
+          username: r.username,
+          avatarUrl: r.avatar
+        }
+      })));
+    } catch (e) {
+      handleError(e, res);
+    }
   });
 
   app.post(`${API_V1}/users/:id/follow/:targetId`, (req, res) => {
@@ -1008,21 +1087,25 @@ async function startServer() {
   });
 
   app.get(`${API_V1}/social/state/:userId`, (req, res) => {
-    const userId = req.params.userId;
-    const following = db.prepare('SELECT followingId FROM follows WHERE followerId = ?').all(userId) as any[];
-    const followedClubs = db.prepare('SELECT clubId FROM follow_clubs WHERE userId = ?').all(userId) as any[];
-    const followedTournaments = db.prepare('SELECT tournamentId FROM follow_tournaments WHERE userId = ?').all(userId) as any[];
-    const followedCourts = db.prepare('SELECT courtId FROM follow_courts WHERE userId = ?').all(userId) as any[];
-    const clubMemberships = db.prepare('SELECT clubId, status FROM club_members WHERE userId = ?').all(userId) as any[];
+    try {
+      const userId = req.params.userId;
+      const following = db.prepare('SELECT followingId FROM follows WHERE followerId = ?').all(userId) as any[];
+      const followedClubs = db.prepare('SELECT clubId FROM follow_clubs WHERE userId = ?').all(userId) as any[];
+      const followedTournaments = db.prepare('SELECT tournamentId FROM follow_tournaments WHERE userId = ?').all(userId) as any[];
+      const followedCourts = db.prepare('SELECT courtId FROM follow_courts WHERE userId = ?').all(userId) as any[];
+      const clubMemberships = db.prepare('SELECT clubId, status FROM club_members WHERE userId = ?').all(userId) as any[];
 
-    res.json({
-      following: following.map(f => f.followingId),
-      followedClubs: followedClubs.map(f => f.clubId),
-      followedTournaments: followedTournaments.map(f => f.tournamentId),
-      followedCourts: followedCourts.map(f => f.courtId),
-      clubMemberships: clubMemberships.map(m => ({ clubId: m.clubId, status: m.status })),
-      savedPosts: db.prepare('SELECT postId FROM saved_posts WHERE userId = ?').all(userId).map((s: any) => s.postId)
-    });
+      res.json({
+        following: following.map(f => f.followingId),
+        followedClubs: followedClubs.map(f => f.clubId),
+        followedTournaments: followedTournaments.map(f => f.tournamentId),
+        followedCourts: followedCourts.map(f => f.courtId),
+        clubMemberships: clubMemberships.map(m => ({ clubId: m.clubId, status: m.status })),
+        savedPosts: db.prepare('SELECT postId FROM saved_posts WHERE userId = ?').all(userId).map((s: any) => s.postId)
+      });
+    } catch (e) {
+      handleError(e, res);
+    }
   });
 
   app.post(`${API_V1}/social/action`, (req, res) => {
@@ -1065,7 +1148,7 @@ async function startServer() {
       }
       res.json({ success: true });
     } catch (e: any) {
-      res.status(500).json({ error: e.message });
+      handleError(e, res);
     }
   });
 
@@ -1096,121 +1179,173 @@ async function startServer() {
 
   // ========== CHATS ==========
   app.get(`${API_V1}/chats/:userId`, (req, res) => {
-    const chats = db.prepare('SELECT * FROM chats WHERE archived = 0').all() as any[];
-    const userChats = chats.filter(c => JSON.parse(c.users).includes(req.params.userId));
-    
-    // Attach messages and metadata
-    const userChatsWithMeta = userChats.map(c => {
-      const messages = db.prepare('SELECT * FROM messages WHERE chatId = ? ORDER BY timestamp DESC LIMIT 50').all(c.id) as any[];
-      const otherUserId = JSON.parse(c.users).find((uid: string) => uid !== req.params.userId);
-      const otherUser = db.prepare('SELECT name, avatar FROM users WHERE id = ?').get(otherUserId) as any;
+    try {
+      const chats = db.prepare('SELECT * FROM chats WHERE archived = 0').all() as any[];
+      const userChats = chats.filter(c => JSON.parse(c.users).includes(req.params.userId));
       
-      return {
-        ...c,
-        name: otherUser?.name || "Grup",
-        avatar: otherUser?.avatar || "🏟️",
-        lastMsg: messages[0]?.text || "",
-        time: messages[0]?.timestamp || "Şimdi",
-        unread: messages.filter(m => m.senderId !== req.params.userId && m.isRead === 0).length,
-        messages: messages.reverse()
-      };
-    });
-    
-    res.json(userChatsWithMeta);
+      // Attach messages and metadata
+      const userChatsWithMeta = userChats.map(c => {
+        const messages = db.prepare('SELECT * FROM messages WHERE chatId = ? ORDER BY timestamp DESC LIMIT 50').all(c.id) as any[];
+        const otherUserId = JSON.parse(c.users).find((uid: string) => uid !== req.params.userId);
+        const otherUser = db.prepare('SELECT name, avatar FROM users WHERE id = ?').get(otherUserId) as any;
+        
+        return {
+          ...c,
+          name: otherUser?.name || "Grup",
+          avatar: otherUser?.avatar || "🏟️",
+          lastMsg: messages[0]?.text || "",
+          time: messages[0]?.timestamp || "Şimdi",
+          unread: messages.filter(m => m.senderId !== req.params.userId && m.isRead === 0).length,
+          messages: messages.reverse()
+        };
+      });
+      
+      res.json(userChatsWithMeta);
+    } catch (e) {
+      handleError(e, res);
+    }
   });
 
   app.patch(`${API_V1}/chats/:id/archive`, (req, res) => {
-    db.prepare('UPDATE chats SET archived = 1 WHERE id = ?').run(req.params.id);
-    res.json({ success: true });
+    try {
+      db.prepare('UPDATE chats SET archived = 1 WHERE id = ?').run(req.params.id);
+      res.json({ success: true });
+    } catch (e) {
+      handleError(e, res);
+    }
   });
 
   app.delete(`${API_V1}/chats/:id`, (req, res) => {
-    db.prepare('DELETE FROM messages WHERE chatId = ?').run(req.params.id);
-    db.prepare('DELETE FROM chats WHERE id = ?').run(req.params.id);
-    res.json({ success: true });
+    try {
+      db.prepare('DELETE FROM messages WHERE chatId = ?').run(req.params.id);
+      db.prepare('DELETE FROM chats WHERE id = ?').run(req.params.id);
+      res.json({ success: true });
+    } catch (e) {
+      handleError(e, res);
+    }
   });
 
   app.post(`${API_V1}/chats`, (req, res) => {
-    const { users } = req.body; // Array of user IDs
-    const id = `chat_${Date.now()}`;
-    db.prepare('INSERT INTO chats (id, users) VALUES (?, ?)').run(id, JSON.stringify(users));
-    const newChat = db.prepare('SELECT * FROM chats WHERE id = ?').get(id);
-    res.status(201).json(newChat);
+    try {
+      const { users } = req.body; // Array of user IDs
+      const id = `chat_${Date.now()}`;
+      db.prepare('INSERT INTO chats (id, users) VALUES (?, ?)').run(id, JSON.stringify(users));
+      const newChat = db.prepare('SELECT * FROM chats WHERE id = ?').get(id);
+      res.status(201).json(newChat);
+    } catch (e) {
+      handleError(e, res);
+    }
   });
 
   app.post(`${API_V1}/chats/:chatId/messages`, (req, res) => {
-    const { senderId, text, action, type, audioFilter } = req.body;
-    const chatId = req.params.chatId;
-    const id = `m_${Date.now()}`;
-    const timestamp = new Date().toISOString();
-    
-    db.prepare('INSERT INTO messages (id, chatId, senderId, text, timestamp) VALUES (?, ?, ?, ?, ?)')
-      .run(id, chatId, senderId, text, timestamp);
-    
-    const chat = db.prepare('SELECT * FROM chats WHERE id = ?').get(chatId) as any;
-    if (chat) {
-      const uids = JSON.parse(chat.users);
-      const message = { id, senderId, text, timestamp, isRead: 0, action, type, audioFilter };
-      uids.forEach((uid: string) => {
-        if (uid !== senderId) {
-          io.to(uid).emit("new_message", { chatId, message });
-        }
-      });
-      res.status(201).json(message);
-    } else {
-      res.status(404).json({ error: "Chat not found" });
+    try {
+      const { senderId, text, action, type, audioFilter } = req.body;
+      const chatId = req.params.chatId;
+      const id = `m_${Date.now()}`;
+      const timestamp = new Date().toISOString();
+      
+      db.prepare('INSERT INTO messages (id, chatId, senderId, text, timestamp) VALUES (?, ?, ?, ?, ?)')
+        .run(id, chatId, senderId, text, timestamp);
+      
+      const chat = db.prepare('SELECT * FROM chats WHERE id = ?').get(chatId) as any;
+      if (chat) {
+        const uids = JSON.parse(chat.users);
+        const message = { id, senderId, text, timestamp, isRead: 0, action, type, audioFilter };
+        uids.forEach((uid: string) => {
+          if (uid !== senderId) {
+            io.to(uid).emit("new_message", { chatId, message });
+          }
+        });
+        res.status(201).json(message);
+      } else {
+        res.status(404).json({ error: "Sohbet bulunamadı." });
+      }
+    } catch (e) {
+      handleError(e, res);
     }
   });
 
   // ========== BOOKINGS ==========
   app.get(`${API_V1}/bookings`, (req, res) => {
-    const bookings = db.prepare('SELECT * FROM bookings ORDER BY createdAt DESC').all();
-    res.json(bookings.map((b: any) => ({ ...b, ...JSON.parse(b.bookingData) })));
+    try {
+      const bookings = db.prepare('SELECT * FROM bookings ORDER BY createdAt DESC').all();
+      res.json(bookings.map((b: any) => ({ ...b, ...JSON.parse(b.bookingData) })));
+    } catch (e) {
+      handleError(e, res);
+    }
   });
 
   app.get(`${API_V1}/bookings/user/:userId`, (req, res) => {
-    const bookings = db.prepare('SELECT * FROM bookings WHERE userId = ? ORDER BY createdAt DESC').all(req.params.userId);
-    res.json(bookings.map((b: any) => ({ ...b, bookingData: JSON.parse(b.bookingData) })));
+    try {
+      const bookings = db.prepare('SELECT * FROM bookings WHERE userId = ? ORDER BY createdAt DESC').all(req.params.userId);
+      res.json(bookings.map((b: any) => ({ ...b, bookingData: JSON.parse(b.bookingData) })));
+    } catch (e) {
+      handleError(e, res);
+    }
   });
 
   app.post(`${API_V1}/bookings`, (req, res) => {
-    const { userId, courtId, bookingData } = req.body;
-    const id = `b_${Date.now()}`;
-    db.prepare('INSERT INTO bookings (id, userId, courtId, bookingData, status) VALUES (?, ?, ?, ?, ?)')
-      .run(id, userId, courtId, JSON.stringify(bookingData), 'confirmed');
-    res.status(201).json({ id, userId, courtId, bookingData, status: 'confirmed' });
+    try {
+      const { userId, courtId, bookingData } = req.body;
+      const id = `b_${Date.now()}`;
+      db.prepare('INSERT INTO bookings (id, userId, courtId, bookingData, status) VALUES (?, ?, ?, ?, ?)')
+        .run(id, userId, courtId, JSON.stringify(bookingData), 'confirmed');
+      res.status(201).json({ id, userId, courtId, bookingData, status: 'confirmed' });
+    } catch (e) {
+      handleError(e, res);
+    }
   });
 
   // ========== LESSONS ==========
   app.get(`${API_V1}/lessons`, (req, res) => {
-    const lessons = db.prepare('SELECT * FROM lessons').all();
-    res.json(lessons);
+    try {
+      const lessons = db.prepare('SELECT * FROM lessons').all();
+      res.json(lessons);
+    } catch (e) {
+      handleError(e, res);
+    }
   });
 
   app.post(`${API_V1}/lessons`, (req, res) => {
-    const { trainerId, studentId, courtId, startTime, endTime, price } = req.body;
-    const id = `l_${Date.now()}`;
-    db.prepare('INSERT INTO lessons (id, trainer_id, student_id, court_id, start_time, end_time, price, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(id, trainerId, studentId, courtId, startTime, endTime, price, 'PENDING');
-    res.status(201).json({ id, trainerId, studentId, courtId, startTime, endTime, price, status: 'PENDING' });
+    try {
+      const { trainerId, studentId, courtId, startTime, endTime, price } = req.body;
+      const id = `l_${Date.now()}`;
+      db.prepare('INSERT INTO lessons (id, trainer_id, student_id, court_id, start_time, end_time, price, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(id, trainerId, studentId, courtId, startTime, endTime, price, 'PENDING');
+      res.status(201).json({ id, trainerId, studentId, courtId, startTime, endTime, price, status: 'PENDING' });
+    } catch (e) {
+      handleError(e, res);
+    }
   });
 
   // ========== TRAINERS ==========
   app.get(`${API_V1}/trainers`, (req, res) => {
-    const trainers = db.prepare('SELECT * FROM trainers').all();
-    res.json(trainers);
+    try {
+      const trainers = db.prepare('SELECT * FROM trainers').all();
+      res.json(trainers);
+    } catch (e) {
+      handleError(e, res);
+    }
   });
 
   app.post(`${API_V1}/trainers`, (req, res) => {
-    const { userId, experienceYears, hourlyRate, specialties } = req.body;
-    const id = `t_${Date.now()}`;
-    db.prepare('INSERT INTO trainers (id, user_id, experience_years, hourly_rate, specialties) VALUES (?, ?, ?, ?, ?)').run(id, userId, experienceYears, hourlyRate, JSON.stringify(specialties));
-    res.status(201).json({ id, userId, experienceYears, hourlyRate, specialties });
+    try {
+      const { userId, experienceYears, hourlyRate, specialties } = req.body;
+      const id = `t_${Date.now()}`;
+      db.prepare('INSERT INTO trainers (id, user_id, experience_years, hourly_rate, specialties) VALUES (?, ?, ?, ?, ?)').run(id, userId, experienceYears, hourlyRate, JSON.stringify(specialties));
+      res.status(201).json({ id, userId, experienceYears, hourlyRate, specialties });
+    } catch (e) {
+      handleError(e, res);
+    }
   });
 
   // ========== TRANSACTIONS ==========
   app.get(`${API_V1}/transactions/:userId`, (req, res) => {
-    const txs = db.prepare('SELECT * FROM transactions WHERE user_id = ?').all(req.params.userId);
-    res.json(txs);
+    try {
+      const txs = db.prepare('SELECT * FROM transactions WHERE user_id = ?').all(req.params.userId);
+      res.json(txs);
+    } catch (e) {
+      handleError(e, res);
+    }
   });
 
   // ========== PAYMENTS ==========
@@ -1240,19 +1375,31 @@ async function startServer() {
 
   // ========== NOTIFICATIONS ==========
   app.get(`${API_V1}/notifications/:userId`, (req, res) => {
-    const notes = db.prepare('SELECT * FROM notifications WHERE userId = ? ORDER BY createdAt DESC').all(req.params.userId);
-    res.json(notes);
+    try {
+      const notes = db.prepare('SELECT * FROM notifications WHERE userId = ? ORDER BY createdAt DESC').all(req.params.userId);
+      res.json(notes);
+    } catch (e) {
+      handleError(e, res);
+    }
   });
 
   app.patch(`${API_V1}/notifications/:id/read`, (req, res) => {
-    db.prepare('UPDATE notifications SET isRead = 1 WHERE id = ?').run(req.params.id);
-    res.json({ success: true });
+    try {
+      db.prepare('UPDATE notifications SET isRead = 1 WHERE id = ?').run(req.params.id);
+      res.json({ success: true });
+    } catch (e) {
+      handleError(e, res);
+    }
   });
 
   // ========== OTHER DATA ==========
   app.get(`${API_V1}/courts`, (req, res) => {
-    const courts = db.prepare('SELECT * FROM courts').all();
-    res.json(courts);
+    try {
+      const courts = db.prepare('SELECT * FROM courts').all();
+      res.json(courts);
+    } catch (e) {
+      handleError(e, res);
+    }
   });
 
   // ========== TOURNAMENT MATCHES ==========
@@ -1260,52 +1407,45 @@ async function startServer() {
     const { tournamentId } = req.params;
     const { team1, team2, matchTime, courtId } = req.body;
     try {
-      const result = await pool.query(
-        'INSERT INTO tournament_matches (tournament_id, team1, team2, match_time, court_id) VALUES ($1, $2, $3, $4, $5) RETURNING *',
-        [tournamentId, team1, team2, matchTime, courtId]
-      );
-      res.status(201).json(result.rows[0]);
+      // Assuming tournament_matches table needs to be created in SQLite
+      const id = `tm_${Date.now()}`;
+      db.prepare('INSERT INTO tournament_matches (id, tournament_id, team1, team2, match_time, court_id) VALUES (?, ?, ?, ?, ?, ?)').run(id, tournamentId, team1, team2, matchTime, courtId);
+      const match = db.prepare('SELECT * FROM tournament_matches WHERE id = ?').get(id);
+      res.status(201).json(match);
     } catch (e: any) {
-      res.status(500).json({ error: e.message });
+      handleError(e, res);
     }
   });
 
   app.get(`${API_V1}/tournaments/:tournamentId/matches`, async (req, res) => {
     const { tournamentId } = req.params;
     try {
-      const result = await pool.query(
-        'SELECT * FROM tournament_matches WHERE tournament_id = $1 ORDER BY match_time ASC',
-        [tournamentId]
-      );
-      res.json(result.rows);
+      const matches = db.prepare('SELECT * FROM tournament_matches WHERE tournament_id = ? ORDER BY match_time ASC').all(tournamentId);
+      res.json(matches);
     } catch (e: any) {
-      res.status(500).json({ error: e.message });
+      handleError(e, res);
     }
   });
   app.post(`${API_V1}/clubs/:clubId/messages`, async (req, res) => {
     const { userId, content } = req.body;
     const { clubId } = req.params;
     try {
-      const result = await pool.query(
-        'INSERT INTO club_messages (club_id, user_id, text) VALUES ($1, $2, $3) RETURNING *',
-        [clubId, userId, content]
-      );
-      res.status(201).json(result.rows[0]);
+      const id = `cm_${Date.now()}`;
+      db.prepare('INSERT INTO club_messages (id, club_id, user_id, text) VALUES (?, ?, ?, ?)').run(id, clubId, userId, content);
+      const message = db.prepare('SELECT * FROM club_messages WHERE id = ?').get(id);
+      res.status(201).json(message);
     } catch (e: any) {
-      res.status(500).json({ error: e.message });
+      handleError(e, res);
     }
   });
 
   app.get(`${API_V1}/clubs/:clubId/messages`, async (req, res) => {
     const { clubId } = req.params;
     try {
-      const result = await pool.query(
-        'SELECT * FROM club_messages WHERE club_id = $1 ORDER BY timestamp ASC',
-        [clubId]
-      );
-      res.json(result.rows);
+      const messages = db.prepare('SELECT * FROM club_messages WHERE club_id = ? ORDER BY timestamp ASC').all(clubId);
+      res.json(messages);
     } catch (e: any) {
-      res.status(500).json({ error: e.message });
+      handleError(e, res);
     }
   });
 
@@ -1330,72 +1470,87 @@ async function startServer() {
 
       res.json(updatedMatch);
     } catch (e: any) {
-      res.status(500).json({ error: e.message });
+      handleError(e, res);
     }
   });
 
   app.get(`${API_V1}/matches`, (req, res) => {
-
-    const matches = db.prepare('SELECT * FROM matches').all() as any[];
-    res.json(matches.map(m => ({
-      id: m.id,
-      sport: m.sport,
-      teamA: { name: m.teamA_name, logo: m.teamA_logo, score: m.teamA_score },
-      teamB: { name: m.teamB_name, logo: m.teamB_logo, score: m.teamB_score },
-      status: m.status,
-      minute: m.minute,
-      timestamp: m.timestamp,
-      city: m.city,
-      latitude: m.latitude,
-      longitude: m.longitude
-    })));
+    try {
+      const matches = db.prepare('SELECT * FROM matches').all() as any[];
+      res.json(matches.map(m => ({
+        id: m.id,
+        sport: m.sport,
+        teamA: { name: m.teamA_name, logo: m.teamA_logo, score: m.teamA_score },
+        teamB: { name: m.teamB_name, logo: m.teamB_logo, score: m.teamB_score },
+        status: m.status,
+        minute: m.minute,
+        timestamp: m.timestamp,
+        city: m.city,
+        latitude: m.latitude,
+        longitude: m.longitude
+      })));
+    } catch (e) {
+      handleError(e, res);
+    }
   });
 
   app.get(`${API_V1}/matches/city/:city`, (req, res) => {
-    const city = req.params.city;
-    const matches = db.prepare('SELECT * FROM matches WHERE city = ?').all(city) as any[];
-    res.json(matches.map(m => ({
-      id: m.id,
-      sport: m.sport,
-      teamA: { name: m.teamA_name, logo: m.teamA_logo, score: m.teamA_score },
-      teamB: { name: m.teamB_name, logo: m.teamB_logo, score: m.teamB_score },
-      status: m.status,
-      minute: m.minute,
-      timestamp: m.timestamp,
-      city: m.city,
-      latitude: m.latitude,
-      longitude: m.longitude
-    })));
+    try {
+      const city = req.params.city;
+      const matches = db.prepare('SELECT * FROM matches WHERE city = ?').all(city) as any[];
+      res.json(matches.map(m => ({
+        id: m.id,
+        sport: m.sport,
+        teamA: { name: m.teamA_name, logo: m.teamA_logo, score: m.teamA_score },
+        teamB: { name: m.teamB_name, logo: m.teamB_logo, score: m.teamB_score },
+        status: m.status,
+        minute: m.minute,
+        timestamp: m.timestamp,
+        city: m.city,
+        latitude: m.latitude,
+        longitude: m.longitude
+      })));
+    } catch (e) {
+      handleError(e, res);
+    }
   });
 
   app.get(`${API_V1}/tournaments`, (req, res) => {
-    const tournaments = db.prepare('SELECT * FROM tournaments').all();
-    res.json(tournaments);
+    try {
+      const tournaments = db.prepare('SELECT * FROM tournaments').all();
+      res.json(tournaments);
+    } catch (e) {
+      handleError(e, res);
+    }
   });
 
   // ========== MATCH COMMENTS ==========
   app.get(`${API_V1}/matches/:matchId/comments`, (req, res) => {
-    const { matchId } = req.params;
-    const comments = db.prepare(`
-      SELECT mc.*, u.name, u.username, u.avatar
-      FROM match_comments mc
-      JOIN users u ON mc.userId = u.id
-      WHERE mc.matchId = ?
-      ORDER BY mc.createdAt DESC
-    `).all(matchId) as any[];
-    
-    res.json(comments.map(c => ({
-      id: c.id,
-      matchId: c.matchId,
-      content: c.content,
-      createdAt: c.createdAt,
-      user: {
-        id: c.userId,
-        name: c.name,
-        username: c.username,
-        avatar: c.avatar
-      }
-    })));
+    try {
+      const { matchId } = req.params;
+      const comments = db.prepare(`
+        SELECT mc.*, u.name, u.username, u.avatar
+        FROM match_comments mc
+        JOIN users u ON mc.userId = u.id
+        WHERE mc.matchId = ?
+        ORDER BY mc.createdAt DESC
+      `).all(matchId) as any[];
+      
+      res.json(comments.map(c => ({
+        id: c.id,
+        matchId: c.matchId,
+        content: c.content,
+        createdAt: c.createdAt,
+        user: {
+          id: c.userId,
+          name: c.name,
+          username: c.username,
+          avatar: c.avatar
+        }
+      })));
+    } catch (e) {
+      handleError(e, res);
+    }
   });
 
   app.post(`${API_V1}/matches/:matchId/comments`, (req, res) => {
@@ -1426,62 +1581,101 @@ async function startServer() {
         }
       });
     } catch (e: any) {
-      res.status(500).json({ error: e.message });
+      handleError(e, res);
     }
   });
 
   app.delete(`${API_V1}/matches/comments/:id`, (req, res) => {
-    const { id } = req.params;
-    const { userId } = req.query;
-    
-    const comment = db.prepare('SELECT userId FROM match_comments WHERE id = ?').get(id) as any;
-    if (!comment) return res.status(404).json({ error: "Comment not found" });
-    if (comment.userId !== userId) return res.status(403).json({ error: "Unauthorized" });
-    
-    db.prepare('DELETE FROM match_comments WHERE id = ?').run(id);
-    res.json({ success: true });
+    try {
+      const { id } = req.params;
+      const { userId } = req.query;
+      
+      const comment = db.prepare('SELECT userId FROM match_comments WHERE id = ?').get(id) as any;
+      if (!comment) return res.status(404).json({ error: "Yorum bulunamadı." });
+      if (comment.userId !== userId) return res.status(403).json({ error: "Yetkisiz işlem." });
+      
+      db.prepare('DELETE FROM match_comments WHERE id = ?').run(id);
+      res.json({ success: true });
+    } catch (e) {
+      handleError(e, res);
+    }
+  });
+
+  // ========== TEAMS & CLUBS ==========
+  app.get(`${API_V1}/clubs`, (req, res) => {
+    try {
+      const clubs = db.prepare('SELECT * FROM clubs').all();
+      res.json(clubs);
+    } catch (e) {
+      handleError(e, res);
+    }
+  });
+
+  app.get(`${API_V1}/clubs/:id`, (req, res) => {
+    try {
+      const club = db.prepare('SELECT * FROM clubs WHERE id = ?').get(req.params.id);
+      if (!club) return res.status(404).json({ error: "Kulüp bulunamadı." });
+      res.json(club);
+    } catch (e) {
+      handleError(e, res);
+    }
   });
 
   // ========== TEAMMATES ==========
   app.get(`${API_V1}/teammates`, (req, res) => {
-    const { branch, role, level } = req.query;
-    
-    let query = 'SELECT * FROM users WHERE 1=1';
-    const params: any[] = [];
-    
-    if (branch && branch !== 'All') {
-      query += ' AND (branch = ? OR preferredSport = ?)';
-      params.push(branch, branch);
-    }
-    
-    if (role && role !== '') {
-      query += ' AND sportRole = ?';
-      params.push(role);
-    }
-    
-    if (level && level !== 'All') {
-      query += ' AND level = ?';
-      params.push(level);
-    }
-    
     try {
+      const { branch, role, level } = req.query;
+      
+      let query = 'SELECT * FROM users WHERE 1=1';
+      const params: any[] = [];
+      
+      if (branch && branch !== 'All') {
+        query += ' AND (branch = ? OR preferredSport = ?)';
+        params.push(branch, branch);
+      }
+      
+      if (role && role !== '') {
+        query += ' AND sportRole = ?';
+        params.push(role);
+      }
+      
+      if (level && level !== 'All') {
+        query += ' AND level = ?';
+        params.push(level);
+      }
+      
       const results = db.prepare(query).all(...params);
       res.json(results.map(u => adaptUser(u)));
     } catch (e: any) {
-      res.status(500).json({ error: e.message });
+      handleError(e, res);
     }
   });
 
   app.post(`${API_V1}/teammates/:receiverId/request`, (req, res) => {
-    const { senderId, type } = req.query;
-    const receiverId = req.params.receiverId;
-    
-    // Simulate sending a notification
-    const id = `n_${Date.now()}`;
-    db.prepare('INSERT INTO notifications (id, userId, type, message) VALUES (?, ?, ?, ?)')
-      .run(id, receiverId, 'teammate_request', `Sana bir ${type === 'INVITE' ? 'davet' : 'gruba ekleme isteği'} gönderildi.`);
+    try {
+      const { senderId, type } = req.query;
+      const receiverId = req.params.receiverId;
       
-    res.json({ success: true });
+      // Simulate sending a notification
+      const id = `n_${Date.now()}`;
+      db.prepare('INSERT INTO notifications (id, userId, type, message) VALUES (?, ?, ?, ?)')
+        .run(id, receiverId, 'teammate_request', `Sana bir ${type === 'INVITE' ? 'davet' : 'gruba ekleme isteği'} gönderildi.`);
+        
+      res.json({ success: true });
+    } catch (e) {
+      handleError(e, res);
+    }
+  });
+
+  app.post(`${API_V1}/tournaments/:tournamentId/register`, (req, res) => {
+    try {
+      const { tournamentId } = req.params;
+      const { userId } = req.body;
+      db.prepare('INSERT OR IGNORE INTO follow_tournaments (userId, tournamentId) VALUES (?, ?)').run(userId, tournamentId);
+      res.json({ success: true, message: "Turnuvaya başarıyla katıldınız." });
+    } catch (e) {
+      handleError(e, res);
+    }
   });
 
   // Vite middleware

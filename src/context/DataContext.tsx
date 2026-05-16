@@ -47,10 +47,8 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [posts, setPosts] = useState<Post[]>([]);
   const [users, setUsers] = useState<User[]>([]);
   const usersRef = React.useRef<User[]>([]);
-  
-  useEffect(() => {
-    usersRef.current = users;
-  }, [users]);
+  usersRef.current = users;
+
   const [clubs, setClubs] = useState<Club[]>([]);
   const [courts, setCourts] = useState<Court[]>([]);
   const [tournaments, setTournaments] = useState<Tournament[]>([]);

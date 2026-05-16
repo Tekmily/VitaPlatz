@@ -76,9 +76,9 @@ export const DataRepository = {
     try {
       const response = await axios.post(`${API_BASE}/posts`, postData);
       return ApiAdapter.adaptPost(response.data);
-    } catch (err) {
+    } catch (err: any) {
       console.error("Create Post Error:", err);
-      return null;
+      throw new Error(err.response?.data?.error || "Paylaşım yapılamadı.");
     }
   },
 
@@ -213,9 +213,9 @@ export const DataRepository = {
     try {
       const response = await axios.post(`${API_BASE}/bookings`, bookingData);
       return response.data;
-    } catch (err) {
+    } catch (err: any) {
       console.error("Booking Error:", err);
-      return null;
+      throw new Error(err.response?.data?.error || "Rezervasyon başarısız.");
     }
   },
 
@@ -248,6 +248,46 @@ export const DataRepository = {
     }
   },
 
+  getClubMessages: async (clubId: string) => {
+    try {
+      const response = await axios.get(`${API_BASE}/clubs/${clubId}/messages`);
+      return response.data;
+    } catch (err) {
+      console.error("Get Club Messages Error:", err);
+      return [];
+    }
+  },
+
+  sendClubMessage: async (clubId: string, userId: string, content: string) => {
+    try {
+      const response = await axios.post(`${API_BASE}/clubs/${clubId}/messages`, { userId, content });
+      return response.data;
+    } catch (err: any) {
+      console.error("Send Club Message Error:", err);
+      throw new Error(err.response?.data?.error || "Mesaj gönderilemedi.");
+    }
+  },
+
+  getTournamentMatches: async (tournamentId: string) => {
+    try {
+      const response = await axios.get(`${API_BASE}/tournaments/${tournamentId}/matches`);
+      return response.data;
+    } catch (err) {
+      console.error("Get Tournament Matches Error:", err);
+      return [];
+    }
+  },
+
+  addTournamentMatch: async (tournamentId: string, matchData: any) => {
+    try {
+      const response = await axios.post(`${API_BASE}/tournaments/${tournamentId}/matches`, matchData);
+      return response.data;
+    } catch (err) {
+      console.error("Add Tournament Match Error:", err);
+      return null;
+    }
+  },
+
   likePost: async (postId: string, userId: string) => {
     try {
       const response = await axios.post(`${API_BASE}/posts/${postId}/like`, { userId });
@@ -255,9 +295,9 @@ export const DataRepository = {
         return ApiAdapter.adaptPost(response.data);
       }
       return null;
-    } catch (err) {
+    } catch (err: any) {
       console.error("Like Error:", err);
-      return null;
+      throw new Error(err.response?.data?.error || "Beğeni işlemi başarısız.");
     }
   },
 
@@ -268,9 +308,9 @@ export const DataRepository = {
         return ApiAdapter.adaptPost(response.data);
       }
       return null;
-    } catch (err) {
+    } catch (err: any) {
       console.error("Save Error:", err);
-      return null;
+      throw new Error(err.response?.data?.error || "Kaydetme işlemi başarısız.");
     }
   },
 
@@ -281,9 +321,9 @@ export const DataRepository = {
         return ApiAdapter.adaptPost(response.data);
       }
       return null;
-    } catch (err) {
+    } catch (err: any) {
       console.error("Repost Error:", err);
-      return null;
+      throw new Error(err.response?.data?.error || "Yeniden paylaşım başarısız.");
     }
   },
 
@@ -294,9 +334,9 @@ export const DataRepository = {
         return ApiAdapter.adaptPost(response.data);
       }
       return null;
-    } catch (err) {
+    } catch (err: any) {
       console.error("Share Story Error:", err);
-      return null;
+      throw new Error(err.response?.data?.error || "Hikayeye ekleme başarısız.");
     }
   },
 
@@ -314,9 +354,9 @@ export const DataRepository = {
     try {
       const response = await axios.post(`${API_BASE}/matches/${matchId}/comments`, { userId, content });
       return response.data;
-    } catch (err) {
+    } catch (err: any) {
       console.error("Add Match Comment Error:", err);
-      return null;
+      throw new Error(err.response?.data?.error || "Yorum eklenemedi.");
     }
   },
 
@@ -324,9 +364,9 @@ export const DataRepository = {
     try {
       await axios.delete(`${API_BASE}/matches/comments/${commentId}?userId=${userId}`);
       return true;
-    } catch (err) {
+    } catch (err: any) {
       console.error("Delete Match Comment Error:", err);
-      return false;
+      throw new Error(err.response?.data?.error || "Yorum silinemedi.");
     }
   },
 

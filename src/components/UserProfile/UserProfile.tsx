@@ -111,6 +111,10 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
   const { blockedWords, isFilteringEnabled } = useModerationStore();
   const [user, setUser] = React.useState(initialUser);
   // ... inside UserProfile component
+  const suggestedMatches = React.useMemo(() => {
+    return getSuggestedMatches(currentUser as any, users as any, 10);
+  }, [currentUser, users]);
+
   const [activeTab, setActiveTab] = React.useState<'posts' | 'saved' | 'admin' | 'settings' | 'history' | 'ai-scout' | 'bookings' | 'mates' | 'notifications' | 'card' | 'health' | 'player-card' | 'followed-clubs' | 'reviews' | 'facilities' | 'team' | 'comments' | 'matchmaker' | 'scout-analysis' | 'ai-coach'>(initialTab as any);
 
   // Example of dynamic tab logic (simplified for implementation)
@@ -1321,7 +1325,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                        <span className="text-[8px] font-mono text-lime-primary">SYNETH-ACTIVE</span>
                     </div>
                     <div className="flex gap-4 overflow-x-auto no-scrollbar pb-2">
-                      {getSuggestedMatches(currentUser as any, users as any, 10).map(u => (
+                      {suggestedMatches.map(u => (
                         <div key={u.id} className="shrink-0 flex flex-col items-center gap-2 group cursor-pointer" onClick={() => showToast(`${u.name} ile eşleşme isteği gönderildi.`)}>
                           <div className="relative">
                             <div className="absolute -inset-1 bg-lime-primary/20 rounded-full blur opacity-0 group-hover:opacity-100 transition-opacity" />

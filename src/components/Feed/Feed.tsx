@@ -31,7 +31,6 @@ import { censorText } from '@/lib/moderation';
 import { useModerationStore } from '@/features/moderation/store/useModerationStore';
 import { useAuth, useData, useSocial, useSettings } from '@/context/AppContext';
 import { useUIStore } from '@/store/useUIStore';
-import { useFeedStore } from '@/features/feed/store/useFeedStore';
 
 import { FeedDistributor } from '@/core/content/pipeline';
 
@@ -45,8 +44,7 @@ import { FeedDistributor } from '@/core/content/pipeline';
  * - Gönderiler için `PostCard` bileşenini kullanarak dikey bir liste oluşturur.
  */
 export const Feed: React.FC = () => {
-  const { users, userMap } = useData();
-  const { posts, loading, fetchFeed } = useFeedStore();
+  const { users, userMap, posts, isAppLoading: loading, refreshFeed: fetchFeed } = useData();
   const { 
     setActiveTab, setActiveOverlay, setPendingStoryMedia, 
     setStartReelId, activePostId, openProfile, setActiveSheet
@@ -159,7 +157,7 @@ export const Feed: React.FC = () => {
       filteredPosts = sortedPosts.filter(p => currentUser?.following?.includes(p.authorId) || p.authorId === currentUser?.id);
     }
 
-    const purePosts: Post[] = filteredPosts.filter(p => !p.type || ['post', 'longVideo', 'image', 'video', 'photo', 'text'].includes(p.type));
+    const purePosts: Post[] = filteredPosts.filter(p => !p.type || ['post', 'longVideo', 'image', 'video', 'photo', 'text', 'poll', 'card'].includes(p.type));
     const pureReelsList = filteredPosts.filter(p => p.type === 'reel');
     
     // Inject Reels horizontal sections (10 reels at a time) into the main feed!

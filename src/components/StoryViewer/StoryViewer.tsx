@@ -21,7 +21,6 @@ import { X, ChevronLeft, ChevronRight, Heart, MessageCircle, Send, Gift, MoreVer
 import { Avatar, Button } from '../ui/UI';
 import { useAppContext } from '@/context/AppContext';
 import { cn, formatNumber } from '@/lib/utils';
-import { useFeedStore } from '@/features/feed/store/useFeedStore';
 
 interface StoryViewerProps {
   initialUser: any;
@@ -34,8 +33,7 @@ interface StoryViewerProps {
  * Hikaye görüntüleyici bileşeni.
  */
 export const StoryViewer: React.FC<StoryViewerProps> = ({ initialUser, allStoriesUsers, onClose }) => {
-  const { showToast, setActiveSheet, getImage } = useAppContext();
-  const { posts } = useFeedStore();
+  const { showToast, setActiveSheet, getImage, posts } = useAppContext();
   const [progress, setProgress] = useState(0);
   const [currentUserIndex, setCurrentUserIndex] = useState(allStoriesUsers.findIndex(u => u.id === initialUser.id));
   const [currentStoryIndex, setCurrentStoryIndex] = useState(0);
