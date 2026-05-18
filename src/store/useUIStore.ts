@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { OverlayType } from '@/types';
 
-type TabType = 'feed' | 'explore' | 'reels' | 'live' | 'sports-center' | 'matches' | 'courts' | 'clubs' | 'fan-hubs' | 'leaderboard' | 'payment' | 'tournaments' | 'pro-hub' | 'refunds' | 'transfer' | 'expenses' | 'ads' | 'reviews';
+type TabType = 'feed' | 'explore' | 'reels' | 'live' | 'sports-center' | 'ai-coach' | 'matches' | 'courts' | 'clubs' | 'fan-hubs' | 'leaderboard' | 'payment' | 'tournaments' | 'pro-hub' | 'teammates' | 'refunds' | 'transfer' | 'expenses' | 'ads' | 'reviews';
 
 interface UIState {
   // Navigation & Layout

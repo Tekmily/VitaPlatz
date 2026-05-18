@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Trophy, MapPin, Calendar, Users, Star, ArrowRight, Expand } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useAppContext } from '@/context/AppContext';
@@ -8,14 +8,19 @@ import MarkerClusterGroup from 'react-leaflet-cluster';
 import L from 'leaflet';
 import { CreateTournamentOverlay } from './CreateTournamentOverlay';
 import { TournamentCalendar } from './TournamentCalendar';
+import { TournamentDetailsModal } from './TournamentDetailsModal';
 
 import { useUIStore } from '@/store/useUIStore';
 
 export const Tournaments: React.FC = () => {
-  const { tournaments, accentColor, t, setActiveTournamentId, showToast } = useAppContext();
+  const { tournaments, accentColor, t, activeTournamentId, setActiveTournamentId } = useAppContext();
   const { openProfile } = useUIStore();
   const [isMapExpanded, setIsMapExpanded] = useState(false);
   const [showCreateOverlay, setShowCreateOverlay] = useState(false);
+
+  const selectedTournament = useMemo(() => 
+    tournaments.find(t => t.id === activeTournamentId) || null
+  , [tournaments, activeTournamentId]);
 
   // Custom map icon for tournaments
   const createTournamentIcon = (color: string) => L.divIcon({
@@ -232,7 +237,6 @@ export const Tournaments: React.FC = () => {
         </div>
       </div>
       
-      {/* Background Dimmer when map is expanded */}
       <AnimatePresence>
         {isMapExpanded && (
           <motion.div 
@@ -244,6 +248,12 @@ export const Tournaments: React.FC = () => {
           />
         )}
       </AnimatePresence>
+
+      <TournamentDetailsModal 
+        tournament={selectedTournament} 
+        accentColor={accentColor} 
+        onClose={() => setActiveTournamentId(null)} 
+      />
     </div>
   );
 };

@@ -6,6 +6,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'glass' | 'black' | 'warning';
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'icon';
   cut?: boolean;
+  loading?: boolean;
 }
 
 export const Button: React.FC<ButtonProps> = ({ 
@@ -13,6 +14,8 @@ export const Button: React.FC<ButtonProps> = ({
   variant = 'primary', 
   size = 'md', 
   cut = true,
+  loading = false,
+  children,
   ...props 
 }) => {
   const variants = {
@@ -35,17 +38,26 @@ export const Button: React.FC<ButtonProps> = ({
 
   return (
     <motion.button
-      whileTap={{ scale: 0.96 }}
-      whileHover={{ scale: 1.02, y: -1 }}
+      whileTap={loading ? {} : { scale: 0.96 }}
+      whileHover={loading ? {} : { scale: 1.02, y: -1 }}
+      disabled={loading || props.disabled}
       transition={{ type: "spring", stiffness: 400, damping: 10 }}
       className={cn(
-        'btn-base shadow-sm hover:shadow-md',
+        'btn-base shadow-sm hover:shadow-md flex items-center justify-center gap-2',
         cut ? 'cut-corner-sm' : 'rounded-default',
         variants[variant],
         sizes[size],
+        loading && 'opacity-70 cursor-not-allowed',
         className
       )}
       {...(props as any)}
-    />
+    >
+      {loading ? (
+        <>
+          <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+          <span className="opacity-70">Bekleyin...</span>
+        </>
+      ) : children}
+    </motion.button>
   );
 };

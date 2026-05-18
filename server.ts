@@ -183,7 +183,8 @@ db.exec(`
     occupancy INTEGER,
     sport TEXT,
     description TEXT,
-    maxPlayers INTEGER
+    maxPlayers INTEGER,
+    positions TEXT -- Store JSON object
   );
 
   CREATE TABLE IF NOT EXISTS matches (
@@ -208,7 +209,9 @@ db.exec(`
     name TEXT,
     sport TEXT,
     status TEXT,
-    image TEXT
+    image TEXT,
+    teams TEXT, -- JSON
+    matches TEXT -- JSON
   );
 
   CREATE TABLE IF NOT EXISTS post_comments (
@@ -348,7 +351,8 @@ db.exec(`
 const tables = {
   users: ['branch', 'level', 'rank', 'streak', 'isVerified', 'hasStory', 'isLive', 'sportRole', 'preferredSport', 'accountRole', 'extraDetails', 'trustScore', 'lookingForMates', 'mateGroups', 'healthData'],
   posts: ['type', 'visibility', 'views', 'story_shares', 'saves'],
-  matches: ['city', 'latitude', 'longitude']
+  matches: ['city', 'latitude', 'longitude'],
+  courts: ['positions', 'maxPlayers', 'isFullyBookedToday']
 };
 
 for (const [table, columns] of Object.entries(tables)) {
@@ -366,160 +370,164 @@ for (const [table, columns] of Object.entries(tables)) {
   }
 }
 
+import { USERS, POSTS, CLUBS, COURTS, MATCHS, TOURNAMENTS } from "./src/constants/appData";
+
 // Pre-populate if empty
-const stmt = db.prepare('SELECT count(*) as count FROM users');
-const userCount = stmt ? (stmt.get() as { count: number }) : { count: 0 };
-  if (userCount.count === 0) {
-  // Import mock data to seed
-  import("./src/constants/appData").then(({ USERS, POSTS, CLUBS, COURTS, MATCHS, TOURNAMENTS }) => {
-    const insertUser = db.prepare(`
-      INSERT INTO users (id, name, username, email, phoneNumber, password, avatar, role, membershipTier, VtCoinBalance, xp, branch, level, rank, streak, isVerified, hasStory, isLive, sportRole, extraDetails, trustScore, lookingForMates, mateGroups)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
-    
-    USERS.forEach((u: any) => {
-      try {
-        insertUser.run(
-          u.id, 
-          u.name, 
-          u.username, 
-          u.email, 
-          u.phoneNumber || '', 
-          u.password || 'password123', 
-          u.avatar, 
-          u.role, 
-          u.membershipTier, 
-          u.VtCoinBalance || 0, 
-          u.xp || 0,
-          u.branch || '',
-          u.level || '',
-          u.rank || '',
-          u.streak || 0,
-          u.isVerified ? 1 : 0,
-          u.hasStory ? 1 : 0,
-          u.isLive ? 1 : 0,
-          u.sportRole || '',
-          JSON.stringify(u.extraDetails || {}),
-          JSON.stringify(u.trustScore || {}),
-          JSON.stringify(u.lookingForMates || []),
-          JSON.stringify(u.mateGroups || [])
-        );
-      } catch (e) {
-        console.error("Error seeding user:", u.username, e);
-      }
-    });
-
-    const insertPost = db.prepare(`
-      INSERT INTO posts (id, authorId, content, media, mediaType, type, visibility, likes, comments, shares, views, timestamp)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
-
-    POSTS.forEach((p: any) => {
-      try {
-        insertPost.run(
-          p.id, 
-          p.authorId, 
-          p.content, 
-          p.media || '', 
-          p.mediaType || 'image', 
-          p.type || 'post',
-          p.visibility || 'public',
-          p.likes || 0, 
-          p.comments || 0, 
-          p.shares || 0, 
-          p.views || 0,
-          p.timestamp
-        );
-      } catch (e) {
-        console.error("Error seeding post:", p.id, e);
-      }
-    });
-
-    const insertClub = db.prepare(`
-      INSERT INTO clubs (id, name, branch, logo, members, wins, points, xp, bio, isVerified, chemistryScore)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
-
-    CLUBS.forEach((c: any) => {
-      try {
-        insertClub.run(c.id, c.name, c.branch, c.logo, c.members, c.wins, c.points, c.xp, c.bio, c.isVerified ? 1 : 0, c.chemistryScore);
-      } catch (e) {}
-    });
-
-    const insertCourt = db.prepare(`
-      INSERT INTO courts (id, name, location, lat, lng, price, currency, rating, image, occupancy, sport, description, maxPlayers)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
-
-    COURTS.forEach((c: any) => {
-      try {
-        insertCourt.run(c.id, c.name, c.location, c.lat, c.lng, c.price, c.currency, c.rating, c.image, c.occupancy, c.sport, c.description, c.maxPlayers);
-      } catch (e) {}
-    });
-
-    const insertMatch = db.prepare(`
-      INSERT INTO matches (id, sport, teamA_name, teamA_logo, teamA_score, teamB_name, teamB_logo, teamB_score, status, minute, timestamp, city, latitude, longitude)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
-
-    MATCHS.forEach((m: any) => {
-      try {
-        insertMatch.run(m.id, m.sport, m.teamA.name, m.teamA.logo, m.teamA.score, m.teamB.name, m.teamB.logo, m.teamB.score, m.status, m.minute, m.timestamp, m.city || '', m.latitude || 0, m.longitude || 0);
-      } catch (e) {}
-    });
-
-    const insertTournament = db.prepare(`
-      INSERT INTO tournaments (id, name, sport, status, image)
-      VALUES (?, ?, ?, ?, ?)
-    `);
-
-    TOURNAMENTS.forEach((t: any) => {
-      try {
-        insertTournament.run(t.id, t.name, t.sport, t.status, t.image);
-      } catch (e) {}
-    });
-
-    // SEED ADDITIONAL TEST DATA
-    db.prepare('INSERT OR IGNORE INTO users (id, name, username, email, password, role, membershipTier, VtCoinBalance, xp, branch, level, rank) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run(
-      'u0000000-0000-0000-0000-000000000002',
-      'Mehmet Kaya',
-      'mehmetkaya',
-      'mehmet.k@example.com',
-      'password123',
-      'Athlete',
-      'Premium',
-      2000,
-      8000,
-      'Basketball',
-      'Advanced',
-      'DIAMOND'
-    );
-
-    // SEED FOLLOW REQUEST
-    db.prepare('INSERT OR IGNORE INTO follow_requests (id, requesterId, targetId, status) VALUES (?, ?, ?, ?)').run(
-      'freq_seed_1',
-      '1', // Yusuf Tekmil
-      'u0000000-0000-0000-0000-000000000002',
-      'pending'
-    );
-
-    for(let i=0; i<10; i++) {
-        db.prepare('INSERT OR IGNORE INTO posts (id, authorId, content, mediaType) VALUES (?, ?, ?, ?)').run(`p_seed_${i}`, USERS[0].id, `Seed post ${i}`, 'image');
+// 1. Users
+const userCount = (db.prepare('SELECT count(*) as count FROM users').get() as { count: number }).count;
+if (userCount === 0) {
+  console.log('Seeding users...');
+  const insertUser = db.prepare(`
+    INSERT INTO users (id, name, username, email, phoneNumber, password, avatar, role, membershipTier, VtCoinBalance, xp, branch, level, rank, streak, isVerified, hasStory, isLive, sportRole, extraDetails, trustScore, lookingForMates, mateGroups)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  
+  USERS.forEach((u: any) => {
+    try {
+      insertUser.run(
+        u.id, u.name, u.username, u.email, u.phoneNumber || '', u.password || 'password123', u.avatar, 
+        u.role, u.membershipTier, u.VtCoinBalance || 0, u.xp || 0, u.branch || '', u.level || '', u.rank || '', u.streak || 0,
+        u.isVerified ? 1 : 0, u.hasStory ? 1 : 0, u.isLive ? 1 : 0, u.sportRole || '',
+        JSON.stringify(u.extraDetails || {}), JSON.stringify(u.trustScore || {}),
+        JSON.stringify(u.lookingForMates || []), JSON.stringify(u.mateGroups || [])
+      );
+    } catch (e) {
+      console.error("Error seeding user:", u.username, e);
     }
-    for(let i=0; i<10; i++) {
-        db.prepare('INSERT OR IGNORE INTO post_comments (id, post_id, user_id, content) VALUES (?, ?, ?, ?)').run(`c_seed_${i}`, `p_seed_0`, USERS[0].id, `Seed comment ${i}`);
-    }
-    for(let i=0; i<10; i++) {
-        db.prepare('INSERT OR IGNORE INTO transactions (id, user_id, amount, description, type) VALUES (?, ?, ?, ?, ?)').run(`tx_seed_${i}`, USERS[0].id, -10 * i, `Test transaction`, 'purchase');
-    }
-    for(let i=0; i<5; i++) {
-        db.prepare('INSERT OR IGNORE INTO trainers (id, user_id, experience_years, hourly_rate, specialties) VALUES (?, ?, ?, ?, ?)').run(`tr_seed_${i}`, USERS[0].id, 5, 50, '["Tennis"]');
-    }
-    for(let i=0; i<5; i++) {
-        db.prepare('INSERT OR IGNORE INTO lessons (id, trainer_id, student_id, court_id, start_time, end_time, price, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(`l_seed_${i}`, `tr_seed_0`, USERS[0].id, 'c1', '2026-05-09 10:00:00', '2026-05-09 11:00:00', 50, 'PENDING');
-    }
-
   });
+}
+
+// 2. Posts
+const postCount = (db.prepare('SELECT count(*) as count FROM posts').get() as { count: number }).count;
+if (postCount === 0) {
+  console.log('Seeding posts...');
+  const insertPost = db.prepare(`
+    INSERT INTO posts (id, authorId, content, media, mediaType, type, visibility, likes, comments, shares, views, timestamp)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+
+  POSTS.forEach((p: any) => {
+    try {
+      insertPost.run(p.id, p.authorId, p.content, p.media || '', p.mediaType || 'image', p.type || 'post', p.visibility || 'public', p.likes || 0, p.comments || 0, p.shares || 0, p.views || 0, p.timestamp);
+    } catch (e) {
+      console.error("Error seeding post:", p.id, e);
+    }
+  });
+}
+
+// 3. Clubs
+const clubCount = (db.prepare('SELECT count(*) as count FROM clubs').get() as { count: number }).count;
+if (clubCount === 0) {
+  console.log('Seeding clubs...');
+  const insertClub = db.prepare(`
+    INSERT INTO clubs (id, name, branch, logo, members, wins, points, xp, bio, isVerified, chemistryScore)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+
+  CLUBS.forEach((c: any) => {
+    try {
+      insertClub.run(c.id, c.name, c.branch, c.logo, c.members, c.wins, c.points, c.xp, c.bio, c.isVerified ? 1 : 0, c.chemistryScore);
+    } catch (e) {}
+  });
+}
+
+// 4. Courts
+const courtCount = (db.prepare('SELECT count(*) as count FROM courts').get() as { count: number }).count;
+if (courtCount === 0) {
+  console.log('Seeding courts...');
+  const insertCourt = db.prepare(`
+    INSERT INTO courts (id, name, location, lat, lng, price, currency, rating, image, occupancy, sport, description, maxPlayers, positions)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+
+  COURTS.forEach((c: any) => {
+    try {
+      insertCourt.run(c.id, c.name, c.location, c.lat, c.lng, c.price, c.currency, c.rating, c.image, c.occupancy, c.sport, c.description, c.maxPlayers, JSON.stringify(c.positions || {}));
+    } catch (e) {
+      console.error("Error seeding court:", c.name, e);
+    }
+  });
+}
+
+// 5. Matches
+const matchCount = (db.prepare('SELECT count(*) as count FROM matches').get() as { count: number }).count;
+if (matchCount === 0) {
+  console.log('Seeding matches...');
+  const insertMatch = db.prepare(`
+    INSERT INTO matches (id, sport, teamA_name, teamA_logo, teamA_score, teamB_name, teamB_logo, teamB_score, status, minute, timestamp, city, latitude, longitude)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+
+  MATCHS.forEach((m: any) => {
+    try {
+      insertMatch.run(m.id, m.sport, m.teamA.name, m.teamA.logo, m.teamA.score, m.teamB.name, m.teamB.logo, m.teamB.score, m.status, m.minute, m.timestamp, m.city || '', m.latitude || 0, m.longitude || 0);
+    } catch (e) {}
+  });
+}
+
+// 6. Tournaments
+const tournamentCount = (db.prepare('SELECT count(*) as count FROM tournaments').get() as { count: number }).count;
+if (tournamentCount === 0) {
+  console.log('Seeding tournaments...');
+  const insertTournament = db.prepare(`
+    INSERT INTO tournaments (id, name, sport, status, image, teams, matches)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
+  `);
+
+  TOURNAMENTS.forEach((t: any) => {
+    try {
+      insertTournament.run(
+        t.id, 
+        t.name, 
+        t.sport, 
+        t.status, 
+        t.image, 
+        JSON.stringify(t.teams || []), 
+        JSON.stringify(t.matches || [])
+      );
+    } catch (e) {}
+  });
+}
+
+
+// SEED ADDITIONAL TEST DATA
+db.prepare('INSERT OR IGNORE INTO users (id, name, username, email, password, role, membershipTier, VtCoinBalance, xp, branch, level, rank) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run(
+  'u0000000-0000-0000-0000-000000000002',
+  'Mehmet Kaya',
+  'mehmetkaya',
+  'mehmet.k@example.com',
+  'password123',
+  'Athlete',
+  'Premium',
+  2000,
+  8000,
+  'Basketball',
+  'Advanced',
+  'DIAMOND'
+);
+
+// SEED FOLLOW REQUEST
+db.prepare('INSERT OR IGNORE INTO follow_requests (id, requesterId, targetId, status) VALUES (?, ?, ?, ?)').run(
+  'freq_seed_1',
+  '1', // Yusuf Tekmil
+  'u0000000-0000-0000-0000-000000000002',
+  'pending'
+);
+
+for(let i=0; i<10; i++) {
+    db.prepare('INSERT OR IGNORE INTO posts (id, authorId, content, mediaType) VALUES (?, ?, ?, ?)').run(`p_seed_${i}`, USERS[0].id, `Seed post ${i}`, 'image');
+}
+for(let i=0; i<10; i++) {
+    db.prepare('INSERT OR IGNORE INTO post_comments (id, post_id, user_id, content) VALUES (?, ?, ?, ?)').run(`c_seed_${i}`, `p_seed_0`, USERS[0].id, `Seed comment ${i}`);
+}
+for(let i=0; i<10; i++) {
+    db.prepare('INSERT OR IGNORE INTO transactions (id, user_id, amount, description, type) VALUES (?, ?, ?, ?, ?)').run(`tx_seed_${i}`, USERS[0].id, -10 * i, `Test transaction`, 'purchase');
+}
+for(let i=0; i<5; i++) {
+    db.prepare('INSERT OR IGNORE INTO trainers (id, user_id, experience_years, hourly_rate, specialties) VALUES (?, ?, ?, ?, ?)').run(`tr_seed_${i}`, USERS[0].id, 5, 50, '["Tennis"]');
+}
+for(let i=0; i<5; i++) {
+    db.prepare('INSERT OR IGNORE INTO lessons (id, trainer_id, student_id, court_id, start_time, end_time, price, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(`l_seed_${i}`, `tr_seed_0`, USERS[0].id, 'c1', '2026-05-09 10:00:00', '2026-05-09 11:00:00', 50, 'PENDING');
 }
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || 'sk_test_mock', {
@@ -551,7 +559,65 @@ async function startServer() {
     socket.on("join", (userId) => {
       socket.join(userId);
     });
+
+    socket.on("subscribe_match", (matchId) => {
+      socket.join(`match_${matchId}`);
+    });
+
+    socket.on("unsubscribe_match", (matchId) => {
+      socket.leave(`match_${matchId}`);
+    });
   });
+
+  // ========== LIVE SCORE SIMULATION ==========
+  setInterval(() => {
+    try {
+      const liveMatches = db.prepare("SELECT * FROM matches WHERE status = 'live'").all() as any[];
+      liveMatches.forEach(match => {
+        let updated = false;
+        let { teamA_score, teamB_score, minute } = match;
+
+        // Increase minute
+        if (minute < 90) {
+          minute += 1;
+          updated = true;
+        } else if (minute >= 90 && Math.random() > 0.8) {
+           // Randomly finish match
+           db.prepare("UPDATE matches SET status = 'finished' WHERE id = ?").run(match.id);
+           io.emit("match_status_update", { matchId: match.id, status: 'finished' });
+           return;
+        }
+
+        // Randomly score goal (very low probability per minute simulation)
+        if (Math.random() > 0.95) {
+          if (Math.random() > 0.5) {
+            teamA_score += 1;
+          } else {
+            teamB_score += 1;
+          }
+          updated = true;
+        }
+
+        if (updated) {
+          db.prepare("UPDATE matches SET teamA_score = ?, teamB_score = ?, minute = ? WHERE id = ?")
+            .run(teamA_score, teamB_score, minute, match.id);
+          
+          const updateData = {
+            matchId: match.id,
+            teamA_score,
+            teamB_score,
+            minute,
+            status: match.status
+          };
+
+          io.to(`match_${match.id}`).emit("score_update", updateData);
+          io.emit("global_score_update", updateData); // For Feed update
+        }
+      });
+    } catch (e) {
+      console.error("Live Score Simulation Error:", e);
+    }
+  }, 10000); // Every 10 seconds for demo purposes
 
   app.use(cors());
   app.use('/api/v1/payments/webhook', express.raw({ type: 'application/json' }));
@@ -579,20 +645,30 @@ async function startServer() {
 
       // Gönderileri getir (Takip edilen kişiler, kulüpler veya favori takımlar tarafından paylaşılanlar)
       const allAuthorIds = [...userIds, ...clubIds, ...fanTeamIds];
-      const placeholders = allAuthorIds.map(() => '?').join(',');
       
-      if (allAuthorIds.length === 0) {
-        return res.json({ content: [], totalElements: 0, totalPages: 0, size: 50, number: 0 });
+      let posts: any[] = [];
+      
+      if (allAuthorIds.length === 0 || (allAuthorIds.length === 1 && allAuthorIds[0] === userId)) {
+        // FALLBACK: Kullanıcı kimseyi takip etmiyorsa veya sadece kendini takip ediyorsa boş ekran göstermemek için
+        // Platformun en güncel ve popüler (mock-user-0, t1, t2 veya en son atılan 10) gönderileriniöneri olarak gösteririz.
+        // Bu "Takip Ediliyor" sekmesini yeni kullanıcılar için canlandırır.
+        const query = `
+          SELECT * FROM posts 
+          WHERE authorId != ?
+          ORDER BY timestamp DESC 
+          LIMIT 20
+        `;
+        posts = db.prepare(query).all(userId) as any[];
+      } else {
+        const placeholders = allAuthorIds.map(() => '?').join(',');
+        const query = `
+          SELECT * FROM posts 
+          WHERE authorId IN (${placeholders})
+          ORDER BY timestamp DESC 
+          LIMIT 50
+        `;
+        posts = db.prepare(query).all(...allAuthorIds) as any[];
       }
-
-      const query = `
-        SELECT * FROM posts 
-        WHERE authorId IN (${placeholders})
-        ORDER BY timestamp DESC 
-        LIMIT 50
-      `;
-
-      const posts = db.prepare(query).all(...allAuthorIds) as any[];
       posts.forEach(p => attachPostMetrics(p));
 
       res.json({
@@ -1450,6 +1526,9 @@ async function startServer() {
   app.get(`${API_V1}/courts`, (req, res) => {
     try {
       const courts = db.prepare('SELECT * FROM courts').all();
+      if (courts.length === 0) {
+        return res.json(COURTS);
+      }
       res.json(courts);
     } catch (e) {
       handleError(e, res);
@@ -1571,8 +1650,41 @@ async function startServer() {
 
   app.get(`${API_V1}/tournaments`, (req, res) => {
     try {
-      const tournaments = db.prepare('SELECT * FROM tournaments').all();
+      const tournaments = db.prepare('SELECT * FROM tournaments').all() as any[];
+      tournaments.forEach(t => {
+        t.teams = JSON.parse(t.teams || '[]');
+        t.matches = JSON.parse(t.matches || '[]');
+      });
       res.json(tournaments);
+    } catch (e) {
+      handleError(e, res);
+    }
+  });
+
+  app.get(`${API_V1}/tournaments/:id`, (req, res) => {
+    try {
+      const tournament = db.prepare('SELECT * FROM tournaments WHERE id = ?').get(req.params.id) as any;
+      if (!tournament) return res.status(404).json({ error: 'Tournament not found' });
+      
+      tournament.teams = JSON.parse(tournament.teams || '[]');
+      tournament.matches = JSON.parse(tournament.matches || '[]');
+      
+      res.json(tournament);
+    } catch (e) {
+      handleError(e, res);
+    }
+  });
+
+  app.put(`${API_V1}/tournaments/:id`, express.json(), (req, res) => {
+    try {
+      const { teams, matches, status } = req.body;
+      const stmt = db.prepare(`
+        UPDATE tournaments 
+        SET teams = ?, matches = ?, status = ?
+        WHERE id = ?
+      `);
+      stmt.run(JSON.stringify(teams), JSON.stringify(matches), status, req.params.id);
+      res.json({ success: true });
     } catch (e) {
       handleError(e, res);
     }
@@ -1749,56 +1861,5 @@ async function startServer() {
   });
 }
 
-  // SEED EXTENDED TEST DATA
-  const extendedPosts = [
-    { id: 'p-test-1', authorId: 'u0000000-0000-0000-0000-000000000002', content: 'Bugünkü antrenman harikaydı, formumuz yerinde! 💪', media: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=800&auto=format&fit=crop', type: 'post' },
-    { id: 'p-test-2', authorId: 'c-1', content: 'Akademi seçmelerimiz bu hafta sonu başlıyor. Geleceğin yıldızları buraya!', media: 'https://images.unsplash.com/photo-1526676037777-05a232554f77?q=80&w=800&auto=format&fit=crop', type: 'post' },
-    { id: 'r-test-1', authorId: 'u0000000-0000-0000-0000-000000000002', content: 'Maç sonu üçlük şov! 🏀🔥', media: 'https://assets.mixkit.co/videos/preview/mixkit-basketball-player-making-a-slam-dunk-2454-large.mp4', mediaType: 'video', type: 'reel' },
-    { id: 'p-test-3', authorId: 'c-3', content: 'Tenis akademimizde yeni dönem kayıtları başladı.', media: 'https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?q=80&w=800&auto=format&fit=crop', type: 'post' },
-    { id: 'r-test-2', authorId: 'c-2', content: 'Antrenman rutinimizden kısa bir kesit. Sert çalış, akıllı oyna!', media: 'https://assets.mixkit.co/videos/preview/mixkit-man-training-on-a-punching-bag-41364-large.mp4', mediaType: 'video', type: 'reel' }
-  ];
-
-  extendedPosts.forEach(p => {
-    try {
-      db.prepare('INSERT OR IGNORE INTO posts (id, authorId, content, media, mediaType, type, timestamp) VALUES (?, ?, ?, ?, ?, ?, ?)')
-        .run(p.id, p.authorId, p.content, p.media || '', p.mediaType || 'image', p.type || 'post', new Date().toISOString());
-    } catch (e) {}
-  });
-
-  // SEED COMMENTS
-  const testComments = [
-    { id: 'tc1', post_id: 'cp1', user_id: 'u0000000-0000-0000-0000-000000000002', content: 'Harika görünüyor! Sabırsızlıkla bekliyoruz.' },
-    { id: 'tc2', post_id: 'cp3', user_id: 'u0000000-0000-0000-0000-000000000001', content: 'Muhteşem bir galibiyet serisi 👏👏' },
-    { id: 'tc3', post_id: 'r-test-1', user_id: 'c-2', content: 'Teknik kusursuz!' }
-  ];
-
-  testComments.forEach(c => {
-    try {
-      db.prepare('INSERT OR IGNORE INTO post_comments (id, post_id, user_id, content) VALUES (?, ?, ?, ?)').run(c.id, c.post_id, c.user_id, c.content);
-    } catch (e) {}
-  });
-
-  // SEED CLUB POSTS
-  const clubPosts = [
-    { id: 'cp1', authorId: 'c-1', content: 'Kulübümüzün yeni antrenman tesisleri kullanıma açıldı! 🏟️', media: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?q=80&w=800&auto=format&fit=crop', type: 'post' },
-    { id: 'cp2', authorId: 'c-1', content: 'Cumartesi günü yapılacak turnuvaya tüm üyelerimizi bekliyoruz. 🏆', type: 'post' },
-    { id: 'cp3', authorId: 'c-2', content: 'Basketbol takımımız namağlup serisine devam ediyor! 🏀🔥', media: 'https://images.unsplash.com/photo-1504450758481-7338eba7524a?q=80&w=800&auto=format&fit=crop', type: 'post' },
-    { id: 'cp4', authorId: 'c-3', content: 'Tenis kortlarımız için online rezervasyon sistemi aktif. 🎾', type: 'post' }
-  ];
-
-  clubPosts.forEach(p => {
-    try {
-      db.prepare('INSERT OR IGNORE INTO posts (id, authorId, content, media, type) VALUES (?, ?, ?, ?, ?)').run(p.id, p.authorId, p.content, p.media || '', p.type);
-    } catch (e) {}
-  });
-
-  // MAKE USER FOLLOW A CLUB AND TEAM BY DEFAULT FOR TEST
-  try {
-    const demoUser = 'u0000000-0000-0000-0000-000000000001';
-    db.prepare('INSERT OR IGNORE INTO follow_clubs (userId, clubId) VALUES (?, ?)').run(demoUser, 'c-1');
-    db.prepare('INSERT OR IGNORE INTO follow_clubs (userId, clubId) VALUES (?, ?)').run(demoUser, 'c-3');
-    db.prepare('INSERT OR IGNORE INTO user_fan_teams (userId, teamId) VALUES (?, ?)').run(demoUser, 'c-2'); 
-    db.prepare('INSERT OR IGNORE INTO follows (followerId, followingId) VALUES (?, ?)').run(demoUser, 'u0000000-0000-0000-0000-000000000002');
-  } catch (e) {}
-
 startServer();
+

@@ -22,6 +22,9 @@ export interface Court {
       available: boolean;
       priceModifier?: number;
       userId?: string;
+      id?: string;
+      name?: string;
+      role?: string;
     };
   };
 }

@@ -7,6 +7,7 @@ interface MatchState {
   loading: boolean;
   error: string | null;
   fetchMatches: () => Promise<void>;
+  updateMatch: (matchId: string, updates: Partial<Match>) => void;
 }
 
 export const useMatchStore = create<MatchState>((set) => ({
@@ -21,5 +22,14 @@ export const useMatchStore = create<MatchState>((set) => ({
     } catch (err: any) {
       set({ error: err.message, loading: false });
     }
+  },
+  updateMatch: (matchId, updates) => {
+    set((state) => ({
+      matches: state.matches.map((m) => 
+        m.id === matchId 
+          ? { ...m, ...updates, teamA: { ...m.teamA, ...(updates.teamA || {}) }, teamB: { ...m.teamB, ...(updates.teamB || {}) } } 
+          : m
+      )
+    }));
   }
 }));

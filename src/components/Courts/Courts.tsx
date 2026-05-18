@@ -17,7 +17,7 @@
  */
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
-import { MapPin, Star, Calendar, Clock, ChevronRight, Map as MapIcon, List, Navigation, Globe, ExternalLink, ChevronDown, ChevronUp, UserPlus, Users, Handshake, Zap, AlertCircle } from 'lucide-react';
+import { MapPin, Star, Calendar, Clock, ChevronRight, Map as MapIcon, List, Navigation, Globe, ExternalLink, ChevronDown, ChevronUp, UserPlus, Users, Handshake, Zap, AlertCircle, Filter, X } from 'lucide-react';
 import { Court, SportBranch } from '@/types';
 import { SPORTS_DATA, SPORT_MAPPING } from '@/constants';
 import { Button, Avatar, ContentLoader } from '../ui/UI';
@@ -171,13 +171,18 @@ export const Courts: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'list' | 'map' | 'players' | 'ar'>('list');
   const [searchQuery, setSearchQuery] = useState('');
   const [prioritizedCourts, setPrioritizedCourts] = useState<Court[]>([]);
+  const [showFilters, setShowFilters] = useState(false);
+  const [maxPrice, setMaxPrice] = useState<number>(5000);
+  const [onlyAvailableToday, setOnlyAvailableToday] = useState(false);
 
+  // Update filtered courts with prioritization
   useEffect(() => {
-    const timer = setTimeout(async () => {
+    const filterAndPrioritize = async () => {
         const uniqueCourts = Array.from(new Map(courts.map(c => [c.id, c])).values());
         const courtsToPrioritize = uniqueCourts.filter(c => {
             const normalizedSport = SPORT_MAPPING[c.sport] || c.sport;
             const sportMatch = selectedSport === 'All' || normalizedSport === selectedSport;
+            
             let lookingMatch = true;
             if (lookingForPlayers) {
                 const positions = Object.values(c.positions || {}) as any[];
@@ -185,62 +190,66 @@ export const Courts: React.FC = () => {
                 const hasTaken = positions.some(p => !p.available);
                 lookingMatch = hasAvailable && hasTaken;
             }
-            return sportMatch && lookingMatch;
+
+            const searchKey = searchQuery.toLowerCase();
+            const searchMatch = !searchQuery || 
+                c.name.toLowerCase().includes(searchKey) || 
+                c.location.toLowerCase().includes(searchKey) ||
+                normalizedSport.toLowerCase().includes(searchKey);
+
+            const priceMatch = c.price <= maxPrice;
+            const availabilityMatch = onlyAvailableToday ? !c.isFullyBookedToday : true;
+            
+            return sportMatch && lookingMatch && searchMatch && priceMatch && availabilityMatch;
         });
+
+        // If we have data but no prioritization yet, set immediately as fallback 
+        if (prioritizedCourts.length === 0 && courtsToPrioritize.length > 0) {
+            setPrioritizedCourts(courtsToPrioritize);
+        }
+
         const prioritized = await prioritizeCourts(courtsToPrioritize, currentUser, userLocation);
-        const uniquePrioritized = Array.from(new Map(prioritized.map(c => [c.id, c])).values());
-        setPrioritizedCourts(uniquePrioritized);
-    }, 500); // 500ms debounce
-    
+        setPrioritizedCourts(prioritized);
+    };
+
+    const timer = setTimeout(filterAndPrioritize, 300);
     return () => clearTimeout(timer);
-  }, [courts, selectedSport, lookingForPlayers, userLocation, currentUser?.id, currentUser?.sportRole]);
+  }, [courts, selectedSport, lookingForPlayers, searchQuery, userLocation, currentUser?.id, currentUser?.sportRole, maxPrice, onlyAvailableToday]);
 
-  const filteredCourts = prioritizedCourts.filter(c => {
-    let searchMatch = true;
-    if (searchQuery.trim() !== '') {
-      const q = searchQuery.toLowerCase();
-      const normalizedSport = SPORT_MAPPING[c.sport] || c.sport;
-      searchMatch = c.name.toLowerCase().includes(q) || 
-                    c.location.toLowerCase().includes(q) || 
-                    normalizedSport.toLowerCase().includes(q);
-    }
-    return searchMatch;
-  });
-
-  const displayCourts = filteredCourts.length > 0 ? filteredCourts : [
+  const displayCourts = prioritizedCourts.length > 0 ? prioritizedCourts : (courts.length > 0 ? courts : [
     {
       id: 'ex-1',
-      name: 'Örnek Halı Saha (Test)',
-      location: 'Bakırköy, İstanbul',
-      lat: 41.0082,
-      lng: 28.9784,
-      price: 300,
-      currency: 'TRY',
+      name: 'Atatürk Olimpiyat Stadı',
+      location: 'İkitelli, İstanbul',
+      lat: 41.0744,
+      lng: 28.7656,
+      price: 450,
+      currency: '₺',
       rating: 4.8,
-      image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?q=80&w=600&auto=format&fit=crop',
-      occupancy: 2,
-      sport: 'Football',
-      description: 'Harika bir halı saha.',
+      image: 'https://images.unsplash.com/photo-1544698310-74ea0d1f8ed7?q=80&w=800&auto=format&fit=crop',
+      occupancy: 65,
+      sport: 'Football' as any,
+      description: 'Profesyonel zemin.',
       maxPlayers: 14,
       positions: {}
     },
     {
       id: 'ex-2',
-      name: 'Örnek Basketbol Sahası (Test)',
+      name: 'Moda Sahil Basketbol',
       location: 'Kadıköy, İstanbul',
-      lat: 41.0082,
-      lng: 28.9784,
-      price: 200,
-      currency: 'TRY',
+      lat: 40.9847,
+      lng: 29.0259,
+      price: 150,
+      currency: '₺',
       rating: 4.5,
-      image: 'https://images.unsplash.com/photo-1504450758481-7338eba7524a?q=80&w=600&auto=format&fit=crop',
-      occupancy: 5,
-      sport: 'Basketball',
-      description: 'Profesyonel parke saha.',
+      image: 'https://images.unsplash.com/photo-1544919396-d1306bc399ac?q=80&w=800&auto=format&fit=crop',
+      occupancy: 40,
+      sport: 'Basketball' as any,
+      description: 'Yeni yenilenen saha.',
       maxPlayers: 10,
       positions: {}
     }
-  ] as Court[];
+  ]) as Court[];
 
   const flashDeals = courts.slice(0, 3).map(c => ({
     ...c,
@@ -323,12 +332,80 @@ export const Courts: React.FC = () => {
 
         {/* Sport Filter & Search */}
         <div className="flex flex-col gap-4">
-          <Input 
-            value={searchQuery}
-            onChange={e => setSearchQuery(e.target.value)}
-            placeholder="Tesis adı, türü veya konuma göre ara..."
-            className="w-full sm:max-w-md h-10 italic"
-          />
+          <div className="flex items-center gap-2">
+            <Input 
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              placeholder="Tesis adı, türü veya konuma göre ara..."
+              className="w-full sm:max-w-md h-10 italic"
+            />
+            <Button 
+              variant={showFilters ? 'primary' : 'secondary'} 
+              size="sm" 
+              className={cn("h-10 px-3 transition-colors duration-300")}
+              onClick={() => setShowFilters(!showFilters)}
+            >
+              <Filter size={18} />
+            </Button>
+          </div>
+
+          <AnimatePresence>
+            {showFilters && (
+              <motion.div 
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: 'auto', opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                className="overflow-hidden"
+              >
+                <div className="p-4 central-card border-t-2 mt-0 flex flex-col gap-4 bg-black/20" style={{ borderColor: `${accentColor}33` }}>
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-bold text-sm">Gelişmiş Fiyat ve Uygunluk</h3>
+                    <button onClick={() => { setMaxPrice(5000); setOnlyAvailableToday(false); }} className="text-[10px] uppercase font-black text-text-primary/50 hover:text-red-500">Temizle</button>
+                  </div>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="flex flex-col gap-2">
+                      <label className="text-xs font-bold text-text-primary/70">Maksimum Fiyat: <span style={{ color: accentColor }}>{formatCurrency(maxPrice)}</span></label>
+                      <input 
+                        type="range" 
+                        min="100" 
+                        max="5000" 
+                        step="100" 
+                        value={maxPrice} 
+                        onChange={(e) => setMaxPrice(Number(e.target.value))}
+                        className="w-full"
+                        style={{ accentColor: accentColor }}
+                      />
+                      <div className="flex justify-between text-[10px] text-text-primary/40">
+                        <span>{formatCurrency(100)}</span>
+                        <span>{formatCurrency(5000)}+</span>
+                      </div>
+                    </div>
+                    
+                    <div className="flex flex-col justify-center">
+                      <label className="flex items-center gap-3 cursor-pointer select-none">
+                        <div className="relative">
+                          <input 
+                            type="checkbox" 
+                            className="sr-only" 
+                            checked={onlyAvailableToday}
+                            onChange={(e) => setOnlyAvailableToday(e.target.checked)}
+                          />
+                          <div className={cn("block w-10 h-6 rounded-full transition-colors", onlyAvailableToday ? "bg-accent-primary" : "bg-text-primary/20")} style={{ backgroundColor: onlyAvailableToday ? accentColor : undefined }}></div>
+                          <div className={cn("dot absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-transform", onlyAvailableToday ? "translate-x-4" : "")}></div>
+                        </div>
+                        <div className="flex flex-col">
+                          <span className="text-sm font-bold">Bugün Müsait Olanlar</span>
+                          <span className="text-[10px] text-text-primary/60">Sadece rezervasyona açık (dolu olmayan) sahaları göster</span>
+                        </div>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
           <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2" data-swipe-ignore="true">
             {activeTab !== 'players' && (
               <>
@@ -374,8 +451,9 @@ export const Courts: React.FC = () => {
           ))}
         </div>
       </div>
+    </div>
 
-      <div className="flex-1 relative overflow-hidden">
+    <div className="flex-1 relative overflow-hidden">
         <AnimatePresence mode="wait">
           {activeTab === 'list' ? (
             <motion.div 
@@ -492,42 +570,58 @@ export const Courts: React.FC = () => {
               )}
 
               <div 
-                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 auto-rows-max"
-                style={{
-                  maskImage: 'linear-gradient(to bottom, transparent, black 20px, black calc(100% - 20px), transparent)',
-                  WebkitMaskImage: 'linear-gradient(to bottom, transparent, black 20px, black calc(100% - 20px), transparent)'
-                }}
+                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 auto-rows-max min-h-[400px]"
               >
-                {displayCourts.map(court => {
-                  const positions = Object.values(court.positions || {}) as any[];
-                  const hasAvailable = positions.some(p => p.available);
-                  const hasTaken = positions.some(p => !p.available);
-                  const hasMissingPlayers = hasAvailable && hasTaken;
+                {displayCourts.length > 0 ? (
+                  displayCourts.map(court => {
+                    const positions = Object.values(court.positions || {}) as any[];
+                    const hasAvailable = positions.some(p => p.available);
+                    const hasTaken = positions.some(p => !p.available);
+                    const hasMissingPlayers = hasAvailable && hasTaken;
 
-                  return (
-                    <motion.div
-                      key={`list-${court.id}`}
-                      initial={shouldReduceMotion ? { opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' } : { opacity: 0, scale: 0.8, y: 50, filter: 'blur(10px)' }}
-                      whileInView={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
-                      viewport={{ once: false, margin: "-10% 0px -10% 0px" }}
-                      transition={{ duration: shouldReduceMotion ? 0 : 0.5, type: "spring", bounce: 0.2 }}
+                    return (
+                      <motion.div
+                        key={`list-${court.id}`}
+                        initial={shouldReduceMotion ? { opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' } : { opacity: 0, scale: 0.8, y: 50, filter: 'blur(10px)' }}
+                        whileInView={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
+                        viewport={{ once: false, margin: "-10% 0px -10% 0px" }}
+                        transition={{ duration: shouldReduceMotion ? 0 : 0.5, type: "spring", bounce: 0.2 }}
+                      >
+                        <CourtCard 
+                          court={court} 
+                          accentColor={accentColor}
+                          hasMissingPlayers={hasMissingPlayers}
+                          onBook={() => {
+                            setActiveCourtId(court.id);
+                            setCourtModalMode('booking');
+                          }} 
+                          onDetail={() => {
+                            setActiveCourtId(court.id);
+                            setCourtModalMode('details');
+                          }}
+                        />
+                      </motion.div>
+                    );
+                  })
+                ) : (
+                  <div className="col-span-full flex flex-col items-center justify-center p-12 text-zinc-500 border-2 border-dashed border-zinc-800 rounded-3xl">
+                    <MapPin size={48} className="mb-4 opacity-20" />
+                    <p className="text-lg font-medium text-white">Kriterlere uygun saha bulunamadı.</p>
+                    <p className="text-sm opacity-60">Lütfen filtreleri sıfırlayıp tekrar deneyin.</p>
+                    <Button 
+                      variant="ghost" 
+                      className="mt-4"
+                      onClick={() => {
+                        setSelectedSport('All');
+                        setSearchQuery('');
+                        setMaxPrice(5000);
+                        setOnlyAvailableToday(false);
+                      }}
                     >
-                      <CourtCard 
-                        court={court} 
-                        accentColor={accentColor}
-                        hasMissingPlayers={hasMissingPlayers}
-                        onBook={() => {
-                          setActiveCourtId(court.id);
-                          setCourtModalMode('booking');
-                        }} 
-                        onDetail={() => {
-                          setActiveCourtId(court.id);
-                          setCourtModalMode('details');
-                        }}
-                      />
-                    </motion.div>
-                  );
-                })}
+                      Filtreleri Sıfırla
+                    </Button>
+                  </div>
+                )}
               </div>
             </motion.div>
           ) : activeTab === 'map' ? (
@@ -575,7 +669,7 @@ export const Courts: React.FC = () => {
               </div>
 
               {/* Simulated AR Markers */}
-              {filteredCourts.slice(0, 3).map((court, index) => (
+              {displayCourts.slice(0, 3).map((court, index) => (
                 <motion.div
                   key={`ar-marker-${court.id}`}
                   className="absolute cursor-pointer pointer-events-auto"
@@ -635,6 +729,5 @@ export const Courts: React.FC = () => {
         </AnimatePresence>
       </div>
     </div>
-  </div>
   );
 };

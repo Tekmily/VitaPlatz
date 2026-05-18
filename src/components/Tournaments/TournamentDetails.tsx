@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { X, Calendar, MapPin, Trophy, Users, Info, ChevronRight, Share2, Star, UserPlus, UserCheck } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { TournamentMatches } from './TournamentMatches';
+import { TournamentBracket } from './TournamentBracket';
 import { Badge, Button, Avatar } from '../ui/UI';
 
 export const TournamentDetails: React.FC = () => {
@@ -116,6 +117,18 @@ export const TournamentDetails: React.FC = () => {
                       {tournament.name}, {tournament.location} bölgesindeki en yetenekli {tournament.sport} oyuncularını bir araya getiriyor. 
                       {tournament.organizer} tarafından düzenlenen bu prestijli etkinlikte, kazanan takım {tournament.reward} büyük ödülünün sahibi olacak.
                     </p>
+                  </div>
+
+                  <div className="space-y-4 pt-4 border-t border-text-primary/10">
+                    <h3 className="text-xl font-bold flex items-center gap-2 text-white italic uppercase tracking-tighter">
+                      <Trophy size={20} style={{ color: accentColor }} />
+                      Turnuva Ağacı (Bracket)
+                    </h3>
+                    <TournamentBracket 
+                      matches={tournament.matches || []} 
+                      teams={tournament.teams || []} 
+                      accentColor={accentColor} 
+                    />
                   </div>
 
                   <TournamentMatches tournamentId={tournament.id} />

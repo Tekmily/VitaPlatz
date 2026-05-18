@@ -5,6 +5,10 @@ import { SPORTS_DATA as INITIAL_SPORTS_DATA } from '@/constants';
 import { getVideo, getShortVideo, getImage, getTeamLogo, fetchImages } from '@/services/videoService';
 import { DataRepository } from '@/services/api/repository';
 import { useAuth } from './AuthContext';
+import { useSocket } from './SocketContext';
+import { useMatchStore } from '@/features/matches/store/useMatchStore';
+
+// ... (keep interface as is)
 
 // ... (keep interface DataContextType as is, but we might want to update it to use the repository functions)
 // Actually, let's keep it and implement the methods using mediaRepository.
@@ -55,6 +59,57 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [matches, setMatches] = useState<Match[]>([]);
   const [sportsData, setSportsData] = useState<any[]>(INITIAL_SPORTS_DATA);
   const [isAppLoading, setIsAppLoading] = useState(true);
+  
+  const socket = useSocket(authUser?.id);
+  const { updateMatch } = useMatchStore();
+
+  useEffect(() => {
+    if (!socket) return;
+
+    socket.on('global_score_update', (data: { matchId: string; teamA_score: number; teamB_score: number; minute: number; status: string }) => {
+      const updates = {
+        teamA: { score: data.teamA_score },
+        teamB: { score: data.teamB_score },
+        minute: data.minute,
+        status: data.status as any
+      };
+
+      // Update Local State
+      setMatches(prev => prev.map(m => {
+        if (m.id === data.matchId) {
+          return {
+            ...m,
+            teamA: { ...m.teamA, score: data.teamA_score },
+            teamB: { ...m.teamB, score: data.teamB_score },
+            minute: data.minute,
+            status: data.status as any
+          };
+        }
+        return m;
+      }));
+
+      // Update Store
+      updateMatch(data.matchId, updates as any);
+    });
+
+    socket.on('match_status_update', (data: { matchId: string; status: string }) => {
+        const updates = { status: data.status as any };
+        
+        setMatches(prev => prev.map(m => {
+          if (m.id === data.matchId) {
+            return { ...m, ...updates };
+          }
+          return m;
+        }));
+
+        updateMatch(data.matchId, updates);
+    });
+
+    return () => {
+      socket.off('global_score_update');
+      socket.off('match_status_update');
+    }
+  }, [socket]);
 
   // Optimized lookup maps for O(1) performance
   const userMap = React.useMemo(() => {
@@ -162,6 +217,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUsers(rawUsers);
       setClubs(rawClubs);
       setTournaments(rawTournaments as Tournament[]);
+      setCourts(rawCourts);
 
       // Background hydration for media items to stay responsive
       hydrateMedia(rawPosts, 'post', rawUsers).then(setPosts).catch(() => {});

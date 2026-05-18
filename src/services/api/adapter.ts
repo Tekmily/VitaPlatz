@@ -99,13 +99,22 @@ export const ApiAdapter = {
 
   adaptCourt: (raw: any): Court => {
     const normalized = ApiAdapter.toCamelCase(raw);
+    let positions = normalized.positions;
+    if (typeof positions === 'string') {
+      try {
+        positions = JSON.parse(positions);
+      } catch (e) {
+        positions = {};
+      }
+    }
     return {
       ...normalized,
       id: normalized.id,
       name: normalized.name,
       distance: normalized.distance || 0,
       price: normalized.price || 0,
-      rating: normalized.rating || 5.0
+      rating: normalized.rating || 5.0,
+      positions: positions || {}
     };
   },
 

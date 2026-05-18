@@ -83,13 +83,13 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
   React.useEffect(() => {
     if (!socket) return;
     
-    socket.emit('join', `match_${match.id}`);
+    socket.emit('subscribe_match', match.id);
     
     socket.on('score_update', (data: any) => {
       setLocalMatch(prev => ({
         ...prev,
-        teamA_score: data.teamA_score,
-        teamB_score: data.teamB_score,
+        teamA: { ...prev.teamA, score: data.teamA_score },
+        teamB: { ...prev.teamB, score: data.teamB_score },
         minute: data.minute,
         status: data.status
       }));
@@ -97,6 +97,7 @@ export const MatchDetails: React.FC<MatchDetailsProps> = ({ match, onClose }) =>
     
     return () => {
       socket.off('score_update');
+      socket.emit('unsubscribe_match', match.id);
     };
   }, [socket, match.id]);
 

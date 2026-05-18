@@ -30,6 +30,8 @@ export const SPORTS_DATA = [
   { id: 'Fitness', name: 'Fitness / Gym', emoji: '🏋️', image: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=800&q=80' },
   { id: 'IceHockey', name: 'Buz Hokeyi', emoji: '🏒', image: 'https://images.unsplash.com/photo-1580748141549-71748dbe0bdc?auto=format&fit=crop&w=800&q=80' },
   { id: 'Volleyball', name: 'Voleybol', emoji: '🏐', image: 'https://images.unsplash.com/photo-1592656094267-764a45160876?auto=format&fit=crop&w=800&q=80' },
+  { id: 'Badminton', name: 'Badminton', emoji: '🏸', image: 'https://images.unsplash.com/photo-1626225967045-2c76b2faf6cf?auto=format&fit=crop&w=800&q=80' },
+  { id: 'MMA', name: 'MMA / Combat', emoji: '🥊', image: 'https://images.unsplash.com/photo-1552072027-2bc38cd0065c?auto=format&fit=crop&w=800&q=80' },
 ];
 
 export const SPORT_MAPPING: Record<string, string> = {
@@ -43,9 +45,13 @@ export const SPORT_MAPPING: Record<string, string> = {
   'Tennis': 'Tennis',
   'Tenis': 'Tennis',
   'Padel': 'Tennis',
+  'Badminton': 'Badminton',
+  'MMA': 'MMA',
   'Boxing': 'Fitness',
   'Fitness': 'Fitness',
   'Gym': 'Fitness',
+  'Motorsport': 'Motorsport',
+  'Handball': 'Handball',
 };
 
 

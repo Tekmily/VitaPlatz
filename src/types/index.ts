@@ -6,3 +6,4 @@ export * from './match';
 export * from './court';
 export * from './club';
 export * from './settings';
+export * from './tournament';

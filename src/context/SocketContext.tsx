@@ -7,7 +7,14 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [socket, setSocket] = useState<Socket | null>(null);
 
   useEffect(() => {
-    const s = io(import.meta.env.VITE_API_URL || undefined);
+    const s = io(window.location.origin, {
+      transports: ['websocket', 'polling'],
+      reconnection: true
+    });
+
+    s.on('connect', () => console.log('Socket connected'));
+    s.on('connect_error', (err) => console.error('Socket connect error:', err));
+
     setSocket(s);
     return () => { s.close(); };
   }, []);
@@ -15,4 +22,14 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   return <SocketContext.Provider value={socket}>{children}</SocketContext.Provider>;
 };
 
-export const useSocket = () => useContext(SocketContext);
+export const useSocket = (userId?: string) => {
+  const socket = useContext(SocketContext);
+  
+  useEffect(() => {
+    if (socket && userId) {
+      socket.emit('join', userId);
+    }
+  }, [socket, userId]);
+
+  return socket;
+};

@@ -10,8 +10,6 @@ import { COURTS, USERS, POSTS, MATCHS, TOURNAMENTS, CHATS } from '@/constants/ap
 
 const API_BASE = '/api/v1';
 
-let courtsCache: any = null;
-
 export const DataRepository = {
   
   wallet: {
@@ -110,13 +108,10 @@ export const DataRepository = {
   },
 
   getCourts: async () => {
-    if (courtsCache) return courtsCache;
     try {
       const response = await axios.get(`${API_BASE}/courts`);
       const courts = response.data.map((c: any) => ApiAdapter.adaptCourt(c));
-      const result = courts.length > 0 ? courts : COURTS;
-      courtsCache = result;
-      return result;
+      return courts.length > 0 ? courts : COURTS;
     } catch (err) {
       console.error("Courts API Error:", err);
       return COURTS;
@@ -150,6 +145,16 @@ export const DataRepository = {
       return response.data;
     } catch (err) {
       return [];
+    }
+  },
+
+  updateTournament: async (id: string, data: any) => {
+    try {
+      const response = await axios.put(`${API_BASE}/tournaments/${id}`, data);
+      return response.data;
+    } catch (err) {
+      console.error("Update Tournament Error:", err);
+      throw err;
     }
   },
 

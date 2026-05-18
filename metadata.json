@@ -1,9 +1,12 @@
 {
   "name": "VitaPlatz - Elite Java Spring Boot Platform",
-  "description": "Elite sports social network and court booking platform. Backend: Java 26 + Spring Boot + PostgreSQL. Advanced interactive messaging, real-time scores, and reels.",
+  "description": "Elite sports social network and court booking platform. Advanced interactive messaging, real-time scores, and tournament brackets. Stack: Node.js, Express, SQLite, Socket.io.",
   "requestFramePermissions": [
     "camera",
     "microphone",
     "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
   ]
 }
