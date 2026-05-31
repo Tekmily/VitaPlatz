@@ -27,6 +27,7 @@ import {
   Share2, 
   Music, 
   UserPlus, 
+  UserCheck,
   Heart,
   MoreVertical,
   Zap,
@@ -213,9 +214,9 @@ export const Reels: React.FC = () => {
           {/* Right Sidebar */}
           <div className="absolute right-3 bottom-32 flex flex-col gap-5 pointer-events-auto z-[150]">
             {/* User Profile + Follow */}
-            <div className="flex flex-col items-center mb-2">
+            <div className="flex flex-col items-center mb-4">
               <div 
-                className="relative cursor-pointer ring-2 ring-white/50 rounded-full transition-transform active:scale-95 group"
+                className="relative cursor-pointer ring-2 ring-white/50 rounded-full transition-all duration-300 hover:ring-[#D4AF37] hover:scale-105 active:scale-95 group pb-2"
                 onClick={(e) => { e.stopPropagation(); openProfile(user.id); }}
               >
                 <Avatar 
@@ -224,72 +225,83 @@ export const Reels: React.FC = () => {
                   className="border border-black group-hover:border-lime-primary transition-colors" 
                   sportEmoji={user.branch ? (SPORT_ROLES[user.branch]?.[0]?.emoji || '🏅') : undefined}
                 />
-                {!isFollowed && (
-                  <button 
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setIsFollowed(true);
-                      showToast(`${user.username} takip edildi!`);
-                    }}
-                    className="absolute -bottom-2 left-1/2 -translate-x-1/2 min-w-[32px] h-8 bg-lime-primary rounded-full flex items-center justify-center text-black shadow-xl ring-4 ring-black hover:scale-105 transition-transform px-2"
-                  >
-                    {followsMe ? (
-                      <UserPlus size={20} strokeWidth={4} />
-                    ) : (
-                      <Plus size={20} strokeWidth={4} />
-                    )}
-                  </button>
-                )}
+                <button 
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setIsFollowed(!isFollowed);
+                    showToast(isFollowed ? `${user.username} takipten çıkarıldı.` : `${user.username} takip edildi! 🚀`);
+                  }}
+                  className={cn(
+                    "absolute -bottom-2.5 left-1/2 -translate-x-1/2 shadow-2xl hover:scale-115 active:scale-90 transition-all rounded-full flex items-center justify-center p-1.5 border border-black/50 z-[160]",
+                    isFollowed 
+                      ? "bg-black/90 text-emerald-400 border-emerald-400/30 w-7 h-7" 
+                      : "text-black w-7 h-7"
+                  )}
+                  style={!isFollowed ? { 
+                    backgroundColor: accentColor, 
+                    color: '#000000',
+                    borderColor: accentColor,
+                    boxShadow: `0 4px 12px ${accentColor}60`
+                  } : {}}
+                >
+                  {isFollowed ? (
+                    <UserCheck size={13} className="stroke-[3]" />
+                  ) : (
+                    <UserPlus size={13} className="stroke-[3]" />
+                  )}
+                </button>
               </div>
             </div>
 
             {/* Interactions */}
-            <div className="flex flex-col items-center gap-4">
+            <div className="flex flex-col items-center gap-4.5">
               {/* Like (Sporcu İkonu) */}
               <div className="flex flex-col items-center gap-1">
                 <button 
                   onClick={(e) => { e.stopPropagation(); likePost(reel.id); }}
                   className={cn(
-                    "media-action-btn",
-                    isLiked ? "text-rose-500 border-rose-500/50 shadow-[0_0_15px_rgba(244,63,94,0.3)] bg-rose-500/20" : "text-white hover:bg-white/20 hover:border-white/40"
+                    "w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 border active:scale-90 shadow-xl",
+                    isLiked 
+                      ? "bg-gradient-to-tr from-rose-600 to-pink-500 text-white border-rose-400/60 shadow-[0_0_20px_rgba(244,63,94,0.65)]" 
+                      : "bg-black/60 backdrop-blur-md text-white border-white/10 hover:border-rose-500/50 hover:text-rose-400 hover:shadow-[0_0_15px_rgba(244,63,94,0.3)]"
                   )}
                 >
-                  <Activity size={28} className={cn(isLiked && "animate-pulse")} />
+                  <Activity size={24} className={cn(isLiked && "scale-110 animate-bounce")} />
                 </button>
-                <span className="text-[10px] font-black text-white uppercase drop-shadow-md">{formatNumber(reel.likes)}</span>
+                <span className="text-[10px] font-black tracking-widest text-white/90 uppercase drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] mt-0.5">{formatNumber(reel.likes)}</span>
               </div>
               
               {/* Comments */}
               <div className="flex flex-col items-center gap-1">
                 <button 
                   onClick={(e) => { e.stopPropagation(); setActivePostId(reel.id); setActiveSheet('comments'); }}
-                  className="media-action-btn text-sky-400 hover:bg-sky-400/20 hover:border-sky-400/40"
+                  className="w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 bg-black/60 backdrop-blur-md text-white border border-white/10 hover:border-sky-400/50 hover:text-sky-400 hover:shadow-[0_0_15px_rgba(56,189,248,0.35)] active:scale-90 shadow-xl"
                 >
-                  <MessageCircle size={28} />
+                  <MessageCircle size={24} />
                 </button>
-                <span className="text-[10px] font-black text-white uppercase drop-shadow-md">{formatNumber(reel.comments)}</span>
+                <span className="text-[10px] font-black tracking-widest text-white/90 uppercase drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] mt-0.5">{formatNumber(reel.comments)}</span>
               </div>
 
               {/* Gift */}
               <div className="flex flex-col items-center gap-1">
                 <button 
                   onClick={(e) => { e.stopPropagation(); showToast(t('gift_feature_coming_soon') || 'Hediye gönderme özelliği yakında!'); }}
-                  className="media-action-btn text-amber-400 hover:bg-amber-400/20 hover:border-amber-400/40"
+                  className="w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 bg-black/60 backdrop-blur-md text-amber-400 border border-white/10 hover:border-amber-400/50 hover:bg-amber-400/10 hover:shadow-[0_0_15px_rgba(245,158,11,0.4)] active:scale-90 shadow-xl"
                 >
-                  <Gift size={28} />
+                  <Gift size={24} />
                 </button>
-                <span className="text-[10px] font-black text-white uppercase drop-shadow-md">{t('gift') || 'Hediye'}</span>
+                <span className="text-[10px] font-black tracking-widest text-white/90 uppercase drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] mt-0.5">{t('gift') || 'Hediye'}</span>
               </div>
 
               {/* Share */}
               <div className="flex flex-col items-center gap-1">
                 <button 
                   onClick={(e) => { e.stopPropagation(); setActivePostId(reel.id); setActiveSheet('share'); }}
-                  className="media-action-btn text-emerald-400 hover:bg-emerald-400/20 hover:border-emerald-400/40"
+                  className="w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 bg-black/60 backdrop-blur-md text-emerald-400 border border-white/10 hover:border-emerald-400/50 hover:bg-emerald-400/10 hover:shadow-[0_0_15px_rgba(52,211,153,0.35)] active:scale-90 shadow-xl"
                 >
-                  <Share2 size={28} />
+                  <Share2 size={24} />
                 </button>
-                <span className="text-[10px] font-black text-white uppercase drop-shadow-md">{t('share') || 'Paylaş'}</span>
+                <span className="text-[10px] font-black tracking-widest text-white/90 uppercase drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] mt-0.5">{t('share') || 'Paylaş'}</span>
               </div>
             </div>
           </div>

@@ -17,7 +17,7 @@
  */
 import React, { useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
-import { Dumbbell, MessageCircle, Bookmark, MoreHorizontal, PlusSquare, Gift, UserPlus, UserCheck, Eye, Activity, Brain, Flame, Target, Trophy, History, Repeat, Pin, PinOff, Sparkles, Bell, Send, Plus, MapPin, Clock, Play } from 'lucide-react';
+import { Dumbbell, MessageCircle, Bookmark, MoreHorizontal, PlusSquare, Gift, UserPlus, UserCheck, Eye, Activity, Brain, Flame, Target, Trophy, History, Repeat, Pin, PinOff, Sparkles, Bell, Send, Plus, MapPin, Clock, Play, Crown, Shield } from 'lucide-react';
 import { Post, User, UserPrivacySettings } from '@/types';
 import { SPORT_ROLES } from '@/constants/roles';
 import { Avatar, Button } from '../ui/UI';
@@ -395,17 +395,19 @@ export const Feed: React.FC = () => {
              <p className="text-xs font-black uppercase tracking-widest text-white/40">Takip edilenler yükleniyor...</p>
           </div>
         ) : feedToShow.length > 0 ? (
-          <div className="columns-1 md:columns-2 gap-4 w-full px-2 py-4 space-y-4">
-            {feedToShow.filter(Boolean).map((post) => (
-              <motion.div 
-                key={post.id} 
-                className="break-inside-avoid mb-4"
-                style={{ contentVisibility: 'auto', containIntrinsicSize: '0 500px' }}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "100px" }}
-                transition={{ duration: 0.3 }}
-              >
+          <div className="w-full px-2 max-w-5xl mx-auto py-4 space-y-6">
+
+            <div className="columns-1 md:columns-2 gap-4 w-full py-2 space-y-4">
+              {feedToShow.filter(Boolean).map((post) => (
+                <motion.div 
+                  key={post.id} 
+                  className="break-inside-avoid mb-4"
+                  style={{ contentVisibility: 'auto', containIntrinsicSize: '0 500px' }}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "100px" }}
+                  transition={{ duration: 0.3 }}
+                >
                 {post.type === 'reels-carousel' ? (
                   <div className="w-full py-4 border border-white/5 bg-background/20 rounded-2xl mb-4">
                     <div className="px-4 mb-2 flex items-center justify-between">
@@ -460,6 +462,7 @@ export const Feed: React.FC = () => {
               </div>
             )}
           </div>
+         </div>
         ) : (
           <div className="h-full w-full flex flex-col items-center justify-center text-text-primary/40 gap-4 py-20">
             <Activity size={48} className="opacity-20 animate-pulse" />

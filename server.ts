@@ -1053,13 +1053,48 @@ async function startServer() {
 
   app.get(`${API_V1}/auth/:provider/url`, (req, res) => {
     const provider = req.params.provider;
-    const redirectUri = req.query.redirect_uri;
+    const redirectUri = req.query.redirect_uri as string;
     
-    if (process.env.USE_MOCK_OAUTH === 'true') {
-      res.json({ url: `${req.protocol}://${req.get('host')}/auth/mock/${provider}?redirect_uri=${encodeURIComponent(redirectUri as string)}` });
+    // Determine whether to use simulated/mock OAuth or build full actual URL
+    const isMock = process.env.USE_MOCK_OAUTH === 'true' ||
+      (provider === 'google' && !process.env.GOOGLE_CLIENT_ID) ||
+      (provider === 'instagram' && !process.env.INSTAGRAM_CLIENT_ID) ||
+      (provider === 'tiktok' && !process.env.TIKTOK_CLIENT_ID);
+
+    if (isMock) {
+      res.json({ url: `${req.protocol}://${req.get('host')}/auth/mock/${provider}?redirect_uri=${encodeURIComponent(redirectUri)}` });
     } else {
-      // In a real app, this would use a real provider URL
-      res.json({ url: `https://api.example.com/oauth/${provider}?redirect_uri=${encodeURIComponent(redirectUri as string)}` });
+      let oauthUrl = '';
+      if (provider === 'google') {
+        const params = new URLSearchParams({
+          client_id: process.env.GOOGLE_CLIENT_ID!,
+          redirect_uri: redirectUri,
+          response_type: 'code',
+          scope: 'openid email profile',
+          access_type: 'offline',
+          prompt: 'select_account'
+        });
+        oauthUrl = `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
+      } else if (provider === 'instagram') {
+        const params = new URLSearchParams({
+          client_id: process.env.INSTAGRAM_CLIENT_ID!,
+          redirect_uri: redirectUri,
+          response_type: 'code',
+          scope: 'user_profile,user_media'
+        });
+        oauthUrl = `https://api.instagram.com/oauth/authorize?${params.toString()}`;
+      } else if (provider === 'tiktok') {
+        const params = new URLSearchParams({
+          client_key: process.env.TIKTOK_CLIENT_ID!,
+          redirect_uri: redirectUri,
+          response_type: 'code',
+          scope: 'user.info.basic'
+        });
+        oauthUrl = `https://www.tiktok.com/v2/auth/authorize/?${params.toString()}`;
+      } else {
+        return res.status(400).json({ error: 'Bilinmeyen provider.' });
+      }
+      res.json({ url: oauthUrl });
     }
   });
 
@@ -1067,18 +1102,406 @@ async function startServer() {
     const provider = req.params.provider;
     const redirectUri = req.query.redirect_uri as string;
 
+    // Design-focused page for mock portal
+    let brandColor = '#EA4335'; // Google
+    let brandGlow = 'rgba(234, 67, 37, 0.2)';
+    let title = 'Google ile Giriş Yap';
+    let themeBg = 'linear-gradient(135deg, #0e0f14 0%, #151821 100%)';
+    
+    if (provider === 'instagram') {
+      brandColor = '#E4405F';
+      brandGlow = 'rgba(228, 64, 95, 0.2)';
+      title = 'Instagram ile Giriş Yap';
+      themeBg = 'radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%,#d6249f 60%,#285AEB 90%)';
+    } else if (provider === 'tiktok') {
+      brandColor = '#00f2fe';
+      brandGlow = 'rgba(0, 242, 254, 0.4)';
+      title = 'TikTok ile Giriş Yap';
+      themeBg = 'linear-gradient(180deg, #010101 0%, #0d0f12 100%)';
+    }
+
+    // Interactive Pre-configured Sports Profiles
+    const mockProfiles = [
+      { name: 'Yusuf TEKMIL', email: 'yusuftekmil@vitaplatz.com', avatar: 'https://i.pravatar.cc/150?u=yusuf', branch: 'Football', level: 'Elite', sportRole: 'Orta Saha' },
+      { name: 'Ali Öztürk', email: 'ali@vitaplatz.com', avatar: 'https://i.pravatar.cc/150?u=ali', branch: 'Basketball', level: 'Professional', sportRole: 'Oyun Kurucu' },
+      { name: 'Melisa Yıldız', email: 'melisa@vitaplatz.com', avatar: 'https://i.pravatar.cc/150?u=melisa', branch: 'Tennis', level: 'Professional', sportRole: 'Tekler' },
+      { name: 'Caner Kurt', email: 'caner@vitaplatz.com', avatar: 'https://i.pravatar.cc/150?u=caner', branch: 'MMA', level: 'Elite', sportRole: 'Hafif Sıklet' }
+    ];
+
+    let presetHtml = '';
+    for (const p of mockProfiles) {
+      presetHtml += `
+        <div class="preset-item" onclick="loginPreset('${p.name}', '${p.email}', '${p.avatar}', '${p.branch}', '${p.level}', '${p.sportRole}')">
+          <div class="profile-details">
+            <img src="${p.avatar}" alt="${p.name}" class="avatar">
+            <div>
+              <div class="name">${p.name}</div>
+              <div class="email">${p.email}</div>
+            </div>
+          </div>
+          <span class="badge">${p.branch}</span>
+        </div>
+      `;
+    }
+
+    res.send(`
+      <!DOCTYPE html>
+      <html lang="tr">
+      <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>VitaPlatz Secure Simulated Sign-In (${provider})</title>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+        <style>
+          * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+          }
+          body {
+            background: \${themeBg};
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+          }
+          .card {
+            background: rgba(13, 14, 20, 0.85);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 28px;
+            width: 100%;
+            max-width: 460px;
+            padding: 36px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 40px \${brandGlow};
+            text-align: center;
+            animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+          }
+          @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.96) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+          }
+          .provider-logo {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            font-size: 26px;
+            font-weight: 800;
+          }
+          h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.02em;
+          }
+          .sub {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 28px;
+          }
+          .section-title {
+            text-align: left;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.4);
+            margin-bottom: 12px;
+          }
+          .preset-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 24px;
+          }
+          .preset-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 12px 16px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            text-align: left;
+          }
+          .preset-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: \${brandColor};
+            transform: translateY(-2px);
+          }
+          .profile-details {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+          }
+          .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+          }
+          .name {
+            font-size: 13px;
+            font-weight: 600;
+          }
+          .email {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.4);
+            margin-top: 2px;
+          }
+          .badge {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 20px;
+            background: \${brandColor}22;
+            color: \${brandColor};
+            border: 1px solid \${brandColor}44;
+          }
+          .divider {
+            position: relative;
+            margin: 24px 0;
+            text-align: center;
+          }
+          .divider::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            width: 100%;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+          }
+          .divider-text {
+            position: relative;
+            z-index: 2;
+            background: #0d0e14;
+            padding: 0 12px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            color: rgba(255, 255, 255, 0.4);
+            text-transform: uppercase;
+          }
+          .form-group {
+            text-align: left;
+            margin-bottom: 16px;
+          }
+          label {
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: rgba(255, 255, 255, 0.4);
+            margin-left: 4px;
+            margin-bottom: 6px;
+            display: block;
+          }
+          input, select {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 13px;
+            transition: all 0.2s;
+            outline: none;
+          }
+          input:focus, select:focus {
+            border-color: \${brandColor};
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 12px \${brandGlow};
+          }
+          .btn-login {
+            width: 100%;
+            background: \${brandColor};
+            color: \${provider === 'google' ? '#12141c' : '#ffffff'};
+            font-weight: 700;
+            font-size: 14px;
+            border: none;
+            padding: 14px;
+            border-radius: 14px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.2s;
+            font-family: 'Space Grotesk', sans-serif;
+            letter-spacing: -0.01em;
+          }
+          .btn-login:hover {
+            opacity: 0.95;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 24px \${brandGlow};
+          }
+          .logo-text {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 800;
+            letter-spacing: -0.012em;
+          }
+        </style>
+      </head>
+      <body>
+        <div class="card">
+          <div class="provider-logo" style="color: \${brandColor}">
+            \${provider === 'google' ? '<span class="logo-text">G</span>' : provider === 'instagram' ? '<span class="logo-text">I</span>' : '<span class="logo-text">T</span>'}
+          </div>
+          <h2>\${title}</h2>
+          <p class="sub">VitaPlatz güvenli test ağacına bağlanın.</p>
+
+          <h3 class="section-title">Hızlı Sporcu Hesabı Seç</h3>
+          <div class="preset-list">
+            \${presetHtml}
+          </div>
+
+          <div class="divider">
+            <span class="divider-text">veya yeni hesap oluştur</span>
+          </div>
+
+          <form id="custom-form" onsubmit="loginCustom(event)">
+            <div class="form-group">
+              <label>Ad Soyad</label>
+              <input type="text" id="cust-name" placeholder="Örn: Caner Kurt" required>
+            </div>
+            <div class="form-group">
+              <label>E-posta Adresi</label>
+              <input type="email" id="cust-email" placeholder="ornek@vitaplatz.com" required>
+            </div>
+            <div class="grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+              <div class="form-group">
+                <label>Branş</label>
+                <select id="cust-branch">
+                  <option value="Football">Futbol</option>
+                  <option value="Basketball">Basketbol</option>
+                  <option value="Tennis">Tenis</option>
+                  <option value="MMA">MMA</option>
+                  <option value="Swimming">Yüzme</option>
+                  <option value="Running">Koşu</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Seviye</label>
+                <select id="cust-level">
+                  <option value="Amateur">Amatör</option>
+                  <option value="Intermediate">Orta</option>
+                  <option value="Advanced">İleri Seviye</option>
+                  <option value="Professional">Profesyonel</option>
+                  <option value="Elite">Elit</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn-login">Yeni Profille Giriş Yap</button>
+          </form>
+        </div>
+
+        <script>
+          const redirectUri = "\${redirectUri}";
+          const provider = "\${provider}";
+
+          function handleSuccess(userDetails) {
+            // Encode details in mock code to parse safely in callback
+            const code = 'mock_' + provider + '_' + btoa(unescape(encodeURIComponent(JSON.stringify(userDetails))));
+            window.location.href = redirectUri + '?code=' + code + '&provider=' + provider;
+          }
+
+          function loginPreset(name, email, avatar, branch, level, sportRole) {
+            handleSuccess({ name, email, avatar, branch, level, sportRole });
+          }
+
+          function loginCustom(e) {
+            e.preventDefault();
+            const name = document.getElementById('cust-name').value;
+            const email = document.getElementById('cust-email').value;
+            const branch = document.getElementById('cust-branch').value;
+            const level = document.getElementById('cust-level').value;
+            const avatar = 'https://i.pravatar.cc/150?u=' + encodeURIComponent(email);
+            
+            const roles = {
+              'Football': 'Futbolcu',
+              'Basketball': 'Oyun Kurucu',
+              'Tennis': 'Tekler oyuncusu',
+              'MMA': 'Uzak Doğu Sporcusu',
+              'Swimming': 'Yüzücü',
+              'Running': 'Koşucu'
+            };
+            const sportRole = roles[branch] || 'Sporcu';
+
+            handleSuccess({ name, email, avatar, branch, level, sportRole });
+          }
+        </script>
+      </body>
+      </html>
+    `);
+  });
+
+  app.get('/auth/callback', (req, res) => {
+    const code = req.query.code || '';
     res.send(`
       <!DOCTYPE html>
       <html>
+        <head>
+          <title>VitaPlatz - Bağlanıyor</title>
+          <style>
+            body {
+              background: #0d0e12;
+              color: #ffffff;
+              font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+              height: 100vh;
+              margin: 0;
+            }
+            .spinner {
+              width: 40px;
+              height: 40px;
+              border: 3px solid rgba(255, 255, 255, 0.1);
+              border-radius: 50%;
+              border-top-color: #a3e635; /* Lime accent */
+              animation: spin 1s ease-in-out infinite;
+            }
+            @keyframes spin {
+              to { transform: rotate(360deg); }
+            }
+            h3 {
+              margin-top: 20px;
+              font-weight: 600;
+              letter-spacing: -0.025em;
+            }
+            p {
+              font-size: 13px;
+              opacity: 0.6;
+              margin-top: -5px;
+            }
+          </style>
+        </head>
         <body>
-          <h2>Simulate ${provider} Login</h2>
-          <button id="login">Login with ${provider}</button>
+          <div class="spinner"></div>
+          <h3>Bağlantı Kuruluyor...</h3>
+          <p>Bu pencere otomatik olarak kapanacaktır.</p>
           <script>
-            document.getElementById('login').onclick = () => {
-              // Simulate auth success
-              window.opener.postMessage({ type: 'OAUTH_AUTH_SUCCESS', code: 'mock_code_123' }, '*');
+            if (window.opener) {
+              window.opener.postMessage({ type: 'OAUTH_AUTH_SUCCESS', code: '${code}' }, '*');
               window.close();
-            };
+            } else {
+              window.location.href = '/';
+            }
           </script>
         </body>
       </html>
@@ -1088,33 +1511,190 @@ async function startServer() {
   app.post(`${API_V1}/auth/oauth-callback`, async (req, res) => {
     const { provider, code } = req.body;
     
-    // In a real app, you would exchange the auth code with the provider (Google, TikTok, Instagram)
-    // for an access token, then fetch user profile data.
-    // For this simulation/preview environment, we parse mock info from the provider.
-    
-    // Simulated profile from code
-    const simulatedEmail = `mock_${provider}@example.com`;
-    const simulatedName = `${provider.charAt(0).toUpperCase() + provider.slice(1)} User`;
-    const simulatedUsername = `${provider}_user_${Date.now().toString().slice(-4)}`;
-    const avatar = `https://i.pravatar.cc/150?u=${simulatedEmail}`;
+    try {
+      let simulatedEmail = '';
+      let simulatedName = '';
+      let simulatedUsername = '';
+      let avatar = '';
+      let branch = 'Football';
+      let level = 'Amateur';
+      let sportRole = 'Sporcu';
 
-    let user = db.prepare('SELECT * FROM users WHERE email = ?').get(simulatedEmail) as any;
-    
-    if (!user) {
-      // Register new user automatically (fast registration algorithm)
-      const id = `u_${Date.now()}`;
-      const salt = await bcrypt.genSalt(10);
-      const hashedPassword = await bcrypt.hash('oauth_dummy_password', salt);
+      if (code && code.startsWith('mock_')) {
+        // Decode simulated profile details
+        try {
+          const parts = code.split('_');
+          // parts[0] is 'mock', parts[1] is provider, parts[2] is the base64-encoded user details
+          const base64Data = parts[2];
+          const jsonStr = decodeURIComponent(escape(Buffer.from(base64Data, 'base64').toString('ascii')));
+          const details = JSON.parse(jsonStr);
+          
+          simulatedEmail = details.email || `mock_${provider}_${Date.now()}@example.com`;
+          simulatedName = details.name || `${provider.charAt(0).toUpperCase() + provider.slice(1)} User`;
+          simulatedUsername = simulatedEmail.split('@')[0].toLowerCase().replace(/[^a-z0-9]/g, '');
+          avatar = details.avatar || `https://i.pravatar.cc/150?u=${simulatedEmail}`;
+          branch = details.branch || 'Football';
+          level = details.level || 'Amateur';
+          sportRole = details.sportRole || 'Sporcu';
+        } catch (err) {
+          // Fallback if parsing fails
+          simulatedEmail = `mock_${provider}@example.com`;
+          simulatedName = `${provider.charAt(0).toUpperCase() + provider.slice(1)} User`;
+          simulatedUsername = `${provider}_user_${Date.now().toString().slice(-4)}`;
+          avatar = `https://i.pravatar.cc/150?u=${simulatedEmail}`;
+        }
+      } else {
+        // --- REAL OAUTH EXCHANGE VIA THIRD PARTY APIs ---
+        // Exchanging standard code for token
+        if (provider === 'google') {
+          const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({
+              code,
+              client_id: process.env.GOOGLE_CLIENT_ID!,
+              client_secret: process.env.GOOGLE_CLIENT_SECRET!,
+              redirect_uri: `${req.protocol}://${req.get('host')}/auth/callback`,
+              grant_type: 'authorization_code'
+            })
+          });
+          
+          if (!tokenRes.ok) {
+            throw new Error(`Google token exchange failed: ${await tokenRes.text()}`);
+          }
+          
+          const tokenData = await tokenRes.json();
+          const pRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+            headers: { Authorization: `Bearer ${tokenData.access_token}` }
+          });
+          
+          if (!pRes.ok) {
+            throw new Error(`Failed to fetch Google profile: ${await pRes.text()}`);
+          }
+          
+          const profile = await pRes.json();
+          simulatedEmail = profile.email;
+          simulatedName = profile.name || profile.given_name;
+          simulatedUsername = simulatedEmail.split('@')[0].toLowerCase().replace(/[^a-z0-9]/g, '');
+          avatar = profile.picture || `https://i.pravatar.cc/150?u=${simulatedEmail}`;
+        } else if (provider === 'instagram') {
+          // Exchange Instagram basic code
+          const tokenRes = await fetch('https://api.instagram.com/oauth/access_token', {
+            method: 'POST',
+            body: new URLSearchParams({
+              client_id: process.env.INSTAGRAM_CLIENT_ID!,
+              client_secret: process.env.INSTAGRAM_CLIENT_SECRET!,
+              grant_type: 'authorization_code',
+              redirect_uri: `${req.protocol}://${req.get('host')}/auth/callback`,
+              code
+            })
+          });
+          
+          if (!tokenRes.ok) {
+            throw new Error(`Instagram token exchange failed: ${await tokenRes.text()}`);
+          }
+          
+          const tokenData = await tokenRes.json();
+          const graphRes = await fetch(`https://graph.instagram.com/me?fields=id,username&access_token=${tokenData.access_token}`);
+          
+          if (!graphRes.ok) {
+            throw new Error(`Failed to fetch Instagram profile: ${await graphRes.text()}`);
+          }
+          
+          const profile = await graphRes.json();
+          simulatedUsername = profile.username;
+          simulatedName = profile.username;
+          simulatedEmail = `instagram_${profile.id}@instagram.com`;
+          avatar = `https://i.pravatar.cc/150?u=${profile.username}`;
+        } else if (provider === 'tiktok') {
+          // Exchange TikTok auth code
+          const tokenRes = await fetch('https://open.tiktokapis.com/v2/oauth/token/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({
+              client_key: process.env.TIKTOK_CLIENT_ID!,
+              client_secret: process.env.TIKTOK_CLIENT_SECRET!,
+              code,
+              grant_type: 'authorization_code',
+              redirect_uri: `${req.protocol}://${req.get('host')}/auth/callback`,
+            })
+          });
+          
+          if (!tokenRes.ok) {
+            throw new Error(`TikTok token exchange failed: ${await tokenRes.text()}`);
+          }
+          
+          const tokenData = await tokenRes.json();
+          const pRes = await fetch('https://open.tiktokapis.com/v2/user/info/', {
+            headers: { Authorization: `Bearer ${tokenData.access_token}` }
+          });
+          
+          if (!pRes.ok) {
+            throw new Error(`Failed to fetch TikTok profile: ${await pRes.text()}`);
+          }
+          
+          const profile = await pRes.json();
+          const userObj = profile.data?.user || {};
+          simulatedUsername = userObj.username || `tiktok_${Date.now()}`;
+          simulatedName = userObj.display_name || userObj.username;
+          simulatedEmail = `tiktok_${userObj.open_id || Date.now()}@tiktok.com`;
+          avatar = userObj.avatar_url || `https://i.pravatar.cc/150?u=${simulatedUsername}`;
+        } else {
+          return res.status(400).json({ error: 'Geçersiz OAuth sağlayıcı.' });
+        }
+      }
+
+      let user = db.prepare('SELECT * FROM users WHERE email = ?').get(simulatedEmail) as any;
       
-      db.prepare(`
-        INSERT INTO users (id, name, username, email, phoneNumber, password, avatar, role, membershipTier)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `).run(id, simulatedName, simulatedUsername, simulatedEmail, null, hashedPassword, avatar, 'Athlete', 'Standart');
+      if (!user) {
+        // Find if username already taken, if so make it unique
+        let uCheck = db.prepare('SELECT id FROM users WHERE username = ?').get(simulatedUsername);
+        if (uCheck) {
+          simulatedUsername = `${simulatedUsername}_${Math.floor(Math.random() * 900 + 100)}`;
+        }
+        
+        // Register new user automatically (fast registration algorithm)
+        const id = `u_${Date.now()}`;
+        const salt = await bcrypt.genSalt(10);
+        const hashedPassword = await bcrypt.hash('oauth_dummy_password', salt);
+        
+        db.prepare(`
+          INSERT INTO users (id, name, username, email, phoneNumber, password, avatar, role, membershipTier, VtCoinBalance, xp, branch, level, rank, streak, isVerified, hasStory, isLive, sportRole, extraDetails, trustScore, lookingForMates, mateGroups)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `).run(
+          id, 
+          simulatedName, 
+          simulatedUsername, 
+          simulatedEmail, 
+          '', 
+          hashedPassword, 
+          avatar, 
+          'user', 
+          'Standart', 
+          800, // starting balance 
+          100, // starting xp
+          branch, 
+          level, 
+          'BRONZE', 
+          1, 
+          0, 
+          0, 
+          0, 
+          sportRole, 
+          JSON.stringify({}), 
+          JSON.stringify({ score: 90, badge: 'Yeni Kullanıcı', reviewCount: 0, averageRating: 5 }), 
+          JSON.stringify([]), 
+          JSON.stringify([])
+        );
 
-      user = db.prepare('SELECT * FROM users WHERE id = ?').get(id) as any;
+        user = db.prepare('SELECT * FROM users WHERE id = ?').get(id) as any;
+      }
+
+      res.json({ token: "jwt_oauth_" + Date.now(), user: adaptUser(user) });
+    } catch (e: any) {
+      console.error("OAuth Callback Error:", e);
+      res.status(500).json({ error: e.message || "OAuth doğrulaması sırasında bir hata oluştu." });
     }
-
-    res.json({ token: "jwt_oauth_" + Date.now(), user: adaptUser(user) });
   });
 
   app.post(`${API_V1}/auth/reset-password`, (req, res) => {

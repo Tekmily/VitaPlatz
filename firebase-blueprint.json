@@ -1,0 +1,139 @@
+{
+  "entities": {
+    "user": {
+      "title": "User Profile",
+      "description": "Information about a registered athlete",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Unique Google Auth User ID" },
+        "name": { "type": "string", "description": "Athlete's display name" },
+        "email": { "type": "string", "format": "email", "description": "Athlete's email address" },
+        "avatar": { "type": "string", "description": "Profile picture URL" },
+        "branch": { "type": "string", "description": "Main sports discipline or martial arts branch (e.g., MMA)" },
+        "level": { "type": "string", "description": "Performance rank (e.g., Elite)" },
+        "sportRole": { "type": "string", "description": "Specific sub-discipline role or weight class" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "User creation timestamp" }
+      },
+      "required": ["uid", "name", "email", "createdAt"]
+    },
+    "post": {
+      "title": "Feed Post",
+      "description": "A social network post with content and creator details",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique post ID" },
+        "authorId": { "type": "string", "description": "UID of the post creator" },
+        "authorName": { "type": "string", "description": "Name of the post creator" },
+        "authorAvatar": { "type": "string", "description": "Avatar URL of the post creator" },
+        "content": { "type": "string", "description": "Body clean markdown text of the post" },
+        "imageUrl": { "type": "string", "description": "Optional attached image URL" },
+        "likes": { "type": "integer", "description": "Number of likes on the post" },
+        "likedBy": { "type": "array", "description": "Array of UIDs of users who liked the post" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["id", "authorId", "authorName", "content", "likes", "createdAt"]
+    },
+    "court": {
+      "title": "Court Venue",
+      "description": "Details about a physical sports venue or court available for booking",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique court ID" },
+        "name": { "type": "string", "description": "Name of the court" },
+        "location": { "type": "string", "description": "Physical/geographical address of the venue" },
+        "sport": { "type": "string", "description": "Sport category, e.g. Tennis, Basketball" },
+        "pricePerHour": { "type": "number", "description": "Hourly booking rate" },
+        "imageUrl": { "type": "string", "description": "URL of the court photo" }
+      },
+      "required": ["id", "name", "location", "sport", "pricePerHour"]
+    },
+    "booking": {
+      "title": "Court Booking",
+      "description": "Reservation record for a court venue",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique booking reservation ID" },
+        "courtId": { "type": "string", "description": "ID of the court being booked" },
+        "userId": { "type": "string", "description": "UID of the user booking the court" },
+        "userName": { "type": "string", "description": "Name of the booking user" },
+        "date": { "type": "string", "format": "date", "description": "Booking date format YYYY-MM-DD" },
+        "timeSlot": { "type": "string", "description": "Hourly block slot, e.g. '14:00 - 15:00'" },
+        "pricePaid": { "type": "number", "description": "Total price paid for the slot" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["id", "courtId", "userId", "userName", "date", "timeSlot", "pricePaid", "createdAt"]
+    },
+    "match": {
+      "title": "Matchmaking Game",
+      "description": "An interactive direct matched game between athletes",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique matchmaking ID" },
+        "sport": { "type": "string", "description": "Sport discipline (e.g., MMA, Boxing)" },
+        "challengerId": { "type": "string", "description": "UID of the match starter/challenger" },
+        "challengerName": { "type": "string", "description": "Name of challenger" },
+        "opponentId": { "type": "string", "description": "UID of the opponent" },
+        "opponentName": { "type": "string", "description": "Name of opponent" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "completed", "cancelled"], "description": "Current status of match" },
+        "score": { "type": "string", "description": "Score or outcome result" },
+        "matchDate": { "type": "string", "format": "date-time", "description": "Scheduled timestamp of the match" }
+      },
+      "required": ["id", "sport", "challengerId", "challengerName", "status"]
+    },
+    "chat": {
+      "title": "Chat Conversation",
+      "description": "A direct or group message thread descriptor",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique conversation ID" },
+        "participants": { "type": "array", "description": "List of user UIDs involved in chat" },
+        "lastMessage": { "type": "string", "description": "Preview label of the last message sent" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Timestamp of the last conversation activity" }
+      },
+      "required": ["id", "participants", "updatedAt"]
+    },
+    "message": {
+      "title": "Chat Message",
+      "description": "An individual instant chat message within a conversation",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique message document ID" },
+        "senderId": { "type": "string", "description": "UID of the sending user" },
+        "senderName": { "type": "string", "description": "Name of the message sender" },
+        "text": { "type": "string", "description": "Message text contents" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Direct timestamp of creation" }
+      },
+      "required": ["id", "senderId", "senderName", "text", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "user",
+      "description": "Athlete registry profiles"
+    },
+    "/posts/{postId}": {
+      "schema": "post",
+      "description": "Social network feeds"
+    },
+    "/courts/{courtId}": {
+      "schema": "court",
+      "description": "Sports venue catalog"
+    },
+    "/bookings/{bookingId}": {
+      "schema": "booking",
+      "description": "Sports venue court reservations"
+    },
+    "/matches/{matchId}": {
+      "schema": "match",
+      "description": "Athletic matchmaking entries"
+    },
+    "/chats/{chatId}": {
+      "schema": "chat",
+      "description": "Conversation descriptors"
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": "message",
+      "description": "Encrypted or unencrypted instant history records"
+    }
+  }
+}

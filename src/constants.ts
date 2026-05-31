@@ -67,6 +67,8 @@ import { PresenceStatus } from './types';
  * CSS değişkenlerine (CSS variables) dönüştürmek için kullanılır.
  */
 export const THEME_COLORS = [
+  { name: 'Elit Altın 👑', color: '#D4AF37' },
+  { name: 'Kraliyet Platin 💎', color: '#E5E7EB' },
   { name: 'Lime', color: '#5ca815' },
   { name: 'Blue', color: '#3b82f6' },
   { name: 'Red', color: '#ef4444' },

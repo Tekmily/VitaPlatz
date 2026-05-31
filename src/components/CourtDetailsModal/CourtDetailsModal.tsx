@@ -52,6 +52,11 @@ import {
   Mic,
   UserPlus,
   UserCheck,
+  Crown,
+  Play,
+  Target,
+  Shield,
+  Sparkles,
 } from "lucide-react";
 import { useAppContext } from "@/context/AppContext";
 import { Court, Booking } from "@/types";
@@ -2418,6 +2423,46 @@ export const CourtDetailsModal: React.FC<CourtDetailsModalProps> = ({
                       </div>
                     </div>
                   </div>
+
+                  {/* Elit Profil & Hizmetler Seti (Sade ve Okunabilir) */}
+                  <motion.div 
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="rounded-2xl border border-amber-500/20 bg-amber-500/5 p-5 mt-5 mb-5 shadow-sm"
+                  >
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className="w-9 h-9 rounded-full bg-amber-500/20 flex items-center justify-center text-amber-500 shrink-0">
+                        <Crown size={18} strokeWidth={2.5} />
+                      </div>
+                      <div>
+                        <div className="text-[10px] font-bold text-amber-500 uppercase tracking-widest mb-0.5">Vita Elit Ayrıcalığı</div>
+                        <h3 className="text-sm font-bold text-white leading-none">PREMIUM HİZMETLER</h3>
+                      </div>
+                    </div>
+
+                    <p className="text-[13px] text-gray-300 font-medium mb-4 leading-relaxed">
+                      Elite kulüp üyelerine özel sunulan yüksek çözünürlüklü maç yayını (Canlı), akıllı oyuncu takip sistemi ve sertifikalı hakem gibi ayrıcalıklarla rezervasyon deneyiminizi bir üst seviyeye taşıyın.
+                    </p>
+
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <div className="flex items-center gap-2.5 bg-black/40 border border-white/5 rounded-xl p-3">
+                        <Play size={14} className="text-amber-500" />
+                        <span className="text-xs font-semibold text-gray-200">Canlı Yayın</span>
+                      </div>
+                      <div className="flex items-center gap-2.5 bg-black/40 border border-white/5 rounded-xl p-3">
+                        <Target size={14} className="text-amber-500" />
+                        <span className="text-xs font-semibold text-gray-200">Oyuncu Takibi</span>
+                      </div>
+                      <div className="flex items-center gap-2.5 bg-black/40 border border-white/5 rounded-xl p-3">
+                        <Shield size={14} className="text-amber-500" />
+                        <span className="text-xs font-semibold text-gray-200">Resmi Hakem</span>
+                      </div>
+                      <div className="flex items-center gap-2.5 bg-black/40 border border-white/5 rounded-xl p-3">
+                        <Sparkles size={14} className="text-amber-500" />
+                        <span className="text-xs font-semibold text-gray-200">VIP Deneyim</span>
+                      </div>
+                    </div>
+                  </motion.div>
 
                   <div>
                     <h4 className="font-bold mb-3 flex items-center gap-2">

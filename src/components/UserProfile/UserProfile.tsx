@@ -723,13 +723,15 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
                             <div className="flex items-center gap-2">
                               {user.membershipTier && user.membershipTier !== 'Standart' && (
                                 <motion.div 
-                                  whileHover={{ scale: 1.1 }}
+                                  whileHover={{ scale: 1.05 }}
                                   className={cn(
-                                    "px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-widest flex items-center gap-1 shadow-lg",
-                                    user.membershipTier === 'Elit' ? "bg-amber-400 text-black shadow-amber-400/20" : "bg-blue-400 text-white shadow-blue-400/20"
+                                    "px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-widest flex items-center gap-1.5 shadow-xl transition-all duration-300",
+                                    user.membershipTier === 'Elit' 
+                                      ? "bg-gradient-to-r from-[#0d0d0d] via-[#1a1711] to-[#0d0d0d] text-[#D4AF37] border border-[#D4AF37]/40 shadow-[0_0_15px_rgba(212,175,55,0.25)] elite-card-glow" 
+                                      : "bg-blue-500 text-white shadow-blue-500/20"
                                   )}
                                 >
-                                  {user.membershipTier === 'Elit' ? <Crown size={10} /> : <Zap size={10} />}
+                                  {user.membershipTier === 'Elit' ? <Crown size={10} className="stroke-[2.5]" /> : <Zap size={10} />}
                                   {user.membershipTier}
                                 </motion.div>
                               )}
@@ -1140,6 +1142,13 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user: initialUser, onC
             {/* Tabs */}
             {isContentVisible && (
               <div className="flex border-b border-text-primary/10 mb-4 overflow-x-auto no-scrollbar">
+                <button 
+                  className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'card' ? "border-current" : "border-transparent text-text-primary/40")}
+                  style={activeTab === 'card' ? { color: displayUser.membershipTier === 'Elit' ? '#D4AF37' : accentColor, borderColor: displayUser.membershipTier === 'Elit' ? '#D4AF37' : accentColor } : {}}
+                  onClick={() => { setActiveTab('card' as any); setActiveProfileTab('card' as any); }}
+                >
+                  {displayUser.membershipTier === 'Elit' ? '👑 Elit Lisans Kartı' : '🏆 Oyuncu Lisansı'}
+                </button>
                 <button 
                   className={cn("px-6 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap", activeTab === 'posts' ? "border-current" : "border-transparent text-text-primary/40")}
                   style={activeTab === 'posts' ? { color: accentColor, borderColor: accentColor } : {}}

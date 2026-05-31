@@ -38,7 +38,7 @@ export const LastMinuteDealsMarquee: React.FC = () => {
   };
 
   return (
-    <div className="w-full bg-orange-950/20 h-full flex items-center relative rounded-full overflow-hidden" style={{ 
+    <div className="w-full bg-orange-500/10 dark:bg-orange-950/30 h-full flex items-center relative rounded-full overflow-hidden" style={{ 
       maskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)',
       WebkitMaskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)'
     }}>
@@ -54,19 +54,19 @@ export const LastMinuteDealsMarquee: React.FC = () => {
           >
             <div 
               onClick={() => handleItemClick(item.courtId, (item as any).type)}
-              className="flex items-center gap-1 cursor-pointer hover:text-orange-300 transition-colors"
+              className="flex items-center gap-1 cursor-pointer transition-colors"
             >
               {(item as any).type === 'deal' ? (
                 <>
-                  <Flame size={12} className="text-orange-400" />
-                  <span className="text-xs font-bold text-text-primary">
+                  <Flame size={12} className="text-orange-500" />
+                  <span className="text-xs font-bold text-text-primary hover:text-orange-500">
                     {item.courtName} - {item.location} | {(item as any).time} | %{(item as any).discount} İndirim
                   </span>
                 </>
               ) : (
                 <>
                   <Users size={12} className="text-blue-500" />
-                  <span className="text-xs font-bold text-text-primary">
+                  <span className="text-xs font-bold text-text-primary hover:text-blue-500">
                      {item.courtName} | {(item as any).needed} Oyuncu Eksik
                   </span>
                 </>

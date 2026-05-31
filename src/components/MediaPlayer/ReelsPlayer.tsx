@@ -6,6 +6,7 @@ import { Play, Pause, FastForward, Maximize, Minimize, X, AlertCircle, Volume2, 
 import { cn } from '@/lib/utils';
 import screenfull from 'screenfull';
 import { Button } from '../ui/UI';
+import { useAppContext } from '@/context/AppContext';
 
 interface ReelsPlayerProps {
   url: string;
@@ -22,6 +23,7 @@ export const ReelsPlayer: React.FC<ReelsPlayerProps> = ({
   onClose,
   preload = false
 }) => {
+  const { accentColor } = useAppContext();
   const [playing, setPlaying] = useState(false); // Başlangıçta duraklatılmış başlat
   const [muted, setMuted] = useState(true);
   const [played, setPlayed] = useState(0);
@@ -274,18 +276,46 @@ export const ReelsPlayer: React.FC<ReelsPlayerProps> = ({
           >
             <button 
               onClick={handleToggleFullscreen}
-              className="w-10 h-10 rounded-full bg-black/40 backdrop-blur-md border border-white/10 flex items-center justify-center text-white hover:bg-black/60 transition-all shadow-2xl active:scale-90"
+              className="w-10 h-10 rounded-full bg-black/60 backdrop-blur-md flex items-center justify-center text-white hover:scale-105 transition-all shadow-2xl active:scale-95 border"
+              style={{
+                borderColor: `${accentColor}40`,
+                boxShadow: `0 4px 15px ${accentColor}20`
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.borderColor = accentColor;
+                e.currentTarget.style.boxShadow = `0 0 15px ${accentColor}60`;
+                e.currentTarget.style.color = accentColor;
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.borderColor = `${accentColor}40`;
+                e.currentTarget.style.boxShadow = `0 4px 15px ${accentColor}20`;
+                e.currentTarget.style.color = '#ffffff';
+              }}
             >
-              {isFullscreen ? <Minimize size={20} /> : <Maximize size={20} />}
+              {isFullscreen ? <Minimize size={18} /> : <Maximize size={18} />}
             </button>
             <button 
               onClick={(e) => {
                 e.stopPropagation();
                 setMuted(!muted);
               }}
-              className="w-10 h-10 rounded-full bg-black/40 backdrop-blur-md border border-white/10 flex items-center justify-center text-white hover:bg-black/60 transition-all shadow-2xl active:scale-90"
+              className="w-10 h-10 rounded-full bg-black/60 backdrop-blur-md flex items-center justify-center text-white hover:scale-105 transition-all shadow-2xl active:scale-95 border"
+              style={{
+                borderColor: `${accentColor}40`,
+                boxShadow: `0 4px 15px ${accentColor}20`
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.borderColor = accentColor;
+                e.currentTarget.style.boxShadow = `0 0 15px ${accentColor}60`;
+                e.currentTarget.style.color = accentColor;
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.borderColor = `${accentColor}40`;
+                e.currentTarget.style.boxShadow = `0 4px 15px ${accentColor}20`;
+                e.currentTarget.style.color = '#ffffff';
+              }}
             >
-              {muted ? <VolumeX size={20} /> : <Volume2 size={20} />}
+              {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
             </button>
           </motion.div>
         )}

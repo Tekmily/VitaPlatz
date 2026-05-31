@@ -23,7 +23,7 @@ import {
   MapPin, Users, BarChart3, CreditCard, Handshake,
   MessageSquare, Bell, PlusSquare, Menu, Brain, Settings as SettingsIcon, MoreHorizontal,
   RefreshCcw, ArrowRightLeft, Calculator, Megaphone, PieChart, Smile, ShieldCheck, LogOut, User,
-  Zap, ChevronLeft, Briefcase, Bot
+  Zap, ChevronLeft, Briefcase, Bot, Crown
 } from 'lucide-react';
 import { useAuth, useData, useSocial, useSettings } from '@/context/AppContext';
 import { useUIStore } from '@/store/useUIStore';
@@ -278,12 +278,22 @@ export const Sidebar: React.FC = () => {
 
         <div 
           className={cn(
-            "nav-glass border border-text-sidebar/10 flex cursor-pointer hover:bg-text-sidebar/5 transition-all group overflow-hidden relative",
-            isSidebarCollapsed ? "flex-col justify-center items-center rounded-2xl p-2" : "items-center gap-3 p-3 rounded-2xl"
+            "nav-glass border flex cursor-pointer hover:bg-text-sidebar/5 transition-all group overflow-hidden relative",
+            isSidebarCollapsed ? "flex-col justify-center items-center rounded-2xl p-2" : "items-center gap-3 p-3 rounded-2xl",
+            currentUser?.membershipTier === "Elit" 
+              ? "border-[#D4AF37]/50 shadow-[0_0_15px_rgba(212,175,55,0.15)] bg-gradient-to-r from-transparent via-[#D4AF37]/5 to-[#D4AF37]/10" 
+              : "border-text-sidebar/10"
           )} 
           onClick={() => currentUser && openProfile(currentUser.id)}
         >
-          <Avatar src={currentUser?.avatar} size="md" cut={isSidebarCollapsed} />
+          <div className="relative">
+            <Avatar src={currentUser?.avatar} size="md" cut={isSidebarCollapsed} />
+            {currentUser?.membershipTier === "Elit" && (
+              <span className="absolute -top-1.5 -right-1.5 bg-gradient-to-tr from-[#D4AF37] to-[#F3E5AB] text-black w-4.5 h-4.5 rounded-full flex items-center justify-center shadow-[0_0_8px_rgba(212,175,55,0.4)] border border-[#1c1917]">
+                <Crown size={9} strokeWidth={2.5} />
+              </span>
+            )}
+          </div>
           
           {!isSidebarCollapsed && (
             <motion.div 
@@ -291,13 +301,16 @@ export const Sidebar: React.FC = () => {
               animate={{ opacity: 1, x: 0 }}
               className="flex flex-col flex-1 min-w-0"
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-bold truncate">{currentUser?.name || t('user')}</span>
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className={cn(
+                  "text-sm font-bold truncate",
+                  currentUser?.membershipTier === "Elit" ? "text-[#D4AF37]" : "text-text-sidebar"
+                )}>{currentUser?.name || t('user')}</span>
               </div>
               <button 
                 onClick={(e) => { e.stopPropagation(); setActiveTab('payment'); }}
-                className="text-[10px] font-bold hover:underline flex items-center gap-1"
-                style={{ color: accentColor }}
+                className="text-[10px] font-bold hover:underline flex items-center gap-1 mt-0.5"
+                style={{ color: currentUser?.membershipTier === "Elit" ? "#D4AF37" : accentColor }}
               >
                 <CreditCard size={10} />
                 {currentUser?.VtCoinBalance || 0} {t('virtual_money')}
@@ -617,8 +630,7 @@ export const Topbar: React.FC = () => {
         style={{ backgroundColor: `${accentColor}0d` }}
       >
         <div 
-          className="absolute left-0 top-0 bottom-0 px-8 text-red-600 font-bold text-[10px] flex items-center z-20 cursor-pointer animate-fade"
-          style={{ backgroundColor: accentColor, boxShadow: `10px 0 20px rgba(0,0,0,0.5)` }}
+          className="absolute left-0 top-0 bottom-0 px-8 bg-red-600 text-white font-black text-[10px] flex items-center z-20 cursor-pointer animate-fade shadow-[10px_0_20px_rgba(0,0,0,0.5)]"
           onClick={() => setActiveTab('live')}
         >
           LIVE
